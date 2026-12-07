@@ -33,7 +33,7 @@ import { AuthService } from '../core/auth/auth.service';
         <nav class="flex-1 space-y-1 overflow-y-auto px-4 py-6" aria-label="منوی اصلی">
           <p class="mb-3 px-3 text-xs font-semibold text-slate-400">منوی اصلی</p>
           <a
-            routerLink="/"
+            routerLink="/admin"
             routerLinkActive="bg-indigo-50 text-indigo-700"
             [routerLinkActiveOptions]="{ exact: true }"
             class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
@@ -45,7 +45,7 @@ import { AuthService } from '../core/auth/auth.service';
 
           <p class="mb-3 mt-8 px-3 text-xs font-semibold text-slate-400">مدیریت فروشگاه</p>
           <a
-            routerLink="/products"
+            routerLink="/admin/products"
             routerLinkActive="bg-indigo-50 text-indigo-700"
             class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
             (click)="closeMobileMenu()"
