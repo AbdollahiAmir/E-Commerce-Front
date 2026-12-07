@@ -1,12 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ProductApiService } from '../../core/products/product-api.service';
 import { PagedResult, ProductListItem } from '../../core/products/product.models';
 
 @Component({
   selector: 'app-products-page',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   template: `
     <section>
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -14,6 +15,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
           <p class="text-sm font-semibold text-indigo-600">مدیریت فروشگاه</p>
           <h1 class="mt-2 text-2xl font-bold text-slate-900">محصولات</h1>
           <p class="mt-2 text-sm leading-7 text-slate-500">فهرست محصولات ثبت‌شده در فروشگاه را جست‌وجو و بررسی کنید.</p>
+          <a routerLink="/admin/products/new" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white transition hover:bg-indigo-700">افزودن محصول</a>
         </div>
         <button
           type="button"
@@ -106,7 +108,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
                 @for (product of result()?.items ?? []; track product.id) {
                   <tr class="transition hover:bg-slate-50/70">
                     <td class="px-5 py-4">
-                      <p class="text-sm font-semibold text-slate-800">{{ product.name }}</p>
+                      <a [routerLink]="['/admin/products', product.id]" class="text-sm font-semibold text-indigo-700 hover:text-indigo-800">{{ product.name }}</a>
                       <p class="mt-1 text-xs text-slate-400" dir="ltr">{{ product.slug }}</p>
                       <p class="mt-1 text-[11px] text-slate-400">شناسه: {{ product.id.toLocaleString('fa-IR') }}</p>
                     </td>
@@ -129,7 +131,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
               <article class="rounded-xl border border-slate-100 p-4">
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0">
-                    <h3 class="font-semibold text-slate-800">{{ product.name }}</h3>
+                    <h3 class="font-semibold text-slate-800"><a [routerLink]="['/admin/products', product.id]" class="hover:text-indigo-700">{{ product.name }}</a></h3>
                     <p class="mt-1 truncate text-xs text-slate-400" dir="ltr">{{ product.slug }}</p>
                   </div>
                   <span [class]="product.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold">
