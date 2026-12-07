@@ -14,23 +14,23 @@ import { AuthService } from '../../core/auth/auth.service';
           <div class="flex items-center gap-3">
             <div class="flex size-12 items-center justify-center rounded-2xl bg-white/15 text-2xl font-bold">ف</div>
             <div>
-              <p class="text-lg font-bold">مدیریت فروشگاه</p>
-              <p class="mt-1 text-sm text-indigo-200">پنل مدیریت کسب‌وکار شما</p>
+              <p class="text-lg font-bold">فروشگاه شما</p>
+              <p class="mt-1 text-sm text-indigo-200">حساب کاربری شما</p>
             </div>
           </div>
           <div>
             <p class="text-sm font-medium text-indigo-200">مدیریت ساده‌تر، تصمیم‌های بهتر</p>
-            <h1 class="mt-4 text-4xl leading-[1.6] font-bold">همه چیز فروشگاه، یک‌جا در اختیار شماست.</h1>
-            <p class="mt-5 max-w-sm text-sm leading-8 text-indigo-100">برای مدیریت محصولات، سفارش‌ها و محتوای فروشگاه وارد حساب کاربری خود شوید.</p>
+            <h1 class="mt-4 text-4xl leading-[1.6] font-bold">به حساب کاربری خود وارد شوید.</h1>
+            <p class="mt-5 max-w-sm text-sm leading-8 text-indigo-100">با ورود به حساب خود می‌توانید از خدمات فروشگاه استفاده کنید.</p>
           </div>
-          <p class="text-xs text-indigo-200">محیط مدیریت فروشگاه</p>
+          <p class="text-xs text-indigo-200">محیط فروشگاه شما</p>
         </section>
 
         <section class="flex items-center justify-center px-6 py-12 sm:px-12 lg:px-14">
           <div class="w-full max-w-md">
             <div class="mb-10 lg:hidden">
               <div class="flex size-12 items-center justify-center rounded-2xl bg-indigo-600 text-2xl font-bold text-white">ف</div>
-              <p class="mt-4 text-lg font-bold text-slate-900">مدیریت فروشگاه</p>
+              <p class="mt-4 text-lg font-bold text-slate-900">فروشگاه شما</p>
             </div>
 
             <div>
@@ -83,7 +83,7 @@ import { AuthService } from '../../core/auth/auth.service';
                 [disabled]="form.invalid || isSubmitting()"
                 class="flex h-12 w-full items-center justify-center rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {{ isSubmitting() ? 'در حال ورود...' : 'ورود به پنل مدیریت' }}
+                {{ isSubmitting() ? 'در حال ورود...' : 'ورود به حساب کاربری' }}
               </button>
             </form>
 
@@ -121,7 +121,7 @@ export class LoginPage {
         this.auth.loadCurrentUser().subscribe({
           next: () => {
             this.isSubmitting.set(false);
-            void this.router.navigateByUrl('/');
+            void this.router.navigateByUrl(user.roles.includes('Customer') ? '/' : '/admin');
           },
           error: (error: unknown) => this.showError(error),
         });
