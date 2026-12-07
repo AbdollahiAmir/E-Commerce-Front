@@ -69,7 +69,7 @@ import { AuthService } from '../core/auth/auth.service';
             </div>
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-semibold text-slate-800">{{ currentUser()?.fullName ?? 'کاربر پنل' }}</p>
-              <p class="mt-1 truncate text-xs text-slate-400">{{ currentUser()?.roles?.join('، ') ?? 'حساب کاربری' }}</p>
+              <p class="mt-1 truncate text-xs text-slate-400">{{ userRoleLabel }}</p>
             </div>
             <button
               type="button"
@@ -95,7 +95,7 @@ import { AuthService } from '../core/auth/auth.service';
               ☰
             </button>
             <div>
-              <p class="text-sm font-bold text-slate-900 sm:text-base">داشبورد</p>
+              <p class="text-sm font-bold text-slate-900 sm:text-base">پنل مدیریت</p>
               <p class="mt-1 hidden text-xs text-slate-400 sm:block">نمای کلی وضعیت فروشگاه شما</p>
             </div>
           </div>
@@ -122,6 +122,10 @@ export class AdminLayout {
 
   protected readonly currentUser = this.auth.currentUser;
   protected readonly isMobileMenuOpen = signal(false);
+
+  protected get userRoleLabel(): string {
+    return this.currentUser()?.roles.includes('Admin') ? 'مدیر سیستم' : 'کاربر مدیریتی';
+  }
 
   protected readonly futureNavigation = [
     { label: 'دسته‌بندی‌ها', icon: '▤' },
