@@ -174,7 +174,7 @@ export class ProductEditorPage {
     const brandId = value.brandId ? Number(value.brandId) : null;
     const common = {
       name: value.name.trim(),
-      description: value.description.trim() || null,
+      description: value.description.trim(),
       categoryIds: this.selectedCategoryIds(),
     };
     this.isSaving.set(true);
