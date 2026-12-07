@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+
+# Angular build output
+/dist/
+/tmp/
+/out-tsc/
+/bazel-out/
+
+# Angular cache
+/.angular/cache/
+
+# Test coverage
+/coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Environment files - never commit secrets
+.env
+.env.*
+!.env.example
+
+# Local configuration
+*.local
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor settings
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Temporary files
+*.swp
+*.swo
+*.tmp
+*.bak
+
+# TypeScript build artifacts
+*.tsbuildinfo
+
+# Playwright and browser test artifacts
+/playwright-report/
+/test-results/
+/blob-report/
