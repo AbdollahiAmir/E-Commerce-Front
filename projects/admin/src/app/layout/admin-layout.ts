@@ -94,7 +94,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         <main class="mx-auto w-full max-w-7xl p-4 sm:p-8">
           <section class="mb-8 flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-l from-indigo-700 to-indigo-500 p-6 text-white shadow-sm sm:flex-row sm:items-center sm:p-8">
             <div>
-              <p class="text-sm text-indigo-100">شنبه، شروع یک روز پربار</p>
+              <p class="text-sm text-indigo-100">نمای کلی امروز</p>
               <h1 class="mt-3 text-2xl font-bold sm:text-3xl">سلام، به پنل مدیریت خوش آمدید 👋</h1>
               <p class="mt-3 text-sm leading-7 text-indigo-100">از اینجا می‌توانید فروشگاه و سفارش‌های خود را مدیریت کنید.</p>
             </div>
