@@ -1,13 +1,13 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { PagedResult, ProductListItem, ProductQuery } from './product.models';
+import { PagedResult, ProductCreateRequest, ProductDetails, ProductEditRequest, ProductListItem, ProductQuery } from './product.models';
 
 @Injectable({ providedIn: 'root' })
 export class ProductApiService {
   private readonly http = inject(HttpClient);
 
-  getPaged(query: ProductQuery): Observable<PagedResult<ProductListItem>> {
+  getById(id: number): Observable<ProductDetails> {\n    return this.http.get<ProductDetails>(`/api/Products/${id}`);\n  }\n\n  create(request: ProductCreateRequest): Observable<ProductDetails> {\n    return this.http.post<ProductDetails>('/api/Products', request);\n  }\n\n  edit(id: number, request: ProductEditRequest): Observable<ProductDetails> {\n    return this.http.patch<ProductDetails>(`/api/Products/${id}`, request);\n  }\n\n  getPaged(query: ProductQuery): Observable<PagedResult<ProductListItem>> {
     let params = new HttpParams()
       .set('page', query.page)
       .set('pageSize', query.pageSize);
