@@ -19,7 +19,7 @@ import { AuthService } from '../../core/auth/auth.service';
             </div>
           </div>
           <div>
-            <p class="text-sm font-medium text-indigo-200">مدیریت ساده‌تر، تصمیم‌های بهتر</p>
+            <p class="text-sm font-medium text-indigo-200">خرید آسان‌تر، تجربه بهتر</p>
             <h1 class="mt-4 text-4xl leading-[1.6] font-bold">به حساب کاربری خود وارد شوید.</h1>
             <p class="mt-5 max-w-sm text-sm leading-8 text-indigo-100">با ورود به حساب خود می‌توانید از خدمات فروشگاه استفاده کنید.</p>
           </div>
@@ -119,7 +119,7 @@ export class LoginPage {
     this.auth.login(this.form.getRawValue()).subscribe({
       next: () => {
         this.auth.loadCurrentUser().subscribe({
-          next: () => {
+          next: (user) => {
             this.isSubmitting.set(false);
             void this.router.navigateByUrl(user.roles.includes('Customer') ? '/' : '/admin');
           },
