@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
           <p class="text-sm font-semibold text-indigo-200">داشبورد مدیریت</p>
           <h1 class="mt-3 text-2xl leading-relaxed font-bold sm:text-3xl">به پنل مدیریت فروشگاه خوش آمدید</h1>
           <p class="mt-3 text-sm leading-8 text-indigo-100">از این بخش می‌توانید محصولات و سایر بخش‌های فروشگاه را مدیریت کنید.</p>
-          <a routerLink="/products" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-700 shadow-sm transition hover:bg-indigo-50">
+          <a routerLink="/admin/products" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-700 shadow-sm transition hover:bg-indigo-50">
             مشاهده محصولات
             <span aria-hidden="true">←</span>
           </a>
@@ -27,7 +27,7 @@ import { RouterLink } from '@angular/router';
       </div>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <a routerLink="/products" class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
+        <a routerLink="/admin/products" class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
           <div class="flex size-11 items-center justify-center rounded-xl bg-indigo-50 text-xl text-indigo-700">▣</div>
           <h3 class="mt-5 font-bold text-slate-900">مدیریت محصولات</h3>
           <p class="mt-2 text-sm leading-7 text-slate-500">مشاهده، جست‌وجو و فیلتر محصولات ثبت‌شده در فروشگاه.</p>
