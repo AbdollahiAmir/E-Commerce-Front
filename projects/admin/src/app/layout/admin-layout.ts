@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   template: `
     <div class="min-h-screen bg-slate-50 text-slate-800">
       @if (isMobileMenuOpen()) {
