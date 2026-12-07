@@ -121,7 +121,7 @@ export class LoginPage {
         this.auth.loadCurrentUser().subscribe({
           next: (user) => {
             this.isSubmitting.set(false);
-            void this.router.navigateByUrl(user.roles.includes('Customer') ? '/' : '/admin');
+            void this.router.navigateByUrl(user.roles.every((role) => role === 'Customer') ? '/' : '/admin');
           },
           error: (error: unknown) => this.showError(error),
         });
