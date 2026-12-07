@@ -2,36 +2,19 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { DashboardPage } from './features/dashboard/dashboard-page';
 import { LoginPage } from './features/auth/login-page';
-import { AccessDeniedPage } from './features/auth/access-denied-page';
 import { ProductsPage } from './features/products/products-page';
 import { AdminLayout } from './layout/admin-layout';
+import { StorefrontEntryPage } from './features/storefront/storefront-entry-page';
 
 export const routes: Routes = [
-  {
-    path: 'login',
-    component: LoginPage,
-  },
-  {
-    path: 'access-denied',
-    component: AccessDeniedPage,
-  },
-  {
-    path: '',
-    component: AdminLayout,
-    canActivate: [authGuard],
-    children: [
-      {
-        path: '',
-        component: DashboardPage,
-      },
-      {
-        path: 'products',
-        component: ProductsPage,
-      },
-    ],
-  },
-  {
-    path: '**',
-    redirectTo: '',
-  },
+  { path: 'login', component: LoginPage },
+  { path: 'admin', component: AdminLayout, canActivate: [authGuard], children: [
+    { path: '', component: DashboardPage },
+    { path: 'products', component: ProductsPage },
+    { path: 'products/new', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
+    { path: 'products/:id/edit', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
+    { path: 'products/:id', loadComponent: () => import('./features/products/product-detail-page').then(m => m.ProductDetailPage) },
+  ]},
+  { path: '', component: StorefrontEntryPage },
+  { path: '**', redirectTo: '' },
 ];
