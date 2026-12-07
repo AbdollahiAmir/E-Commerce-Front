@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../core/auth/auth.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -24,7 +25,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
             ن
           </div>
           <div>
-            <p class="text-base font-bold text-slate-900">نُوا شاپ</p>
+            <p class="text-base font-bold text-slate-900">فروشگاه شما</p>
             <p class="mt-1 text-xs text-slate-400">مدیریت فروشگاه</p>
           </div>
         </div>
@@ -54,11 +55,20 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 
         <div class="border-t border-slate-100 p-4">
           <div class="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-            <div class="flex size-10 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">م</div>
-            <div class="min-w-0">
-              <p class="truncate text-sm font-semibold text-slate-800">مدیر فروشگاه</p>
-              <p class="mt-1 text-xs text-slate-400">مدیر سیستم</p>
+            <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">
+              {{ currentUser()?.fullName?.charAt(0) ?? 'م' }}
             </div>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold text-slate-800">{{ currentUser()?.fullName ?? 'کاربر پنل' }}</p>
+              <p class="mt-1 truncate text-xs text-slate-400">{{ currentUser()?.roles?.join('، ') ?? 'حساب کاربری' }}</p>
+            </div>
+            <button
+              type="button"
+              class="rounded-lg px-2 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+              (click)="logout()"
+            >
+              خروج
+            </button>
           </div>
         </div>
       </aside>
@@ -82,12 +92,12 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
           </div>
 
           <div class="flex items-center gap-2 sm:gap-4">
-            <span class="hidden text-sm text-slate-500 sm:inline">خوش آمدید!</span>
+            <span class="hidden text-sm text-slate-500 sm:inline">{{ currentUser()?.fullName ?? 'خوش آمدید!' }}</span>
             <button type="button" class="relative flex size-10 items-center justify-center rounded-xl border border-slate-200 text-lg text-slate-600" aria-label="اعلان‌ها">
               ♧
               <span class="absolute right-2 top-2 size-2 rounded-full bg-rose-500"></span>
             </button>
-            <div class="flex size-10 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">م</div>
+            <div class="flex size-10 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">{{ currentUser()?.fullName?.charAt(0) ?? 'م' }}</div>
           </div>
         </header>
 
@@ -104,7 +114,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
           <section aria-labelledby="overview-title">
             <div class="mb-4 flex items-center justify-between">
               <h2 id="overview-title" class="text-base font-bold text-slate-900">گزارش کلی فروشگاه</h2>
-              <span class="text-xs text-slate-400">اطلاعات نمونه</span>
+              <span class="text-xs text-slate-400">در انتظار اتصال گزارش‌های API</span>
             </div>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -125,7 +135,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-3">
               <div class="mb-5 flex items-center justify-between">
                 <h2 class="font-bold text-slate-900">آخرین فعالیت‌ها</h2>
-                <span class="text-xs text-slate-400">نمایش آزمایشی</span>
+                <span class="text-xs text-slate-400">وضعیت فعلی</span>
               </div>
               <div class="space-y-5">
                 @for (activity of activities; track activity.title) {
@@ -155,6 +165,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   `,
 })
 export class AdminLayout {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  protected readonly currentUser = this.auth.currentUser;
   protected readonly isMobileMenuOpen = signal(false);
 
   protected readonly futureNavigation = [
@@ -167,16 +181,16 @@ export class AdminLayout {
   ];
 
   protected readonly stats = [
-    { label: 'فروش امروز', value: '۰ تومان', note: 'مجموع فروش ثبت‌شده', icon: 'ت' },
-    { label: 'سفارش‌های جدید', value: '۰', note: 'در انتظار بررسی', icon: '▧' },
-    { label: 'تعداد محصولات', value: '۰', note: 'محصول فعال در فروشگاه', icon: '▣' },
-    { label: 'مشتریان', value: '۰', note: 'مشتری ثبت‌نام‌شده', icon: '♙' },
+    { label: 'فروش امروز', value: '—', note: 'endpoint گزارش فروش هنوز موجود نیست', icon: 'ت' },
+    { label: 'سفارش‌های جدید', value: '—', note: 'endpoint گزارش سفارش‌ها هنوز موجود نیست', icon: '▧' },
+    { label: 'تعداد محصولات', value: '—', note: 'پس از اتصال گزارش محصولات نمایش داده می‌شود', icon: '▣' },
+    { label: 'مشتریان', value: '—', note: 'endpoint گزارش مشتریان هنوز موجود نیست', icon: '♙' },
   ];
 
   protected readonly activities = [
-    { title: 'پنل مدیریت با موفقیت راه‌اندازی شد.', time: 'همین حالا' },
-    { title: 'ساختار اولیه داشبورد آماده استفاده است.', time: 'چند لحظه پیش' },
-    { title: 'بخش‌های محصولات و سفارش‌ها در برنامه توسعه قرار دارند.', time: 'در ادامه پروژه' },
+    { title: 'ورود و دریافت اطلاعات حساب از API انجام می‌شود.', time: 'اتصال احراز هویت فعال است' },
+    { title: 'فهرست محصولات از API قابل دریافت است.', time: 'در مرحله پیاده‌سازی بعدی' },
+    { title: 'برای آمار فروش و فعالیت‌ها هنوز endpoint اختصاصی لازم است.', time: 'نیازمند توسعه بک‌اند' },
   ];
 
   protected toggleMobileMenu(): void {
@@ -185,5 +199,12 @@ export class AdminLayout {
 
   protected closeMobileMenu(): void {
     this.isMobileMenuOpen.set(false);
+  }
+
+  protected logout(): void {
+    this.auth.logout().subscribe({
+      next: () => void this.router.navigateByUrl('/login'),
+      error: () => void this.router.navigateByUrl('/login'),
+    });
   }
 }
