@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, finalize, shareReplay, tap } from 'rxjs';
+import { Observable, finalize, of, shareReplay, tap } from 'rxjs';
 import { AuthResponse, CurrentUser, LoginRequest } from './auth.models';
 import { TokenStorageService } from './token-storage.service';
 
@@ -23,6 +23,12 @@ export class AuthService {
   }
 
   loadCurrentUser(): Observable<CurrentUser> {
+    const cachedUser = this.currentUser();
+
+    if (cachedUser) {
+      return of(cachedUser);
+    }
+
     return this.http.get<CurrentUser>('/api/auth/me').pipe(
       tap((user) => this.currentUser.set(user)),
     );
@@ -55,10 +61,7 @@ export class AuthService {
 
     if (!refreshToken) {
       this.clearSession();
-      return new Observable<void>((subscriber) => {
-        subscriber.next();
-        subscriber.complete();
-      });
+      return of(void 0);
     }
 
     return this.http.post<void>('/api/auth/logout', { refreshToken }).pipe(
