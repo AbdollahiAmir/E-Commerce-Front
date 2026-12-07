@@ -1,10 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
     <div class="min-h-screen bg-slate-50 text-slate-800">
       @if (isMobileMenuOpen()) {
@@ -44,6 +44,15 @@ import { AuthService } from '../core/auth/auth.service';
           </a>
 
           <p class="mb-3 mt-8 px-3 text-xs font-semibold text-slate-400">مدیریت فروشگاه</p>
+          <a
+            routerLink="/products"
+            routerLinkActive="bg-indigo-50 text-indigo-700"
+            class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+            (click)="closeMobileMenu()"
+          >
+            <span class="text-lg">▣</span>
+            <span>محصولات</span>
+          </a>
           @for (item of futureNavigation; track item.label) {
             <div class="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400" aria-disabled="true">
               <span class="text-lg">{{ item.icon }}</span>
@@ -102,65 +111,8 @@ import { AuthService } from '../core/auth/auth.service';
         </header>
 
         <main class="mx-auto w-full max-w-7xl p-4 sm:p-8">
-          <section class="mb-8 flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-l from-indigo-700 to-indigo-500 p-6 text-white shadow-sm sm:flex-row sm:items-center sm:p-8">
-            <div>
-              <p class="text-sm text-indigo-100">نمای کلی امروز</p>
-              <h1 class="mt-3 text-2xl font-bold sm:text-3xl">سلام، به پنل مدیریت خوش آمدید 👋</h1>
-              <p class="mt-3 text-sm leading-7 text-indigo-100">از اینجا می‌توانید فروشگاه و سفارش‌های خود را مدیریت کنید.</p>
-            </div>
-            <div class="hidden text-6xl opacity-20 sm:block" aria-hidden="true">▦</div>
-          </section>
-
-          <section aria-labelledby="overview-title">
-            <div class="mb-4 flex items-center justify-between">
-              <h2 id="overview-title" class="text-base font-bold text-slate-900">گزارش کلی فروشگاه</h2>
-              <span class="text-xs text-slate-400">در انتظار اتصال گزارش‌های API</span>
-            </div>
-
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              @for (stat of stats; track stat.label) {
-                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <div class="flex items-center justify-between">
-                    <span class="text-sm text-slate-500">{{ stat.label }}</span>
-                    <span class="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-lg text-indigo-600">{{ stat.icon }}</span>
-                  </div>
-                  <p class="mt-5 text-2xl font-bold text-slate-900">{{ stat.value }}</p>
-                  <p class="mt-2 text-xs text-slate-400">{{ stat.note }}</p>
-                </article>
-              }
-            </div>
-          </section>
-
-          <section class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-5">
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-3">
-              <div class="mb-5 flex items-center justify-between">
-                <h2 class="font-bold text-slate-900">آخرین فعالیت‌ها</h2>
-                <span class="text-xs text-slate-400">وضعیت فعلی</span>
-              </div>
-              <div class="space-y-5">
-                @for (activity of activities; track activity.title) {
-                  <div class="flex items-start gap-3">
-                    <span class="mt-1 size-2 shrink-0 rounded-full bg-indigo-500"></span>
-                    <div>
-                      <p class="text-sm font-medium text-slate-700">{{ activity.title }}</p>
-                      <p class="mt-1 text-xs text-slate-400">{{ activity.time }}</p>
-                    </div>
-                  </div>
-                }
-              </div>
-            </article>
-
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
-              <h2 class="font-bold text-slate-900">شروع سریع</h2>
-              <p class="mt-2 text-sm leading-6 text-slate-500">بخش‌های مدیریتی را به‌مرور به این پنل اضافه می‌کنیم.</p>
-              <div class="mt-5 rounded-xl bg-slate-50 p-4">
-                <p class="text-sm font-semibold text-slate-700">قدم بعدی</p>
-                <p class="mt-2 text-sm leading-6 text-slate-500">ساخت منظم بخش محصولات و اتصال آن به API فروشگاه.</p>
-              </div>
-            </article>
-          </section>
-        </main>
-      </div>
+          <router-outlet />
+        </main>     </div>
     </div>
   `,
 })
@@ -172,7 +124,6 @@ export class AdminLayout {
   protected readonly isMobileMenuOpen = signal(false);
 
   protected readonly futureNavigation = [
-    { label: 'محصولات', icon: '▣' },
     { label: 'دسته‌بندی‌ها', icon: '▤' },
     { label: 'برندها', icon: '◇' },
     { label: 'سفارش‌ها', icon: '▧' },
