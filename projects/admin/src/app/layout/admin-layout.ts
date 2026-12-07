@@ -112,7 +112,8 @@ import { AuthService } from '../core/auth/auth.service';
 
         <main class="mx-auto w-full max-w-7xl p-4 sm:p-8">
           <router-outlet />
-        </main>     </div>
+        </main>
+      </div>
     </div>
   `,
 })
@@ -133,19 +134,6 @@ export class AdminLayout {
     { label: 'سفارش‌ها', icon: '▧' },
     { label: 'مشتریان', icon: '♙' },
     { label: 'تنظیمات', icon: '⚙' },
-  ];
-
-  protected readonly stats = [
-    { label: 'فروش امروز', value: '—', note: 'endpoint گزارش فروش هنوز موجود نیست', icon: 'ت' },
-    { label: 'سفارش‌های جدید', value: '—', note: 'endpoint گزارش سفارش‌ها هنوز موجود نیست', icon: '▧' },
-    { label: 'تعداد محصولات', value: '—', note: 'پس از اتصال گزارش محصولات نمایش داده می‌شود', icon: '▣' },
-    { label: 'مشتریان', value: '—', note: 'endpoint گزارش مشتریان هنوز موجود نیست', icon: '♙' },
-  ];
-
-  protected readonly activities = [
-    { title: 'ورود و دریافت اطلاعات حساب از API انجام می‌شود.', time: 'اتصال احراز هویت فعال است' },
-    { title: 'فهرست محصولات از API قابل دریافت است.', time: 'در مرحله پیاده‌سازی بعدی' },
-    { title: 'برای آمار فروش و فعالیت‌ها هنوز endpoint اختصاصی لازم است.', time: 'نیازمند توسعه بک‌اند' },
   ];
 
   protected toggleMobileMenu(): void {
