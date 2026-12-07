@@ -51,7 +51,7 @@ export interface ProductCreateRequest {
 export interface ProductEditRequest {
   name: string;
   slug?: string;
-  description: string;
+  description: string | null;
   brandId?: number;
   removeBrand?: boolean;
   categoryIds: number[];
