@@ -65,7 +65,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
               <p class="text-xs text-slate-500">مدیریت فایل‌های محصول</p>
               <h3 class="mt-1 text-lg font-bold text-slate-900">{{ product.name }}</h3>
             </div>
-            <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">{{ files().length.toLocaleString('fa-IR') }} از ۲۰ فایل</span>
+            <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">{{ files().length.toLocaleString('fa-IR') }} فایل ثبت‌شده</span>
           </div>
 
           @if (loadingFiles()) {
@@ -109,8 +109,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
               </label>
               <input #fileInput type="file" (change)="selectedFile.set($any($event.target).files?.[0] ?? null)" class="block w-full text-xs text-slate-600">
               @if (selectedFile(); as chosen) { <p class="text-[11px] text-slate-500">{{ chosen.name }} · {{ formatSize(chosen.size) }}</p> }
-              <button type="submit" [disabled]="busy() || files().length >= 20 || !uploadTitle.trim() || !selectedFile()" class="rounded-lg bg-slate-800 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال انجام...' : 'بارگذاری فایل' }}</button>
-              <p class="text-[10px] leading-5 text-slate-400">حداکثر حجم درخواست در API حدود ۵۰۰ مگابایت است. محدودیت‌های هاست و سرور نیز ممکن است کمتر باشد.</p>
+              <button type="submit" [disabled]="busy() || !uploadTitle.trim() || !selectedFile()" class="rounded-lg bg-slate-800 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال انجام...' : 'بارگذاری فایل' }}</button>
             </form>
 
             <form class="space-y-3" (ngSubmit)="addExternalLink()">
@@ -121,11 +120,10 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
               <label class="block text-xs font-semibold text-slate-600">نشانی کامل فایل (HTTP یا HTTPS)
                 <input [(ngModel)]="linkUrl" name="linkUrl" type="url" maxlength="2000" required dir="ltr" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-left text-sm font-normal outline-none focus:border-slate-400" placeholder="https://example.com/file.zip">
               </label>
-              <button type="submit" [disabled]="busy() || files().length >= 20 || !linkTitle.trim() || !linkUrl.trim()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-40">ثبت لینک خارجی</button>
+              <button type="submit" [disabled]="busy() || !linkTitle.trim() || !linkUrl.trim()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-40">ثبت لینک خارجی</button>
               <p class="text-[10px] leading-5 text-slate-400">نشانی باید کامل و با http یا https شروع شود.</p>
             </form>
           </div>
-          @if (files().length >= 20) { <p class="mt-4 rounded-lg bg-amber-50 p-3 text-xs leading-6 text-amber-800">ظرفیت ۲۰ فایل این محصول تکمیل شده است. برای افزودن فایل جدید، ابتدا یکی از فایل‌های فعلی را حذف کنید.</p> }
         </section>
       } @else {
         <div class="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">برای مشاهده و مدیریت فایل‌ها، ابتدا یک محصول دانلودی را انتخاب کنید.</div>
@@ -186,11 +184,7 @@ export class DownloadFilesCenterComponent {
     const product = this.selectedProduct();
     const file = this.selectedFile();
     const title = this.uploadTitle.trim();
-    if (!product || !file || !title || this.busy() || this.files().length >= 20) return;
-    if (file.size > 500 * 1024 * 1024) {
-      this.error.set('حجم فایل از سقف تقریبی ۵۰۰ مگابایت API بیشتر است.');
-      return;
-    }
+    if (!product || !file || !title || this.busy()) return;
     this.startBusy();
     this.api.uploadFile(product.id, title, file).subscribe({
       next: () => {
@@ -208,7 +202,7 @@ export class DownloadFilesCenterComponent {
     const product = this.selectedProduct();
     const title = this.linkTitle.trim();
     const url = this.linkUrl.trim();
-    if (!product || !title || !url || this.busy() || this.files().length >= 20) return;
+    if (!product || !title || !url || this.busy()) return;
     try {
       const parsed = new URL(url);
       if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error();
