@@ -18,8 +18,6 @@ import { RoleListItem } from '../../core/users/users.models';
 
       @if (pageError()) { <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ pageError() }}</div> }
 
-      <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-6 text-amber-900">نکته امنیتی: سطح نقش و مجوزهای قابل اعطا در بک‌اند اعتبارسنجی می‌شوند. این صفحه صرفاً گزینه‌های مجاز را نمایش می‌دهد و جایگزین کنترل دسترسی سمت سرور نیست.</div>
-
       <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-900">فهرست نقش‌ها</h2><span class="text-xs text-slate-500">{{ roles().length.toLocaleString('fa-IR') }} نقش</span></div>
         @if (isLoading()) { <div class="p-6 text-sm text-slate-500">در حال دریافت نقش‌ها و مجوزها...</div> }
@@ -178,7 +176,7 @@ export class RolesPage {
       if (error.status === 409) return error.error?.detail ?? 'این نقش به کاربران اختصاص دارد یا هم‌زمان تغییر کرده است.';
       const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
       if (typeof message === 'string') return message;
-      if (error.status === 0) return 'ارتباط با API برقرار نشد. اجرای بک‌اند روی https://localhost:7269 را بررسی کنید.';
+      if (error.status === 0) return 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
     }
     return fallback;
   }
