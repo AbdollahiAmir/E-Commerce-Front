@@ -17,6 +17,8 @@ import { AuthService } from '../core/auth/auth.service';
             @if (isCustomer()) {
               <a routerLink="/cart" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">سبد خرید</a>
               <a routerLink="/account/orders" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">سفارش‌های من</a>
+              <a routerLink="/account/addresses" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">نشانی‌ها</a>
+              <a routerLink="/account/returns" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">مرجوعی‌ها</a>
             }
           </nav>
           <div class="flex items-center gap-2">
