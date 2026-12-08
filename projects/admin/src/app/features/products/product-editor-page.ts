@@ -104,7 +104,7 @@ type VariantDraft = { label: string; sku: string; price: number; costPrice: numb
                   <label class="text-xs font-semibold text-slate-600">موجودی پیش‌فرض<input [value]="baseStockQuantity()" (input)="baseStockQuantity.set(+$any($event.target).value)" type="number" min="0" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
                 </div>
                 <div class="mt-4 flex flex-wrap gap-2">
-                  <button type="button" (click)="addAttributeRow()" [disabled]="attributeRows().length >= 10 || attributeRows().length >= attributeOptions().length" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">+ افزودن ویژگی</button>
+                  <button type="button" (click)="addAttributeRow()" [disabled]="attributeRows().length >= attributeOptions().length" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">+ افزودن ویژگی</button>
                   <label class="flex items-center gap-2 text-sm text-slate-600">پیشوند SKU <input [value]="skuPrefix()" (input)="skuPrefix.set($any($event.target).value)" dir="ltr" maxlength="80" class="h-10 w-36 rounded-lg border border-slate-200 px-3 text-sm"></label>
                   <button type="button" (click)="generateVariantDrafts()" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700">ساخت ترکیب‌ها</button>
                 </div>
@@ -136,9 +136,9 @@ type VariantDraft = { label: string; sku: string; price: number; costPrice: numb
             <div class="flex items-center justify-between gap-3">
               <div>
                 <h2 class="font-bold text-slate-900">دسته‌بندی‌ها</h2>
-                <p class="mt-1 text-xs leading-6 text-slate-500">حداقل یک و حداکثر ده دسته‌بندی انتخاب کنید.</p>
+                <p class="mt-1 text-xs leading-6 text-slate-500">دسته‌بندی‌های مرتبط با محصول را انتخاب کنید.</p>
               </div>
-              <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{{ selectedCategoryIds().length }} از ۱۰</span>
+              <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{{ selectedCategoryIds().length.toLocaleString('fa-IR') }} انتخاب‌شده</span>
             </div>
             @if (categories().length) {
               <div class="mt-5 grid gap-2 sm:grid-cols-2">
@@ -166,8 +166,8 @@ type VariantDraft = { label: string; sku: string; price: number; costPrice: numb
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
               <h2 class="font-bold text-slate-900">تصاویر محصول</h2>
               <p class="mt-1 text-xs leading-6 text-slate-500">تصاویر را همین حالا انتخاب کنید؛ پس از ایجاد محصول به گالری آن اضافه می‌شوند.</p>
-              <app-media-center class="mt-4 block" label="انتخاب تصاویر محصول" [multiple]="true" [selectedIds]="selectedImageIds()" (selectedIdsChange)="selectedImageIds.set($event.slice(0, 10))" />
-              <p class="mt-2 text-xs text-slate-400">حداکثر ۱۰ تصویر قابل انتخاب است. اولین تصویر به‌عنوان تصویر اصلی ثبت می‌شود.</p>
+              <app-media-center class="mt-4 block" label="انتخاب تصاویر محصول" [multiple]="true" [selectedIds]="selectedImageIds()" (selectedIdsChange)="selectedImageIds.set($event)" />
+              <p class="mt-2 text-xs text-slate-400">اولین تصویر به‌عنوان تصویر اصلی ثبت می‌شود.</p>
             </section>
           }
 
@@ -267,7 +267,7 @@ export class ProductEditorPage {
   protected addAttributeRow(): void {
     const used = new Set(this.attributeRows().map((row) => row.attributeId));
     const next = this.attributeOptions().find((item) => !used.has(item.id));
-    if (!next || this.attributeRows().length >= 10) return;
+    if (!next) return;
     this.attributeRows.set([...this.attributeRows(), { attributeId: next.id, values: '', colorCodes: '' }]);
     this.variantDrafts.set([]);
     this.variantDraftError.set('');
@@ -317,7 +317,6 @@ export class ProductEditorPage {
     let combinations: VariantAttributeInput[][] = [[]];
     for (const selection of selections) {
       combinations = combinations.flatMap((existing) => selection.values.map((item) => [...existing, { attributeId: selection.attribute.id, value: item.value, colorCode: item.colorCode }]));
-      if (combinations.length > 100) { this.variantDraftError.set('تعداد ترکیب‌ها بیشتر از ۱۰۰ مورد است. مقادیر ویژگی‌ها را کمتر کنید.'); return; }
     }
     const rawPrefix = (this.skuPrefix().trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '-') || 'VAR').slice(0, 80);
     const prefix = /^[A-Z0-9]/.test(rawPrefix) ? rawPrefix : `VAR-${rawPrefix}`;
@@ -372,10 +371,6 @@ export class ProductEditorPage {
 
   protected toggleCategory(id: number, checked: boolean): void {
     const selected = this.selectedCategoryIds();
-    if (checked && selected.length >= 10) {
-      this.categoryError.set('هر محصول حداکثر می‌تواند در ۱۰ دسته‌بندی قرار بگیرد.');
-      return;
-    }
     this.categoryError.set('');
     this.selectedCategoryIds.set(checked ? [...selected, id] : selected.filter((value) => value !== id));
   }
@@ -386,10 +381,6 @@ export class ProductEditorPage {
     if (!this.productId && this.form.controls.type.value === 'Variable' && !this.variantDrafts().length) { this.variantDraftError.set('ابتدا ترکیب ویژگی‌ها را بسازید و قیمت هر تنوع را مشخص کنید.'); return; }
     if (!this.productId && this.form.controls.type.value === 'Variable' && (new Set(this.variantDrafts().map((draft) => draft.sku.trim().toUpperCase())).size !== this.variantDrafts().length || this.variantDrafts().some((draft) => !/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(draft.sku.trim()) || !Number.isFinite(draft.price) || draft.price < 0 || draft.price > 1_000_000_000_000 || Math.round(draft.price * 100) !== draft.price * 100 || !Number.isInteger(draft.stockQuantity) || draft.stockQuantity < 0 || (draft.costPrice !== null && (!Number.isFinite(draft.costPrice) || draft.costPrice < 0 || draft.costPrice > 1_000_000_000_000 || Math.round(draft.costPrice * 100) !== draft.costPrice * 100))))) { this.variantDraftError.set('SKUها باید یکتا و معتبر باشند؛ قیمت، بهای تمام‌شده و موجودی نیز باید در محدوده مجاز باشند.'); return; }
     if (!this.productId && this.form.controls.type.value !== 'Variable' && (!this.form.controls.sku.value.trim() || this.form.controls.price.value < 0)) { this.errorMessage.set('برای محصول ساده یا دانلودی، SKU و قیمت معتبر الزامی است.'); return; }
-    if (this.selectedCategoryIds().length < 1 || this.selectedCategoryIds().length > 10) {
-      this.categoryError.set('لطفاً بین ۱ تا ۱۰ دسته‌بندی انتخاب کنید.');
-      return;
-    }
 
     const value = this.form.getRawValue();
     const brandId = value.brandId ? Number(value.brandId) : null;
