@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ProductApiService } from '../../core/products/product-api.service';
@@ -15,6 +15,12 @@ import {
   VariantListItem,
   VariantImage,
 } from '../../core/products/variant.models';
+
+type AttributeFormGroup = FormGroup<{
+  attributeId: FormControl<number>;
+  value: FormControl<string>;
+  colorCode: FormControl<string>;
+}>;
 
 @Component({
   selector: 'app-product-variants-page',
@@ -195,7 +201,7 @@ export class ProductVariantsPage {
     useProductDescription: [true],
     useProductImages: [true],
     isActive: [false],
-    attributes: this.fb.array([]),
+    attributes: this.fb.array<AttributeFormGroup>([]),
   });
 
   constructor() {
@@ -211,8 +217,8 @@ export class ProductVariantsPage {
     });
   }
 
-  protected get attributeRows(): FormArray {
-    return this.form.controls.attributes as FormArray;
+  protected get attributeRows(): FormArray<AttributeFormGroup> {
+    return this.form.controls.attributes;
   }
 
   protected reload(): void {
@@ -393,7 +399,7 @@ export class ProductVariantsPage {
     return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(value);
   }
 
-  private attributeGroup(attributeId = 0, value = '', colorCode = '') {
+  private attributeGroup(attributeId = 0, value = '', colorCode = ''): AttributeFormGroup {
     return this.fb.nonNullable.group({
       attributeId: [attributeId],
       value: [value, [Validators.required, Validators.maxLength(150)]],
