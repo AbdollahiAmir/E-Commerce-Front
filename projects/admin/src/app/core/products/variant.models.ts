@@ -66,3 +66,30 @@ export interface EditVariantRequest {
 }
 
 export type VariantPage = PagedResult<VariantListItem>;
+
+
+export interface VariantImage {
+  id: number;
+  variantId: number;
+  mediaId: string;
+  altText: string | null;
+  displayOrder: number;
+  isMain: boolean;
+  createdAt: string;
+  inherited: boolean;
+  rowVersion: string | null;
+}
+
+export interface AddVariantImageRequest {
+  mediaId: string;
+  altText?: string | null;
+  displayOrder?: number;
+  isMain: boolean;
+}
+
+export interface EditVariantImageRequest {
+  altText?: string | null;
+  displayOrder?: number;
+  isMain?: boolean;
+  rowVersion: string;
+}
