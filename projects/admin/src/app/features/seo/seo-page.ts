@@ -89,7 +89,7 @@ export class SeoPage {
   protected saveCoverAlt(): void {
     const item = this.selectedItem();
     const altText = this.form.controls.coverAlt.value.trim();
-    if (!item || item.target !== 4 || !item.rowVersion || !altText || altText.length > 200 || this.saving()) return;
+    if (!item || item.target !== 4 || !item.rowVersion || this.saving()) return;
     this.saving.set(true);
     this.editorError.set('');
     this.api.updateBlogCoverAlt(item.id, { altText, rowVersion: item.rowVersion }).subscribe({
@@ -106,7 +106,6 @@ export class SeoPage {
     if (!item || this.saving() || this.form.invalid) return;
     const value = this.form.getRawValue();
     const canonical = value.canonicalUrl.trim();
-    if (canonical && !this.validCanonical(canonical)) { this.editorError.set('Canonical باید یک URL کامل با http/https یا مسیر داخلی معتبر باشد.'); return; }
     const target = this.filterForm.controls.target.value;
     this.saving.set(true);
     this.editorError.set('');
