@@ -50,6 +50,9 @@ import { AuthService } from '../core/auth/auth.service';
           <a routerLink="/admin/media" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
             <span class="text-lg">▧</span><span>مدیا سنتر</span>
           </a>
+          <a routerLink="/admin/orders" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
+            <span class="text-lg">▧</span><span>سفارش‌ها</span>
+          </a>
           <a routerLink="/admin/users" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
             <span class="text-lg">♙</span><span>کاربران</span>
           </a>
@@ -112,9 +115,7 @@ export class AdminLayout {
     return this.currentUser()?.roles.includes('Admin') ?? false;
   }
 
-  protected readonly futureNavigation = [
-    { label: 'سفارش‌ها', icon: '▧' },
-  ];
+  protected readonly futureNavigation = [];
 
   protected toggleMobileMenu(): void { this.isMobileMenuOpen.update((isOpen) => !isOpen); }
   protected closeMobileMenu(): void { this.isMobileMenuOpen.set(false); }
