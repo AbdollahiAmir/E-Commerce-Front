@@ -37,6 +37,9 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
           </a>
 
           <p class="mb-3 mt-8 px-3 text-xs font-semibold text-slate-400">مدیریت فروشگاه</p>
+          <a routerLink="/admin/reports" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
+            <span class="text-lg">▥</span><span>گزارش‌ها</span>
+          </a>
           <a routerLink="/admin/products" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
             <span class="text-lg">▣</span><span>محصولات</span>
           </a>

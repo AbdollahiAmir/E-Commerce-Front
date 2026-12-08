@@ -26,6 +26,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
       },
       {
+        path: 'reports',
+        loadComponent: () => import('./features/reports/reports-page').then((m) => m.ReportsPage),
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./features/customer/account-security-page').then((m) => m.AccountSecurityPage),
       },
