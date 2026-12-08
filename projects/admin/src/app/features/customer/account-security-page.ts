@@ -19,7 +19,7 @@ import { AuthService } from '../../core/auth/auth.service';
         <form class="mt-5 space-y-4" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
           <div>
             <label for="fullName" class="mb-2 block text-sm font-semibold text-slate-700">نام و نام خانوادگی</label>
-            <input id="fullName" formControlName="fullName" maxlength="100"
+            <input id="fullName" formControlName="fullName" 
               class="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
             @if (profileForm.controls.fullName.touched && profileForm.controls.fullName.invalid) {
               <p class="mt-2 text-xs text-rose-600">نام باید بین ۲ تا ۱۰۰ کاراکتر باشد.</p>
@@ -50,7 +50,7 @@ import { AuthService } from '../../core/auth/auth.service';
           </div>
           <div>
             <label for="newPassword" class="mb-2 block text-sm font-semibold text-slate-700">رمز عبور جدید</label>
-            <input id="newPassword" type="password" autocomplete="new-password" formControlName="newPassword" maxlength="128"
+            <input id="newPassword" type="password" autocomplete="new-password" formControlName="newPassword" 
               class="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
           </div>
           @if (passwordMessage()) {
@@ -92,12 +92,12 @@ export class AccountSecurityPage {
   protected readonly logoutMessage = signal('');
 
   protected readonly profileForm = this.formBuilder.nonNullable.group({
-    fullName: [this.auth.currentUser()?.fullName ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+    fullName: [this.auth.currentUser()?.fullName ?? '', [Validators.required]],
   });
 
   protected readonly passwordForm = this.formBuilder.nonNullable.group({
-    currentPassword: ['', [Validators.required, Validators.maxLength(128)]],
-    newPassword: ['', [Validators.required, Validators.maxLength(128)]],
+    currentPassword: ['', [Validators.required]],
+    newPassword: ['', [Validators.required]],
   });
 
   protected saveProfile(): void {
