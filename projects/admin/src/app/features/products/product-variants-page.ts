@@ -138,7 +138,7 @@ type AttributeFormGroup = FormGroup<{
           <section class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
             <h2 class="text-lg font-bold text-slate-900">اصلاح موجودی</h2><p class="mt-2 text-sm text-slate-500" dir="ltr">{{ item.sku }} · موجودی فعلی {{ item.stockQuantity }}</p>
             <label class="mt-5 block text-sm font-semibold text-slate-700">مقدار تغییر (مثبت برای افزایش، منفی برای کاهش)
-              <input type="number" [value]="stockDelta()" (input)="stockDelta.set(Number($any($event.target).value))" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left" dir="ltr">
+              <input type="number" step="any" [value]="stockDelta()" (input)="stockDelta.set(Number($any($event.target).value))" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left" dir="ltr">
             </label>
             <div class="mt-5 flex justify-end gap-2"><button type="button" (click)="stockVariant.set(null)" class="rounded-xl border border-slate-200 px-4 py-2 text-sm">انصراف</button><button type="button" (click)="saveStock()" [disabled]="!stockDelta() || stockBusy()" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">ثبت تغییر</button></div>
           </section>
@@ -153,8 +153,8 @@ type AttributeFormGroup = FormGroup<{
             <form [formGroup]="form" (ngSubmit)="saveVariant()" class="mt-5 space-y-5">
               <div class="grid gap-4 sm:grid-cols-2">
                 <label class="block text-sm font-semibold text-slate-700">SKU <span class="text-rose-500">*</span><input formControlName="sku"  dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left font-normal" placeholder="PHONE-BLK-256"></label>
-                <label class="block text-sm font-semibold text-slate-700">قیمت <span class="text-rose-500">*</span><input formControlName="price" type="number"   class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label><label class="block text-sm font-semibold text-slate-700">قیمت تمام‌شده<input formControlName="costPrice" type="number"   class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr" placeholder="اختیاری"></label>
-                @if (!editingVariant()) { <label class="block text-sm font-semibold text-slate-700">موجودی اولیه<input formControlName="stockQuantity" type="number"  class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label> }
+                <label class="block text-sm font-semibold text-slate-700">قیمت <span class="text-rose-500">*</span><input formControlName="price" type="number" step="any"   class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label><label class="block text-sm font-semibold text-slate-700">قیمت تمام‌شده<input formControlName="costPrice" type="number" step="any"   class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr" placeholder="اختیاری"></label>
+                @if (!editingVariant()) { <label class="block text-sm font-semibold text-slate-700">موجودی اولیه<input formControlName="stockQuantity" type="number" step="any"  class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label> }
                 <label class="flex items-center gap-3 rounded-xl border border-slate-100 p-3 text-sm"><input type="checkbox" formControlName="isActive" class="size-4 accent-indigo-600"> فعال‌سازی این نوع</label>
               </div>
               <div class="grid gap-3 sm:grid-cols-2">
