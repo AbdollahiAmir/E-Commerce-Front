@@ -149,6 +149,10 @@ export const routes: Routes = [
         canActivate: [customerGuard],
         loadComponent: () => import('./features/customer/checkout-page').then((m) => m.CheckoutPage),
       },
+      {
+        path: 'payment/result',
+        loadComponent: () => import('./features/customer/payment-result-page').then((m) => m.PaymentResultPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
