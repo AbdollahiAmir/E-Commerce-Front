@@ -1,12 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { ProductApiService } from '../../core/products/product-api.service';
-import { ProductDetails } from '../../core/products/product.models';
+import { ProductDetails, ProductImage } from '../../core/products/product.models';
 
 @Component({
   selector: 'app-product-detail',
-  imports: [RouterLink],
+  imports: [RouterLink, MediaCenterComponent],
   template: `
     <section class="mx-auto max-w-5xl">
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -52,6 +53,34 @@ import { ProductDetails } from '../../core/products/product.models';
                 <p class="mt-3 text-sm text-slate-500">دسته‌بندی ثبت نشده است.</p>
               }
             </article>
+            <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div><h2 class="font-bold text-slate-900">گالری تصاویر محصول</h2><p class="mt-1 text-xs text-slate-500">حداکثر ۱۰ تصویر؛ یک تصویر به‌عنوان تصویر اصلی نمایش داده می‌شود.</p></div>
+                <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{{ productImages().length }} از ۱۰</span>
+              </div>
+              @if (imageError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-xs leading-6 text-rose-700">{{ imageError() }}</p> }
+              @if (imagesLoading()) { <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">@for (n of [1,2,3]; track n) { <div class="aspect-square animate-pulse rounded-xl bg-slate-100"></div> }</div> }
+              @else if (productImages().length) {
+                <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  @for (image of productImages(); track image.id) {
+                    <article class="overflow-hidden rounded-xl border border-slate-200">
+                      <img [src]="mediaUrl(image.mediaId)" [alt]="image.altText || item.name" class="aspect-square w-full bg-slate-50 object-contain">
+                      <div class="space-y-2 p-3">
+                        @if (image.isMain) { <span class="inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">تصویر اصلی</span> }
+                        @else { <button type="button" (click)="setMainImage(image)" [disabled]="imagesBusy()" class="text-xs font-semibold text-indigo-700 disabled:opacity-50">انتخاب به‌عنوان تصویر اصلی</button> }
+                        <div class="flex items-center justify-between gap-2"><span class="text-[10px] text-slate-400">ترتیب {{ image.displayOrder }}</span><button type="button" (click)="deleteImage(image)" [disabled]="imagesBusy()" class="text-xs font-semibold text-rose-600 disabled:opacity-50">{{ deletingImageId() === image.id ? 'تأیید حذف؟' : 'حذف' }}</button></div>
+                        @if (deletingImageId() === image.id) { <button type="button" (click)="deletingImageId.set(null)" class="text-[10px] text-slate-500">لغو</button> }
+                      </div>
+                    </article>
+                  }
+                </div>
+              } @else { <div class="mt-5 rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">هنوز تصویری برای این محصول ثبت نشده است.</div> }
+              @if (productImages().length < 10) {
+                <div class="mt-5 border-t border-slate-100 pt-5">
+                  <app-media-center label="افزودن تصویر به گالری محصول" [multiple]="true" (selectedIdsChange)="attachImages($event)" />
+                </div>
+              } @else { <p class="mt-4 text-xs text-slate-400">ظرفیت ۱۰ تصویر تکمیل شده است.</p> }
+            </article>
           </section>
           <aside class="space-y-5">
             <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -81,6 +110,11 @@ export class ProductDetailPage {
   protected readonly product = signal<ProductDetails | null>(null);
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal('');
+  protected readonly productImages = signal<ProductImage[]>([]);
+  protected readonly imagesLoading = signal(false);
+  protected readonly imagesBusy = signal(false);
+  protected readonly imageError = signal('');
+  protected readonly deletingImageId = signal<number | null>(null);
 
   constructor() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -90,7 +124,7 @@ export class ProductDetailPage {
       return;
     }
     this.api.getById(id).subscribe({
-      next: (item) => { this.product.set(item); this.isLoading.set(false); },
+      next: (item) => { this.product.set(item); this.isLoading.set(false); this.loadImages(item.id); },
       error: (error: unknown) => {
         this.isLoading.set(false);
         if (error instanceof HttpErrorResponse && error.status === 403) {
@@ -101,6 +135,63 @@ export class ProductDetailPage {
           this.errorMessage.set('دریافت اطلاعات محصول انجام نشد. دوباره تلاش کنید.');
         }
       },
+    });
+  }
+
+  protected mediaUrl(mediaId: string): string {
+    return `/api/Media/${encodeURIComponent(mediaId)}/file?thumbnail=true`;
+  }
+
+  private loadImages(productId: number): void {
+    this.imagesLoading.set(true);
+    this.api.getImages(productId).subscribe({
+      next: (images) => { this.productImages.set(images); this.imagesLoading.set(false); },
+      error: (error: unknown) => {
+        this.imagesLoading.set(false);
+        this.imageError.set(error instanceof HttpErrorResponse && error.status === 403
+          ? 'مجوز مشاهده تصاویر محصول را ندارید.'
+          : 'دریافت تصاویر محصول انجام نشد.');
+      },
+    });
+  }
+
+  protected attachImages(mediaIds: string[]): void {
+    const product = this.product();
+    if (!product || this.imagesBusy() || !mediaIds.length) return;
+    const existing = new Set(this.productImages().map((image) => image.mediaId));
+    const available = Math.max(0, 10 - this.productImages().length);
+    const ids = mediaIds.filter((id) => !existing.has(id)).slice(0, available);
+    if (!ids.length) { this.imageError.set('تصاویر انتخاب‌شده از قبل در گالری هستند یا ظرفیت گالری تکمیل شده است.'); return; }
+    this.imagesBusy.set(true);
+    this.imageError.set('');
+    const attachNext = (index: number): void => {
+      if (index >= ids.length) { this.loadImages(product.id); this.imagesBusy.set(false); return; }
+      this.api.addImage(product.id, { mediaId: ids[index], isMain: this.productImages().length === 0 && index === 0 }).subscribe({
+        next: () => attachNext(index + 1),
+        error: (error: unknown) => { this.imagesBusy.set(false); this.imageError.set(error instanceof HttpErrorResponse && error.status === 409 ? (error.error?.detail ?? 'این تصویر قبلاً اضافه شده یا ظرفیت گالری تکمیل است.') : 'افزودن تصویر به محصول انجام نشد.'); this.loadImages(product.id); },
+      });
+    };
+    attachNext(0);
+  }
+
+  protected setMainImage(image: ProductImage): void {
+    const product = this.product();
+    if (!product || this.imagesBusy() || image.isMain) return;
+    this.imagesBusy.set(true);
+    this.api.editImage(product.id, image.id, { isMain: true, rowVersion: image.rowVersion }).subscribe({
+      next: () => { this.imagesBusy.set(false); this.loadImages(product.id); },
+      error: (error: unknown) => { this.imagesBusy.set(false); this.imageError.set(error instanceof HttpErrorResponse && error.status === 409 ? (error.error?.detail ?? 'تصویر هم‌زمان تغییر کرده است؛ دوباره تلاش کنید.') : 'تغییر تصویر اصلی انجام نشد.'); },
+    });
+  }
+
+  protected deleteImage(image: ProductImage): void {
+    const product = this.product();
+    if (!product || this.imagesBusy()) return;
+    if (this.deletingImageId() !== image.id) { this.deletingImageId.set(image.id); return; }
+    this.imagesBusy.set(true);
+    this.api.deleteImage(product.id, image.id).subscribe({
+      next: () => { this.deletingImageId.set(null); this.imagesBusy.set(false); this.loadImages(product.id); },
+      error: (error: unknown) => { this.deletingImageId.set(null); this.imagesBusy.set(false); this.imageError.set('حذف تصویر انجام نشد.'); },
     });
   }
 
