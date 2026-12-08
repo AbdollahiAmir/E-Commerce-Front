@@ -1,3 +1,5 @@
+export type ProductType = 'Variable' | 'Simple' | 'Downloadable';
+
 export interface ProductListItem {
   id: number;
   name: string;
@@ -6,6 +8,7 @@ export interface ProductListItem {
   brandName: string | null;
   isActive: boolean;
   variantCount: number;
+  type: ProductType;
   createdAt: string;
 }
 
@@ -36,6 +39,10 @@ export interface ProductDetails extends ProductListItem {
   description: string | null;
   categories: ProductCategory[];
   updatedAt: string | null;
+  type: ProductType;
+  defaultVariantId: number | null;
+  downloadLimit: number | null;
+  downloadExpiryDays: number | null;
   rowVersion: string;
 }
 
@@ -45,6 +52,13 @@ export interface ProductCreateRequest {
   description: string | null;
   brandId?: number;
   categoryIds: number[];
+  type: ProductType;
+  sku?: string | null;
+  price?: number | null;
+  costPrice?: number | null;
+  stockQuantity?: number;
+  downloadLimit?: number | null;
+  downloadExpiryDays?: number | null;
   isActive: false;
 }
 
@@ -55,6 +69,8 @@ export interface ProductEditRequest {
   brandId?: number;
   removeBrand?: boolean;
   categoryIds: number[];
+  downloadLimit?: number | null;
+  downloadExpiryDays?: number | null;
   rowVersion: string;
 }
 
