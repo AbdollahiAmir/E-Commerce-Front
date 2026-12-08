@@ -11,7 +11,7 @@ import { MediaApiService } from '../../core/media/media-api.service';
 
 @Component({
   selector: 'app-blog-detail-page',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [ReactiveFormsModule, RouterLink],
   template: `
     @if (isLoading()) { <div class="mx-auto max-w-3xl space-y-4"><div class="h-8 w-2/3 animate-pulse rounded bg-slate-100"></div><div class="aspect-[16/9] animate-pulse rounded-2xl bg-slate-100"></div><div class="h-4 animate-pulse rounded bg-slate-100"></div><div class="h-4 w-4/5 animate-pulse rounded bg-slate-100"></div></div> }
     @else if (pageError()) { <div role="alert" class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm leading-7 text-rose-700">{{ pageError() }}<a routerLink="/blog" class="ms-2 font-bold underline">بازگشت به مجله</a></div> }
