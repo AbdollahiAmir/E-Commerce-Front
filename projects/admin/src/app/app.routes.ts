@@ -1,16 +1,19 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { customerGuard } from './core/auth/customer.guard';
+import { guestGuard } from './core/auth/guest.guard';
 import { AdminLayout } from './layout/admin-layout';
 import { StorefrontLayout } from './layout/storefront-layout';
 
 export const routes: Routes = [
   {
     path: 'login',
+    canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
   },
   {
     path: 'register',
+    canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register-page').then((m) => m.RegisterPage),
   },
   {
