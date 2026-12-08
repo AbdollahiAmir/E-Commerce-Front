@@ -205,13 +205,6 @@ export class MediaCenterComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
     if (!files.length) return;
-    const invalid = files.find((file) => !file.type.startsWith('image/') || file.size > 10 * 1024 * 1024);
-    if (invalid) {
-      this.error.set(`فایل «${invalid.name}» تصویر معتبر نیست یا حجم آن از ۱۰ مگابایت بیشتر است.`);
-      input.value = '';
-      return;
-    }
-
     this.uploading.set(true);
     this.error.set('');
     this.success.set('');
