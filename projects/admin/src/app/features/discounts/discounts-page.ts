@@ -24,7 +24,7 @@ import {
     <section>
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="text-sm font-semibold text-indigo-600">بازاریابی فروشگاه</p><h1 class="mt-2 text-2xl font-bold text-slate-900">کدهای تخفیف</h1><p class="mt-2 text-sm leading-7 text-slate-500">کدهای تخفیف عمومی یا اختصاصی، محدودیت مصرف و محصولات مشمول را مدیریت کنید.</p></div><button type="button" (click)="startCreate()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white">ایجاد کد تخفیف</button></div>
       @if (pageError()) { <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ pageError() }}</div> }
-      <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px_auto]"><label class="block text-xs font-semibold text-slate-500">جست‌وجوی کد تخفیف<input formControlName="search" maxlength="32" placeholder="مثلاً WINTER20" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label><label class="block text-xs font-semibold text-slate-500">وضعیت<select formControlName="status" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه</option><option value="active">فعال</option><option value="inactive">غیرفعال</option></select></label><div class="flex items-end gap-2"><button type="submit" [disabled]="isLoading()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50">فیلتر</button><button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="h-11 rounded-xl border border-slate-200 px-4 text-sm font-semibold disabled:opacity-50">پاک‌کردن</button></div></form></section>
+      <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px_auto]"><label class="block text-xs font-semibold text-slate-500">جست‌وجوی کد تخفیف<input formControlName="search"  placeholder="مثلاً WINTER20" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label><label class="block text-xs font-semibold text-slate-500">وضعیت<select formControlName="status" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه</option><option value="active">فعال</option><option value="inactive">غیرفعال</option></select></label><div class="flex items-end gap-2"><button type="submit" [disabled]="isLoading()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50">فیلتر</button><button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="h-11 rounded-xl border border-slate-200 px-4 text-sm font-semibold disabled:opacity-50">پاک‌کردن</button></div></form></section>
       <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-900">فهرست کدها</h2><span class="text-xs text-slate-500">{{ totalCount().toLocaleString('fa-IR') }} کد</span></div>
         @if (isLoading()) { <div class="p-6 text-sm text-slate-500">در حال دریافت کدهای تخفیف...</div> }
         @else if (discounts().length) {
@@ -42,15 +42,15 @@ import {
             <div class="grid gap-3 sm:grid-cols-2">
               <label class="block text-xs font-semibold text-slate-600">کد تخفیف<input formControlName="code" maxlength="32" [readOnly]="codeLocked()" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal uppercase" placeholder="WINTER20"></label>
               <label class="block text-xs font-semibold text-slate-600">نوع تخفیف<select formControlName="type" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"><option value="Percentage">درصدی</option><option value="FixedAmount">مبلغ ثابت</option></select></label>
-              <label class="block text-xs font-semibold text-slate-600">مقدار تخفیف<input formControlName="value" type="number" min="1" [max]="form.controls.type.value === 'Percentage' ? 100 : 1000000000000" [step]="form.controls.type.value === 'Percentage' ? 0.01 : 1" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
-              <label class="block text-xs font-semibold text-slate-600">سقف مبلغ تخفیف (اختیاری)<input formControlName="maxDiscountAmount" type="number" min="0.01" step="0.01" [readOnly]="form.controls.type.value !== 'Percentage'" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal read-only:bg-slate-50" dir="ltr"></label>
+              <label class="block text-xs font-semibold text-slate-600">مقدار تخفیف<input formControlName="value" type="number"  [step]="form.controls.type.value === 'Percentage' ? 0.01 : 1" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
+              <label class="block text-xs font-semibold text-slate-600">سقف مبلغ تخفیف (اختیاری)<input formControlName="maxDiscountAmount" type="number"  step="0.01" [readOnly]="form.controls.type.value !== 'Percentage'" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal read-only:bg-slate-50" dir="ltr"></label>
               <label class="block text-xs font-semibold text-slate-600">حداقل مبلغ اقلام (اختیاری)<input formControlName="minItemsTotal" type="number" min="0.01" step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
-              <label class="block text-xs font-semibold text-slate-600">سقف کل استفاده<input formControlName="totalUsageLimit" type="number" min="1" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr" placeholder="بدون محدودیت"></label>
+              <label class="block text-xs font-semibold text-slate-600">سقف کل استفاده<input formControlName="totalUsageLimit" type="number"  class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr" placeholder="بدون محدودیت"></label>
               <label class="block text-xs font-semibold text-slate-600">سقف استفاده هر کاربر<input formControlName="perUserLimit" type="number" min="1" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr" placeholder="بدون محدودیت"></label>
               <label class="block text-xs font-semibold text-slate-600">شروع اعتبار<app-jalali-date-picker class="mt-2 block" [showTime]="true" [value]="form.controls.startsAt.value" (valueChange)="form.controls.startsAt.setValue($event)" /></label>
               <label class="block text-xs font-semibold text-slate-600">پایان اعتبار<app-jalali-date-picker class="mt-2 block" [showTime]="true" [value]="form.controls.endsAt.value" (valueChange)="form.controls.endsAt.setValue($event)" /></label>
             </div>
-            <label class="block text-xs font-semibold text-slate-600">توضیحات<textarea formControlName="description" maxlength="200" rows="2" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal"></textarea></label>
+            <label class="block text-xs font-semibold text-slate-600">توضیحات<textarea formControlName="description"  rows="2" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal"></textarea></label>
             <div class="grid gap-3 sm:grid-cols-3"><label class="block text-xs font-semibold text-slate-600">مخاطب<select formControlName="audience" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"><option value="AllCustomers">همه مشتریان</option><option value="SpecificUsers">مشتریان انتخاب‌شده</option></select></label><label class="block text-xs font-semibold text-slate-600">محدوده محصولات<select formControlName="productScope" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"><option value="AllProducts">همه محصولات</option><option value="SelectedProducts">محصولات انتخاب‌شده</option></select></label><label class="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-xs font-semibold text-slate-700"><input type="checkbox" formControlName="isActive" class="size-4 accent-indigo-600"> کد تخفیف فعال باشد</label></div>
             @if (form.controls.audience.value === 'SpecificUsers') {
               <section class="rounded-xl border border-slate-200 p-4"><div class="flex items-center justify-between gap-2"><div><h3 class="text-sm font-bold text-slate-800">مشتریان مجاز</h3><p class="mt-1 text-xs text-slate-500">{{ selectedUsers().length }} مشتری انتخاب شده</p></div></div><div class="mt-3 flex gap-2"><input [value]="customerQuery()" (input)="customerQuery.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); searchCustomers()" placeholder="نام یا شماره موبایل" class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs"><button type="button" (click)="searchCustomers()" [disabled]="customerLoading()" class="rounded-lg border border-slate-200 px-4 text-xs disabled:opacity-40">جست‌وجو</button></div>@if (customerLoading()) { <p class="mt-3 text-xs text-slate-400">در حال جست‌وجو...</p> }<div class="mt-3 grid gap-2 sm:grid-cols-2">@for (customer of customerResults(); track customer.id) { <label class="flex items-center gap-2 rounded-lg bg-slate-50 p-2 text-xs"><input type="checkbox" [checked]="hasUser(customer.id)" (change)="toggleUser(customer, $any($event.target).checked)" class="size-4 accent-indigo-600"><span class="min-w-0"><span class="block font-semibold text-slate-700">{{ customer.fullName }}</span><span class="text-[10px] text-slate-400" dir="ltr">{{ customer.phoneNumber || 'بدون شماره' }}</span></span></label> }</div><div class="mt-3 flex flex-wrap gap-2">@for (customer of selectedUsers(); track customer.id) { <button type="button" (click)="toggleUser(customer, false)" class="rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] text-indigo-700">{{ customer.fullName }} ×</button> }</div></section>
@@ -79,10 +79,10 @@ export class DiscountsPage {
     status: new FormControl('all', { nonNullable: true }),
   });
   protected readonly form = new FormGroup({
-    code: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3), Validators.maxLength(32), Validators.pattern(/^[A-Za-z0-9_-]+$/)] }),
-    description: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(200)] }),
+    code: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    description: new FormControl('', { nonNullable: true, [] }),
     type: new FormControl<DiscountType>('Percentage', { nonNullable: true, validators: [Validators.required] }),
-    value: new FormControl(10, { nonNullable: true, validators: [Validators.required, Validators.min(0.01)] }),
+    value: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
     maxDiscountAmount: new FormControl('', { nonNullable: true }),
     minItemsTotal: new FormControl('', { nonNullable: true }),
     startsAt: new FormControl('', { nonNullable: true }),
@@ -138,7 +138,7 @@ export class DiscountsPage {
 
   protected startCreate(): void {
     this.editingDiscount.set(null);
-    this.form.reset({ code: '', description: '', type: 'Percentage', value: 10, maxDiscountAmount: '', minItemsTotal: '', startsAt: '', endsAt: '', totalUsageLimit: '', perUserLimit: '', audience: 'AllCustomers', productScope: 'AllProducts', isActive: true });
+    this.form.reset({ code: '', description: '', type: 'Percentage', value: 0, maxDiscountAmount: '', minItemsTotal: '', startsAt: '', endsAt: '', totalUsageLimit: '', perUserLimit: '', audience: 'AllCustomers', productScope: 'AllProducts', isActive: true });
     this.form.controls.code.enable();
     this.selectedUsers.set([]);
     this.selectedProducts.set([]);
@@ -234,12 +234,6 @@ export class DiscountsPage {
   protected saveDiscount(): void {
     if (this.saving() || this.form.invalid) return;
     const value = this.form.getRawValue();
-    if (value.type === 'Percentage' && (value.value <= 0 || value.value > 100)) { this.editorError.set('درصد تخفیف باید بیشتر از صفر و حداکثر ۱۰۰ باشد.'); return; }
-    if (value.type === 'FixedAmount' && (!Number.isInteger(value.value) || value.value < 1)) { this.editorError.set('مبلغ ثابت تخفیف باید عدد صحیح و حداقل ۱ باشد.'); return; }
-    if (value.audience === 'SpecificUsers' && !this.selectedUsers().length) { this.editorError.set('برای تخفیف اختصاصی حداقل یک مشتری انتخاب کنید.'); return; }
-    if (value.productScope === 'SelectedProducts' && !this.selectedProducts().length) { this.editorError.set('برای تخفیف محصولی حداقل یک محصول انتخاب کنید.'); return; }
-    if (value.startsAt && value.endsAt && new Date(value.endsAt).getTime() <= new Date(value.startsAt).getTime()) { this.editorError.set('زمان پایان باید بعد از زمان شروع باشد.'); return; }
-
     const optionalNumber = (input: string): number | null => input.trim() ? Number(input) : null;
     const toIso = (input: string): string | null => input ? new Date(input).toISOString() : null;
     const request: SaveDiscountRequest = {
@@ -259,9 +253,6 @@ export class DiscountsPage {
       productIds: value.productScope === 'SelectedProducts' ? this.selectedProducts().map((product) => product.id) : [],
       isActive: value.isActive,
     };
-    if ([request.maxDiscountAmount, request.minItemsTotal, request.totalUsageLimit, request.perUserLimit].some((number) => number !== null && (!Number.isFinite(number) || number <= 0))) { this.editorError.set('محدودیت‌های عددی باید بیشتر از صفر باشند.'); return; }
-    if ((request.totalUsageLimit !== null && !Number.isInteger(request.totalUsageLimit)) || (request.perUserLimit !== null && !Number.isInteger(request.perUserLimit))) { this.editorError.set('سقف تعداد استفاده باید عدد صحیح باشد.'); return; }
-
     this.saving.set(true);
     this.editorError.set('');
     const current = this.editingDiscount();
