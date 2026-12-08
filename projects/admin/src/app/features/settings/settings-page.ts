@@ -2,8 +2,8 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { forkJoin, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
+import { forkJoin } from 'rxjs';
 import { SiteSettingsApiService } from '../../core/settings/site-settings-api.service';
 import {
   EditSiteAppearanceRequest,
@@ -14,7 +14,7 @@ import {
 
 @Component({
   selector: 'app-settings-page',
-  imports: [FormsModule, DatePipe],
+  imports: [FormsModule, DatePipe, MediaCenterComponent],
   template: `
     <section class="mx-auto max-w-7xl space-y-6">
       <header>
@@ -74,15 +74,7 @@ import {
               <div class="mt-5 grid gap-6 lg:grid-cols-2">
                 <div class="rounded-xl border border-slate-100 p-4">
                   <h3 class="text-sm font-semibold text-slate-800">لوگوی سایت</h3>
-                  <div class="mt-3 flex min-h-24 items-center justify-center rounded-xl bg-slate-50 p-4">
-                    @if (site.logoMediaId) {
-                      <img [src]="mediaFileUrl(site.logoMediaId)" [alt]="site.logoAlt ?? 'لوگوی سایت'" class="max-h-20 max-w-full object-contain">
-                    } @else { <span class="text-xs text-slate-400">لوگویی ثبت نشده است</span> }
-                  </div>
-                  <label class="mt-4 block text-xs font-semibold text-slate-600">انتخاب فایل لوگو
-                    <input type="file" accept="image/*" (change)="selectLogo($event)" class="mt-2 block w-full text-xs file:me-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-semibold file:text-indigo-700">
-                  </label>
-                  @if (logoFile()) { <p class="mt-2 text-xs text-indigo-700">{{ logoFile()?.name }}</p> }
+                  <app-media-center class="mt-3 block" label="لوگوی سایت" [selectedIds]="logoMediaId() ? [logoMediaId()!] : []" (selectedIdsChange)="setLogoSelection($event)" />
                   <label class="mt-4 block text-xs font-semibold text-slate-600">متن جایگزین تصویر (Alt)
                     <input type="text" maxlength="200" [(ngModel)]="logoAlt" name="logoAlt" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm">
                   </label>
@@ -90,15 +82,7 @@ import {
                 </div>
                 <div class="rounded-xl border border-slate-100 p-4">
                   <h3 class="text-sm font-semibold text-slate-800">فاوآیکون</h3>
-                  <div class="mt-3 flex min-h-24 items-center justify-center rounded-xl bg-slate-50 p-4">
-                    @if (site.faviconMediaId) {
-                      <img [src]="mediaFileUrl(site.faviconMediaId)" alt="فاوآیکون سایت" class="size-16 object-contain">
-                    } @else { <span class="text-xs text-slate-400">فاوآیکونی ثبت نشده است</span> }
-                  </div>
-                  <label class="mt-4 block text-xs font-semibold text-slate-600">انتخاب فایل فاوآیکون
-                    <input type="file" accept="image/*" (change)="selectFavicon($event)" class="mt-2 block w-full text-xs file:me-3 file:rounded-lg file:border-0 file:rounded-lg file:bg-indigo-50 file:px-3 file:py-2 file:font-semibold file:text-indigo-700">
-                  </label>
-                  @if (faviconFile()) { <p class="mt-2 text-xs text-indigo-700">{{ faviconFile()?.name }}</p> }
+                  <app-media-center class="mt-3 block" label="فاوآیکون سایت" [selectedIds]="faviconMediaId() ? [faviconMediaId()!] : []" (selectedIdsChange)="setFaviconSelection($event)" />
                   <label class="mt-3 flex items-center gap-2 text-xs text-rose-600"><input type="checkbox" [(ngModel)]="removeFavicon" name="removeFavicon" class="size-4 accent-rose-600"> حذف فاوآیکون فعلی</label>
                 </div>
               </div>
@@ -183,8 +167,8 @@ export class SettingsPage {
   protected readonly paletteDraft = signal<{ light: Record<string, string>; dark: Record<string, string> }>({ light: {}, dark: {} });
   protected readonly savingPalette = signal(false);
   protected readonly savingAppearance = signal(false);
-  protected readonly logoFile = signal<File | null>(null);
-  protected readonly faviconFile = signal<File | null>(null);
+  protected readonly logoMediaId = signal<string | null>(null);
+  protected readonly faviconMediaId = signal<string | null>(null);
   protected logoAlt = '';
   protected removeLogo = false;
   protected removeFavicon = false;
@@ -260,42 +244,22 @@ export class SettingsPage {
     this.enamadEnabled = site.enamadEnabled;
     this.enamadVerificationCode = site.enamadVerificationCode ?? '';
     this.removeEnamad = false;
-    this.logoFile.set(null);
-    this.faviconFile.set(null);
+    this.logoMediaId.set(site.logoMediaId);
+    this.faviconMediaId.set(site.faviconMediaId);
     this.paletteDraft.set({
       light: Object.fromEntries(site.colors.map((color) => [color.key, color.light])),
       dark: Object.fromEntries(site.colors.map((color) => [color.key, color.dark])),
     });
   }
 
-  protected selectLogo(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    if (file && (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024)) {
-      this.errorMessage.set('فایل لوگو باید تصویر و حداکثر ۱۰ مگابایت باشد.');
-      input.value = '';
-      return;
-    }
-    this.errorMessage.set('');
-    this.logoFile.set(file);
-    if (file) this.removeLogo = false;
+  protected setLogoSelection(ids: string[]): void {
+    this.logoMediaId.set(ids[0] ?? null);
+    if (ids.length) this.removeLogo = false;
   }
 
-  protected selectFavicon(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
-    if (file && (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024)) {
-      this.errorMessage.set('فایل فاوآیکون باید تصویر و حداکثر ۱۰ مگابایت باشد.');
-      input.value = '';
-      return;
-    }
-    this.errorMessage.set('');
-    this.faviconFile.set(file);
-    if (file) this.removeFavicon = false;
-  }
-
-  protected mediaFileUrl(mediaId: string): string {
-    return this.api.mediaFileUrl(mediaId);
+  protected setFaviconSelection(ids: string[]): void {
+    this.faviconMediaId.set(ids[0] ?? null);
+    if (ids.length) this.removeFavicon = false;
   }
 
   protected colorGroups(): { name: string; colors: ThemeColor[] }[] {
@@ -356,7 +320,7 @@ export class SettingsPage {
       this.errorMessage.set('طول یکی از فیلدها بیشتر از محدودیت تعیین‌شده در بک‌اند است.');
       return;
     }
-    if (this.logoFile() && this.removeLogo || this.faviconFile() && this.removeFavicon || this.enamadCode.trim() && this.removeEnamad) {
+    if (this.enamadCode.trim() && this.removeEnamad) {
       this.errorMessage.set('برای هر مورد، یا فایل/کد جدید انتخاب کنید یا گزینه حذف را فعال کنید؛ هر دو هم‌زمان مجاز نیستند.');
       return;
     }
@@ -364,26 +328,19 @@ export class SettingsPage {
     this.savingAppearance.set(true);
     this.errorMessage.set('');
     this.successMessage.set('');
-    const logoUpload$ = this.logoFile() ? this.api.uploadMedia(this.logoFile()!) : of(null);
-    const faviconUpload$ = this.faviconFile() ? this.api.uploadMedia(this.faviconFile()!) : of(null);
+    this.api.editAppearance({
+      logoMediaId: this.removeLogo ? null : this.logoMediaId(),
+      logoAlt: this.logoAlt,
+      removeLogo: this.removeLogo,
+      faviconMediaId: this.removeFavicon ? null : this.faviconMediaId(),
+      removeFavicon: this.removeFavicon,
+      enamadCode: this.enamadCode.trim() || null,
+      removeEnamad: this.removeEnamad,
+      enamadEnabled: this.removeEnamad ? false : this.enamadEnabled,
+      enamadVerificationCode: this.enamadVerificationCode,
+      rowVersion: site.rowVersion,
+    }).subscribe({
 
-    forkJoin({ logo: logoUpload$, favicon: faviconUpload$ }).pipe(
-      switchMap(({ logo, favicon }) => {
-        const request: EditSiteAppearanceRequest = {
-          logoMediaId: logo?.id ?? null,
-          logoAlt: this.logoAlt,
-          removeLogo: this.removeLogo,
-          faviconMediaId: favicon?.id ?? null,
-          removeFavicon: this.removeFavicon,
-          enamadCode: this.enamadCode.trim() || null,
-          removeEnamad: this.removeEnamad,
-          enamadEnabled: this.removeEnamad ? false : this.enamadEnabled,
-          enamadVerificationCode: this.enamadVerificationCode,
-          rowVersion: site.rowVersion,
-        };
-        return this.api.editAppearance(request);
-      }),
-    ).subscribe({
       next: (updated) => {
         this.setAppearance(updated);
         this.savingAppearance.set(false);
