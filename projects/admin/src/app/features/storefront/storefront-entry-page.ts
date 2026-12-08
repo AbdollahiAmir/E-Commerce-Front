@@ -28,7 +28,7 @@ import { PublicSite } from '../../core/settings/site-settings.models';
 
         <section class="mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
           <h2 class="font-bold text-amber-950">کاتالوگ محصولات در حال آماده‌سازی است</h2>
-          <p class="mt-2 text-sm leading-7 text-amber-900">بخش نمایش عمومی محصولات هنوز به API قابل‌دسترسی برای مشتریان و بازدیدکنندگان متصل نشده است. تا زمان آماده‌شدن مسیر عمومی کاتالوگ، محصول یا قیمت ساختگی نمایش داده نمی‌شود.</p>
+          <p class="mt-2 text-sm leading-7 text-amber-900">فروشگاه در حال آماده‌سازی است. به‌زودی می‌توانید محصولات را مشاهده و خریداری کنید.</p>
         </section>
 
         <section class="mt-10">
