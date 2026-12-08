@@ -271,3 +271,19 @@ html[data-theme='dark'] ::selection {
   color: var(--color-on-primary);
   background: var(--color-primary);
 }
+
+html[data-theme='dark'] header.bg-white\/95 {
+  background-color: var(--color-header-background) !important;
+  color: var(--color-header-text);
+}
+html[data-theme='dark'] header.bg-white\/95 .text-slate-900,
+html[data-theme='dark'] header.bg-white\/95 .text-slate-600 {
+  color: var(--color-header-text) !important;
+}
+html[data-theme='dark'] footer.bg-white {
+  background-color: var(--color-footer-background) !important;
+  color: var(--color-footer-text);
+}
+html[data-theme='dark'] footer.bg-white .text-slate-500 {
+  color: var(--color-footer-text) !important;
+}
