@@ -40,7 +40,7 @@ import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
           <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
             <div>
               <label for="fullName" class="mb-2 block text-sm font-semibold text-slate-700">نام و نام خانوادگی</label>
-              <input id="fullName" type="text" autocomplete="name" formControlName="fullName" maxlength="100"
+              <input id="fullName" type="text" autocomplete="name" formControlName="fullName" 
                 placeholder="نام خود را وارد کنید"
                 class="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
               @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
@@ -50,7 +50,7 @@ import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
 
             <div>
               <label for="phoneNumber" class="mb-2 block text-sm font-semibold text-slate-700">شماره موبایل</label>
-              <input id="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" formControlName="phoneNumber" maxlength="20"
+              <input id="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" formControlName="phoneNumber" 
                 placeholder="مثلاً 09123456789"
                 class="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-left text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
               @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid) {
@@ -60,7 +60,7 @@ import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
 
             <div>
               <label for="password" class="mb-2 block text-sm font-semibold text-slate-700">رمز عبور</label>
-              <input id="password" type="password" autocomplete="new-password" formControlName="password" maxlength="128"
+              <input id="password" type="password" autocomplete="new-password" formControlName="password" 
                 placeholder="رمز عبور خود را انتخاب کنید"
                 class="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
               @if (form.controls.password.touched && form.controls.password.invalid) {
@@ -70,7 +70,7 @@ import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
 
             <div>
               <label for="confirmPassword" class="mb-2 block text-sm font-semibold text-slate-700">تکرار رمز عبور</label>
-              <input id="confirmPassword" type="password" autocomplete="new-password" formControlName="confirmPassword" maxlength="128"
+              <input id="confirmPassword" type="password" autocomplete="new-password" formControlName="confirmPassword" 
                 placeholder="رمز عبور را دوباره وارد کنید"
                 class="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
               @if (form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid) {
@@ -120,10 +120,10 @@ export class RegisterPage {
   protected readonly errorMessage = signal('');
 
   protected readonly form = this.formBuilder.nonNullable.group({
-    fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-    phoneNumber: ['', [Validators.required, Validators.maxLength(20)]],
-    password: ['', [Validators.required, Validators.maxLength(128)]],
-    confirmPassword: ['', [Validators.required, Validators.maxLength(128)]],
+    fullName: ['', [Validators.required]],
+    phoneNumber: ['', [Validators.required]],
+    password: ['', [Validators.required]],
+    confirmPassword: ['', [Validators.required]],
   }, { validators: (group) => group.get('password')?.value === group.get('confirmPassword')?.value ? null : { passwordMismatch: true } });
 
   protected submit(): void {
