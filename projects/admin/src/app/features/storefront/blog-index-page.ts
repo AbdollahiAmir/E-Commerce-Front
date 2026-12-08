@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BlogApiService } from '../../core/blog/blog-api.service';
 import { PublicBlogCategory, PublicBlogPostList, PublicBlogTag } from '../../core/blog/blog.models';
 import { MediaApiService } from '../../core/media/media-api.service';
@@ -22,6 +22,7 @@ import { MediaApiService } from '../../core/media/media-api.service';
 })
 export class BlogIndexPage {
   private readonly api = inject(BlogApiService);
+  private readonly route = inject(ActivatedRoute);
   private readonly mediaApi = inject(MediaApiService);
   private requestNumber = 0;
   protected readonly filterForm = new FormGroup({
@@ -43,6 +44,14 @@ export class BlogIndexPage {
   constructor() {
     this.api.getPublicCategories().subscribe({ next: (items) => this.categories.set(items), error: () => this.categories.set([]) });
     this.api.getPublicTags().subscribe({ next: (items) => this.tags.set(items), error: () => this.tags.set([]) });
+    this.route.queryParamMap.subscribe((params) => {
+      const tag = params.get('tag') ?? '';
+      if (tag !== this.filterForm.controls.tag.value) {
+        this.filterForm.controls.tag.setValue(tag);
+        this.currentPage.set(1);
+        this.loadPosts();
+      }
+    });
     this.loadPosts();
   }
 
