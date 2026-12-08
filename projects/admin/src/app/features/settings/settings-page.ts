@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
+import { MediaApiService } from '../../core/media/media-api.service';
 import { forkJoin } from 'rxjs';
 import { SiteSettingsApiService } from '../../core/settings/site-settings-api.service';
 import {
@@ -152,6 +153,7 @@ import {
 })
 export class SettingsPage {
   private readonly api = inject(SiteSettingsApiService);
+  private readonly mediaApi = inject(MediaApiService);
 
   protected readonly Number = Number;
   protected readonly activeTab = signal<'general' | 'appearance'>('general');
@@ -257,8 +259,23 @@ export class SettingsPage {
   }
 
   protected setFaviconSelection(ids: string[]): void {
-    this.faviconMediaId.set(ids[0] ?? null);
-    if (ids.length) this.removeFavicon = false;
+    const id = ids[0];
+    if (!id) {
+      this.faviconMediaId.set(null);
+      return;
+    }
+    this.errorMessage.set('');
+    this.mediaApi.getById(id).subscribe({
+      next: (media) => {
+        if (media.width !== media.height || media.width < 192) {
+          this.errorMessage.set('فاوآیکون باید تصویر مربع و حداقل ۱۹۲×۱۹۲ پیکسل باشد. تصویر دیگری انتخاب کنید.');
+          return;
+        }
+        this.faviconMediaId.set(id);
+        this.removeFavicon = false;
+      },
+      error: (error: unknown) => this.errorMessage.set(this.readError(error, 'بررسی ابعاد فاوآیکون انجام نشد.')),
+    });
   }
 
   protected colorGroups(): { name: string; colors: ThemeColor[] }[] {
