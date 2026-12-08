@@ -1,10 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
+import { ThemeToggleComponent } from '../core/theme/theme-toggle.component';
 
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent],
   template: `
     <div class="min-h-screen bg-slate-50 text-slate-800">
       @if (isMobileMenuOpen()) {
@@ -107,6 +108,7 @@ import { AuthService } from '../core/auth/auth.service';
           </div>
           <div class="flex items-center gap-2 sm:gap-4">
             <span class="hidden text-sm text-slate-500 sm:inline">{{ currentUser()?.fullName ?? 'خوش آمدید!' }}</span>
+            <app-theme-toggle />
             <button type="button" class="relative flex size-10 items-center justify-center rounded-xl border border-slate-200 text-lg text-slate-600" aria-label="اعلان‌ها">♧<span class="absolute right-2 top-2 size-2 rounded-full bg-rose-500"></span></button>
             <div class="flex size-10 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">{{ currentUser()?.fullName?.charAt(0) ?? 'م' }}</div>
           </div>
