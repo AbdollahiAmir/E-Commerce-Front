@@ -89,6 +89,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/seo/seo-page').then((m) => m.SeoPage),
       },
       {
+        path: 'shipping',
+        loadComponent: () => import('./features/shipping/shipping-page').then((m) => m.ShippingPage),
+      },
+      {
         path: 'settings',
         loadComponent: () => import('./features/settings/settings-page').then((m) => m.SettingsPage),
       },
