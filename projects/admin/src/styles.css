@@ -7,20 +7,75 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* Connect Tailwind's existing utility palette to the colors configured in site settings. */
+  --color-slate-50: var(--color-background);
+  --color-slate-100: var(--color-surface);
+  --color-slate-200: var(--color-border);
+  --color-slate-300: var(--color-border);
+  --color-slate-400: var(--color-text-muted);
+  --color-slate-500: var(--color-text-muted);
+  --color-slate-600: var(--color-text);
+  --color-slate-700: var(--color-text);
+  --color-slate-800: var(--color-text);
+  --color-slate-900: var(--color-heading);
+  --color-indigo-50: var(--color-surface-alt);
+  --color-indigo-100: var(--color-surface-alt);
+  --color-indigo-600: var(--color-primary);
+  --color-indigo-700: var(--color-primary-hover);
+  --color-indigo-800: var(--color-primary-hover);
+  --color-emerald-50: var(--color-success-background);
+  --color-emerald-600: var(--color-success);
+  --color-emerald-700: var(--color-success);
+  --color-rose-50: var(--color-error-background);
+  --color-rose-600: var(--color-error);
+  --color-rose-700: var(--color-error);
+  --color-amber-50: var(--color-warning-background);
+  --color-amber-700: var(--color-warning);
+  --color-sky-50: var(--color-info-background);
+  --color-sky-700: var(--color-info);
 }
 
 html {
   min-width: 320px;
   min-height: 100%;
   direction: rtl;
-  background: #f8fafc;
+  background: var(--color-background);
+  color: var(--color-text);
 }
 
 body {
   min-height: 100vh;
   margin: 0;
   direction: rtl;
+  background: var(--color-background);
+  color: var(--color-text);
 }
+
+.bg-white,
+.bg-white\/95 {
+  background-color: var(--color-card-background) !important;
+}
+.text-white {
+  color: var(--color-on-primary);
+}
+.bg-indigo-600,
+.hover\\:bg-indigo-700:hover {
+  background-color: var(--color-primary) !important;
+}
+.text-indigo-600,
+.text-indigo-700,
+.hover\\:text-indigo-700:hover {
+  color: var(--color-link) !important;
+}
+.border-slate-100,
+.border-slate-200,
+.border-slate-300 {
+  border-color: var(--color-border) !important;
+}
+.bg-slate-50 { background-color: var(--color-background); }
+.bg-slate-100 { background-color: var(--color-surface); }
+.bg-slate-200 { background-color: var(--color-surface-alt); }
 
 button,
 input,
@@ -34,118 +89,123 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 3px solid rgb(99 102 241 / 35%);
+  outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
-::selection {
-  color: #312e81;
-  background: #e0e7ff;
+input,
+textarea,
+select {
+  background-color: var(--color-input-background);
+  color: var(--color-input-text);
+  border-color: var(--color-input-border);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-input-placeholder);
 }
 
-/* Shared dark palette for both the admin panel and storefront. */
+::selection {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
 html[data-theme='dark'] {
   color-scheme: dark;
-  background: #0b1220;
-  color: #e2e8f0;
+  background: var(--color-background);
+  color: var(--color-text);
 }
 
 html[data-theme='dark'] body {
-  background: #0b1220;
-  color: #e2e8f0;
+  background: var(--color-background);
+  color: var(--color-text);
 }
 
 html[data-theme='dark'] .bg-white,
 html[data-theme='dark'] .bg-white\/95 {
-  background-color: #111827 !important;
+  background-color: var(--color-card-background) !important;
 }
 
 html[data-theme='dark'] .bg-slate-50 {
-  background-color: #0b1220 !important;
+  background-color: var(--color-background) !important;
 }
 
 html[data-theme='dark'] .bg-slate-100 {
-  background-color: #111827 !important;
+  background-color: var(--color-surface) !important;
 }
 
 html[data-theme='dark'] .bg-slate-200 {
-  background-color: #1e293b !important;
+  background-color: var(--color-surface-alt) !important;
 }
 
-html[data-theme='dark'] .bg-indigo-50 {
-  background-color: #252b4b !important;
-}
-
+html[data-theme='dark'] .bg-indigo-50,
 html[data-theme='dark'] .bg-indigo-100 {
-  background-color: #303963 !important;
+  background-color: var(--color-surface-alt) !important;
 }
 
 html[data-theme='dark'] .text-slate-900 {
-  color: #f1f5f9 !important;
+  color: var(--color-heading) !important;
 }
 
-html[data-theme='dark'] .text-slate-800 {
-  color: #e2e8f0 !important;
-}
-
+html[data-theme='dark'] .text-slate-800,
 html[data-theme='dark'] .text-slate-700,
 html[data-theme='dark'] .text-slate-600 {
-  color: #cbd5e1 !important;
+  color: var(--color-text) !important;
 }
 
 html[data-theme='dark'] .text-slate-500,
 html[data-theme='dark'] .text-slate-400 {
-  color: #94a3b8 !important;
+  color: var(--color-text-muted) !important;
 }
 
 html[data-theme='dark'] .text-indigo-700,
 html[data-theme='dark'] .text-indigo-600 {
-  color: #a5b4fc !important;
+  color: var(--color-link) !important;
 }
 
 html[data-theme='dark'] .border-slate-100,
 html[data-theme='dark'] .border-slate-200,
 html[data-theme='dark'] .border-slate-300 {
-  border-color: #334155 !important;
+  border-color: var(--color-border) !important;
 }
 
 html[data-theme='dark'] .border-indigo-100,
 html[data-theme='dark'] .border-indigo-200 {
-  border-color: #414b78 !important;
+  border-color: var(--color-border) !important;
 }
 
 html[data-theme='dark'] input,
 html[data-theme='dark'] textarea,
 html[data-theme='dark'] select {
-  background-color: #0f172a;
-  color: #e2e8f0;
-  border-color: #475569;
+  background-color: var(--color-input-background);
+  color: var(--color-input-text);
+  border-color: var(--color-input-border);
 }
 
 html[data-theme='dark'] input::placeholder,
 html[data-theme='dark'] textarea::placeholder {
-  color: #64748b;
+  color: var(--color-input-placeholder);
 }
 
 html[data-theme='dark'] [class*="hover:bg-slate-50"]:hover {
-  background-color: #1e293b !important;
+  background-color: var(--color-surface-alt) !important;
 }
 
 html[data-theme='dark'] [class*="hover:bg-slate-100"]:hover {
-  background-color: #273449 !important;
+  background-color: var(--color-surface-alt) !important;
 }
 
 html[data-theme='dark'] [class*="hover:text-indigo-700"]:hover {
-  color: #c7d2fe !important;
+  color: var(--color-link-hover) !important;
 }
 
 html[data-theme='dark'] .shadow-sm,
 html[data-theme='dark'] .shadow-md,
 html[data-theme='dark'] .shadow-xl {
-  --tw-shadow-color: rgb(0 0 0 / 25%);
+  --tw-shadow-color: var(--color-shadow);
 }
 
 html[data-theme='dark'] ::selection {
-  color: #eef2ff;
-  background: #3730a3;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
 }
