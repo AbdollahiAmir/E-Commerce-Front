@@ -3,6 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PagedSeo, SaveSeoRequest, SeoDetails, SeoListItem, SeoTarget } from './seo.models';
 
+export interface SaveImageAltRequest {
+  altText: string | null;
+  rowVersion: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class SeoApiService {
   private readonly http = inject(HttpClient);
@@ -18,5 +23,13 @@ export class SeoApiService {
 
   update(target: SeoTarget, id: number, request: SaveSeoRequest): Observable<SeoDetails> {
     return this.http.put<SeoDetails>(`/api/admin/seo/${target}/${id}`, request);
+  }
+
+  updateProductImageAlt(imageId: number, request: SaveImageAltRequest): Observable<void> {
+    return this.http.put<void>(`/api/admin/seo/alt/product-images/${imageId}`, request);
+  }
+
+  updateVariantImageAlt(imageId: number, request: SaveImageAltRequest): Observable<void> {
+    return this.http.put<void>(`/api/admin/seo/alt/variant-images/${imageId}`, request);
   }
 }
