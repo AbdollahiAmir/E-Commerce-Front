@@ -31,12 +31,12 @@ import { CustomerReport, InventoryReport, OperationsReport, ReportChartItem, Rep
       @if (loading()) {
         <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">در حال دریافت گزارش‌های فروشگاه...</div>
       } @else if (!hasReportAccess()) {
-        <div role="alert" class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-900">
+        <div role="alert" class="rounded-2xl border border-slate-200 bg-amber-50 p-5 text-sm leading-7 text-amber-700">
           حساب کاربری شما مجوز مشاهده گزارش‌ها را ندارد. برای نمایش این بخش، مدیر سیستم باید مجوز <span dir="ltr" class="font-bold">Reports.View</span> را به نقش شما اختصاص دهد.
         </div>
       } @else {
         @if (loadError()) {
-          <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ loadError() }}</div>
+          <div role="alert" class="rounded-xl border border-slate-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ loadError() }}</div>
         }
         @if (summary(); as report) {
           <section class="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
@@ -73,7 +73,7 @@ import { CustomerReport, InventoryReport, OperationsReport, ReportChartItem, Rep
                   @for (point of salesTrend(); track point.start) {
                     <div class="group flex h-full min-w-0 flex-1 items-end justify-center gap-0.5" [title]="point.label + ' | فروش: ' + money(point.sales) + ' | سود: ' + money(point.grossProfit)">
                       <div class="w-2/5 max-w-5 rounded-t-md bg-indigo-600 transition-all group-hover:bg-indigo-600" [style.height.%]="bar(point.sales, maxSales())"></div>
-                      <div class="w-2/5 max-w-5 rounded-t-md bg-emerald-600 transition-all group-hover:bg-emerald-400" [style.height.%]="bar(Math.max(0, point.grossProfit), maxSales())"></div>
+                      <div class="w-2/5 max-w-5 rounded-t-md bg-emerald-600 transition-all group-hover:bg-emerald-600" [style.height.%]="bar(Math.max(0, point.grossProfit), maxSales())"></div>
                     </div>
                   }
                 </div>
@@ -147,11 +147,11 @@ import { CustomerReport, InventoryReport, OperationsReport, ReportChartItem, Rep
       <section aria-labelledby="modules-title">
         <div class="mb-4"><h2 id="modules-title" class="text-lg font-bold text-slate-900">دسترسی سریع به بخش‌ها</h2><p class="mt-1 text-sm text-slate-500">مدیریت روزمره فروشگاه</p></div>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          <a routerLink="/admin/products" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-indigo-200 hover:shadow-md"><span class="text-xl text-indigo-600">▣</span><h3 class="mt-3 text-sm font-bold text-slate-800">محصولات</h3></a>
-          <a routerLink="/admin/orders" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-indigo-200 hover:shadow-md"><span class="text-xl text-sky-700">▤</span><h3 class="mt-3 text-sm font-bold text-slate-800">سفارش‌ها</h3></a>
-          <a routerLink="/admin/returns" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-indigo-200 hover:shadow-md"><span class="text-xl text-amber-600">↩</span><h3 class="mt-3 text-sm font-bold text-slate-800">مرجوعی‌ها</h3></a>
-          <a routerLink="/admin/discounts" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-indigo-200 hover:shadow-md"><span class="text-xl text-indigo-600">％</span><h3 class="mt-3 text-sm font-bold text-slate-800">تخفیف‌ها</h3></a>
-          <a routerLink="/admin/users" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-indigo-200 hover:shadow-md"><span class="text-xl text-violet-600">♙</span><h3 class="mt-3 text-sm font-bold text-slate-800">کاربران</h3></a>
+          <a routerLink="/admin/products" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-indigo-600">▣</span><h3 class="mt-3 text-sm font-bold text-slate-800">محصولات</h3></a>
+          <a routerLink="/admin/orders" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-sky-700">▤</span><h3 class="mt-3 text-sm font-bold text-slate-800">سفارش‌ها</h3></a>
+          <a routerLink="/admin/returns" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-amber-700">↩</span><h3 class="mt-3 text-sm font-bold text-slate-800">مرجوعی‌ها</h3></a>
+          <a routerLink="/admin/discounts" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-indigo-600">％</span><h3 class="mt-3 text-sm font-bold text-slate-800">تخفیف‌ها</h3></a>
+          <a routerLink="/admin/users" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-indigo-600">♙</span><h3 class="mt-3 text-sm font-bold text-slate-800">کاربران</h3></a>
         </div>
       </section>
     </div>

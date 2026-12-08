@@ -36,9 +36,9 @@ import {
       @if (loading()) {
         <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">در حال دریافت گزارش‌ها از سرور...</div>
       } @else if (!hasAccess()) {
-        <div role="alert" class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm leading-8 text-amber-800">حساب شما مجوز مشاهده گزارش‌ها را ندارد. از مدیر سیستم بخواهید مجوز <b dir="ltr">Reports.View</b> را به نقش شما اختصاص دهد.</div>
+        <div role="alert" class="rounded-2xl border border-slate-200 bg-amber-50 p-6 text-sm leading-8 text-amber-800">حساب شما مجوز مشاهده گزارش‌ها را ندارد. از مدیر سیستم بخواهید مجوز <b dir="ltr">Reports.View</b> را به نقش شما اختصاص دهد.</div>
       } @else {
-        @if (errorMessage()) { <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ errorMessage() }}</div> }
+        @if (errorMessage()) { <div role="alert" class="rounded-xl border border-slate-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ errorMessage() }}</div> }
 
         @if (summary(); as report) {
           <section class="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
