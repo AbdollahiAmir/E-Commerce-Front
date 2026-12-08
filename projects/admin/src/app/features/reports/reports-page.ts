@@ -9,6 +9,7 @@ import {
 
 @Component({
   selector: 'app-reports-page',
+  imports: [JalaliDatePickerComponent],
   template: `
     <div class="space-y-6">
       <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
