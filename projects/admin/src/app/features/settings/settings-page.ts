@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +13,7 @@ import {
 
 @Component({
   selector: 'app-settings-page',
-  imports: [FormsModule, DatePipe, MediaCenterComponent],
+  imports: [FormsModule, MediaCenterComponent],
   template: `
     <section class="mx-auto max-w-7xl space-y-6">
       <header>
@@ -151,7 +150,7 @@ import {
               </div>
               @if (!isPaletteValid()) { <p class="mt-3 text-xs text-rose-600">یکی از کدهای رنگ نامعتبر است. فقط #RRGGBB یا #RRGGBBAA وارد کنید.</p> }
             </section>
-            <p class="text-xs leading-6 text-slate-400">اطلاعات آخرین ویرایش: {{ site.updatedAt ? (site.updatedAt | date) : 'هنوز ویرایش نشده' }}</p>
+            <p class="text-xs leading-6 text-slate-400">اطلاعات آخرین ویرایش: {{ site.updatedAt ? formatJalaliDate(site.updatedAt) : 'هنوز ویرایش نشده' }}</p>
           </div>
         }
       }
@@ -159,6 +158,11 @@ import {
   `,
 })
 export class SettingsPage {
+  protected formatJalaliDate(value: string): string {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium' }).format(date);
+  }
+
   private readonly api = inject(SiteSettingsApiService);
   private readonly mediaApi = inject(MediaApiService);
 
