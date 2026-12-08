@@ -41,6 +41,12 @@ import { AuthService } from '../core/auth/auth.service';
           <a routerLink="/admin/attributes" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
             <span class="text-lg">◇</span><span>ویژگی‌های محصولات</span>
           </a>
+          <a routerLink="/admin/categories" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
+            <span class="text-lg">▤</span><span>دسته‌بندی‌ها</span>
+          </a>
+          <a routerLink="/admin/brands" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
+            <span class="text-lg">◇</span><span>برندها</span>
+          </a>
           @if (isAdmin()) {
             <a routerLink="/admin/settings" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
               <span class="text-lg">⚙</span><span>تنظیمات سایت</span>
@@ -98,8 +104,6 @@ export class AdminLayout {
   }
 
   protected readonly futureNavigation = [
-    { label: 'دسته‌بندی‌ها', icon: '▤' },
-    { label: 'برندها', icon: '◇' },
     { label: 'سفارش‌ها', icon: '▧' },
     { label: 'مشتریان', icon: '♙' },
   ];
