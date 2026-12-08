@@ -3,12 +3,14 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
 
 @Component({
   selector: 'app-register-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ThemeToggleComponent],
   template: `
-    <main class="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+    <main class="relative flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+      <div class="absolute left-4 top-4 z-10"><app-theme-toggle /></div>
       <section class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl shadow-slate-200/70 sm:p-10">
         <a routerLink="/" class="inline-flex items-center gap-2 text-sm font-bold text-indigo-600"><span class="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-white">ف</span> فروشگاه شما</a>
         <div class="mt-8">
