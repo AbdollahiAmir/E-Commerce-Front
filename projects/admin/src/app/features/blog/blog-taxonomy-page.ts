@@ -115,7 +115,7 @@ export class BlogTaxonomyPage {
       if (error.status === 409) return error.error?.detail ?? 'این دسته‌بندی یا تگ هم‌زمان تغییر کرده یا به مطلبی وابسته است.';
       const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
       if (typeof message === 'string') return message;
-      if (error.status === 0) return 'ارتباط با API برقرار نشد. اجرای بک‌اند روی https://localhost:7269 را بررسی کنید.';
+      if (error.status === 0) return 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
     }
     return fallback;
   }
