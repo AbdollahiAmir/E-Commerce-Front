@@ -31,7 +31,6 @@ import {
           <label class="block"><span class="mb-2 block text-xs font-semibold text-slate-600">گروه‌بندی فروش</span><select [value]="breakdownBy()" (change)="breakdownBy.set($any($event.target).value); load()" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="category">دسته‌بندی</option><option value="brand">برند</option><option value="type">نوع محصول</option></select></label>
           <div class="flex items-end"><button type="button" (click)="load()" [disabled]="loading()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50">اعمال فیلترها</button></div>
         </div>
-        @if (rangeError()) { <p role="alert" class="mt-3 text-sm text-rose-600">{{ rangeError() }}</p> }
         <div class="mt-3 text-xs text-slate-400">بازه انتخابی: {{ rangeLabel() }} · گزارش‌ها با منطقه زمانی تهران محاسبه می‌شوند.</div>
       </section>
 
