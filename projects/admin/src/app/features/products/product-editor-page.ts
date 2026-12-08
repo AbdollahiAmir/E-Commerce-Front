@@ -307,19 +307,14 @@ export class ProductEditorPage {
       const attribute = this.attributeById(row.attributeId);
       const values = row.values.split(/[,،\n]/).map((value) => value.trim()).filter(Boolean);
       if (!attribute || !values.length) { this.variantDraftError.set('برای تمام ویژگی‌ها حداقل یک مقدار وارد کنید.'); return; }
-      if (new Set(values).size !== values.length) { this.variantDraftError.set(`مقدار تکراری برای ویژگی «${attribute.name}» وارد شده است.`); return; }
       const colors = row.colorCodes.split(/[,،\n]/).map((value) => value.trim()).filter(Boolean);
-      if (attribute.isColor && (colors.length !== values.length || colors.some((color) => !/^#[0-9a-fA-F]{6}$/.test(color)))) {
-        this.variantDraftError.set(`برای هر مقدار ویژگی رنگی «${attribute.name}» یک کد رنگ معتبر #RRGGBB وارد کنید.`); return;
-      }
       selections.push({ attribute, values: values.map((value, i) => ({ value, colorCode: attribute.isColor ? colors[i].toUpperCase() : null })) });
     }
     let combinations: VariantAttributeInput[][] = [[]];
     for (const selection of selections) {
       combinations = combinations.flatMap((existing) => selection.values.map((item) => [...existing, { attributeId: selection.attribute.id, value: item.value, colorCode: item.colorCode }]));
     }
-    const rawPrefix = this.skuPrefix().trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '-') || 'VAR';
-    const prefix = /^[A-Z0-9]/.test(rawPrefix) ? rawPrefix : `VAR-${rawPrefix}`;
+    const prefix = this.skuPrefix().trim();
     const drafts = combinations.map((attributes, index) => ({
       label: attributes.map((item) => `${this.attributeById(item.attributeId)?.name}: ${item.value}`).join(' / '),
       sku: `${prefix}-${String(index + 1).padStart(3, '0')}`,
