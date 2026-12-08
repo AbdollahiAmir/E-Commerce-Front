@@ -110,7 +110,6 @@ export class ReportsPage {
   protected readonly loading = signal(false);
   protected readonly hasAccess = signal(true);
   protected readonly errorMessage = signal('');
-  protected readonly rangeError = signal('');
   protected readonly rangeLabel = signal('');
   protected readonly lastUpdated = signal('');
   protected readonly summary = signal<SummaryReport | null>(null);
@@ -142,10 +141,8 @@ export class ReportsPage {
   protected load(): void {
     const from = this.fromDate();
     const to = this.toDate();
-    if (!from || !to || from > to) { this.rangeError.set('تاریخ شروع و پایان را درست انتخاب کنید.'); return; }
     const range: ReportRange = { from, to };
-    this.rangeError.set('');
-    this.rangeLabel.set(this.faDate(from) + ' تا ' + this.faDate(to));
+    this.rangeLabel.set(from && to ? this.faDate(from) + ' تا ' + this.faDate(to) : '');
     this.loading.set(true);
     this.errorMessage.set('');
     this.hasAccess.set(true);
