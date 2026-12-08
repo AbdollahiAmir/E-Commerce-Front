@@ -15,6 +15,7 @@ export const routes: Routes = [
     { path: 'products/:id/edit', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
     { path: 'products/:id/variants', loadComponent: () => import('./features/products/product-variants-page').then(m => m.ProductVariantsPage) },
     { path: 'products/:id', loadComponent: () => import('./features/products/product-detail-page').then(m => m.ProductDetailPage) },
+    { path: 'settings', loadComponent: () => import('./features/settings/settings-page').then(m => m.SettingsPage) },
   ]},
   { path: '', component: StorefrontEntryPage },
   { path: '**', redirectTo: '' },
