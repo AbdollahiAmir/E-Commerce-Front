@@ -20,6 +20,7 @@ import { RoleListItem, UserDetails, UserListItem } from '../../core/users/users.
         <button type="button" (click)="loadUsers()" [disabled]="isLoading()" class="h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 disabled:opacity-50">تازه‌سازی</button>
       </div>
 
+      @if (permissionsError()) { <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ permissionsError() }}</div> }
       @if (pageError()) {
         <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ pageError() }}</div>
       }
@@ -119,6 +120,7 @@ export class UsersPage {
   protected readonly selectedRoleIds = signal<number[]>([]);
   protected readonly isLoading = signal(true);
   protected readonly pageError = signal('');
+  protected readonly permissionsError = signal('');
   protected readonly totalCount = signal(0);
   protected readonly currentPage = signal(1);
   protected readonly totalPages = signal(1);
@@ -133,7 +135,7 @@ export class UsersPage {
     this.loadUsers();
     this.rolesApi.getPermissions().subscribe({
       next: (permissions) => this.canManageUsers.set(permissions.some((permission) => permission.key === 'users.manage' && permission.canGrant)),
-      error: (error: unknown) => this.pageError.set(this.errorMessage(error, 'دریافت مجوزهای مدیریت کاربران انجام نشد.')),
+      error: (error: unknown) => this.permissionsError.set(this.errorMessage(error, 'دریافت مجوزهای مدیریت کاربران انجام نشد.')),
     });
   }
 
