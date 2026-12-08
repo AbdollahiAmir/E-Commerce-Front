@@ -129,6 +129,7 @@ export const routes: Routes = [
           { path: 'orders', loadComponent: () => import('./features/customer/customer-orders-page').then((m) => m.CustomerOrdersPage) },
           { path: 'orders/:id', loadComponent: () => import('./features/customer/customer-order-detail-page').then((m) => m.CustomerOrderDetailPage) },
           { path: 'returns', loadComponent: () => import('./features/customer/customer-returns-page').then((m) => m.CustomerReturnsPage) },
+          { path: 'security', loadComponent: () => import('./features/customer/account-security-page').then((m) => m.AccountSecurityPage) },
         ],
       },
       {
