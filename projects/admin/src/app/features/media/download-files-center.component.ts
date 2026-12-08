@@ -24,7 +24,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
       <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div class="mb-4 flex flex-col gap-3 sm:flex-row">
           <label class="min-w-0 flex-1">
-            <span class="mb-2 block text-xs font-semibold text-slate-600">جست‌وجوی محصول دانلودی</span>
+            <span class="mb-2 block text-xs font-semibold text-slate-600">جست‌وجوی محصول</span>
             <input [(ngModel)]="searchText" [ngModelOptions]="{standalone:true}" (keydown.enter)="$event.preventDefault(); searchProducts()" type="search" placeholder="نام محصول..." class="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-slate-400">
           </label>
           <button type="button" (click)="searchProducts()" [disabled]="loadingProducts()" class="h-11 self-end rounded-xl border border-slate-200 px-5 text-xs font-semibold text-slate-700 disabled:opacity-50">جست‌وجو</button>
@@ -37,14 +37,14 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
             @for (product of products(); track product.id) {
               <button type="button" (click)="selectProduct(product)" [class.border-slate-400]="selectedProduct()?.id === product.id" [class.bg-slate-100]="selectedProduct()?.id === product.id" class="rounded-xl border border-slate-200 p-3 text-right transition hover:border-slate-300">
                 <span class="block truncate text-sm font-semibold text-slate-800">{{ product.name }}</span>
-                <span class="mt-1 block text-[11px] text-slate-500">شناسه {{ product.id.toLocaleString('fa-IR') }} · {{ product.isActive ? 'فعال' : 'غیرفعال' }}</span>
+                <span class="mt-1 block text-[11px] text-slate-500">شناسه {{ product.id.toLocaleString('fa-IR') }} · نوع {{ productTypeLabel(product.type) }} · {{ product.isActive ? 'فعال' : 'غیرفعال' }}</span>
               </button>
             }
           </div>
       } @else {
           <div class="rounded-xl border border-dashed border-slate-200 p-8 text-center">
-            <p class="text-sm font-semibold text-slate-700">در این صفحه محصول دانلودی وجود ندارد</p>
-            <p class="mt-2 text-xs leading-6 text-slate-500">به صفحه بعد بروید یا عبارت جست‌وجو را تغییر دهید. فقط محصولاتی با نوع «دانلودی» در این بخش نمایش داده می‌شوند.</p>
+            <p class="text-sm font-semibold text-slate-700">در این صفحه محصولی وجود ندارد</p>
+            <p class="mt-2 text-xs leading-6 text-slate-500">به صفحه بعد بروید یا عبارت جست‌وجو را تغییر دهید.</p>
           </div>
         }
         @if (productPages() > 1) {
@@ -232,6 +232,8 @@ export class DownloadFilesCenterComponent {
     });
   }
 
+  protected productTypeLabel(type: ProductListItem['type']): string { return type === 'Downloadable' ? 'دانلودی' : type === 'Variable' ? 'متغیر' : 'ساده'; }
+
   protected formatSize(bytes: number): string {
     if (bytes < 1024) return `${bytes.toLocaleString('fa-IR')} بایت`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} کیلوبایت`;
@@ -248,13 +250,9 @@ export class DownloadFilesCenterComponent {
     this.error.set('');
     this.api.getPaged({ page: this.productPage(), pageSize: 20, search: this.appliedSearch }).subscribe({
       next: (result: PagedResult<ProductListItem>) => {
-        this.products.set(result.items.filter(item => item.type === 'Downloadable'));
+        this.products.set(result.items);
         this.productPages.set(Math.max(result.totalPages, 1));
         this.loadingProducts.set(false);
-        const selectedId = this.selectedProduct()?.id;
-        if (selectedId && !this.products().some(item => item.id === selectedId)) {
-          // Keep the selected product visible while searching other pages.
-        }
       },
       error: error => {
         this.loadingProducts.set(false);
