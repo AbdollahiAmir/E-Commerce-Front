@@ -49,6 +49,7 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
               </label>
               @if (!productId && form.controls.type.value !== 'Variable') { <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">SKU <span class="text-rose-500">*</span></span><input formControlName="sku" maxlength="100" dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label><label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">قیمت فروش <span class="text-rose-500">*</span></span><input formControlName="price" type="number" min="0" step="0.01" dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label><label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">قیمت تمام‌شده</span><input formControlName="costPrice" type="number" min="0" step="0.01" dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label>@if (form.controls.type.value === 'Simple') { <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">موجودی اولیه</span><input formControlName="stockQuantity" type="number" min="0" dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label> } }
               @if ((!productId && form.controls.type.value === 'Downloadable') || (productId && product?.type === 'Downloadable')) { <div class="sm:col-span-2 grid gap-4 sm:grid-cols-2 rounded-xl border border-violet-100 bg-violet-50 p-4"><label class="block text-sm font-semibold text-slate-700">حداکثر دفعات دانلود<input formControlName="downloadLimit" type="number" min="0" max="1000" placeholder="خالی = بدون محدودیت" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal" dir="ltr"></label><label class="block text-sm font-semibold text-slate-700">اعتبار دانلود (روز)<input formControlName="downloadExpiryDays" type="number" min="0" max="3650" placeholder="خالی = بدون انقضا" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal" dir="ltr"></label><p class="sm:col-span-2 text-xs leading-6 text-violet-800">مقدار صفر یا خالی به معنی بدون محدودیت است. پس از ایجاد محصول، فایل یا لینک دانلود را در صفحه جزئیات ثبت کنید.</p></div> }
+              @if (form.controls.type.value !== 'Downloadable') {
               <label class="block sm:col-span-2">
                 <span class="mb-2 block text-sm font-semibold text-slate-700">برند</span>
                 <select formControlName="brandId" class="h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10">
@@ -58,6 +59,7 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
                   }
                 </select>
               </label>
+              }
             </div>
           </section>
 
@@ -87,8 +89,8 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
             }
           </section>
 
-          @if (!productId) {
-            <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm leading-7 text-sky-800">پس از افزودن حداقل یک نوع فعال، می‌توانید محصول را فعال کنید.</div>
+          @if (!productId && form.controls.type.value === 'Variable') {
+            <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm leading-7 text-sky-800">برای فعال‌سازی محصول متغیر، ابتدا حداقل یک تنوع فعال به آن اضافه کنید.</div>
           }
 
           @if (!productId) {
@@ -208,15 +210,15 @@ export class ProductEditorPage {
       ? this.api.edit(this.productId, {
           ...common,
           ...(value.slug.trim() ? { slug: value.slug.trim() } : {}),
-          ...(brandId ? { brandId } : {}),
-          ...(!brandId && this.product.brandId ? { removeBrand: true } : {}),
+          ...(this.product.type !== 'Downloadable' && brandId ? { brandId } : {}),
+          ...((this.product.type === 'Downloadable' || !brandId) && this.product.brandId ? { removeBrand: true } : {}),
           ...(this.product.type === 'Downloadable' ? { downloadLimit: Number(value.downloadLimit ?? 0), downloadExpiryDays: Number(value.downloadExpiryDays ?? 0) } : {}),
           rowVersion: this.product.rowVersion,
         })
       : this.api.create({
           ...common,
           slug: value.slug.trim() || null,
-          ...(brandId ? { brandId } : {}),
+          ...(value.type !== 'Downloadable' && brandId ? { brandId } : {}),
           type: value.type,
           ...(value.type !== 'Variable' ? { sku: value.sku.trim(), price: Number(value.price), costPrice: value.costPrice === null ? null : Number(value.costPrice), stockQuantity: value.type === 'Downloadable' ? 0 : Number(value.stockQuantity) } : {}),
           ...(value.type === 'Downloadable' ? { downloadLimit: value.downloadLimit ? Number(value.downloadLimit) : null, downloadExpiryDays: value.downloadExpiryDays ? Number(value.downloadExpiryDays) : null } : {}),
