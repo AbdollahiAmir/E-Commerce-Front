@@ -163,6 +163,7 @@ export class ProductEditorPage {
             slug: product.slug,
             description: product.description ?? '',
             brandId: product.brandId?.toString() ?? '',
+            type: product.type,
             downloadLimit: product.downloadLimit,
             downloadExpiryDays: product.downloadExpiryDays,
           });
