@@ -152,7 +152,7 @@ export class CategoriesPage {
     this.busyId.set(item.id);
     this.api.getCategory(item.id).subscribe({
       next: (detail) => this.api.editCategory(item.id, { isActive: !detail.isActive, rowVersion: detail.rowVersion }).subscribe({
-        next: () => { this.busyId.set(null); this.loadTree(); },
+        next: () => { this.busyId.set(null); this.load(); this.loadTree(); },
         error: (error: unknown) => { this.busyId.set(null); this.error.set(this.errorText(error, 'تغییر وضعیت دسته‌بندی انجام نشد.')); },
       }),
       error: (error: unknown) => { this.busyId.set(null); this.error.set(this.errorText(error, 'دریافت اطلاعات دسته‌بندی انجام نشد.')); },
