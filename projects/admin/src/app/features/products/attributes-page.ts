@@ -41,11 +41,11 @@ import {
           <form (ngSubmit)="createAttribute()" class="grid gap-4 md:grid-cols-2">
             <label class="block">
               <span class="mb-2 block text-xs font-semibold text-slate-600">نام ویژگی</span>
-              <input [(ngModel)]="newName" name="newName" required maxlength="100" class="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-indigo-500" placeholder="مثلاً رنگ">
+              <input [(ngModel)]="newName" name="newName" required  class="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-indigo-500" placeholder="مثلاً رنگ">
             </label>
             <label class="block">
               <span class="mb-2 block text-xs font-semibold text-slate-600">کد فنی (انگلیسی)</span>
-              <input [(ngModel)]="newCode" name="newCode" required maxlength="100" pattern="[a-z][a-z0-9_]*" dir="ltr" class="h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm outline-none focus:border-indigo-500" placeholder="مثلاً color">
+              <input [(ngModel)]="newCode" name="newCode" required  dir="ltr" class="h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm outline-none focus:border-indigo-500" placeholder="مثلاً color">
               <span class="mt-1 block text-[11px] text-slate-400">فقط حروف کوچک انگلیسی، عدد و زیرخط؛ شروع با حرف</span>
             </label>
             <label class="flex items-center gap-2 text-sm text-slate-700 md:col-span-2">
@@ -72,7 +72,7 @@ import {
           <form (ngSubmit)="saveEdit()" class="mt-4 flex flex-col gap-3 sm:flex-row">
             <label class="min-w-0 flex-1">
               <span class="mb-2 block text-xs font-semibold text-slate-600">نام ویژگی</span>
-              <input [(ngModel)]="editName" name="editName" required maxlength="100" class="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm">
+              <input [(ngModel)]="editName" name="editName" required  class="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm">
             </label>
             <div class="flex items-end">
               <button type="submit" [disabled]="isSavingEdit() || !editName.trim()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ isSavingEdit() ? 'در حال ذخیره...' : 'ذخیره تغییرات' }}</button>
