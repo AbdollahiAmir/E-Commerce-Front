@@ -191,7 +191,7 @@ export class ProductDetailPage {
     this.imagesBusy.set(true);
     this.api.deleteImage(product.id, image.id).subscribe({
       next: () => { this.deletingImageId.set(null); this.imagesBusy.set(false); this.loadImages(product.id); },
-      error: (error: unknown) => { this.deletingImageId.set(null); this.imagesBusy.set(false); this.imageError.set('حذف تصویر انجام نشد.'); },
+      error: () => { this.deletingImageId.set(null); this.imagesBusy.set(false); this.imageError.set('حذف تصویر انجام نشد.'); },
     });
   }
 
