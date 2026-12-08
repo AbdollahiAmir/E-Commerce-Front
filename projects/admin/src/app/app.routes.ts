@@ -65,6 +65,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/orders/orders-page').then((m) => m.OrdersPage),
       },
       {
+        path: 'returns',
+        loadComponent: () => import('./features/orders/returns-page').then((m) => m.ReturnsPage),
+      },
+      {
         path: 'settings',
         loadComponent: () => import('./features/settings/settings-page').then((m) => m.SettingsPage),
       },
