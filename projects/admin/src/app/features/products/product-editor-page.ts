@@ -84,9 +84,7 @@ import { ProductLookupService } from '../../core/products/product-lookup.service
           </section>
 
           @if (!productId) {
-            <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm leading-7 text-sky-800">
-              محصول تازه ابتدا به‌صورت غیرفعال ساخته می‌شود؛ چون طبق قوانین بک‌اند، محصول بدون حداقل یک نوع فعال قابل انتشار نیست. در مرحله مدیریت نوع‌ها می‌توانید نوع فعال اضافه کنید.
-            </div>
+            <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm leading-7 text-sky-800">پس از افزودن حداقل یک نوع فعال، می‌توانید محصول را فعال کنید.</div>
           }
 
           <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -224,7 +222,7 @@ export class ProductEditorPage {
       if (error.status === 403) return 'برای این عملیات یا دریافت گزینه‌ها مجوز کافی ندارید.';
       const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
       if (typeof message === 'string') return message;
-      if (error.status === 0) return 'ارتباط با API برقرار نشد. اجرای بک‌اند را بررسی کنید.';
+      if (error.status === 0) return 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
     }
     return fallback;
   }
