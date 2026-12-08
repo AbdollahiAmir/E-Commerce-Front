@@ -4,6 +4,8 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ProductApiService } from '../../core/products/product-api.service';
 import { PagedResult, ProductListItem } from '../../core/products/product.models';
+import { VariantApiService } from '../../core/products/variant-api.service';
+import { VariantListItem } from '../../core/products/variant.models';
 
 @Component({
   selector: 'app-products-page',
@@ -99,9 +101,10 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
                 <tr>
                   <th class="px-5 py-4">محصول</th>
                   <th class="px-4 py-4">برند</th>
-                  <th class="px-4 py-4">تعداد نوع</th>
+                  <th class="px-4 py-4">تنوع‌ها</th>
                   <th class="px-4 py-4">وضعیت</th>
                   <th class="px-5 py-4">تاریخ ایجاد</th>
+                  <th class="px-5 py-4">عملیات</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
@@ -113,14 +116,31 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
                       <p class="mt-1 text-[11px] text-slate-400">شناسه: {{ product.id.toLocaleString('fa-IR') }}</p>
                     </td>
                     <td class="px-4 py-4 text-sm text-slate-600">{{ product.brandName || 'بدون برند' }}</td>
-                    <td class="px-4 py-4 text-sm text-slate-600">{{ product.variantCount.toLocaleString('fa-IR') }}</td>
+                    <td class="px-4 py-4"><button type="button" (click)="toggleVariants(product.id)" class="text-sm font-semibold text-indigo-700 hover:underline">{{ product.variantCount.toLocaleString('fa-IR') }} مورد {{ expandedProductId() === product.id ? '−' : '+' }}</button></td>
                     <td class="px-4 py-4">
-                      <span [class]="product.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="inline-flex rounded-full px-3 py-1 text-xs font-semibold">
-                        {{ product.isActive ? 'فعال' : 'غیرفعال' }}
-                      </span>
+                      <button type="button" (click)="toggleActive(product)" [disabled]="busyProductId() === product.id" [class]="product.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="inline-flex rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">
+                        {{ busyProductId() === product.id ? '...' : (product.isActive ? 'فعال' : 'غیرفعال') }}
+                      </button>
                     </td>
                     <td class="px-5 py-4 text-sm text-slate-500">{{ formatDate(product.createdAt) }}</td>
+                    <td class="px-5 py-4"><div class="flex gap-2"><a [routerLink]="['/admin/products', product.id, 'edit']" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">ویرایش</a><button type="button" (click)="deleteProduct(product)" [disabled]="deletingProductId() === product.id" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-50">{{ deleteConfirmId() === product.id ? 'تأیید حذف' : 'حذف' }}</button></div></td>
                   </tr>
+                  @if (expandedProductId() === product.id) {
+                    <tr class="bg-slate-50/70"><td colspan="6" class="px-6 py-4">
+                      @if (loadingVariantsId() === product.id) { <p class="text-xs text-slate-500">در حال دریافت تنوع‌ها...</p> }
+                      @else if ((variantRows()[product.id] ?? []).length) {
+                        <div class="space-y-2">
+                          @for (variant of variantRows()[product.id] ?? []; track variant.id) {
+                            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
+                              <div><strong dir="ltr">{{ variant.sku }}</strong><span class="ms-3 text-slate-500">{{ variant.price.toLocaleString('fa-IR') }} تومان</span><span class="ms-3 text-slate-500">موجودی {{ variant.stockQuantity.toLocaleString('fa-IR') }}</span></div>
+                              <span class="font-semibold" [class]="variant.isActive ? 'text-emerald-700' : 'text-slate-500'">{{ variant.isActive ? 'فعال' : 'غیرفعال' }}</span>
+                              <a [routerLink]="['/admin/products', product.id, 'variants']" class="font-semibold text-indigo-700">مدیریت تنوع‌ها</a>
+                            </div>
+                          }
+                        </div>
+                      } @else { <p class="text-xs text-slate-500">برای این محصول هنوز تنوعی ثبت نشده است.</p> }
+                    </td></tr>
+                  }
                 }
               </tbody>
             </table>
@@ -134,9 +154,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
                     <h3 class="font-semibold text-slate-800"><a [routerLink]="['/admin/products', product.id]" class="hover:text-indigo-700">{{ product.name }}</a></h3>
                     <p class="mt-1 truncate text-xs text-slate-400" dir="ltr">{{ product.slug }}</p>
                   </div>
-                  <span [class]="product.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold">
-                    {{ product.isActive ? 'فعال' : 'غیرفعال' }}
-                  </span>
+                  <button type="button" (click)="toggleActive(product)" [disabled]="busyProductId() === product.id" [class]="product.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ busyProductId() === product.id ? '...' : (product.isActive ? 'فعال' : 'غیرفعال') }}</button>
                 </div>
                 <div class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs">
                   <div>
@@ -145,13 +163,23 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
                   </div>
                   <div>
                     <p class="text-slate-400">تعداد نوع</p>
-                    <p class="mt-1 font-medium text-slate-700">{{ product.variantCount.toLocaleString('fa-IR') }}</p>
+                    <button type="button" (click)="toggleVariants(product.id)" class="mt-1 font-semibold text-indigo-700">{{ product.variantCount.toLocaleString('fa-IR') }} مورد {{ expandedProductId() === product.id ? '−' : '+' }}</button>
                   </div>
                   <div class="col-span-2">
                     <p class="text-slate-400">تاریخ ایجاد</p>
                     <p class="mt-1 font-medium text-slate-700">{{ formatDate(product.createdAt) }}</p>
                   </div>
                 </div>
+                @if (expandedProductId() === product.id) {
+                  <div class="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                    @if (loadingVariantsId() === product.id) { <p class="text-xs text-slate-500">در حال دریافت تنوع‌ها...</p> }
+                    @else { @for (variant of variantRows()[product.id] ?? []; track variant.id) {
+                      <div class="rounded-lg bg-slate-50 p-3 text-xs"><div class="flex justify-between gap-2"><strong dir="ltr">{{ variant.sku }}</strong><span>{{ variant.isActive ? 'فعال' : 'غیرفعال' }}</span></div><p class="mt-2 text-slate-500">{{ variant.price.toLocaleString('fa-IR') }} تومان · موجودی {{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div>
+                    } }
+                    <a [routerLink]="['/admin/products', product.id, 'variants']" class="inline-flex pt-1 text-xs font-semibold text-indigo-700">مدیریت تنوع‌ها ←</a>
+                  </div>
+                }
+                <div class="mt-3 flex gap-2 border-t border-slate-100 pt-3"><a [routerLink]="['/admin/products', product.id, 'edit']" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">ویرایش</a><button type="button" (click)="deleteProduct(product)" [disabled]="deletingProductId() === product.id" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600 disabled:opacity-50">{{ deleteConfirmId() === product.id ? 'تأیید حذف' : 'حذف' }}</button></div>
               </article>
             }
           </div>
@@ -179,6 +207,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
 })
 export class ProductsPage {
   private readonly productApi = inject(ProductApiService);
+  private readonly variantApi = inject(VariantApiService);
   private requestNumber = 0;
 
   protected readonly searchControl = new FormControl('', { nonNullable: true });
@@ -188,6 +217,12 @@ export class ProductsPage {
   protected readonly errorMessage = signal('');
   protected readonly currentPage = signal(1);
   protected readonly loadingRows = [1, 2, 3, 4, 5];
+  protected readonly expandedProductId = signal<number | null>(null);
+  protected readonly variantRows = signal<Record<number, VariantListItem[]>>({});
+  protected readonly loadingVariantsId = signal<number | null>(null);
+  protected readonly busyProductId = signal<number | null>(null);
+  protected readonly deletingProductId = signal<number | null>(null);
+  protected readonly deleteConfirmId = signal<number | null>(null);
 
   protected totalPages(): number {
     return Math.max(this.result()?.totalPages ?? 1, 1);
@@ -249,6 +284,39 @@ export class ProductsPage {
         this.isLoading.set(false);
         this.errorMessage.set(this.getErrorMessage(error));
       },
+    });
+  }
+
+  protected toggleVariants(productId: number): void {
+    if (this.expandedProductId() === productId) { this.expandedProductId.set(null); return; }
+    this.expandedProductId.set(productId);
+    if (this.variantRows()[productId]) return;
+    this.loadingVariantsId.set(productId);
+    this.variantApi.getForProduct(productId).subscribe({
+      next: (result) => { this.variantRows.update((rows) => ({ ...rows, [productId]: result.items })); this.loadingVariantsId.set(null); },
+      error: () => this.loadingVariantsId.set(null),
+    });
+  }
+
+  protected toggleActive(product: ProductListItem): void {
+    if (this.busyProductId() !== null) return;
+    this.busyProductId.set(product.id);
+    this.productApi.getById(product.id).subscribe({
+      next: (detail) => this.productApi.setActive(product.id, !detail.isActive, detail.rowVersion).subscribe({
+        next: () => { this.busyProductId.set(null); this.loadProducts(); },
+        error: (error: unknown) => { this.busyProductId.set(null); this.errorMessage.set(this.getErrorMessage(error)); },
+      }),
+      error: (error: unknown) => { this.busyProductId.set(null); this.errorMessage.set(this.getErrorMessage(error)); },
+    });
+  }
+
+  protected deleteProduct(product: ProductListItem): void {
+    if (this.deletingProductId() !== null) return;
+    if (this.deleteConfirmId() !== product.id) { this.deleteConfirmId.set(product.id); return; }
+    this.deletingProductId.set(product.id);
+    this.productApi.delete(product.id).subscribe({
+      next: () => { this.deletingProductId.set(null); this.deleteConfirmId.set(null); this.loadProducts(); },
+      error: (error: unknown) => { this.deletingProductId.set(null); this.deleteConfirmId.set(null); this.errorMessage.set(this.getErrorMessage(error)); },
     });
   }
 
