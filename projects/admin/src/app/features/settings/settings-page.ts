@@ -255,15 +255,17 @@ export class SettingsPage {
 
   protected setLogoSelection(ids: string[]): void {
     this.logoMediaId.set(ids[0] ?? null);
-    if (ids.length) this.removeLogo = false;
+    this.removeLogo = ids.length ? false : !!this.appearance()?.logoMediaId;
   }
 
   protected setFaviconSelection(ids: string[]): void {
     const id = ids[0];
     if (!id) {
       this.faviconMediaId.set(null);
+      this.removeFavicon = !!this.appearance()?.faviconMediaId;
       return;
     }
+    this.removeFavicon = false;
     this.errorMessage.set('');
     this.mediaApi.getById(id).subscribe({
       next: (media) => {
