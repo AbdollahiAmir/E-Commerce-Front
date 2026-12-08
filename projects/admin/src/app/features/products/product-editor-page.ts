@@ -38,22 +38,22 @@ type VariantDraft = { label: string; sku: string; price: number; costPrice: numb
               @if (!productId) { <label class="block sm:col-span-2"><span class="mb-2 block text-sm font-semibold text-slate-700">نوع محصول</span><select formControlName="type" class="h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="Variable">متغیر (دارای چند تنوع)</option><option value="Simple">ساده (یک قیمت و موجودی)</option><option value="Downloadable">دانلودی (فایل یا لینک)</option></select><span class="mt-1 block text-xs text-slate-400">نوع محصول پس از ایجاد قابل تغییر نیست.</span></label> }
               <label class="block sm:col-span-2">
                 <span class="mb-2 block text-sm font-semibold text-slate-700">نام محصول <span class="text-rose-500">*</span></span>
-                <input formControlName="name" maxlength="200" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" placeholder="مثلاً گوشی موبایل">
+                <input formControlName="name"  class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" placeholder="مثلاً گوشی موبایل">
                 @if (form.controls.name.touched && form.controls.name.invalid) {
                   <span class="mt-1 block text-xs text-rose-600">نام محصول الزامی است و حداکثر ۲۰۰ کاراکتر دارد.</span>
                 }
               </label>
               <label class="block sm:col-span-2">
                 <span class="mb-2 block text-sm font-semibold text-slate-700">نشانی محصول (Slug)</span>
-                <input formControlName="slug" maxlength="250" dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-left text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" placeholder="product-url">
+                <input formControlName="slug"  dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-left text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" placeholder="product-url">
                 <span class="mt-1 block text-xs text-slate-400">در صورت خالی‌بودن، نشانی از نام محصول ساخته می‌شود.</span>
               </label>
               <label class="block sm:col-span-2">
                 <span class="mb-2 block text-sm font-semibold text-slate-700">توضیحات</span>
-                <textarea formControlName="description" maxlength="2000" rows="5" class="w-full rounded-xl border border-slate-200 p-4 text-sm leading-7 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" placeholder="توضیح کوتاهی درباره محصول..."></textarea>
+                <textarea formControlName="description"  rows="5" class="w-full rounded-xl border border-slate-200 p-4 text-sm leading-7 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" placeholder="توضیح کوتاهی درباره محصول..."></textarea>
               </label>
-              @if (!productId && form.controls.type.value !== 'Variable') { <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">SKU <span class="text-rose-500">*</span></span><input formControlName="sku" maxlength="100" dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label><label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">قیمت فروش <span class="text-rose-500">*</span></span><input formControlName="price" type="number" min="0" step="0.01" dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label><label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">قیمت تمام‌شده</span><input formControlName="costPrice" type="number" min="0" step="0.01" dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label>@if (form.controls.type.value === 'Simple') { <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">موجودی اولیه</span><input formControlName="stockQuantity" type="number" min="0" dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label> } }
-              @if ((!productId && form.controls.type.value === 'Downloadable') || (productId && product?.type === 'Downloadable')) { <div class="sm:col-span-2 grid gap-4 sm:grid-cols-2 rounded-xl border border-violet-100 bg-violet-50 p-4"><label class="block text-sm font-semibold text-slate-700">حداکثر دفعات دانلود<input formControlName="downloadLimit" type="number" min="0" max="1000" placeholder="خالی = بدون محدودیت" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal" dir="ltr"></label><label class="block text-sm font-semibold text-slate-700">اعتبار دانلود (روز)<input formControlName="downloadExpiryDays" type="number" min="0" max="3650" placeholder="خالی = بدون انقضا" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal" dir="ltr"></label><p class="sm:col-span-2 text-xs leading-6 text-violet-800">مقدار صفر یا خالی به معنی بدون محدودیت است. پس از ایجاد محصول، فایل یا لینک دانلود را در صفحه جزئیات ثبت کنید.</p></div> }
+              @if (!productId && form.controls.type.value !== 'Variable') { <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">SKU <span class="text-rose-500">*</span></span><input formControlName="sku"  dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label><label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">قیمت فروش <span class="text-rose-500">*</span></span><input formControlName="price" type="number"  step="0.01" dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label><label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">قیمت تمام‌شده</span><input formControlName="costPrice" type="number"  step="0.01" dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label>@if (form.controls.type.value === 'Simple') { <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">موجودی اولیه</span><input formControlName="stockQuantity" type="number"  dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label> } }
+              @if ((!productId && form.controls.type.value === 'Downloadable') || (productId && product?.type === 'Downloadable')) { <div class="sm:col-span-2 grid gap-4 sm:grid-cols-2 rounded-xl border border-violet-100 bg-violet-50 p-4"><label class="block text-sm font-semibold text-slate-700">حداکثر دفعات دانلود<input formControlName="downloadLimit" type="number"   placeholder="خالی = بدون محدودیت" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal" dir="ltr"></label><label class="block text-sm font-semibold text-slate-700">اعتبار دانلود (روز)<input formControlName="downloadExpiryDays" type="number"   placeholder="خالی = بدون انقضا" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal" dir="ltr"></label><p class="sm:col-span-2 text-xs leading-6 text-violet-800">مقدار صفر یا خالی به معنی بدون محدودیت است. پس از ایجاد محصول، فایل یا لینک دانلود را در صفحه جزئیات ثبت کنید.</p></div> }
               @if (form.controls.type.value !== 'Downloadable') {
               <label class="block sm:col-span-2">
                 <span class="mb-2 block text-sm font-semibold text-slate-700">برند</span>
@@ -99,13 +99,13 @@ type VariantDraft = { label: string; sku: string; price: number; costPrice: numb
                   }
                 </div>
                 <div class="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
-                  <label class="text-xs font-semibold text-slate-600">قیمت پیش‌فرض همه تنوع‌ها<input [value]="basePrice()" (input)="basePrice.set(+$any($event.target).value)" type="number" min="0" step="0.01" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
-                  <label class="text-xs font-semibold text-slate-600">بهای تمام‌شده پیش‌فرض<input [value]="baseCostPrice() ?? ''" (input)="baseCostPrice.set($any($event.target).value === '' ? null : +$any($event.target).value)" type="number" min="0" step="0.01" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
-                  <label class="text-xs font-semibold text-slate-600">موجودی پیش‌فرض<input [value]="baseStockQuantity()" (input)="baseStockQuantity.set(+$any($event.target).value)" type="number" min="0" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
+                  <label class="text-xs font-semibold text-slate-600">قیمت پیش‌فرض همه تنوع‌ها<input [value]="basePrice()" (input)="basePrice.set(+$any($event.target).value)" type="number"  step="0.01" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
+                  <label class="text-xs font-semibold text-slate-600">بهای تمام‌شده پیش‌فرض<input [value]="baseCostPrice() ?? ''" (input)="baseCostPrice.set($any($event.target).value === '' ? null : +$any($event.target).value)" type="number"  step="0.01" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
+                  <label class="text-xs font-semibold text-slate-600">موجودی پیش‌فرض<input [value]="baseStockQuantity()" (input)="baseStockQuantity.set(+$any($event.target).value)" type="number"  dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
                 </div>
                 <div class="mt-4 flex flex-wrap gap-2">
                   <button type="button" (click)="addAttributeRow()" [disabled]="attributeRows().length >= attributeOptions().length" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">+ افزودن ویژگی</button>
-                  <label class="flex items-center gap-2 text-sm text-slate-600">پیشوند SKU <input [value]="skuPrefix()" (input)="skuPrefix.set($any($event.target).value)" dir="ltr" maxlength="80" class="h-10 w-36 rounded-lg border border-slate-200 px-3 text-sm"></label>
+                  <label class="flex items-center gap-2 text-sm text-slate-600">پیشوند SKU <input [value]="skuPrefix()" (input)="skuPrefix.set($any($event.target).value)" dir="ltr"  class="h-10 w-36 rounded-lg border border-slate-200 px-3 text-sm"></label>
                   <button type="button" (click)="generateVariantDrafts()" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700">ساخت ترکیب‌ها</button>
                 </div>
                 @if (variantDraftError()) { <p role="alert" class="mt-3 text-sm text-rose-600">{{ variantDraftError() }}</p> }
@@ -117,10 +117,10 @@ type VariantDraft = { label: string; sku: string; price: number; costPrice: numb
                         <div class="rounded-xl border border-slate-200 p-4">
                           <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-bold text-slate-800">{{ draft.label }}</p><span class="text-xs text-slate-400">تنوع {{ i + 1 }}</span></div>
                           <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                            <label class="text-xs font-semibold text-slate-600">SKU<input [value]="draft.sku" (input)="updateDraftSku(i, $any($event.target).value)" dir="ltr" maxlength="100" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
-                            <label class="text-xs font-semibold text-slate-600">قیمت فروش<input [value]="draft.price" (input)="updateDraftPrice(i, $any($event.target).value)" type="number" min="0" step="0.01" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
-                            <label class="text-xs font-semibold text-slate-600">قیمت تمام‌شده<input [value]="draft.costPrice ?? ''" (input)="updateDraftCost(i, $any($event.target).value)" type="number" min="0" step="0.01" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
-                            <label class="text-xs font-semibold text-slate-600">موجودی اولیه<input [value]="draft.stockQuantity" (input)="updateDraftStock(i, $any($event.target).value)" type="number" min="0" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
+                            <label class="text-xs font-semibold text-slate-600">SKU<input [value]="draft.sku" (input)="updateDraftSku(i, $any($event.target).value)" dir="ltr"  class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
+                            <label class="text-xs font-semibold text-slate-600">قیمت فروش<input [value]="draft.price" (input)="updateDraftPrice(i, $any($event.target).value)" type="number"  step="0.01" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
+                            <label class="text-xs font-semibold text-slate-600">قیمت تمام‌شده<input [value]="draft.costPrice ?? ''" (input)="updateDraftCost(i, $any($event.target).value)" type="number"  step="0.01" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
+                            <label class="text-xs font-semibold text-slate-600">موجودی اولیه<input [value]="draft.stockQuantity" (input)="updateDraftStock(i, $any($event.target).value)" type="number"  dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
                           </div>
                         </div>
                       }
@@ -212,9 +212,9 @@ export class ProductEditorPage {
   protected product: ProductDetails | null = null;
 
   protected readonly form = this.fb.nonNullable.group({
-    name: ['', [Validators.required, Validators.maxLength(200)]],
-    slug: ['', [Validators.maxLength(250)]],
-    description: ['', [Validators.maxLength(2000)]],
+    name: ['', [Validators.required]],
+    slug: [''],
+    description: [''],
     brandId: [''],
     type: ['Variable' as 'Variable' | 'Simple' | 'Downloadable'],
     sku: [''],
@@ -318,7 +318,7 @@ export class ProductEditorPage {
     for (const selection of selections) {
       combinations = combinations.flatMap((existing) => selection.values.map((item) => [...existing, { attributeId: selection.attribute.id, value: item.value, colorCode: item.colorCode }]));
     }
-    const rawPrefix = (this.skuPrefix().trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '-') || 'VAR').slice(0, 80);
+    const rawPrefix = this.skuPrefix().trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '-') || 'VAR';
     const prefix = /^[A-Z0-9]/.test(rawPrefix) ? rawPrefix : `VAR-${rawPrefix}`;
     const drafts = combinations.map((attributes, index) => ({
       label: attributes.map((item) => `${this.attributeById(item.attributeId)?.name}: ${item.value}`).join(' / '),
