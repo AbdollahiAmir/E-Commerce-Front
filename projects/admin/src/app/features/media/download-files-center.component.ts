@@ -118,7 +118,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
                 <input [(ngModel)]="linkTitle" name="linkTitle"  required class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-slate-400" placeholder="مثلاً فایل راهنما">
               </label>
               <label class="block text-xs font-semibold text-slate-600">نشانی کامل فایل (HTTP یا HTTPS)
-                <input [(ngModel)]="linkUrl" name="linkUrl" type="url"  required dir="ltr" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-left text-sm font-normal outline-none focus:border-slate-400" placeholder="https://example.com/file.zip">
+                <input [(ngModel)]="linkUrl" name="linkUrl" type="text"  required dir="ltr" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-left text-sm font-normal outline-none focus:border-slate-400" placeholder="https://example.com/file.zip">
               </label>
               <button type="submit" [disabled]="busy() || !linkTitle.trim() || !linkUrl.trim()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-40">ثبت لینک خارجی</button>
               <p class="text-[10px] leading-5 text-slate-400">نشانی باید کامل و با http یا https شروع شود.</p>
@@ -203,13 +203,6 @@ export class DownloadFilesCenterComponent {
     const title = this.linkTitle.trim();
     const url = this.linkUrl.trim();
     if (!product || !title || !url || this.busy()) return;
-    try {
-      const parsed = new URL(url);
-      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error();
-    } catch {
-      this.error.set('نشانی واردشده معتبر نیست؛ یک آدرس کامل با http یا https وارد کنید.');
-      return;
-    }
     this.startBusy();
     this.api.addFileLink(product.id, { title, url }).subscribe({
       next: () => {
