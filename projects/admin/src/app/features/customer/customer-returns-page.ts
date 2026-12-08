@@ -106,7 +106,7 @@ export class CustomerReturnsPage {
   }
 
   protected cancelReturn(item: ReturnDetails): void {
-    if (item.status !== 'Requested' || this.busyId() !== null) return;
+    if (this.busyId() !== null) return;
     this.busyId.set(item.id);
     this.api.cancel(item.id).subscribe({
       next: (updated) => { this.busyId.set(null); this.selectedReturn.set(updated); this.loadReturns(); },
