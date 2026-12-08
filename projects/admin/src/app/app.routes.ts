@@ -73,6 +73,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/discounts/discounts-page').then((m) => m.DiscountsPage),
       },
       {
+        path: 'blog',
+        loadComponent: () => import('./features/blog/blog-posts-page').then((m) => m.BlogPostsPage),
+      },
+      {
         path: 'settings',
         loadComponent: () => import('./features/settings/settings-page').then((m) => m.SettingsPage),
       },
