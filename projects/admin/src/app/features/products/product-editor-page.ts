@@ -378,9 +378,6 @@ export class ProductEditorPage {
   protected save(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
-    if (!this.productId && this.form.controls.type.value === 'Variable' && !this.variantDrafts().length) { this.variantDraftError.set('ابتدا ترکیب ویژگی‌ها را بسازید و قیمت هر تنوع را مشخص کنید.'); return; }
-    if (!this.productId && this.form.controls.type.value === 'Variable' && (new Set(this.variantDrafts().map((draft) => draft.sku.trim().toUpperCase())).size !== this.variantDrafts().length || this.variantDrafts().some((draft) => !/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(draft.sku.trim()) || !Number.isFinite(draft.price) || draft.price < 0 || draft.price > 1_000_000_000_000 || Math.round(draft.price * 100) !== draft.price * 100 || !Number.isInteger(draft.stockQuantity) || draft.stockQuantity < 0 || (draft.costPrice !== null && (!Number.isFinite(draft.costPrice) || draft.costPrice < 0 || draft.costPrice > 1_000_000_000_000 || Math.round(draft.costPrice * 100) !== draft.costPrice * 100))))) { this.variantDraftError.set('SKUها باید یکتا و معتبر باشند؛ قیمت، بهای تمام‌شده و موجودی نیز باید در محدوده مجاز باشند.'); return; }
-    if (!this.productId && this.form.controls.type.value !== 'Variable' && (!this.form.controls.sku.value.trim() || this.form.controls.price.value < 0)) { this.errorMessage.set('برای محصول ساده یا دانلودی، SKU و قیمت معتبر الزامی است.'); return; }
 
     const value = this.form.getRawValue();
     const brandId = value.brandId ? Number(value.brandId) : null;
