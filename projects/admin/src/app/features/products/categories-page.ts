@@ -48,7 +48,7 @@ interface ParentOption { id: number; label: string; }
           <div class="flex items-center justify-between border-t border-slate-100 px-5 py-4"><span class="text-xs text-slate-500">صفحه {{ page().toLocaleString('fa-IR') }} از {{ pages().toLocaleString('fa-IR') }}</span><div class="flex gap-2"><button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(page()+1)" [disabled]="page() >= pages()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40">بعدی</button></div></div>
         } @else { <div class="px-5 py-16 text-center"><h3 class="font-bold text-slate-900">دسته‌بندی‌ای پیدا نشد</h3><p class="mt-2 text-sm text-slate-500">عبارت جست‌وجو را تغییر دهید یا دسته‌بندی جدیدی بسازید.</p></div> }
       </section>
-      <p class="rounded-xl bg-slate-50 p-4 text-xs leading-6 text-slate-500">حذف دسته‌بندی ممکن است به‌دلیل داشتن زیرمجموعه یا محصول وابسته از طرف بک‌اند رد شود. قبل از حذف، وابستگی‌ها را بررسی کنید.</p>
+      <p class="rounded-xl bg-slate-50 p-4 text-xs leading-6 text-slate-500">پیش از حذف دسته‌بندی، مطمئن شوید زیرمجموعه یا محصولی به آن وابسته نیست.</p>
     </section>
   `,
 })
