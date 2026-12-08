@@ -78,12 +78,12 @@ import {
                   <label class="mt-4 block text-xs font-semibold text-slate-600">متن جایگزین تصویر (Alt)
                     <input type="text" maxlength="200" [(ngModel)]="logoAlt" name="logoAlt" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm">
                   </label>
-                  <label class="mt-3 flex items-center gap-2 text-xs text-rose-600"><input type="checkbox" [(ngModel)]="removeLogo" name="removeLogo" class="size-4 accent-rose-600"> حذف لوگوی فعلی</label>
+                  <button type="button" (click)="removeLogoNow()" [disabled]="savingAppearance() || !site.logoMediaId" class="mt-3 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف لوگوی فعلی</button>
                 </div>
                 <div class="rounded-xl border border-slate-100 p-4">
                   <h3 class="text-sm font-semibold text-slate-800">فاوآیکون</h3>
                   <app-media-center class="mt-3 block" label="فاوآیکون سایت" [selectedIds]="faviconMediaId() ? [faviconMediaId()!] : []" (selectedIdsChange)="setFaviconSelection($event)" />
-                  <label class="mt-3 flex items-center gap-2 text-xs text-rose-600"><input type="checkbox" [(ngModel)]="removeFavicon" name="removeFavicon" class="size-4 accent-rose-600"> حذف فاوآیکون فعلی</label>
+                  <button type="button" (click)="removeFaviconNow()" [disabled]="savingAppearance() || !site.faviconMediaId" class="mt-3 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف فاوآیکون فعلی</button>
                 </div>
               </div>
             </section>
@@ -107,7 +107,7 @@ import {
               </label>
               <div class="mt-4 flex flex-wrap gap-5">
                 <label class="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" [(ngModel)]="enamadEnabled" name="enamadEnabled" class="size-4 accent-indigo-600"> نمایش اینماد در سایت</label>
-                <label class="flex items-center gap-2 text-sm text-rose-600"><input type="checkbox" [(ngModel)]="removeEnamad" name="removeEnamad" class="size-4 accent-rose-600"> حذف کد اینماد</label>
+                <button type="button" (click)="removeEnamadNow()" [disabled]="savingAppearance() || !site.enamad" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف اینماد</button>
               </div>
             </section>
 
@@ -327,6 +327,51 @@ export class SettingsPage {
     });
   }
 
+  protected removeLogoNow(): void {
+    const site = this.appearance();
+    if (!site?.logoMediaId || this.savingAppearance()) return;
+    this.savingAppearance.set(true);
+    this.api.editAppearance({
+      logoMediaId: null, logoAlt: null, removeLogo: true,
+      faviconMediaId: site.faviconMediaId, removeFavicon: false,
+      enamadCode: null, removeEnamad: false, enamadEnabled: site.enamadEnabled,
+      enamadVerificationCode: site.enamadVerificationCode ?? '', rowVersion: site.rowVersion,
+    }).subscribe({
+      next: (updated) => { this.setAppearance(updated); this.savingAppearance.set(false); this.successMessage.set('لوگو حذف شد.'); },
+      error: (error: unknown) => { this.savingAppearance.set(false); this.errorMessage.set(this.readError(error, 'حذف لوگو انجام نشد.')); },
+    });
+  }
+
+  protected removeFaviconNow(): void {
+    const site = this.appearance();
+    if (!site?.faviconMediaId || this.savingAppearance()) return;
+    this.savingAppearance.set(true);
+    this.api.editAppearance({
+      logoMediaId: site.logoMediaId, logoAlt: site.logoAlt, removeLogo: false,
+      faviconMediaId: null, removeFavicon: true,
+      enamadCode: null, removeEnamad: false, enamadEnabled: site.enamadEnabled,
+      enamadVerificationCode: site.enamadVerificationCode ?? '', rowVersion: site.rowVersion,
+    }).subscribe({
+      next: (updated) => { this.setAppearance(updated); this.savingAppearance.set(false); this.successMessage.set('فاوآیکون حذف شد.'); },
+      error: (error: unknown) => { this.savingAppearance.set(false); this.errorMessage.set(this.readError(error, 'حذف فاوآیکون انجام نشد.')); },
+    });
+  }
+
+  protected removeEnamadNow(): void {
+    const site = this.appearance();
+    if (!site?.enamad || this.savingAppearance()) return;
+    this.savingAppearance.set(true);
+    this.api.editAppearance({
+      logoMediaId: site.logoMediaId, logoAlt: site.logoAlt, removeLogo: false,
+      faviconMediaId: site.faviconMediaId, removeFavicon: false,
+      enamadCode: null, removeEnamad: true, enamadEnabled: false,
+      enamadVerificationCode: site.enamadVerificationCode ?? '', rowVersion: site.rowVersion,
+    }).subscribe({
+      next: (updated) => { this.setAppearance(updated); this.savingAppearance.set(false); this.successMessage.set('اینماد حذف شد.'); },
+      error: (error: unknown) => { this.savingAppearance.set(false); this.errorMessage.set(this.readError(error, 'حذف اینماد انجام نشد.')); },
+    });
+  }
+
   protected saveAppearance(): void {
     const site = this.appearance();
     if (!site) return;
@@ -338,23 +383,19 @@ export class SettingsPage {
       this.errorMessage.set('یکی از مقادیر واردشده بیش از حد مجاز است.');
       return;
     }
-    if (this.enamadCode.trim() && this.removeEnamad) {
-      this.errorMessage.set('برای هر مورد، یا فایل/کد جدید انتخاب کنید یا گزینه حذف را فعال کنید؛ هر دو هم‌زمان مجاز نیستند.');
-      return;
-    }
 
     this.savingAppearance.set(true);
     this.errorMessage.set('');
     this.successMessage.set('');
     this.api.editAppearance({
-      logoMediaId: this.removeLogo ? null : this.logoMediaId(),
+      logoMediaId: this.logoMediaId(),
       logoAlt: this.logoAlt,
-      removeLogo: this.removeLogo,
-      faviconMediaId: this.removeFavicon ? null : this.faviconMediaId(),
-      removeFavicon: this.removeFavicon,
+      removeLogo: false,
+      faviconMediaId: this.faviconMediaId(),
+      removeFavicon: false,
       enamadCode: this.enamadCode.trim() || null,
-      removeEnamad: this.removeEnamad,
-      enamadEnabled: this.removeEnamad ? false : this.enamadEnabled,
+      removeEnamad: false,
+      enamadEnabled: this.enamadEnabled,
       enamadVerificationCode: this.enamadVerificationCode,
       rowVersion: site.rowVersion,
     }).subscribe({
