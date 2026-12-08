@@ -78,7 +78,7 @@ import { SeoApiService } from '../../core/seo/seo-api.service';
                         @else { <button type="button" (click)="setMainImage(image)" [disabled]="imagesBusy()" class="text-xs font-semibold text-indigo-700 disabled:opacity-50">انتخاب به‌عنوان تصویر اصلی</button> }
                         @if (editingAltImageId() === image.id) {
                           <label class="block text-[11px] font-semibold text-slate-600">متن جایگزین تصویر (Alt)
-                            <input [value]="altTextDraft()" (input)="altTextDraft.set($any($event.target).value)" maxlength="200" [disabled]="imagesBusy()" class="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs">
+                            <input [value]="altTextDraft()" (input)="altTextDraft.set($any($event.target).value)"  [disabled]="imagesBusy()" class="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs">
                           </label>
                           <div class="flex gap-2"><button type="button" (click)="saveImageAlt(image)" [disabled]="imagesBusy()" class="rounded-lg bg-indigo-600 px-3 py-2 text-[11px] font-bold text-white">ذخیره Alt</button><button type="button" (click)="editingAltImageId.set(null)" [disabled]="imagesBusy()" class="rounded-lg border border-slate-200 px-3 py-2 text-[11px]">انصراف</button></div>
                         } @else {
