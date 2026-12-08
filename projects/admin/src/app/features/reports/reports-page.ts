@@ -79,7 +79,7 @@ import {
             <div class="mt-5 overflow-x-auto"><table class="w-full text-right text-sm"><thead class="text-xs text-slate-500"><tr><th class="pb-3">محصول</th><th class="pb-3">تعداد</th><th class="pb-3">درآمد</th><th class="pb-3">سود</th></tr></thead><tbody>@for (item of topProducts(); track item.productId) { <tr class="border-t border-slate-100"><td class="py-3 font-semibold text-slate-700">{{ item.productName }}</td><td class="py-3 tabular-nums">{{ number(item.quantity) }}</td><td class="py-3 tabular-nums">{{ money(item.revenue) }}</td><td class="py-3 tabular-nums">{{ money(item.profit) }}</td></tr> } @empty { <tr><td colspan="4" class="py-8 text-center text-slate-400">داده‌ای موجود نیست.</td></tr> }</tbody></table></div>
           </article>
           <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">وضعیت موجودی</h2><p class="mt-1 text-xs text-slate-500">فقط تنوع‌های فعال محصولات فیزیکی</p></div><label class="flex items-center gap-2 text-xs text-slate-500">آستانه کمبود <input type="number" min="1" max="10000" [value]="threshold()" (change)="threshold.set(+$any($event.target).value); load()" class="w-20 rounded-lg border border-slate-200 px-2 py-1.5"></label></div>
+            <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">وضعیت موجودی</h2><p class="mt-1 text-xs text-slate-500">فقط تنوع‌های فعال محصولات فیزیکی</p></div><label class="flex items-center gap-2 text-xs text-slate-500">آستانه کمبود <input type="number" [value]="threshold() ?? ''" (change)="setThreshold($any($event.target).value)" class="w-20 rounded-lg border border-slate-200 px-2 py-1.5"></label></div>
             @if (inventory(); as stock) {
               <div class="mt-5 grid grid-cols-3 gap-2 text-center"><div class="rounded-xl bg-emerald-50 p-3"><b class="text-xl text-emerald-700">{{ number(stock.inStock) }}</b><p class="mt-1 text-xs text-emerald-700">موجود</p></div><div class="rounded-xl bg-amber-50 p-3"><b class="text-xl text-amber-700">{{ number(stock.lowStock) }}</b><p class="mt-1 text-xs text-amber-700">کم‌موجود</p></div><div class="rounded-xl bg-rose-50 p-3"><b class="text-xl text-rose-700">{{ number(stock.outOfStock) }}</b><p class="mt-1 text-xs text-rose-700">ناموجود</p></div></div>
               <div class="mt-4 space-y-2 text-xs"><div class="flex justify-between"><span class="text-slate-500">ارزش موجودی به قیمت فروش</span><b>{{ money(stock.stockValueAtPrice) }}</b></div><div class="flex justify-between"><span class="text-slate-500">ارزش موجودی به بهای تمام‌شده</span><b>{{ money(stock.stockValueAtCost) }}</b></div><div class="flex justify-between"><span class="text-slate-500">تنوع بدون بهای تمام‌شده</span><b>{{ number(stock.itemsWithoutCost) }}</b></div></div>
@@ -106,7 +106,7 @@ export class ReportsPage {
   protected readonly interval = signal<'day' | 'week' | 'month'>('day');
   protected readonly breakdownBy = signal<'category' | 'brand' | 'type'>('category');
   protected readonly topSort = signal<'quantity' | 'revenue' | 'profit'>('revenue');
-  protected readonly threshold = signal(5);
+  protected readonly threshold = signal<number | null>(null);
   protected readonly loading = signal(false);
   protected readonly hasAccess = signal(true);
   protected readonly errorMessage = signal('');
@@ -134,13 +134,16 @@ export class ReportsPage {
     this.load();
   }
 
+  protected setThreshold(value: string): void {
+    this.threshold.set(value.trim() ? Number(value) : null);
+    this.load();
+  }
+
   protected load(): void {
     const from = this.fromDate();
     const to = this.toDate();
     if (!from || !to || from > to) { this.rangeError.set('تاریخ شروع و پایان را درست انتخاب کنید.'); return; }
     const days = Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000) + 1;
-    if (days > 1100) { this.rangeError.set('بازه گزارش نمی‌تواند بیشتر از ۱۱۰۰ روز باشد.'); return; }
-    if (this.threshold() < 1 || this.threshold() > 10000) { this.rangeError.set('آستانه موجودی باید بین ۱ تا ۱۰۰۰۰ باشد.'); return; }
     const range: ReportRange = { from, to };
     this.rangeError.set('');
     this.rangeLabel.set(this.faDate(from) + ' تا ' + this.faDate(to));
@@ -152,7 +155,7 @@ export class ReportsPage {
       trend: this.reports.getSalesTrend(range, this.interval()).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })),
       breakdown: this.reports.getSalesBreakdown(range, this.breakdownBy()).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })),
       products: this.reports.getTopProducts(range, this.topSort(), 50).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })),
-      inventory: this.reports.getInventory(this.threshold()).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })),
+      inventory: this.reports.getInventory(this.threshold() ?? undefined).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })),
       customers: this.reports.getCustomers(range).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })),
       operations: this.reports.getOperations(range).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })),
       discounts: this.reports.getDiscounts(range).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })),
