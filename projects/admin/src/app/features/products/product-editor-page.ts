@@ -39,7 +39,7 @@ import { ProductLookupService } from '../../core/products/product-lookup.service
               <label class="block sm:col-span-2">
                 <span class="mb-2 block text-sm font-semibold text-slate-700">نشانی محصول (Slug)</span>
                 <input formControlName="slug" maxlength="250" dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-left text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" placeholder="product-url">
-                <span class="mt-1 block text-xs text-slate-400">اگر خالی بماند، بک‌اند نشانی را از نام محصول می‌سازد.</span>
+                <span class="mt-1 block text-xs text-slate-400">در صورت خالی‌بودن، نشانی از نام محصول ساخته می‌شود.</span>
               </label>
               <label class="block sm:col-span-2">
                 <span class="mb-2 block text-sm font-semibold text-slate-700">توضیحات</span>
