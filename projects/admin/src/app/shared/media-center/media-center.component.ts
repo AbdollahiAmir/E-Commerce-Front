@@ -42,7 +42,7 @@ import { MediaItem, PagedMedia } from '../../core/media/media.models';
                 <p class="mt-1 text-xs leading-6 text-slate-500">{{ pageMode ? 'همه تصاویر بارگذاری‌شده فروشگاه در یک محل' : (multiple ? 'یک یا چند تصویر را انتخاب کنید.' : 'یک تصویر را برای این فیلد انتخاب کنید.') }}</p>
               </div>
               @if (!pageMode) {
-                <button type="button" (click)="closePicker()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50">بستن</button>
+                <button type="button" (click)="closePicker()" [disabled]="uploading()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40">بستن</button>
               }
             </header>
 
@@ -52,7 +52,7 @@ import { MediaItem, PagedMedia } from '../../core/media/media.models';
             <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
               <div class="flex min-w-0 flex-1 gap-2">
                 <input name="search" [(ngModel)]="query" [ngModelOptions]="{ standalone: true }" (keydown.enter)="$event.preventDefault(); search()" type="search" placeholder="جست‌وجو بر اساس نام فایل..." class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-500">
-                <button type="button" (click)="search()" class="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600">جست‌وجو</button>
+                <button type="button" (click)="search()" [disabled]="loading() || uploading()" class="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 disabled:opacity-40">جست‌وجو</button>
               </div>
               <label class="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700" [class.opacity-50]="uploading()">
                 {{ uploading() ? 'در حال بارگذاری...' : 'بارگذاری تصویر' }}
@@ -85,8 +85,8 @@ import { MediaItem, PagedMedia } from '../../core/media/media.models';
                         <span class="text-[10px] text-slate-400">{{ formatDate(item.createdAt) }}</span>
                         @if (pageMode) {
                           @if (deletingId() === item.id) {
-                            <button type="button" (click)="deleteItem(item)" class="text-[10px] font-bold text-rose-700">تأیید</button>
-                            <button type="button" (click)="deletingId.set(null)" class="text-[10px] text-slate-500">لغو</button>
+                            <button type="button" (click)="deleteItem(item)" [disabled]="busyDeleteId() === item.id" class="text-[10px] font-bold text-rose-700 disabled:opacity-40">{{ busyDeleteId() === item.id ? 'در حال حذف...' : 'تأیید' }}</button>
+                            <button type="button" (click)="deletingId.set(null)" [disabled]="busyDeleteId() === item.id" class="text-[10px] text-slate-500 disabled:opacity-40">لغو</button>
                           } @else {
                             <button type="button" (click)="requestDelete(item)" [disabled]="item.isUsed || busyDeleteId() === item.id" [title]="item.isUsed ? 'این فایل در یک بخش سایت استفاده می‌شود و قابل حذف نیست.' : 'حذف فایل'" class="text-[10px] font-semibold text-rose-600 disabled:cursor-not-allowed disabled:opacity-30">حذف</button>
                           }
@@ -112,7 +112,7 @@ import { MediaItem, PagedMedia } from '../../core/media/media.models';
               </div>
               @if (!pageMode) {
                 <div class="flex w-full gap-2 sm:w-auto">
-                  <button type="button" (click)="closePicker()" class="h-10 flex-1 rounded-lg border border-slate-200 px-5 text-xs font-semibold text-slate-600 sm:flex-none">انصراف</button>
+                  <button type="button" (click)="closePicker()" [disabled]="uploading()" class="h-10 flex-1 rounded-lg border border-slate-200 px-5 text-xs font-semibold text-slate-600 disabled:opacity-40 sm:flex-none">انصراف</button>
                   <button type="button" (click)="confirmSelection()" [disabled]="selected().length === 0 || uploading()" class="h-10 flex-1 rounded-lg bg-indigo-600 px-6 text-xs font-bold text-white disabled:opacity-40 sm:flex-none">تأیید انتخاب ({{ selected().length }})</button>
                 </div>
               }
@@ -179,7 +179,7 @@ export class MediaCenterComponent implements OnInit {
   }
 
   protected confirmSelection(): void {
-    if (!this.selected().length) return;
+    if (this.uploading() || !this.selected().length) return;
     this.selectedIdsChange.emit([...this.selected()]);
     this.closePicker();
   }
@@ -201,6 +201,7 @@ export class MediaCenterComponent implements OnInit {
   }
 
   protected uploadFiles(event: Event): void {
+    if (this.uploading()) return;
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
     if (!files.length) return;
@@ -242,7 +243,7 @@ export class MediaCenterComponent implements OnInit {
   }
 
   protected deleteItem(item: MediaItem): void {
-    if (item.isUsed || this.deletingId() !== item.id) return;
+    if (item.isUsed || this.deletingId() !== item.id || this.busyDeleteId() === item.id) return;
     this.busyDeleteId.set(item.id);
     this.error.set('');
     this.api.delete(item.id).subscribe({
