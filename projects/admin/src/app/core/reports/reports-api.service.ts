@@ -48,8 +48,9 @@ export class ReportsApiService {
   getSalesBreakdown(range: ReportRange, by: 'category' | 'brand' | 'type' = 'category'): Observable<ReportChartItem[]> {
     return this.http.get<ReportChartItem[]>('/api/admin/reports/sales-breakdown', { params: this.rangeParams(range).set('by', by) });
   }
-  getInventory(threshold = 5): Observable<InventoryReport> {
-    return this.http.get<InventoryReport>('/api/admin/reports/inventory', { params: new HttpParams().set('threshold', threshold) });
+  getInventory(threshold?: number): Observable<InventoryReport> {
+    const params = threshold === undefined ? undefined : new HttpParams().set('threshold', threshold);
+    return this.http.get<InventoryReport>('/api/admin/reports/inventory', params ? { params } : {});
   }
   getCustomers(range: ReportRange): Observable<CustomerReport> {
     return this.http.get<CustomerReport>('/api/admin/reports/customers', { params: this.rangeParams(range) });
