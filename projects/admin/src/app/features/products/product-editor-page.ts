@@ -210,7 +210,7 @@ export class ProductEditorPage {
           ...(value.slug.trim() ? { slug: value.slug.trim() } : {}),
           ...(brandId ? { brandId } : {}),
           ...(!brandId && this.product.brandId ? { removeBrand: true } : {}),
-          ...(this.product.type === 'Downloadable' ? { downloadLimit: value.downloadLimit ? Number(value.downloadLimit) : null, downloadExpiryDays: value.downloadExpiryDays ? Number(value.downloadExpiryDays) : null } : {}),
+          ...(this.product.type === 'Downloadable' ? { downloadLimit: Number(value.downloadLimit ?? 0), downloadExpiryDays: Number(value.downloadExpiryDays ?? 0) } : {}),
           rowVersion: this.product.rowVersion,
         })
       : this.api.create({
