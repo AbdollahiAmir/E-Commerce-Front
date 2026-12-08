@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { JalaliDatePickerComponent } from '../../shared/date-picker/jalali-date-picker.component';
 import { Component, inject, signal } from '@angular/core';
 import { forkJoin, catchError, of } from 'rxjs';
 import {
@@ -23,8 +24,8 @@ import {
           </div>
         </div>
         <div class="mt-6 grid gap-3 border-t border-slate-100 pt-5 sm:grid-cols-2 xl:grid-cols-5">
-          <label class="block"><span class="mb-2 block text-xs font-semibold text-slate-600">از تاریخ</span><input type="date" [value]="fromDate()" (change)="fromDate.set($any($event.target).value)" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></label>
-          <label class="block"><span class="mb-2 block text-xs font-semibold text-slate-600">تا تاریخ</span><input type="date" [value]="toDate()" (change)="toDate.set($any($event.target).value)" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"></label>
+          <label class="block"><span class="mb-2 block text-xs font-semibold text-slate-600">از تاریخ</span><app-jalali-date-picker [value]="fromDate()" (valueChange)="fromDate.set($event)" /></label>
+          <label class="block"><span class="mb-2 block text-xs font-semibold text-slate-600">تا تاریخ</span><app-jalali-date-picker [value]="toDate()" (valueChange)="toDate.set($event)" /></label>
           <label class="block"><span class="mb-2 block text-xs font-semibold text-slate-600">بازه نمودار</span><select [value]="interval()" (change)="interval.set($any($event.target).value); load()" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="day">روزانه</option><option value="week">هفتگی</option><option value="month">ماهانه</option></select></label>
           <label class="block"><span class="mb-2 block text-xs font-semibold text-slate-600">گروه‌بندی فروش</span><select [value]="breakdownBy()" (change)="breakdownBy.set($any($event.target).value); load()" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="category">دسته‌بندی</option><option value="brand">برند</option><option value="type">نوع محصول</option></select></label>
           <div class="flex items-end"><button type="button" (click)="load()" [disabled]="loading()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50">اعمال فیلترها</button></div>
