@@ -108,7 +108,7 @@ type AttributeFormGroup = FormGroup<{
             <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-indigo-600">گالری نوع محصول</p><h2 class="mt-1 text-xl font-bold text-slate-900">تصاویر اختصاصی</h2><p class="mt-1 text-xs text-slate-500" dir="ltr">{{ selectedVariant.sku }}</p></div><button type="button" (click)="imageVariant.set(null)" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">بستن</button></div>
             @if (imageError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ imageError() }}</p> }
             @if (imageUsesProductImages()) { <p class="mt-4 rounded-xl bg-amber-50 p-3 text-xs leading-6 text-amber-800">این نوع محصول در حال حاضر تصاویر محصول اصلی را استفاده می‌کند. برای مدیریت تصاویر مستقل، ابتدا ویرایش نوع را باز کنید و «استفاده از تصاویر محصول اصلی» را غیرفعال کنید.</p> }
-            @if (!imageUsesProductImages() && images().length < 10) {
+            @if (!imageBusy() && !imageUsesProductImages() && images().length < 10) {
               <div class="mt-5 rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p class="mb-3 text-sm font-semibold text-slate-800">افزودن تصاویر به گالری</p>
                 <app-media-center label="انتخاب تصاویر" [multiple]="true" (selectedIdsChange)="attachVariantImages($event)" />
