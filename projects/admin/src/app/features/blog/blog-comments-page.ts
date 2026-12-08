@@ -77,7 +77,7 @@ export class BlogCommentsPage {
 
   private errorMessage(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 403) return 'برای مدیریت دیدگاه‌ها به مجوز blog.comments.moderate نیاز دارید.';
+      if (error.status === 403) return 'شما به مدیریت دیدگاه‌ها دسترسی ندارید.';
       if (error.status === 409) return error.error?.detail ?? 'وضعیت دیدگاه تغییر کرده است؛ فهرست را تازه‌سازی کنید.';
       const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
       if (typeof message === 'string') return message;
