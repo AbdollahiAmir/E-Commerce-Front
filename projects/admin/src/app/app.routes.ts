@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { AdminLayout } from './layout/admin-layout';
+import { StorefrontLayout } from './layout/storefront-layout';
 
 export const routes: Routes = [
   {
@@ -100,7 +101,13 @@ export const routes: Routes = [
   },
   {
     path: '',
-    loadComponent: () => import('./features/storefront/storefront-entry-page').then((m) => m.StorefrontEntryPage),
+    component: StorefrontLayout,
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/storefront/storefront-entry-page').then((m) => m.StorefrontEntryPage),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];
