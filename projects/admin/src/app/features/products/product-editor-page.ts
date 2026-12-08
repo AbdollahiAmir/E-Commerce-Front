@@ -17,7 +17,7 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
         <a routerLink="/admin/products" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">← بازگشت به محصولات</a>
         <p class="mt-5 text-sm font-semibold text-indigo-600">مدیریت فروشگاه</p>
         <h1 class="mt-2 text-2xl font-bold text-slate-900">{{ productId ? 'ویرایش محصول' : 'افزودن محصول' }}</h1>
-        <p class="mt-2 text-sm leading-7 text-slate-500">اطلاعات اصلی محصول را وارد کنید. مدیریت نوع‌ها، قیمت و موجودی در مرحله بعد انجام می‌شود.</p>
+        <p class="mt-2 text-sm leading-7 text-slate-500">{{ form.controls.type.value === 'Downloadable' ? 'اطلاعات محصول دانلودی و محدودیت‌های دریافت فایل را مشخص کنید.' : form.controls.type.value === 'Simple' ? 'اطلاعات محصول ساده، قیمت و موجودی اولیه را وارد کنید.' : 'اطلاعات محصول متغیر را وارد کنید؛ قیمت و موجودی هر تنوع جداگانه مدیریت می‌شود.' }}</p>
       </div>
 
       @if (isLoading()) {
