@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';
 import { AuthResponse, CurrentUser } from './auth.models';
 import { TokenStorageService } from './token-storage.service';
@@ -42,9 +43,7 @@ describe('AuthService', () => {
   });
 
   it('stores tokens after successful login', async () => {
-    const result = import('rxjs').then(({ firstValueFrom }) =>
-      firstValueFrom(service.login({ phoneNumber: user.phoneNumber, password: 'secret' })),
-    );
+    const result = firstValueFrom(service.login({ phoneNumber: user.phoneNumber, password: 'secret' }));
     const request = http.expectOne('/api/auth/login');
     expect(request.request.method).toBe('POST');
     request.flush(tokens);
@@ -55,7 +54,6 @@ describe('AuthService', () => {
   });
 
   it('shares concurrent current-user requests', async () => {
-    const { firstValueFrom } = await import('rxjs');
     const first = firstValueFrom(service.loadCurrentUser());
     const second = firstValueFrom(service.loadCurrentUser());
 
