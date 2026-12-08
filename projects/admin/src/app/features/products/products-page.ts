@@ -343,7 +343,7 @@ export class ProductsPage {
       return '—';
     }
 
-    return new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(date);
+    return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium' }).format(date);
   }
 
   private getErrorMessage(error: unknown): string {
