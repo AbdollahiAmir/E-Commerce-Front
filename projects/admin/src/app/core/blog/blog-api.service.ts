@@ -8,6 +8,8 @@ import {
   BlogPostStatus,
   BlogTag,
   EditBlogPostRequest,
+  EditBlogCategoryRequest,
+  SaveBlogCategoryRequest,
   PagedBlog,
   PublishBlogPostRequest,
   SaveBlogPostRequest,
@@ -66,5 +68,21 @@ export class BlogApiService {
   getTags(page = 1, pageSize = 50, search = ''): Observable<PagedBlog<BlogTag>> {
     const params = new HttpParams().set('page', page).set('pageSize', pageSize).set('search', search.trim());
     return this.http.get<PagedBlog<BlogTag>>('/api/admin/blog/tags', { params });
+  }
+
+  createCategory(request: SaveBlogCategoryRequest): Observable<BlogCategory> {
+    return this.http.post<BlogCategory>('/api/admin/blog/categories', request);
+  }
+
+  editCategory(id: number, request: EditBlogCategoryRequest): Observable<BlogCategory> {
+    return this.http.put<BlogCategory>(`/api/admin/blog/categories/${id}`, request);
+  }
+
+  deleteCategory(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/admin/blog/categories/${id}`);
+  }
+
+  deleteTag(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/admin/blog/tags/${id}`);
   }
 }
