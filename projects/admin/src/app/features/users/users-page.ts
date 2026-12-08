@@ -173,7 +173,7 @@ export class UsersPage {
   }
 
   protected openEditor(user: UserListItem): void {
-    if (!user.canManage || this.editorLoadingId() !== null || this.saving()) return;
+    if (!this.canManageUsers() || !user.canManage || this.editorLoadingId() !== null || this.saving()) return;
     this.editorLoadingId.set(user.id);
     this.editorError.set('');
     forkJoin({ details: this.api.getById(user.id), roles: this.api.getRoles() }).subscribe({
