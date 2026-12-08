@@ -26,7 +26,7 @@ import { CustomerCart } from '../../core/customer/cart.models';
             </section>
             <section class="rounded-2xl border border-slate-200 bg-white p-5"><h2 class="font-bold text-slate-900">کد تخفیف</h2><div class="mt-3 flex gap-2"><input [value]="discountCode()" (input)="discountCode.set($any($event.target).value)" maxlength="32" [disabled]="creating()" placeholder="کد تخفیف را وارد کنید" class="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm uppercase" dir="ltr"><button type="button" (click)="refreshPreview()" [disabled]="previewLoading() || creating() || !selectedAddressId()" class="rounded-xl border border-slate-200 px-4 text-xs font-semibold disabled:opacity-40">{{ previewLoading() ? 'در حال بررسی...' : 'اعمال کد' }}</button></div><p class="mt-2 text-[11px] text-slate-400">اعتبار و محدودیت کد تخفیف در سرور بررسی می‌شود.</p></section>
           </section>
-          <aside class="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-bold text-slate-900">خلاصه پرداخت</h2>@if (previewLoading()) { <p class="mt-4 text-sm text-slate-500">در حال محاسبه مبلغ نهایی...</p> } @else if (preview(); as summary) { <dl class="mt-4 space-y-3 text-sm"><div class="flex justify-between"><dt class="text-slate-500">جمع اقلام</dt><dd class="font-semibold">{{ formatMoney(summary.itemsTotal) }}</dd></div><div class="flex justify-between"><dt class="text-slate-500">هزینه ارسال</dt><dd class="font-semibold">{{ formatMoney(summary.shippingCost) }}</dd></div><div class="flex justify-between"><dt class="text-slate-500">تخفیف</dt><dd class="font-semibold text-emerald-700">− {{ formatMoney(summary.discountAmount) }}</dd></div><div class="border-t border-slate-100 pt-3 flex justify-between text-base"><dt class="font-bold text-slate-900">مبلغ نهایی</dt><dd class="font-bold text-indigo-700">{{ formatMoney(summary.total) }}</dd></div></dl>@if (summary.discountCode) { <p class="mt-3 rounded-lg bg-emerald-50 p-2 text-xs text-emerald-700">کد {{ summary.discountCode }} اعمال شد.</p> }<button type="button" (click)="createOrder()" [disabled]="creating() || !cart()?.canCheckout || !selectedAddressId() || !preview()" class="mt-5 h-11 w-full rounded-xl bg-indigo-600 text-sm font-bold text-white disabled:opacity-40">{{ creating() ? 'در حال ثبت سفارش...' : 'ثبت سفارش و ادامه به پرداخت' }}</button><p class="mt-3 text-[11px] leading-5 text-slate-400">موجودی و قیمت در زمان ثبت سفارش مجدداً توسط سرور بررسی می‌شود.</p> } @else { <p class="mt-4 text-sm leading-6 text-slate-500">برای محاسبه مبلغ، نشانی تحویل را انتخاب کنید.</p> }</aside>
+          <aside class="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-bold text-slate-900">خلاصه پرداخت</h2>@if (previewLoading()) { <p class="mt-4 text-sm text-slate-500">در حال محاسبه مبلغ نهایی...</p> } @else if (preview(); as summary) { <dl class="mt-4 space-y-3 text-sm"><div class="flex justify-between"><dt class="text-slate-500">جمع اقلام</dt><dd class="font-semibold">{{ formatMoney(summary.itemsTotal) }}</dd></div><div class="flex justify-between"><dt class="text-slate-500">هزینه ارسال</dt><dd class="font-semibold">{{ formatMoney(summary.shippingCost) }}</dd></div><div class="flex justify-between"><dt class="text-slate-500">تخفیف</dt><dd class="font-semibold text-emerald-700">− {{ formatMoney(summary.discountAmount) }}</dd></div><div class="border-t border-slate-100 pt-3 flex justify-between text-base"><dt class="font-bold text-slate-900">مبلغ نهایی</dt><dd class="font-bold text-indigo-700">{{ formatMoney(summary.total) }}</dd></div></dl>@if (summary.discountCode) { <p class="mt-3 rounded-lg bg-emerald-50 p-2 text-xs text-emerald-700">کد {{ summary.discountCode }} اعمال شد.</p> }<button type="button" (click)="createOrder()" [disabled]="creating() || previewLoading() || !cart()?.canCheckout || !selectedAddressId() || !previewMatchesInput()" class="mt-5 h-11 w-full rounded-xl bg-indigo-600 text-sm font-bold text-white disabled:opacity-40">{{ creating() ? 'در حال ثبت سفارش...' : 'ثبت سفارش و ادامه به پرداخت' }}</button><p class="mt-3 text-[11px] leading-5 text-slate-400">موجودی و قیمت در زمان ثبت سفارش مجدداً توسط سرور بررسی می‌شود.</p> } @else { <p class="mt-4 text-sm leading-6 text-slate-500">برای محاسبه مبلغ، نشانی تحویل را انتخاب کنید.</p> }</aside>
         </div>
       }
     </section>
@@ -46,6 +46,7 @@ export class CheckoutPage {
   protected readonly previewLoading = signal(false);
   protected readonly creating = signal(false);
   protected readonly pageError = signal('');
+  private previewRequestNumber = 0;
 
   constructor() {
     forkJoin({ cart: this.cartApi.getCart(), addresses: this.customerApi.getAddresses() }).subscribe({
@@ -70,20 +71,26 @@ export class CheckoutPage {
 
   protected refreshPreview(): void {
     const addressId = this.selectedAddressId();
-    if (!addressId || this.previewLoading() || this.creating()) return;
+    if (!addressId || this.creating()) return;
+    const requestId = ++this.previewRequestNumber;
     this.previewLoading.set(true);
     this.pageError.set('');
     this.ordersApi.preview(addressId, this.discountCode()).subscribe({
-      next: (preview) => { this.preview.set(preview); this.previewLoading.set(false); },
-      error: (error: unknown) => { this.preview.set(null); this.previewLoading.set(false); this.pageError.set(this.errorMessage(error, 'محاسبه مبلغ سفارش انجام نشد.')); },
+      next: (preview) => { if (requestId !== this.previewRequestNumber) return; this.preview.set(preview); this.previewLoading.set(false); },
+      error: (error: unknown) => { if (requestId !== this.previewRequestNumber) return; this.preview.set(null); this.previewLoading.set(false); this.pageError.set(this.errorMessage(error, 'محاسبه مبلغ سفارش انجام نشد.')); },
     });
+  }
+
+  protected previewMatchesInput(): boolean {
+    const preview = this.preview();
+    return !!preview && this.discountCode().trim().toUpperCase() === (preview.discountCode ?? '');
   }
 
   protected createOrder(): void {
     const cart = this.cart();
     const preview = this.preview();
     const addressId = this.selectedAddressId();
-    if (this.creating() || !cart?.canCheckout || !preview || !addressId) return;
+    if (this.creating() || this.previewLoading() || !cart?.canCheckout || !preview || !addressId || !this.previewMatchesInput()) return;
     this.creating.set(true);
     this.pageError.set('');
     this.ordersApi.create({ addressId, expectedTotal: preview.total, discountCode: preview.discountCode }).subscribe({
