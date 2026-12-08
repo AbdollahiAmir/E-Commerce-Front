@@ -63,8 +63,8 @@ import { SeoApiService } from '../../core/seo/seo-api.service';
             </article>
             <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div class="flex flex-wrap items-start justify-between gap-3">
-                <div><h2 class="font-bold text-slate-900">گالری تصاویر محصول</h2><p class="mt-1 text-xs text-slate-500">حداکثر ۱۰ تصویر؛ یک تصویر به‌عنوان تصویر اصلی نمایش داده می‌شود.</p></div>
-                <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{{ productImages().length }} از ۱۰</span>
+                <div><h2 class="font-bold text-slate-900">گالری تصاویر محصول</h2><p class="mt-1 text-xs text-slate-500">تصاویر گالری محصول را مدیریت کنید و تصویر اصلی را انتخاب کنید.</p></div>
+                <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{{ productImages().length.toLocaleString('fa-IR') }} تصویر</span>
               </div>
               @if (imageError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-xs leading-6 text-rose-700">{{ imageError() }}</p> }
               @if (imagesLoading()) { <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">@for (n of [1,2,3]; track n) { <div class="aspect-square animate-pulse rounded-xl bg-slate-100"></div> }</div> }
@@ -92,11 +92,11 @@ import { SeoApiService } from '../../core/seo/seo-api.service';
                   }
                 </div>
               } @else { <div class="mt-5 rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">هنوز تصویری برای این محصول ثبت نشده است.</div> }
-              @if (!imagesLoading() && !imagesBusy() && productImages().length < 10) {
+              @if (!imagesLoading() && !imagesBusy()) {
                 <div class="mt-5 border-t border-slate-100 pt-5">
                   <app-media-center label="افزودن تصویر به گالری محصول" [multiple]="true" (selectedIdsChange)="attachImages($event)" />
                 </div>
-              } @else { <p class="mt-4 text-xs text-slate-400">ظرفیت ۱۰ تصویر تکمیل شده است.</p> }
+              }
             </article>
           </section>
           <aside class="space-y-5">
@@ -180,11 +180,9 @@ export class ProductDetailPage {
     const product = this.product();
     if (!product || this.imagesBusy() || !mediaIds.length) return;
     const existing = new Set(this.productImages().map((image) => image.mediaId));
-    const available = Math.max(0, 10 - this.productImages().length);
-    const ids = mediaIds.filter((id) => !existing.has(id)).slice(0, available);
-    if (!ids.length) { this.imageError.set('تصاویر انتخاب‌شده از قبل در گالری هستند یا ظرفیت گالری تکمیل شده است.'); return; }
-    if (mediaIds.length > available) this.imageError.set(`فقط ${available} تصویر دیگر قابل افزودن است؛ بقیه انتخاب‌ها نادیده گرفته می‌شوند.`);
-    else this.imageError.set('');
+    const ids = mediaIds.filter((id) => !existing.has(id));
+    if (!ids.length) { this.imageError.set('تصاویر انتخاب‌شده از قبل در گالری محصول ثبت شده‌اند.'); return; }
+    this.imageError.set('');
     this.imagesBusy.set(true);
     const attachNext = (index: number): void => {
       if (index >= ids.length) { this.loadImages(product.id); this.imagesBusy.set(false); return; }
