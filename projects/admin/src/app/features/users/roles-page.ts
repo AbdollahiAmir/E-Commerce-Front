@@ -40,11 +40,11 @@ import { RoleListItem } from '../../core/users/users.models';
             <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-indigo-600">کنترل دسترسی</p><h2 class="mt-1 text-xl font-bold text-slate-900">{{ editingRole() ? 'ویرایش نقش' : 'ایجاد نقش جدید' }}</h2></div><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm disabled:opacity-40">بستن</button></div>
             @if (editorError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-sm leading-6 text-rose-700">{{ editorError() }}</p> }
             <form [formGroup]="form" (ngSubmit)="saveRole()" class="mt-5 space-y-4">
-              @if (!editingRole()) { <label class="block text-sm font-semibold text-slate-700">شناسه انگلیسی نقش<input formControlName="name" maxlength="50" dir="ltr" placeholder="ContentEditor" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm font-normal"></label> }
+              @if (!editingRole()) { <label class="block text-sm font-semibold text-slate-700">شناسه انگلیسی نقش<input formControlName="name"  dir="ltr" placeholder="ContentEditor" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm font-normal"></label> }
               @else { <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-400">شناسه ثابت نقش</p><p class="mt-1 text-sm font-semibold" dir="ltr">{{ editingRole()?.name }}</p></div> }
-              <label class="block text-sm font-semibold text-slate-700">عنوان نمایشی<input formControlName="displayName" maxlength="100" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"></label>
-              <label class="block text-sm font-semibold text-slate-700">توضیحات<textarea formControlName="description" maxlength="300" rows="2" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal"></textarea></label>
-              <label class="block max-w-xs text-sm font-semibold text-slate-700">سطح نقش<input formControlName="level" type="number" min="1" max="1000000" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
+              <label class="block text-sm font-semibold text-slate-700">عنوان نمایشی<input formControlName="displayName"  class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"></label>
+              <label class="block text-sm font-semibold text-slate-700">توضیحات<textarea formControlName="description"  rows="2" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal"></textarea></label>
+              <label class="block max-w-xs text-sm font-semibold text-slate-700">سطح نقش<input formControlName="level" type="number"  class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
               <section class="rounded-xl border border-slate-200 p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="font-bold text-slate-900">مجوزهای نقش</h3><p class="mt-1 text-xs leading-6 text-slate-500">مجوزهای غیرفعال برای حساب شما قابل اعطا یا سلب نیستند و بدون تغییر حفظ می‌شوند.</p></div><span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">{{ selectedPermissions().length }} انتخاب</span></div>
                 <div class="mt-4 space-y-4">
@@ -92,10 +92,10 @@ export class RolesPage {
     return Array.from(groups, ([name, items]) => ({ name, items }));
   });
   protected readonly form = new FormGroup({
-    name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(/^[a-zA-Z][a-zA-Z0-9_-]*$/)] }),
-    displayName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2), Validators.maxLength(100)] }),
-    description: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(300)] }),
-    level: new FormControl(1, { nonNullable: true, validators: [Validators.required, Validators.min(1), Validators.max(1000000)] }),
+    name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    displayName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    description: new FormControl('', { nonNullable: true, [] }),
+    level: new FormControl(1, { nonNullable: true, validators: [Validators.required] }),
   });
 
   constructor() { this.load(); }
