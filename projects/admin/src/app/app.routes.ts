@@ -1,26 +1,66 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
-import { DashboardPage } from './features/dashboard/dashboard-page';
-import { LoginPage } from './features/auth/login-page';
-import { ProductsPage } from './features/products/products-page';
 import { AdminLayout } from './layout/admin-layout';
-import { StorefrontEntryPage } from './features/storefront/storefront-entry-page';
 
 export const routes: Routes = [
-  { path: 'login', component: LoginPage },
-  { path: 'admin', component: AdminLayout, canActivate: [authGuard], children: [
-    { path: '', component: DashboardPage },
-    { path: 'products', component: ProductsPage },
-    { path: 'attributes', loadComponent: () => import('./features/products/attributes-page').then(m => m.AttributesPage) },
-    { path: 'brands', loadComponent: () => import('./features/products/brands-page').then(m => m.BrandsPage) },
-    { path: 'media', loadComponent: () => import('./features/media/media-center-page').then(m => m.MediaCenterPage) },
-    { path: 'categories', loadComponent: () => import('./features/products/categories-page').then(m => m.CategoriesPage) },
-    { path: 'products/new', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
-    { path: 'products/:id/edit', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
-    { path: 'products/:id/variants', loadComponent: () => import('./features/products/product-variants-page').then(m => m.ProductVariantsPage) },
-    { path: 'products/:id', loadComponent: () => import('./features/products/product-detail-page').then(m => m.ProductDetailPage) },
-    { path: 'settings', loadComponent: () => import('./features/settings/settings-page').then(m => m.SettingsPage) },
-  ]},
-  { path: '', component: StorefrontEntryPage },
+  {
+    path: 'login',
+    loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'admin',
+    component: AdminLayout,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
+      },
+      {
+        path: 'products',
+        loadComponent: () => import('./features/products/products-page').then((m) => m.ProductsPage),
+      },
+      {
+        path: 'attributes',
+        loadComponent: () => import('./features/products/attributes-page').then((m) => m.AttributesPage),
+      },
+      {
+        path: 'brands',
+        loadComponent: () => import('./features/products/brands-page').then((m) => m.BrandsPage),
+      },
+      {
+        path: 'media',
+        loadComponent: () => import('./features/media/media-center-page').then((m) => m.MediaCenterPage),
+      },
+      {
+        path: 'categories',
+        loadComponent: () => import('./features/products/categories-page').then((m) => m.CategoriesPage),
+      },
+      {
+        path: 'products/new',
+        loadComponent: () => import('./features/products/product-editor-page').then((m) => m.ProductEditorPage),
+      },
+      {
+        path: 'products/:id/edit',
+        loadComponent: () => import('./features/products/product-editor-page').then((m) => m.ProductEditorPage),
+      },
+      {
+        path: 'products/:id/variants',
+        loadComponent: () => import('./features/products/product-variants-page').then((m) => m.ProductVariantsPage),
+      },
+      {
+        path: 'products/:id',
+        loadComponent: () => import('./features/products/product-detail-page').then((m) => m.ProductDetailPage),
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./features/settings/settings-page').then((m) => m.SettingsPage),
+      },
+    ],
+  },
+  {
+    path: '',
+    loadComponent: () => import('./features/storefront/storefront-entry-page').then((m) => m.StorefrontEntryPage),
+  },
   { path: '**', redirectTo: '' },
 ];
