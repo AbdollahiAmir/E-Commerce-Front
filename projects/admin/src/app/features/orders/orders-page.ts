@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { OrdersApiService } from '../../core/orders/orders-api.service';
+import { JalaliDatePickerComponent } from '../../shared/date-picker/jalali-date-picker.component';
 import {
   OrderDetails,
   OrderListItem,
@@ -12,7 +13,7 @@ import {
 
 @Component({
   selector: 'app-orders-page',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, JalaliDatePickerComponent],
   template: `
     <section>
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -29,8 +30,8 @@ import {
           <label class="block text-xs font-semibold text-slate-500">کد رهگیری<input formControlName="trackingCode" maxlength="100" placeholder="کد رهگیری..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
           <label class="block text-xs font-semibold text-slate-500">وضعیت سفارش<select formControlName="status" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه وضعیت‌ها</option>@for (status of statusOptions; track status.value) { <option [value]="status.value">{{ status.label }}</option> }</select></label>
           <label class="block text-xs font-semibold text-slate-500">شناسه کاربر<input formControlName="userId" type="number" min="1" placeholder="شناسه مشتری" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
-          <label class="block text-xs font-semibold text-slate-500">از تاریخ<input formControlName="fromDate" type="date" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
-          <label class="block text-xs font-semibold text-slate-500">تا تاریخ<input formControlName="toDate" type="date" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
+          <label class="block text-xs font-semibold text-slate-500">از تاریخ<app-jalali-date-picker class="mt-2 block" [value]="filterForm.controls.fromDate.value" (valueChange)="filterForm.controls.fromDate.setValue($event)" /></label>
+          <label class="block text-xs font-semibold text-slate-500">تا تاریخ<app-jalali-date-picker class="mt-2 block" [value]="filterForm.controls.toDate.value" (valueChange)="filterForm.controls.toDate.setValue($event)" /></label>
           <label class="block text-xs font-semibold text-slate-500">بازگشت وجه<select formControlName="refund" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه</option><option value="yes">نیازمند بازگشت</option><option value="no">بدون بازگشت معوق</option></select></label>
           <div class="flex gap-2 sm:col-span-2 xl:col-span-5"><button type="submit" [disabled]="isLoading()" class="h-10 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50">اعمال فیلتر</button><button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="h-10 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-600 disabled:opacity-50">پاک‌کردن</button></div>
         </form>
