@@ -37,7 +37,7 @@ type AttributeFormGroup = FormGroup<{
             <h1 class="mt-2 text-2xl font-bold text-slate-900">نوع‌های محصول</h1>
             <p class="mt-2 text-sm text-slate-500">{{ product()?.name ?? 'در حال دریافت محصول...' }}</p>
           </div>
-          <button type="button" (click)="startCreate()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">افزودن نوع محصول</button>
+          @if (product()?.type === 'Variable') { <button type="button" (click)="startCreate()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">افزودن نوع محصول</button> }
         </div>
       </div>
 
@@ -68,12 +68,12 @@ type AttributeFormGroup = FormGroup<{
                       <td class="px-4 py-4"><button type="button" (click)="toggleVariantActive(variant)" [disabled]="busyVariantId() === variant.id" [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></td>
                       <td class="px-5 py-4"><div class="flex flex-wrap gap-2">
                         <button type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">ویرایش</button>
-                        <button type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">اصلاح موجودی</button>
+                        @if (product()?.type !== 'Downloadable') { <button type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">اصلاح موجودی</button> }
                         <button type="button" (click)="openImages(variant)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">تصاویر</button>
-                        @if (deleteId() === variant.id) {
+                        @if (product()?.type === 'Variable' && deleteId() === variant.id) {
                           <button type="button" (click)="deleteVariant(variant.id)" [disabled]="deletingVariantId() === variant.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{{ deletingVariantId() === variant.id ? 'در حال حذف...' : 'تأیید حذف' }}</button>
                           <button type="button" (click)="deleteId.set(null)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">لغو</button>
-                        } @else {
+                        } @else if (product()?.type === 'Variable') {
                           <button type="button" (click)="deleteId.set(variant.id)" [disabled]="deletingVariantId() !== null" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40">حذف</button>
                         }
                       </div></td>
@@ -98,7 +98,7 @@ type AttributeFormGroup = FormGroup<{
               }
             </div>
           } @else {
-            <div class="px-5 py-16 text-center"><h3 class="font-bold text-slate-900">هنوز نوعی ثبت نشده است</h3><p class="mt-2 text-sm text-slate-500">برای تعریف قیمت، موجودی و ویژگی‌هایی مثل رنگ یا اندازه، اولین نوع را اضافه کنید.</p><button type="button" (click)="startCreate()" class="mt-5 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white">افزودن اولین نوع</button></div>
+            <div class="px-5 py-16 text-center"><h3 class="font-bold text-slate-900">هنوز نوعی ثبت نشده است</h3><p class="mt-2 text-sm text-slate-500">برای تعریف قیمت، موجودی و ویژگی‌هایی مثل رنگ یا اندازه، اولین نوع را اضافه کنید.</p>@if (product()?.type === 'Variable') { <button type="button" (click)="startCreate()" class="mt-5 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white">افزودن اولین نوع</button> }</div>
           }
         </section>
       }
@@ -171,7 +171,7 @@ type AttributeFormGroup = FormGroup<{
                   <p class="mt-2 text-xs text-slate-400">حداکثر ۱۰ تصویر؛ اولین تصویر، تصویر اصلی خواهد بود.</p>
                 </section>
               }
-              <section class="rounded-xl border border-slate-200 p-4">
+              @if (product()?.type === 'Variable') { <section class="rounded-xl border border-slate-200 p-4">
                 <div class="flex items-center justify-between gap-3"><div><h3 class="font-bold text-slate-900">ویژگی‌ها</h3><p class="mt-1 text-xs text-slate-500">مثلاً رنگ، اندازه یا ظرفیت؛ ترکیب ویژگی‌ها باید یکتا باشد.</p></div><button type="button" (click)="addAttributeRow()" [disabled]="attributeRows.length >= 10" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 disabled:opacity-40">افزودن ویژگی</button></div>
                 <div formArrayName="attributes" class="mt-4 space-y-3">
                   @for (row of attributeRows.controls; track $index; let i = $index) {
@@ -184,7 +184,7 @@ type AttributeFormGroup = FormGroup<{
                   }
                 </div>
                 @if (!attributes().length) { <p class="mt-3 text-xs leading-6 text-amber-700">فهرست ویژگی‌ها خالی است. ابتدا از بخش ویژگی‌های محصولات، ویژگی‌هایی مثل رنگ یا اندازه تعریف کنید.</p> }
-              </section>
+              </section> }
               <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row"><button type="button" (click)="closeEditor()" class="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold">انصراف</button><button type="submit" [disabled]="saving()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره نوع محصول' }}</button></div>
             </form>
           </section>
@@ -274,6 +274,7 @@ export class ProductVariantsPage {
   }
 
   protected startCreate(): void {
+    if (this.product()?.type !== 'Variable') { this.editorError.set('برای محصول ساده یا دانلودی امکان افزودن تنوع جدید وجود ندارد.'); return; }
     this.editingVariant.set(null);
     this.form.reset({ sku: '', price: 0, costPrice: null, stockQuantity: 0, description: '', useProductDescription: true, useProductImages: true, isActive: false });
     this.attributeRows.clear();
@@ -358,7 +359,7 @@ export class ProductVariantsPage {
       price: Number(value.price),
       ...(value.costPrice === null ? { costPrice: null } : { costPrice: Number(value.costPrice) }),
       isActive: value.isActive,
-      attributes,
+      ...(this.product()?.type === 'Variable' ? { attributes } : {}),
     };
     const current = this.editingVariant();
     this.saving.set(true);
