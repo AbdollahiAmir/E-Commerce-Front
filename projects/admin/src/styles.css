@@ -1042,3 +1042,68 @@ main [role="status"] {
     max-width: calc(100vw - 1.5rem);
   }
 }
+
+/* --------------------------------------------------------------------------
+   Consistent pointer feedback
+   Make every semantic interactive element feel interactive across the app.
+   Keep disabled controls and text-entry fields on their correct cursors.
+   -------------------------------------------------------------------------- */
+
+/* Clickable navigation, actions, tabs, disclosure controls and custom controls. */
+:where(
+  button:not(:disabled),
+  a[href]:not([aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]):not([aria-disabled="true"] *),
+  [role="link"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="option"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]),
+  [role="checkbox"]:not([aria-disabled="true"]),
+  [role="radio"]:not([aria-disabled="true"]),
+  summary,
+  label:has(input[type="checkbox"]:not(:disabled)),
+  label:has(input[type="radio"]:not(:disabled)),
+  label:has(input[type="file"]:not(:disabled)),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled),
+  input[type="range"]:not(:disabled),
+  input[type="color"]:not(:disabled),
+  select:not(:disabled),
+  [data-clickable="true"]:not([aria-disabled="true"])
+) {
+  cursor: pointer;
+}
+
+/* Disabled controls must never look actionable. */
+:where(
+  button:disabled,
+  input:disabled,
+  textarea:disabled,
+  select:disabled,
+  [aria-disabled="true"],
+  [data-disabled="true"]
+) {
+  cursor: not-allowed !important;
+}
+
+/* Text-entry controls retain an insertion/text cursor, including on hover. */
+:where(
+  input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
+  textarea,
+  [contenteditable="true"]
+):not(:disabled) {
+  cursor: text;
+}
+
+/* Labels without an enabled selectable/upload control are not clickable by default. */
+label:not(:has(input:not(:disabled))) {
+  cursor: inherit;
+}
+
+/* Preserve the disabled cursor on labels wrapping disabled controls. */
+label:has(input:disabled) {
+  cursor: not-allowed;
+}
+
