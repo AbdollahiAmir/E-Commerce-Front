@@ -107,6 +107,14 @@ export const routes: Routes = [
         path: '',
         loadComponent: () => import('./features/storefront/storefront-entry-page').then((m) => m.StorefrontEntryPage),
       },
+      {
+        path: 'blog',
+        loadComponent: () => import('./features/storefront/blog-index-page').then((m) => m.BlogIndexPage),
+      },
+      {
+        path: 'blog/:slug',
+        loadComponent: () => import('./features/storefront/blog-detail-page').then((m) => m.BlogDetailPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
