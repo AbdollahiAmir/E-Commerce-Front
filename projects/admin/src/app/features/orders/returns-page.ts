@@ -11,7 +11,7 @@ import { ReturnDetails, ReturnListItem, ReturnStatus } from '../../core/orders/r
     <section>
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="text-sm font-semibold text-indigo-600">خدمات پس از فروش</p><h1 class="mt-2 text-2xl font-bold text-slate-900">درخواست‌های مرجوعی</h1><p class="mt-2 text-sm leading-7 text-slate-500">درخواست‌ها را بررسی کنید، کالای مرجوعی را دریافت و بازگشت وجه را ثبت کنید.</p></div><button type="button" (click)="loadReturns()" [disabled]="isLoading()" class="h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 disabled:opacity-50">تازه‌سازی</button></div>
       @if (pageError()) { <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ pageError() }}</div> }
-      <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 sm:grid-cols-[1fr_220px_auto]"><label class="block text-xs font-semibold text-slate-500">شماره سفارش<input formControlName="orderId" type="number" min="1" placeholder="شماره سفارش" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label><label class="block text-xs font-semibold text-slate-500">وضعیت درخواست<select formControlName="status" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه وضعیت‌ها</option>@for (item of statusOptions; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></label><div class="flex items-end gap-2"><button type="submit" [disabled]="isLoading()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50">فیلتر</button><button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="h-11 rounded-xl border border-slate-200 px-4 text-sm font-semibold disabled:opacity-50">پاک‌کردن</button></div></form></section>
+      <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 sm:grid-cols-[1fr_1fr_220px_auto]"><label class="block text-xs font-semibold text-slate-500">شماره سفارش<input formControlName="orderId" type="number" min="1" placeholder="شماره سفارش" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label><label class="block text-xs font-semibold text-slate-500">شناسه کاربر<input formControlName="userId" type="number" min="1" placeholder="شناسه مشتری" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label><label class="block text-xs font-semibold text-slate-500">وضعیت درخواست<select formControlName="status" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه وضعیت‌ها</option>@for (item of statusOptions; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></label><div class="flex items-end gap-2"><button type="submit" [disabled]="isLoading()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50">فیلتر</button><button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="h-11 rounded-xl border border-slate-200 px-4 text-sm font-semibold disabled:opacity-50">پاک‌کردن</button></div></form></section>
 
       <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-900">فهرست مرجوعی‌ها</h2><span class="text-xs text-slate-500">{{ totalCount().toLocaleString('fa-IR') }} درخواست</span></div>
         @if (isLoading()) { <div class="p-6 text-sm text-slate-500">در حال دریافت درخواست‌ها...</div> }
@@ -54,6 +54,7 @@ export class ReturnsPage {
 
   protected readonly filterForm = new FormGroup({
     orderId: new FormControl('', { nonNullable: true }),
+    userId: new FormControl('', { nonNullable: true }),
     status: new FormControl('all', { nonNullable: true }),
   });
   protected readonly returns = signal<ReturnListItem[]>([]);
@@ -82,16 +83,17 @@ export class ReturnsPage {
   constructor() { this.loadReturns(); }
 
   protected applyFilters(): void { this.currentPage.set(1); this.loadReturns(); }
-  protected clearFilters(): void { this.filterForm.reset({ orderId: '', status: 'all' }); this.currentPage.set(1); this.loadReturns(); }
+  protected clearFilters(): void { this.filterForm.reset({ orderId: '', userId: '', status: 'all' }); this.currentPage.set(1); this.loadReturns(); }
   protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.isLoading()) return; this.currentPage.set(page); this.loadReturns(); }
 
   protected loadReturns(): void {
     const requestId = ++this.requestNumber;
     const value = this.filterForm.getRawValue();
     const orderId = Number(value.orderId);
+    const userId = Number(value.userId);
     this.isLoading.set(true);
     this.pageError.set('');
-    this.api.getPaged(this.currentPage(), 20, value.status === 'all' ? undefined : value.status as ReturnStatus, Number.isInteger(orderId) && orderId > 0 ? orderId : undefined).subscribe({
+    this.api.getPaged(this.currentPage(), 20, value.status === 'all' ? undefined : value.status as ReturnStatus, Number.isInteger(orderId) && orderId > 0 ? orderId : undefined, Number.isInteger(userId) && userId > 0 ? userId : undefined).subscribe({
       next: (result) => {
         if (requestId !== this.requestNumber) return;
         this.returns.set(result.items);
