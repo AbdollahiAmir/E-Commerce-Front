@@ -287,3 +287,300 @@ html[data-theme='dark'] footer.bg-white {
 html[data-theme='dark'] footer.bg-white .text-slate-500 {
   color: var(--color-footer-text) !important;
 }
+
+
+/* --------------------------------------------------------------------------
+   Ekka-inspired application design language
+   Layout, spacing, surfaces and component treatment only.
+   Brand colors remain entirely controlled by the admin theme palette.
+   -------------------------------------------------------------------------- */
+
+:root {
+  --app-radius-card: 15px;
+  --app-radius-control: 11px;
+  --app-radius-small: 8px;
+  --app-shadow-card: 0 2px 18px 0 var(--color-shadow);
+  --app-shadow-popover: 0 8px 28px 0 var(--color-shadow);
+  --app-control-height: 42px;
+}
+
+body {
+  font-size: 14px;
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font-size: inherit;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 160ms;
+  transition-timing-function: ease;
+}
+
+/* Page rhythm and headings */
+main {
+  min-width: 0;
+}
+
+main h1 {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  line-height: 1.45;
+  letter-spacing: -0.025em;
+}
+
+main h2 {
+  font-size: 1.08rem;
+  line-height: 1.55;
+}
+
+main h3 {
+  font-size: .96rem;
+  line-height: 1.55;
+}
+
+main p {
+  line-height: 1.8;
+}
+
+/* Ekka-style white panels and cards */
+main [class~="rounded-2xl"][class~="border"],
+main [class~="rounded-xl"][class~="border"] {
+  border-radius: var(--app-radius-card);
+  border-color: var(--color-card-border);
+}
+
+main [class~="rounded-2xl"][class~="bg-white"],
+main [class~="rounded-xl"][class~="bg-white"] {
+  background-color: var(--color-card-background);
+  box-shadow: var(--app-shadow-card);
+}
+
+main [class~="shadow-sm"],
+main [class~="shadow-md"],
+main [class~="shadow-xl"] {
+  --tw-shadow: var(--app-shadow-card);
+  --tw-shadow-colored: 0 2px 18px 0 var(--color-shadow);
+}
+
+main [class~="divide-y"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--color-card-border);
+}
+
+/* Inputs, selects and textareas */
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+textarea,
+select {
+  min-height: var(--app-control-height);
+  border-radius: var(--app-radius-control);
+  border-color: var(--color-input-border);
+  background-color: var(--color-input-background);
+  color: var(--color-input-text);
+  box-shadow: none;
+}
+
+textarea {
+  min-height: 88px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus,
+textarea:focus,
+select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+  outline: 0;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-primary);
+}
+
+input::placeholder,
+textarea::placeholder {
+  opacity: .8;
+}
+
+/* Buttons: compact, softly rounded, and palette-aware */
+button[class*="rounded-xl"],
+button[class*="rounded-lg"],
+a[class*="rounded-xl"],
+a[class*="rounded-lg"] {
+  border-radius: var(--app-radius-control);
+}
+
+main button[class*="bg-indigo-600"],
+main button[class*="bg-indigo-700"],
+main a[class*="bg-indigo-600"],
+main a[class*="bg-indigo-700"] {
+  box-shadow: 0 3px 10px var(--color-shadow);
+  font-weight: 700;
+}
+
+main button:disabled,
+main a[aria-disabled="true"] {
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Data tables */
+main table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .84rem;
+}
+
+main table thead th {
+  padding: 13px 14px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-card-border);
+}
+
+main table tbody td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--color-card-border);
+  vertical-align: middle;
+}
+
+main table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+main table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+main table tbody tr:hover {
+  background-color: var(--color-surface-alt);
+}
+
+/* Admin shell */
+app-admin-layout aside {
+  border-color: var(--color-card-border);
+  background: var(--color-card-background);
+  box-shadow: 2px 0 22px var(--color-shadow);
+}
+
+app-admin-layout aside nav a {
+  min-height: 43px;
+  border-radius: var(--app-radius-control);
+  font-size: .86rem;
+}
+
+app-admin-layout aside nav a[aria-current="page"] {
+  font-weight: 700;
+}
+
+app-admin-layout > div > header {
+  min-height: 70px;
+  height: 70px;
+  border-color: var(--color-card-border);
+  box-shadow: 0 2px 14px var(--color-shadow);
+}
+
+app-admin-layout main {
+  padding-top: 28px;
+  padding-bottom: 40px;
+}
+
+/* Storefront shell */
+app-storefront-layout header {
+  min-height: 68px;
+  box-shadow: 0 2px 14px var(--color-shadow);
+}
+
+app-storefront-layout header nav a {
+  position: relative;
+  padding-block: 8px;
+}
+
+app-storefront-layout main {
+  padding-top: 30px;
+  padding-bottom: 42px;
+}
+
+app-storefront-layout footer {
+  border-color: var(--color-card-border);
+}
+
+/* Alerts, tags and compact status labels */
+main [role="alert"],
+main [role="status"] {
+  border-radius: var(--app-radius-card);
+  line-height: 1.8;
+}
+
+main [class~="rounded-full"][class*="px-"] {
+  font-weight: 700;
+}
+
+/* Popovers, menus, and modal surfaces */
+[role="dialog"],
+[role="menu"],
+[role="listbox"] {
+  border-radius: var(--app-radius-card);
+  box-shadow: var(--app-shadow-popover);
+}
+
+main [class*="fixed"][class*="z-"] [class~="bg-white"] {
+  border-color: var(--color-card-border);
+}
+
+/* Media center and image previews */
+main img {
+  max-width: 100%;
+}
+
+main [class*="object-cover"] {
+  background-color: var(--color-surface);
+}
+
+/* Skeletons and reduced motion */
+.animate-pulse {
+  border-radius: var(--app-radius-small);
+}
+
+@media (max-width: 767px) {
+  app-admin-layout main,
+  app-storefront-layout main {
+    padding-top: 18px;
+    padding-bottom: 28px;
+  }
+
+  main [class~="rounded-2xl"][class~="p-8"] {
+    padding: 1.1rem;
+  }
+
+  main table {
+    font-size: .78rem;
+  }
+
+  main table thead th,
+  main table tbody td {
+    padding: 10px 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
