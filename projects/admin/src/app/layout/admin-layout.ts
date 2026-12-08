@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { ThemeToggleComponent } from '../core/theme/theme-toggle.component';
+import { SiteSettingsApiService } from '../core/settings/site-settings-api.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -22,11 +23,11 @@ import { ThemeToggleComponent } from '../core/theme/theme-toggle.component';
         [class.translate-x-full]="!isMobileMenuOpen()"
       >
         <div class="flex h-20 items-center gap-3 border-b border-slate-100 px-6">
-          <div class="flex size-11 items-center justify-center rounded-2xl bg-indigo-600 text-xl font-bold text-white">ن</div>
-          <div>
-            <p class="text-base font-bold text-slate-900">فروشگاه شما</p>
-            <p class="mt-1 text-xs text-slate-400">مدیریت فروشگاه</p>
+          <div class="flex h-11 min-w-11 items-center justify-center overflow-hidden rounded-xl bg-slate-100 px-2">
+            @if (logoUrl()) { <img [src]="logoUrl()" alt="لوگوی سایت" class="max-h-10 max-w-36 object-contain"> }
+            @else { <span class="text-xs font-bold text-slate-500">مدیریت</span> }
           </div>
+          <div><p class="text-base font-bold text-slate-900">مدیریت فروشگاه</p></div>
         </div>
 
         <nav class="flex-1 space-y-1 overflow-y-auto px-4 py-6" aria-label="منوی اصلی">
@@ -120,10 +121,17 @@ import { ThemeToggleComponent } from '../core/theme/theme-toggle.component';
 })
 export class AdminLayout {
   private readonly auth = inject(AuthService);
+  private readonly siteSettings = inject(SiteSettingsApiService);
+  protected readonly publicSite = this.siteSettings.publicSite;
   private readonly router = inject(Router);
 
   protected readonly currentUser = this.auth.currentUser;
   protected readonly isMobileMenuOpen = signal(false);
+
+  protected logoUrl(): string | null {
+    const id = this.publicSite()?.logoMediaId;
+    return id ? `${this.siteSettings.mediaFileUrl(id)}?thumbnail=true` : null;
+  }
 
   protected get userRoleLabel(): string {
     return this.isAdmin() ? 'مدیر سیستم' : 'کاربر مدیریتی';
