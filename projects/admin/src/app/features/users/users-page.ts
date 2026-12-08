@@ -56,7 +56,7 @@ import { RoleListItem, UserDetails, UserListItem } from '../../core/users/users.
                   <tr>
                     <td class="px-5 py-4"><p class="text-sm font-semibold text-slate-800">{{ user.fullName }}</p><p class="mt-1 text-xs text-slate-400" dir="ltr">{{ user.phoneNumber }}</p><p class="mt-1 text-[11px] text-slate-400">شناسه: {{ user.id }}</p></td>
                     <td class="px-4 py-4"><div class="flex max-w-sm flex-wrap gap-1.5">@for (role of user.roles; track role.id) { <span class="rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-700">{{ role.displayName }}</span> } @if (!user.roles.length) { <span class="text-xs text-slate-400">بدون نقش</span> }</div></td>
-                    <td class="px-4 py-4"><span [class]="user.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'" class="rounded-full px-3 py-1 text-xs font-semibold">{{ user.isActive ? 'فعال' : 'غیرفعال' }}</span></td>
+                    <td class="px-4 py-4"><button type="button" (click)="toggleUserActive(user)" [disabled]="!canManageUsers() || !user.canManage || statusBusyId() === user.id" [class]="user.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 hover:bg-rose-100'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50">{{ statusBusyId() === user.id ? '...' : (user.isActive ? 'فعال' : 'غیرفعال') }}</button></td>
                     <td class="px-4 py-4 text-sm text-slate-500">{{ formatDate(user.createdAt) }}</td>
                     <td class="px-5 py-4"><button type="button" (click)="openEditor(user)" [disabled]="!canManageUsers() || !user.canManage || editorLoadingId() === user.id" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">{{ editorLoadingId() === user.id ? 'در حال دریافت...' : canManageUsers() && user.canManage ? 'مدیریت حساب و نقش‌ها' : 'فقط مشاهده' }}</button></td>
                   </tr>
@@ -67,7 +67,7 @@ import { RoleListItem, UserDetails, UserListItem } from '../../core/users/users.
           <div class="space-y-3 p-4 md:hidden">
             @for (user of users(); track user.id) {
               <article class="rounded-xl border border-slate-100 p-4">
-                <div class="flex items-start justify-between gap-3"><div class="min-w-0"><h3 class="truncate text-sm font-bold text-slate-800">{{ user.fullName }}</h3><p class="mt-1 text-xs text-slate-400" dir="ltr">{{ user.phoneNumber }}</p></div><span [class]="user.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'" class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold">{{ user.isActive ? 'فعال' : 'غیرفعال' }}</span></div>
+                <div class="flex items-start justify-between gap-3"><div class="min-w-0"><h3 class="truncate text-sm font-bold text-slate-800">{{ user.fullName }}</h3><p class="mt-1 text-xs text-slate-400" dir="ltr">{{ user.phoneNumber }}</p></div><button type="button" (click)="toggleUserActive(user)" [disabled]="!canManageUsers() || !user.canManage || statusBusyId() === user.id" [class]="user.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'" class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold disabled:opacity-50">{{ statusBusyId() === user.id ? '...' : (user.isActive ? 'فعال' : 'غیرفعال') }}</button></div>
                 <div class="mt-3 flex flex-wrap gap-1.5">@for (role of user.roles; track role.id) { <span class="rounded-lg bg-indigo-50 px-2 py-1 text-[11px] text-indigo-700">{{ role.displayName }}</span> } @if (!user.roles.length) { <span class="text-xs text-slate-400">بدون نقش</span> }</div>
                 <p class="mt-3 text-xs text-slate-400">عضویت: {{ formatDate(user.createdAt) }}</p>
                 <button type="button" (click)="openEditor(user)" [disabled]="!canManageUsers() || !user.canManage || editorLoadingId() === user.id" class="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-600 disabled:opacity-40">{{ editorLoadingId() === user.id ? 'در حال دریافت...' : canManageUsers() && user.canManage ? 'مدیریت حساب و نقش‌ها' : 'فقط مشاهده' }}</button>
@@ -125,6 +125,7 @@ export class UsersPage {
   protected readonly totalPages = signal(1);
   protected readonly editingUser = signal<UserDetails | null>(null);
   protected readonly editorLoadingId = signal<number | null>(null);
+  protected readonly statusBusyId = signal<number | null>(null);
   protected readonly editorError = signal('');
   protected readonly saving = signal(false);
   protected readonly loadingRows = [1, 2, 3, 4, 5];
@@ -169,6 +170,18 @@ export class UsersPage {
         this.isLoading.set(false);
         this.pageError.set(this.errorMessage(error, 'دریافت فهرست کاربران انجام نشد.'));
       },
+    });
+  }
+
+  protected toggleUserActive(user: UserListItem): void {
+    if (!this.canManageUsers() || !user.canManage || this.statusBusyId() !== null) return;
+    this.statusBusyId.set(user.id);
+    this.api.getById(user.id).subscribe({
+      next: (detail) => this.api.edit(user.id, { isActive: !detail.isActive, rowVersion: detail.rowVersion }).subscribe({
+        next: () => { this.statusBusyId.set(null); this.loadUsers(); },
+        error: (error: unknown) => { this.statusBusyId.set(null); this.pageError.set(this.errorMessage(error, 'تغییر وضعیت حساب انجام نشد.')); },
+      }),
+      error: (error: unknown) => { this.statusBusyId.set(null); this.pageError.set(this.errorMessage(error, 'دریافت اطلاعات حساب انجام نشد.')); },
     });
   }
 
