@@ -59,16 +59,6 @@ export interface EditThemePaletteRequest {
   rowVersion: string;
 }
 
-export interface MediaUploadResult {
-  id: string;
-  originalFileName: string;
-  contentType: string;
-  size: number;
-  width: number;
-  height: number;
-  createdAt: string;
-}
-
 export interface PublicSite {
   logoMediaId: string | null;
   logoAlt: string | null;
