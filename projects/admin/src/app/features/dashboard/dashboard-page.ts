@@ -14,7 +14,7 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
           <div class="max-w-2xl">
             <p class="text-sm font-semibold text-indigo-600">نمای کلی فروشگاه</p>
             <h1 class="mt-3 text-2xl font-black leading-relaxed sm:text-3xl">داشبورد مدیریتی</h1>
-            <p class="mt-2 text-sm leading-8 text-slate-600">تصویر زنده‌تری از فروش، سود، سفارش‌ها و موجودی فروشگاه؛ بر اساس گزارش‌های ثبت‌شده در سیستم.</p>
+            <p class="mt-2 text-sm leading-8 text-slate-600">نمای سریع عملکرد فروشگاه، روند فروش و محصولاتی که بیشترین درآمد را ایجاد کرده‌اند.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             @for (option of periods; track option.days) {
@@ -63,7 +63,7 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
           </section>
 
           <section class="grid gap-5">
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2 sm:p-6">
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div><h2 class="font-bold text-slate-900">روند فروش</h2><p class="mt-1 text-xs text-slate-500">مقایسه مبلغ فروش و سود ناخالص در طول دوره</p></div>
                 <div class="flex items-center gap-4 text-xs text-slate-500"><span class="flex items-center gap-2"><i class="size-2.5 rounded-full bg-indigo-600"></i>فروش</span><span class="flex items-center gap-2"><i class="size-2.5 rounded-full bg-emerald-600"></i>سود ناخالص</span></div>
@@ -85,7 +85,7 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
           </section>
 
           <section class="grid gap-5">
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-3 sm:p-6">
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">محصولات پرفروش</h2><p class="mt-1 text-xs text-slate-500">مرتب‌شده بر اساس درآمد فروش در بازه انتخابی</p></div><a routerLink="/admin/products" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">همه محصولات ←</a></div>
               <div class="mt-5 space-y-4">
                 @for (item of topProducts(); track item.productId; let i = $index) {
