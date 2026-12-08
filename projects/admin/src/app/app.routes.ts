@@ -12,6 +12,8 @@ export const routes: Routes = [
     { path: '', component: DashboardPage },
     { path: 'products', component: ProductsPage },
     { path: 'attributes', loadComponent: () => import('./features/products/attributes-page').then(m => m.AttributesPage) },
+    { path: 'brands', loadComponent: () => import('./features/products/brands-page').then(m => m.BrandsPage) },
+    { path: 'categories', loadComponent: () => import('./features/products/categories-page').then(m => m.CategoriesPage) },
     { path: 'products/new', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
     { path: 'products/:id/edit', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
     { path: 'products/:id/variants', loadComponent: () => import('./features/products/product-variants-page').then(m => m.ProductVariantsPage) },
