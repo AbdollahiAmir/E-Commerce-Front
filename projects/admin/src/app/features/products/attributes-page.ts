@@ -124,7 +124,7 @@ import {
                     <td class="px-4 py-4 text-xs text-slate-500" dir="ltr">{{ item.code }}</td>
                     <td class="px-4 py-4 text-xs text-slate-600">{{ item.isColor ? 'رنگ' : 'متنی' }}</td>
                     <td class="px-4 py-4 text-sm text-slate-600">{{ item.usageCount.toLocaleString('fa-IR') }}</td>
-                    <td class="px-4 py-4"><span [class]="item.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1 text-xs font-semibold">{{ item.isActive ? 'فعال' : 'غیرفعال' }}</span></td>
+                    <td class="px-4 py-4"><button type="button" (click)="toggleActive(item)" [disabled]="isRowBusy(item.id)" [class]="item.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ isRowBusy(item.id) ? '...' : (item.isActive ? 'فعال' : 'غیرفعال') }}</button></td>
                     <td class="px-5 py-4">
                       <div class="flex items-center gap-2">
                         <button type="button" (click)="beginEdit(item)" [disabled]="isRowBusy(item.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-white disabled:opacity-50">ویرایش</button>
@@ -148,14 +148,14 @@ import {
               <article class="rounded-xl border border-slate-100 p-4">
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0"><h3 class="font-semibold text-slate-800">{{ item.name }}</h3><p class="mt-1 text-xs text-slate-400" dir="ltr">{{ item.code }}</p></div>
-                  <span [class]="item.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="shrink-0 rounded-full px-3 py-1 text-xs">{{ item.isActive ? 'فعال' : 'غیرفعال' }}</span>
+                  <button type="button" (click)="toggleActive(item)" [disabled]="isRowBusy(item.id)" [class]="item.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="shrink-0 rounded-full px-3 py-1 text-xs disabled:opacity-50">{{ isRowBusy(item.id) ? '...' : (item.isActive ? 'فعال' : 'غیرفعال') }}</button>
                 </div>
                 <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                   <span>{{ item.isColor ? 'ویژگی رنگی' : 'ویژگی متنی' }}</span><span>·</span><span>{{ item.usageCount.toLocaleString('fa-IR') }} تنوع</span>
                 </div>
                 <div class="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
                   <button type="button" (click)="beginEdit(item)" [disabled]="isRowBusy(item.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">ویرایش</button>
-                  <button type="button" (click)="toggleActive(item)" [disabled]="isRowBusy(item.id)" class="rounded-lg bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">{{ item.isActive ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button>
+                  
                   @if (item.usageCount === 0) {
                     <button type="button" (click)="requestDelete(item)" [disabled]="isRowBusy(item.id)" class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{{ pendingDeleteId() === item.id ? 'تأیید حذف؟' : 'حذف' }}</button>
                     @if (pendingDeleteId() === item.id) { <button type="button" (click)="cancelDelete()" class="px-2 text-xs text-slate-500">لغو</button> }
