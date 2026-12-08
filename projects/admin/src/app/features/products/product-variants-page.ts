@@ -70,10 +70,10 @@ type AttributeFormGroup = FormGroup<{
                         <button type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">اصلاح موجودی</button>
                         <button type="button" (click)="openImages(variant)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">تصاویر</button>
                         @if (deleteId() === variant.id) {
-                          <button type="button" (click)="deleteVariant(variant.id)" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white">تأیید حذف</button>
+                          <button type="button" (click)="deleteVariant(variant.id)" [disabled]="deletingVariantId() === variant.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{{ deletingVariantId() === variant.id ? 'در حال حذف...' : 'تأیید حذف' }}</button>
                           <button type="button" (click)="deleteId.set(null)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">لغو</button>
                         } @else {
-                          <button type="button" (click)="deleteId.set(variant.id)" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50">حذف</button>
+                          <button type="button" (click)="deleteId.set(variant.id)" [disabled]="deletingVariantId() !== null" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40">حذف</button>
                         }
                       </div></td>
                     </tr>
@@ -90,8 +90,8 @@ type AttributeFormGroup = FormGroup<{
                     <button type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">ویرایش</button>
                     <button type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">اصلاح موجودی</button>
                     <button type="button" (click)="openImages(variant)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs text-indigo-700">تصاویر</button>
-                    @if (deleteId() === variant.id) { <button type="button" (click)="deleteVariant(variant.id)" class="rounded-lg bg-rose-600 px-3 py-2 text-xs text-white">تأیید حذف</button> }
-                    @else { <button type="button" (click)="deleteId.set(variant.id)" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600">حذف</button> }
+                    @if (deleteId() === variant.id) { <button type="button" (click)="deleteVariant(variant.id)" [disabled]="deletingVariantId() === variant.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs text-white disabled:opacity-50">{{ deletingVariantId() === variant.id ? 'در حال حذف...' : 'تأیید حذف' }}</button> }
+                    @else { <button type="button" (click)="deleteId.set(variant.id)" [disabled]="deletingVariantId() !== null" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600 disabled:opacity-40">حذف</button> }
                   </div>
                 </article>
               }
@@ -193,6 +193,7 @@ export class ProductVariantsPage {
   protected readonly stockDelta = signal(0);
   protected readonly stockBusy = signal(false);
   protected readonly deleteId = signal<number | null>(null);
+  protected readonly deletingVariantId = signal<number | null>(null);
   protected readonly imageVariant = signal<VariantListItem | null>(null);
   protected readonly images = signal<VariantImage[]>([]);
   protected readonly imageBusy = signal(false);
@@ -414,9 +415,11 @@ export class ProductVariantsPage {
   }
 
   protected deleteVariant(id: number): void {
+    if (this.deletingVariantId() !== null || this.deleteId() !== id) return;
+    this.deletingVariantId.set(id);
     this.api.delete(id).subscribe({
-      next: () => { this.deleteId.set(null); this.reload(); },
-      error: (error: unknown) => { this.deleteId.set(null); this.errorMessage.set(this.readError(error, 'حذف نوع محصول انجام نشد.')); },
+      next: () => { this.deletingVariantId.set(null); this.deleteId.set(null); this.reload(); },
+      error: (error: unknown) => { this.deletingVariantId.set(null); this.deleteId.set(null); this.errorMessage.set(this.readError(error, 'حذف نوع محصول انجام نشد.')); },
     });
   }
 
