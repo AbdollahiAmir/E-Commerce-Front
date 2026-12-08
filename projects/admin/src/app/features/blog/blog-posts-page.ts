@@ -209,7 +209,7 @@ export class BlogPostsPage {
   }
 
   protected restorePost(post: BlogPostListItem): void {
-    if (this.actionBusyId() !== null || !post.deletedAt) return;
+    if (this.actionBusyId() !== null) return;
     this.actionBusyId.set(post.id);
     this.api.restore(post.id).subscribe({
       next: () => { this.actionBusyId.set(null); this.loadPosts(); },
