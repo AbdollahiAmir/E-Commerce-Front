@@ -71,3 +71,28 @@ export interface CategoryTreeItem {
   isActive: boolean;
   children: CategoryTreeItem[];
 }
+
+export interface ProductImage {
+  id: number;
+  productId: number;
+  mediaId: string;
+  altText: string | null;
+  displayOrder: number;
+  isMain: boolean;
+  createdAt: string;
+  rowVersion: string;
+}
+
+export interface AddProductImageRequest {
+  mediaId: string;
+  altText?: string | null;
+  displayOrder?: number;
+  isMain: boolean;
+}
+
+export interface EditProductImageRequest {
+  altText?: string;
+  displayOrder?: number;
+  isMain?: boolean;
+  rowVersion: string;
+}
