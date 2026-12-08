@@ -53,6 +53,9 @@ import { AuthService } from '../core/auth/auth.service';
           <a routerLink="/admin/orders" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
             <span class="text-lg">▧</span><span>سفارش‌ها</span>
           </a>
+          <a routerLink="/admin/returns" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
+            <span class="text-lg">↩</span><span>مرجوعی‌ها</span>
+          </a>
           <a routerLink="/admin/users" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
             <span class="text-lg">♙</span><span>کاربران</span>
           </a>
