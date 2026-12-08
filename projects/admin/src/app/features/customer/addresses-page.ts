@@ -127,7 +127,7 @@ export class AddressesPage {
       if (error.status === 403) return 'برای مدیریت نشانی‌ها باید با حساب مشتری وارد شوید.';
       if (error.status === 409) return error.error?.detail ?? 'نشانی هم‌زمان تغییر کرده است؛ دوباره دریافت کنید.';
       const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
-      if (typeof message === 'string) return message;
+      if (typeof message === 'string') return message;
       if (error.status === 0) return 'ارتباط با API برقرار نشد. اجرای بک‌اند روی https://localhost:7269 را بررسی کنید.';
     }
     return fallback;
