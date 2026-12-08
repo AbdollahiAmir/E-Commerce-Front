@@ -133,7 +133,7 @@ import { VariantListItem } from '../../core/products/variant.models';
                           @for (variant of variantRows()[product.id] ?? []; track variant.id) {
                             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
                               <div><strong dir="ltr">{{ variant.sku }}</strong><span class="ms-3 text-slate-500">{{ variant.price.toLocaleString('fa-IR') }} تومان</span><span class="ms-3 text-slate-500">موجودی {{ variant.stockQuantity.toLocaleString('fa-IR') }}</span></div>
-                              <span class="font-semibold" [class]="variant.isActive ? 'text-emerald-700' : 'text-slate-500'">{{ variant.isActive ? 'فعال' : 'غیرفعال' }}</span>
+                              <button type="button" (click)="toggleListVariantActive(variant)" [disabled]="busyVariantId() === variant.id" class="font-semibold disabled:opacity-50" [class]="variant.isActive ? 'text-emerald-700' : 'text-slate-500'">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button>
                               <a [routerLink]="['/admin/products', product.id, 'variants']" class="font-semibold text-indigo-700">مدیریت تنوع‌ها</a>
                             </div>
                           }
@@ -174,7 +174,7 @@ import { VariantListItem } from '../../core/products/variant.models';
                   <div class="mt-3 space-y-2 border-t border-slate-100 pt-3">
                     @if (loadingVariantsId() === product.id) { <p class="text-xs text-slate-500">در حال دریافت تنوع‌ها...</p> }
                     @else { @for (variant of variantRows()[product.id] ?? []; track variant.id) {
-                      <div class="rounded-lg bg-slate-50 p-3 text-xs"><div class="flex justify-between gap-2"><strong dir="ltr">{{ variant.sku }}</strong><span>{{ variant.isActive ? 'فعال' : 'غیرفعال' }}</span></div><p class="mt-2 text-slate-500">{{ variant.price.toLocaleString('fa-IR') }} تومان · موجودی {{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div>
+                      <div class="rounded-lg bg-slate-50 p-3 text-xs"><div class="flex justify-between gap-2"><strong dir="ltr">{{ variant.sku }}</strong><button type="button" (click)="toggleListVariantActive(variant)" [disabled]="busyVariantId() === variant.id" class="font-semibold disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></div><p class="mt-2 text-slate-500">{{ variant.price.toLocaleString('fa-IR') }} تومان · موجودی {{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div>
                     } }
                     <a [routerLink]="['/admin/products', product.id, 'variants']" class="inline-flex pt-1 text-xs font-semibold text-indigo-700">مدیریت تنوع‌ها ←</a>
                   </div>
@@ -220,6 +220,7 @@ export class ProductsPage {
   protected readonly expandedProductId = signal<number | null>(null);
   protected readonly variantRows = signal<Record<number, VariantListItem[]>>({});
   protected readonly loadingVariantsId = signal<number | null>(null);
+  protected readonly busyVariantId = signal<number | null>(null);
   protected readonly busyProductId = signal<number | null>(null);
   protected readonly deletingProductId = signal<number | null>(null);
   protected readonly deleteConfirmId = signal<number | null>(null);
@@ -295,6 +296,21 @@ export class ProductsPage {
     this.variantApi.getForProduct(productId).subscribe({
       next: (result) => { this.variantRows.update((rows) => ({ ...rows, [productId]: result.items })); this.loadingVariantsId.set(null); },
       error: () => this.loadingVariantsId.set(null),
+    });
+  }
+
+  protected toggleListVariantActive(variant: VariantListItem): void {
+    if (this.busyVariantId() !== null) return;
+    this.busyVariantId.set(variant.id);
+    this.variantApi.getById(variant.id).subscribe({
+      next: (detail) => this.variantApi.edit(variant.id, { isActive: !detail.isActive, rowVersion: detail.rowVersion }).subscribe({
+        next: () => this.variantApi.getForProduct(variant.productId).subscribe({
+          next: (result) => { this.variantRows.update((rows) => ({ ...rows, [variant.productId]: result.items })); this.busyVariantId.set(null); },
+          error: () => { this.busyVariantId.set(null); },
+        }),
+        error: (error: unknown) => { this.busyVariantId.set(null); this.errorMessage.set(this.getErrorMessage(error)); },
+      }),
+      error: (error: unknown) => { this.busyVariantId.set(null); this.errorMessage.set(this.getErrorMessage(error)); },
     });
   }
 
