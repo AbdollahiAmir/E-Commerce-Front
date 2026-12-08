@@ -15,7 +15,11 @@ import {
 export class SiteSettingsApiService {
   private readonly http = inject(HttpClient);
 
-  getPublicSite(): Observable<PublicSite> {\n    return this.http.get<PublicSite>('/api/site');\n  }\n\n  getSettings(): Observable<SettingItem[]> {
+  getPublicSite(): Observable<PublicSite> {
+    return this.http.get<PublicSite>('/api/site');
+  }
+
+  getSettings(): Observable<SettingItem[]> {
     return this.http.get<SettingItem[]>('/api/admin/settings');
   }
 
