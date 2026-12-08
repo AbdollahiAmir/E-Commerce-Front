@@ -6,10 +6,11 @@ import { forkJoin, of } from 'rxjs';
 import { BrandOption, CategoryTreeItem, ProductDetails } from '../../core/products/product.models';
 import { ProductApiService } from '../../core/products/product-api.service';
 import { ProductLookupService } from '../../core/products/product-lookup.service';
+import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 
 @Component({
   selector: 'app-product-editor',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, MediaCenterComponent],
   template: `
     <section class="mx-auto max-w-4xl">
       <div class="mb-6">
@@ -87,6 +88,17 @@ import { ProductLookupService } from '../../core/products/product-lookup.service
             <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm leading-7 text-sky-800">پس از افزودن حداقل یک نوع فعال، می‌توانید محصول را فعال کنید.</div>
           }
 
+          @if (!productId) {
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+              <h2 class="font-bold text-slate-900">تصاویر محصول</h2>
+              <p class="mt-1 text-xs leading-6 text-slate-500">تصاویر را همین حالا انتخاب کنید؛ پس از ایجاد محصول به گالری آن اضافه می‌شوند.</p>
+              <app-media-center class="mt-4 block" label="انتخاب تصاویر محصول" [multiple]="true" [selectedIds]="selectedImageIds()" (selectedIdsChange)="selectedImageIds.set($event.slice(0, 10))" />
+              <p class="mt-2 text-xs text-slate-400">حداکثر ۱۰ تصویر قابل انتخاب است. اولین تصویر به‌عنوان تصویر اصلی ثبت می‌شود.</p>
+            </section>
+          }
+
+
+
           <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <a routerLink="/admin/products" class="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-600 hover:bg-slate-50">انصراف</a>
             <button type="submit" [disabled]="isSaving()" class="inline-flex h-12 items-center justify-center rounded-xl bg-indigo-600 px-8 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
@@ -113,6 +125,7 @@ export class ProductEditorPage {
   protected readonly brands = signal<BrandOption[]>([]);
   protected readonly categories = signal<CategoryTreeItem[]>([]);
   protected readonly selectedCategoryIds = signal<number[]>([]);
+  protected readonly selectedImageIds = signal<string[]>([]);
   private product: ProductDetails | null = null;
 
   protected readonly form = this.fb.nonNullable.group({
@@ -195,12 +208,33 @@ export class ProductEditorPage {
 
     request.subscribe({
       next: (saved) => {
-        this.isSaving.set(false);
-        void this.router.navigateByUrl(this.productId ? `/admin/products/${saved.id}` : `/admin/products/${saved.id}`);
+        const imageIds = this.productId ? [] : this.selectedImageIds();
+        if (!imageIds.length) {
+          this.isSaving.set(false);
+          void this.router.navigateByUrl(`/admin/products/${saved.id}`);
+          return;
+        }
+        this.attachProductImages(saved.id, imageIds, 0);
       },
       error: (error: unknown) => {
         this.isSaving.set(false);
         this.errorMessage.set(this.readError(error, 'ذخیره اطلاعات محصول انجام نشد.'));
+      },
+    });
+  }
+
+  private attachProductImages(productId: number, ids: string[], index: number): void {
+    if (index >= ids.length) {
+      this.isSaving.set(false);
+      void this.router.navigateByUrl(`/admin/products/${productId}`);
+      return;
+    }
+    this.api.addImage(productId, { mediaId: ids[index], displayOrder: index, isMain: index === 0 }).subscribe({
+      next: () => this.attachProductImages(productId, ids, index + 1),
+      error: (error: unknown) => {
+        this.isSaving.set(false);
+        this.errorMessage.set(this.readError(error, 'محصول ایجاد شد، اما اتصال یکی از تصاویر انجام نشد. می‌توانید تصویر را از صفحه جزئیات محصول اضافه کنید.'));
+        void this.router.navigateByUrl(`/admin/products/${productId}`);
       },
     });
   }
