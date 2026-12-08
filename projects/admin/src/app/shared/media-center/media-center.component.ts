@@ -1,0 +1,304 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
+import { MediaApiService } from '../../core/media/media-api.service';
+import { MediaItem, PagedMedia } from '../../core/media/media.models';
+
+@Component({
+  selector: 'app-media-center',
+  imports: [FormsModule],
+  template: `
+    <div>
+      @if (!pageMode) {
+        <div class="space-y-3">
+          @if (label) { <p class="text-xs font-semibold text-slate-600">{{ label }}</p> }
+          @if (selectedIds.length) {
+            <div class="flex flex-wrap gap-3">
+              @for (id of selectedIds; track id) {
+                <div class="group relative">
+                  <img [src]="api.fileUrl(id, true)" [alt]="label" class="size-20 rounded-xl border border-slate-200 bg-slate-50 object-contain p-1">
+                  <button type="button" (click)="removeSelected(id)" class="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-rose-600 text-xs font-bold text-white shadow" aria-label="حذف تصویر انتخاب‌شده">×</button>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="flex min-h-20 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 text-xs text-slate-400">هنوز تصویری انتخاب نشده است.</div>
+          }
+          <div class="flex flex-wrap gap-2">
+            <button type="button" (click)="openPicker()" class="h-10 rounded-xl border border-indigo-200 bg-indigo-50 px-4 text-xs font-bold text-indigo-700 hover:bg-indigo-100">انتخاب از مدیا سنتر</button>
+            <button type="button" (click)="openPicker(true)" class="h-10 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50">بارگذاری تصویر جدید</button>
+          </div>
+          @if (multiple) { <p class="text-[11px] leading-5 text-slate-400">می‌توانید چند تصویر انتخاب کنید. با تأیید، شناسه همه تصاویر به فرم برمی‌گردد.</p> }
+        </div>
+      }
+
+      @if (pageMode || isOpen()) {
+        <div [class]="pageMode ? 'w-full' : 'fixed inset-0 z-[100] overflow-y-auto bg-slate-950/60 p-3 sm:p-6'" [attr.role]="pageMode ? null : 'dialog'" [attr.aria-modal]="pageMode ? null : 'true'" [attr.aria-label]="pageMode ? null : 'انتخاب از مدیا سنتر'">
+          <section [class]="pageMode ? 'mx-auto max-w-7xl space-y-5' : 'mx-auto my-3 max-w-6xl space-y-5 rounded-2xl bg-white p-4 shadow-2xl sm:my-6 sm:p-6'">
+            <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <p class="text-xs font-semibold text-indigo-600">مدیریت فایل‌های تصویری</p>
+                <h2 class="mt-1 text-xl font-bold text-slate-900">{{ pageMode ? 'مدیا سنتر' : 'انتخاب تصویر از مدیا سنتر' }}</h2>
+                <p class="mt-1 text-xs leading-6 text-slate-500">{{ pageMode ? 'همه تصاویر بارگذاری‌شده فروشگاه در یک محل' : (multiple ? 'یک یا چند تصویر را انتخاب کنید.' : 'یک تصویر را برای این فیلد انتخاب کنید.') }}</p>
+              </div>
+              @if (!pageMode) {
+                <button type="button" (click)="closePicker()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50">بستن</button>
+              }
+            </header>
+
+            @if (error()) { <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs leading-6 text-rose-700">{{ error() }}</div> }
+            @if (success()) { <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs leading-6 text-emerald-700">{{ success() }}</div> }
+
+            <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <form class="flex min-w-0 flex-1 gap-2" (ngSubmit)="search()">
+                <input name="search" [(ngModel)]="query" type="search" placeholder="جست‌وجو بر اساس نام فایل..." class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-500">
+                <button type="submit" class="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600">جست‌وجو</button>
+              </form>
+              <label class="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700" [class.opacity-50]="uploading()">
+                {{ uploading() ? 'در حال بارگذاری...' : 'بارگذاری تصویر' }}
+                <input type="file" accept="image/*" [multiple]="multiple || pageMode" [disabled]="uploading()" (change)="uploadFiles($event)" class="hidden">
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span>{{ totalCount().toLocaleString('fa-IR') }} فایل تصویری</span>
+              @if (!pageMode && multiple) { <span>{{ selected().length.toLocaleString('fa-IR') }} انتخاب‌شده</span> }
+            </div>
+
+            @if (loading()) {
+              <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">@for (n of [1,2,3,4,5,6,7,8,9,10]; track n) { <div class="aspect-square animate-pulse rounded-xl bg-slate-100"></div> }</div>
+            } @else if (items().length) {
+              <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                @for (item of items(); track item.id) {
+                  <article class="overflow-hidden rounded-xl border bg-white transition" [class.border-indigo-500]="isSelected(item.id)" [class.ring-2]="isSelected(item.id)" [class.ring-indigo-100]="isSelected(item.id)" [class.border-slate-200]="!isSelected(item.id)">
+                    <button type="button" (click)="choose(item)" [disabled]="pageMode" class="block w-full text-right disabled:cursor-default">
+                      <div class="relative aspect-square bg-slate-100">
+                        <img [src]="api.fileUrl(item.id, true)" [alt]="item.originalFileName" loading="lazy" class="size-full object-contain">
+                        @if (isSelected(item.id) && !pageMode) { <span class="absolute left-2 top-2 flex size-7 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white">✓</span> }
+                        @if (item.isUsed) { <span class="absolute bottom-2 right-2 rounded-md bg-slate-900/75 px-2 py-1 text-[10px] font-semibold text-white">در حال استفاده</span> }
+                      </div>
+                    </button>
+                    <div class="space-y-1 p-3">
+                      <p class="truncate text-xs font-semibold text-slate-700" [title]="item.originalFileName">{{ item.originalFileName }}</p>
+                      <p class="text-[10px] text-slate-400">{{ formatSize(item.size) }} · {{ item.width ?? '؟' }}×{{ item.height ?? '؟' }}</p>
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] text-slate-400">{{ formatDate(item.createdAt) }}</span>
+                        @if (pageMode) {
+                          @if (deletingId() === item.id) {
+                            <button type="button" (click)="deleteItem(item)" class="text-[10px] font-bold text-rose-700">تأیید</button>
+                            <button type="button" (click)="deletingId.set(null)" class="text-[10px] text-slate-500">لغو</button>
+                          } @else {
+                            <button type="button" (click)="requestDelete(item)" [disabled]="item.isUsed || busyDeleteId() === item.id" [title]="item.isUsed ? 'این فایل در یک بخش سایت استفاده می‌شود و قابل حذف نیست.' : 'حذف فایل'" class="text-[10px] font-semibold text-rose-600 disabled:cursor-not-allowed disabled:opacity-30">حذف</button>
+                          }
+                        }
+                      </div>
+                    </div>
+                  </article>
+                }
+              </div>
+            } @else {
+              <div class="rounded-xl border border-dashed border-slate-200 px-5 py-16 text-center">
+                <div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-2xl text-slate-400">▧</div>
+                <h3 class="mt-4 font-bold text-slate-800">تصویری پیدا نشد</h3>
+                <p class="mt-2 text-xs text-slate-500">عبارت جست‌وجو را تغییر دهید یا تصویر جدیدی بارگذاری کنید.</p>
+              </div>
+            }
+
+            <footer class="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row">
+              <span class="text-xs text-slate-500">صفحه {{ page().toLocaleString('fa-IR') }} از {{ pages().toLocaleString('fa-IR') }}</span>
+              <div class="flex w-full gap-2 sm:w-auto">
+                <button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" class="h-10 flex-1 rounded-lg border border-slate-200 px-4 text-xs font-semibold disabled:opacity-40 sm:flex-none">قبلی</button>
+                <button type="button" (click)="changePage(page()+1)" [disabled]="page() >= pages() || loading()" class="h-10 flex-1 rounded-lg border border-slate-200 px-4 text-xs font-semibold disabled:opacity-40 sm:flex-none">بعدی</button>
+              </div>
+              @if (!pageMode) {
+                <div class="flex w-full gap-2 sm:w-auto">
+                  <button type="button" (click)="closePicker()" class="h-10 flex-1 rounded-lg border border-slate-200 px-5 text-xs font-semibold text-slate-600 sm:flex-none">انصراف</button>
+                  <button type="button" (click)="confirmSelection()" [disabled]="selected().length === 0" class="h-10 flex-1 rounded-lg bg-indigo-600 px-6 text-xs font-bold text-white disabled:opacity-40 sm:flex-none">تأیید انتخاب ({{ selected().length }})</button>
+                </div>
+              }
+            </footer>
+          </section>
+        </div>
+      }
+    </div>
+  `,
+})
+export class MediaCenterComponent {
+  protected readonly api = inject(MediaApiService);
+
+  @Input() pageMode = false;
+  @Input() multiple = false;
+  @Input() label = 'تصویر';
+  @Input() selectedIds: string[] = [];
+  @Output() readonly selectedIdsChange = new EventEmitter<string[]>();
+
+  protected readonly items = signal<MediaItem[]>([]);
+  protected readonly selected = signal<string[]>([]);
+  protected readonly loading = signal(false);
+  protected readonly uploading = signal(false);
+  protected readonly isOpen = signal(false);
+  protected readonly error = signal('');
+  protected readonly success = signal('');
+  protected readonly page = signal(1);
+  protected readonly pages = signal(1);
+  protected readonly totalCount = signal(0);
+  protected readonly deletingId = signal<string | null>(null);
+  protected readonly busyDeleteId = signal<string | null>(null);
+  protected query = '';
+  private appliedQuery = '';
+
+  constructor() {}
+
+  ngOnInit(): void {
+    if (this.pageMode) this.load();
+  }
+
+  protected openPicker(uploadFirst = false): void {
+    this.selected.set([...this.selectedIds]);
+    this.error.set('');
+    this.success.set('');
+    this.isOpen.set(true);
+    this.load();
+    if (uploadFirst) {
+      // انتخاب فایل همچنان از کنترل بارگذاری داخل Modal انجام می‌شود.
+    }
+  }
+
+  protected closePicker(): void {
+    this.isOpen.set(false);
+    this.error.set('');
+  }
+
+  protected choose(item: MediaItem): void {
+    if (this.multiple) {
+      this.selected.update((ids) => ids.includes(item.id) ? ids.filter((id) => id !== item.id) : [...ids, item.id]);
+    } else {
+      this.selected.set([item.id]);
+    }
+  }
+
+  protected isSelected(id: string): boolean {
+    return this.selected().includes(id);
+  }
+
+  protected confirmSelection(): void {
+    if (!this.selected().length) return;
+    this.selectedIdsChange.emit([...this.selected()]);
+    this.closePicker();
+  }
+
+  protected removeSelected(id: string): void {
+    this.selectedIdsChange.emit(this.selectedIds.filter((value) => value !== id));
+  }
+
+  protected search(): void {
+    this.appliedQuery = this.query.trim();
+    this.page.set(1);
+    this.load();
+  }
+
+  protected changePage(value: number): void {
+    if (value < 1 || value > this.pages()) return;
+    this.page.set(value);
+    this.load();
+  }
+
+  protected uploadFiles(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    if (!files.length) return;
+    const invalid = files.find((file) => !file.type.startsWith('image/') || file.size > 10 * 1024 * 1024);
+    if (invalid) {
+      this.error.set(`فایل «${invalid.name}» تصویر معتبر نیست یا حجم آن از ۱۰ مگابایت بیشتر است.`);
+      input.value = '';
+      return;
+    }
+
+    this.uploading.set(true);
+    this.error.set('');
+    this.success.set('');
+    forkJoin(files.map((file) => this.api.upload(file))).subscribe({
+      next: (uploaded) => {
+        this.uploading.set(false);
+        if (!this.pageMode) {
+          const ids = uploaded.map((media) => media.id);
+          this.selected.set(this.multiple ? [...new Set([...this.selected(), ...ids])] : [ids[ids.length - 1]]);
+        }
+        this.success.set(`${uploaded.length.toLocaleString('fa-IR')} تصویر با موفقیت بارگذاری شد.`);
+        this.page.set(1);
+        this.appliedQuery = '';
+        this.query = '';
+        this.load();
+        input.value = '';
+      },
+      error: (error: unknown) => {
+        this.uploading.set(false);
+        this.error.set(this.errorText(error, 'بارگذاری تصویر انجام نشد.'));
+        input.value = '';
+      },
+    });
+  }
+
+  protected requestDelete(item: MediaItem): void {
+    if (item.isUsed) return;
+    this.deletingId.set(item.id);
+  }
+
+  protected deleteItem(item: MediaItem): void {
+    if (item.isUsed || this.deletingId() !== item.id) return;
+    this.busyDeleteId.set(item.id);
+    this.error.set('');
+    this.api.delete(item.id).subscribe({
+      next: () => {
+        this.busyDeleteId.set(null);
+        this.deletingId.set(null);
+        this.success.set('تصویر حذف شد.');
+        if (this.items().length === 1 && this.page() > 1) this.page.update((value) => value - 1);
+        this.load();
+      },
+      error: (error: unknown) => {
+        this.busyDeleteId.set(null);
+        this.deletingId.set(null);
+        this.error.set(this.errorText(error, 'حذف تصویر انجام نشد. اگر تصویر به بخشی از سایت متصل باشد، امکان حذف آن وجود ندارد.'));
+      },
+    });
+  }
+
+  protected formatSize(bytes: number): string {
+    if (bytes < 1024) return `${bytes} بایت`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} کیلوبایت`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} مگابایت`;
+  }
+
+  protected formatDate(value: string): string {
+    return new Date(value).toLocaleDateString('fa-IR');
+  }
+
+  private load(): void {
+    this.loading.set(true);
+    this.api.getPaged(this.page(), 20, this.appliedQuery).subscribe({
+      next: (result: PagedMedia) => {
+        this.items.set(result.items);
+        this.pages.set(Math.max(result.totalPages, 1));
+        this.totalCount.set(result.totalCount);
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        this.loading.set(false);
+        this.error.set(this.errorText(error, 'دریافت فایل‌های مدیا سنتر انجام نشد.'));
+      },
+    });
+  }
+
+  private errorText(error: unknown, fallback: string): string {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 403) return 'حساب کاربری شما مجوز مدیا سنتر را ندارد. مشاهده و بارگذاری به یکی از مجوزهای تعریف‌شده در MediaPicker و حذف به مجوز media.manage نیاز دارد.';
+      if (error.status === 409) return error.error?.detail ?? 'این تصویر در حال استفاده است یا هم‌زمان تغییر کرده است.';
+      const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
+      if (typeof message === 'string') return message;
+      if (error.status === 0) return 'ارتباط با API برقرار نشد؛ بک‌اند و پراکسی را بررسی کنید.';
+    }
+    return fallback;
+  }
+}
