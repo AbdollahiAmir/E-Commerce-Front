@@ -189,9 +189,10 @@ export class DashboardPage {
   }
 
   protected load(): void {
-    const to = new Date();
-    const from = new Date(to);
-    from.setDate(from.getDate() - this.selectedDays() + 1);
+    const now = new Date();
+    const today = this.tehranDateParts(now);
+    const to = new Date(Date.UTC(today.year, today.month - 1, today.day, 12));
+    const from = new Date(Date.UTC(today.year, today.month - 1, today.day - this.selectedDays() + 1, 12));
     const range: ReportRange = { from: this.dateKey(from), to: this.dateKey(to) };
     const interval = this.selectedDays() > 180 ? 'month' : this.selectedDays() > 45 ? 'week' : 'day';
     this.rangeLabel.set(`${this.faDate(from)} تا ${this.faDate(to)}`);
