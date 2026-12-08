@@ -45,7 +45,7 @@ export class CartPage {
   }
 
   protected changeQuantity(item: CustomerCartItem, quantity: number): void {
-    if (this.busyVariantId() !== null || !Number.isInteger(quantity) || quantity < 1 || quantity > 100 || quantity > item.availableQuantity || !item.isAvailable) return;
+    if (this.busyVariantId() !== null || !Number.isInteger(quantity) || quantity < 1 || quantity > 100 || (quantity > item.availableQuantity && quantity >= item.quantity) || (!item.isAvailable && quantity > item.quantity)) return;
     this.busyVariantId.set(item.variantId);
     this.pageError.set('');
     this.api.setItem(item.variantId, { quantity }).subscribe({
