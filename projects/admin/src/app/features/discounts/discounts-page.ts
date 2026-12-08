@@ -80,7 +80,7 @@ export class DiscountsPage {
   });
   protected readonly form = new FormGroup({
     code: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    description: new FormControl('', { nonNullable: true, [] }),
+    description: new FormControl('', { nonNullable: true }),
     type: new FormControl<DiscountType>('Percentage', { nonNullable: true, validators: [Validators.required] }),
     value: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
     maxDiscountAmount: new FormControl('', { nonNullable: true }),
