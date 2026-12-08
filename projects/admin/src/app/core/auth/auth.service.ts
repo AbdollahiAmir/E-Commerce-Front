@@ -95,7 +95,7 @@ export class AuthService {
   }
 
   logoutAll(): Observable<void> {
-    return this.http.post<void>('/api/auth/logout-all', {}).pipe(
+    return this.http.post<void>('/api/auth/logout-all', null).pipe(
       tap(() => this.clearSession()),
     );
   }
