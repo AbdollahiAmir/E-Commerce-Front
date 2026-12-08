@@ -105,7 +105,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
             <form class="space-y-3" (ngSubmit)="uploadFile(fileInput)">
               <h4 class="text-sm font-bold text-slate-800">بارگذاری فایل از دستگاه</h4>
               <label class="block text-xs font-semibold text-slate-600">عنوانی که مشتری می‌بیند
-                <input [(ngModel)]="uploadTitle" name="uploadTitle" maxlength="200" required class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-slate-400" placeholder="مثلاً راهنمای استفاده">
+                <input [(ngModel)]="uploadTitle" name="uploadTitle"  required class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-slate-400" placeholder="مثلاً راهنمای استفاده">
               </label>
               <input #fileInput type="file" (change)="selectedFile.set($any($event.target).files?.[0] ?? null)" class="block w-full text-xs text-slate-600">
               @if (selectedFile(); as chosen) { <p class="text-[11px] text-slate-500">{{ chosen.name }} · {{ formatSize(chosen.size) }}</p> }
@@ -115,10 +115,10 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
             <form class="space-y-3" (ngSubmit)="addExternalLink()">
               <h4 class="text-sm font-bold text-slate-800">ثبت لینک فایل خارجی</h4>
               <label class="block text-xs font-semibold text-slate-600">عنوانی که مشتری می‌بیند
-                <input [(ngModel)]="linkTitle" name="linkTitle" maxlength="200" required class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-slate-400" placeholder="مثلاً فایل راهنما">
+                <input [(ngModel)]="linkTitle" name="linkTitle"  required class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-slate-400" placeholder="مثلاً فایل راهنما">
               </label>
               <label class="block text-xs font-semibold text-slate-600">نشانی کامل فایل (HTTP یا HTTPS)
-                <input [(ngModel)]="linkUrl" name="linkUrl" type="url" maxlength="2000" required dir="ltr" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-left text-sm font-normal outline-none focus:border-slate-400" placeholder="https://example.com/file.zip">
+                <input [(ngModel)]="linkUrl" name="linkUrl" type="url"  required dir="ltr" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-left text-sm font-normal outline-none focus:border-slate-400" placeholder="https://example.com/file.zip">
               </label>
               <button type="submit" [disabled]="busy() || !linkTitle.trim() || !linkUrl.trim()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-40">ثبت لینک خارجی</button>
               <p class="text-[10px] leading-5 text-slate-400">نشانی باید کامل و با http یا https شروع شود.</p>
