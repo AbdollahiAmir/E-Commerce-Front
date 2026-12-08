@@ -120,7 +120,7 @@ type AttributeFormGroup = FormGroup<{
             @if (images().length) { <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">@for (image of images(); track image.id) { <article class="overflow-hidden rounded-xl border border-slate-200"><img [src]="'/api/Media/' + image.mediaId + '/file?thumbnail=true'" [alt]="image.altText || selectedVariant.sku" class="aspect-square w-full bg-slate-100 object-cover"><div class="space-y-2 p-3">@if (image.isMain) { <span class="inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">تصویر اصلی</span> } @else if (image.inherited) { <span class="inline-flex rounded-full bg-slate-100 px-2 py-1 text-[11px] text-slate-600">از محصول اصلی</span> } @else { <button type="button" (click)="setMainImage(image)" [disabled]="imageBusy()" class="text-xs font-semibold text-indigo-700">انتخاب به‌عنوان تصویر اصلی</button> } @if (!image.inherited) {
                           @if (editingAltImageId() === image.id) {
                             <label class="mt-2 block text-[11px] font-semibold text-slate-600">متن جایگزین تصویر (Alt)
-                              <input [value]="altTextDraft()" (input)="altTextDraft.set($any($event.target).value)" maxlength="200" [disabled]="imageBusy()" class="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs">
+                              <input [value]="altTextDraft()" (input)="altTextDraft.set($any($event.target).value)"  [disabled]="imageBusy()" class="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs">
                             </label>
                             <div class="mt-2 flex flex-wrap gap-2"><button type="button" (click)="saveVariantImageAlt(image)" [disabled]="imageBusy()" class="rounded-lg bg-indigo-600 px-3 py-2 text-[11px] font-bold text-white">ذخیره Alt</button><button type="button" (click)="editingAltImageId.set(null)" [disabled]="imageBusy()" class="rounded-lg border border-slate-200 px-3 py-2 text-[11px]">انصراف</button></div>
                           } @else {
@@ -152,9 +152,9 @@ type AttributeFormGroup = FormGroup<{
             @if (editorError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-sm leading-6 text-rose-700">{{ editorError() }}</p> }
             <form [formGroup]="form" (ngSubmit)="saveVariant()" class="mt-5 space-y-5">
               <div class="grid gap-4 sm:grid-cols-2">
-                <label class="block text-sm font-semibold text-slate-700">SKU <span class="text-rose-500">*</span><input formControlName="sku" maxlength="100" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left font-normal" placeholder="PHONE-BLK-256"></label>
-                <label class="block text-sm font-semibold text-slate-700">قیمت <span class="text-rose-500">*</span><input formControlName="price" type="number" min="0" step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label><label class="block text-sm font-semibold text-slate-700">قیمت تمام‌شده<input formControlName="costPrice" type="number" min="0" step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr" placeholder="اختیاری"></label>
-                @if (!editingVariant()) { <label class="block text-sm font-semibold text-slate-700">موجودی اولیه<input formControlName="stockQuantity" type="number" min="0" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label> }
+                <label class="block text-sm font-semibold text-slate-700">SKU <span class="text-rose-500">*</span><input formControlName="sku"  dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left font-normal" placeholder="PHONE-BLK-256"></label>
+                <label class="block text-sm font-semibold text-slate-700">قیمت <span class="text-rose-500">*</span><input formControlName="price" type="number"  step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label><label class="block text-sm font-semibold text-slate-700">قیمت تمام‌شده<input formControlName="costPrice" type="number"  step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr" placeholder="اختیاری"></label>
+                @if (!editingVariant()) { <label class="block text-sm font-semibold text-slate-700">موجودی اولیه<input formControlName="stockQuantity" type="number"  class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label> }
                 <label class="flex items-center gap-3 rounded-xl border border-slate-100 p-3 text-sm"><input type="checkbox" formControlName="isActive" class="size-4 accent-indigo-600"> فعال‌سازی این نوع</label>
               </div>
               <div class="grid gap-3 sm:grid-cols-2">
@@ -162,7 +162,7 @@ type AttributeFormGroup = FormGroup<{
                 <label class="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm"><input type="checkbox" formControlName="useProductImages" class="size-4 accent-indigo-600"> استفاده از تصاویر محصول اصلی</label>
               </div>
               @if (!form.controls.useProductDescription.value) {
-                <label class="block text-sm font-semibold text-slate-700">توضیحات اختصاصی<textarea formControlName="description" rows="3" maxlength="2000" class="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal"></textarea></label>
+                <label class="block text-sm font-semibold text-slate-700">توضیحات اختصاصی<textarea formControlName="description" rows="3"  class="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal"></textarea></label>
               }
               @if (!editingVariant()) {
                 <section class="rounded-xl border border-slate-200 p-4">
@@ -178,7 +178,7 @@ type AttributeFormGroup = FormGroup<{
                   @for (row of attributeRows.controls; track $index; let i = $index) {
                     <div [formGroupName]="i" class="grid gap-2 rounded-xl bg-slate-50 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
                       <select formControlName="attributeId" (change)="onAttributeChanged(i)" class="h-10 min-w-0 rounded-lg border border-slate-200 bg-white px-2 text-sm"><option value="">انتخاب ویژگی</option>@for (attribute of attributes(); track attribute.id) { <option [value]="attribute.id" [disabled]="!attribute.isActive">{{ attribute.name }}{{ attribute.isActive ? '' : ' (غیرفعال)' }}</option> }</select>
-                      <input formControlName="value" maxlength="150" placeholder="مقدار؛ مثلاً مشکی" class="h-10 min-w-0 rounded-lg border border-slate-200 px-3 text-sm">
+                      <input formControlName="value"  placeholder="مقدار؛ مثلاً مشکی" class="h-10 min-w-0 rounded-lg border border-slate-200 px-3 text-sm">
                       @if (isColorRow(i)) { <input formControlName="colorCode" type="color" class="h-10 w-full rounded-lg border border-slate-200 bg-white p-1"> } @else { <div class="flex items-center text-xs text-slate-400">مقدار ویژگی</div> }
                       <button type="button" (click)="removeAttributeRow(i)" class="rounded-lg px-2 text-xs text-rose-600">حذف</button>
                     </div>
@@ -228,10 +228,10 @@ export class ProductVariantsPage {
   protected readonly Number = Number;
 
   protected readonly form = this.fb.nonNullable.group({
-    sku: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/^[A-Za-z0-9][A-Za-z0-9._-]*$/)]],
-    price: [0, [Validators.required, Validators.min(0), Validators.max(1_000_000_000_000)]],
-    costPrice: [null as number | null, [Validators.min(0), Validators.max(1_000_000_000_000)]],
-    stockQuantity: [0, [Validators.required, Validators.min(0)]],
+    sku: ['', [Validators.required]],
+    price: [0, [Validators.required]],
+    costPrice: [null as number | null],
+    stockQuantity: [0, [Validators.required]],
     description: [''],
     useProductDescription: [true],
     useProductImages: [true],
@@ -519,7 +519,7 @@ export class ProductVariantsPage {
   private attributeGroup(attributeId = 0, value = '', colorCode = ''): AttributeFormGroup {
     return this.fb.nonNullable.group({
       attributeId: [attributeId],
-      value: [value, [Validators.required, Validators.maxLength(150)]],
+      value: [value, [Validators.required]],
       colorCode: [colorCode],
     });
   }
