@@ -161,11 +161,11 @@ export class CategoriesPage {
 
   private errorText(error: unknown, fallback: string): string {
     if(error instanceof HttpErrorResponse){
-      if(error.status===403)return 'حساب شما مجوز این عملیات را ندارد. برای مشاهده یکی از مجوزهای categories.manage، products.view یا seo.manage و برای تغییرات categories.manage لازم است.';
+      if(error.status===403)return 'شما به این بخش دسترسی ندارید.';
       if(error.status===409)return error.error?.detail ?? 'دسته‌بندی هم‌زمان تغییر کرده است؛ اطلاعات را دوباره دریافت کنید.';
       const message=error.error?.detail ?? error.error?.message ?? error.error?.title;
       if(typeof message==='string')return message;
-      if(error.status===0)return 'ارتباط با API برقرار نشد؛ بک‌اند و پراکسی را بررسی کنید.';
+      if(error.status===0)return 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
     }
     return fallback;
   }
