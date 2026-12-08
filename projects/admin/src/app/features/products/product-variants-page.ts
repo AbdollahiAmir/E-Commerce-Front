@@ -115,7 +115,18 @@ type AttributeFormGroup = FormGroup<{
                 <p class="mt-2 text-[11px] text-slate-400">حداکثر ۱۰ تصویر برای هر نوع محصول قابل ثبت است. انتخاب تصویر اصلی در صورت خالی بودن گالری به‌صورت خودکار انجام می‌شود.</p>
               </div>
             }
-            @if (images().length) { <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">@for (image of images(); track image.id) { <article class="overflow-hidden rounded-xl border border-slate-200"><img [src]="'/api/Media/' + image.mediaId + '/file?thumbnail=true'" [alt]="image.altText || selectedVariant.sku" class="aspect-square w-full bg-slate-100 object-cover"><div class="space-y-2 p-3">@if (image.isMain) { <span class="inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">تصویر اصلی</span> } @else if (image.inherited) { <span class="inline-flex rounded-full bg-slate-100 px-2 py-1 text-[11px] text-slate-600">از محصول اصلی</span> } @else { <button type="button" (click)="setMainImage(image)" [disabled]="imageBusy()" class="text-xs font-semibold text-indigo-700">انتخاب به‌عنوان تصویر اصلی</button> } @if (!image.inherited) { <button type="button" (click)="removeImage(image)" [disabled]="imageBusy()" class="block text-xs font-semibold text-rose-600">حذف تصویر</button> }</div></article> }</div> } @else { <div class="py-10 text-center text-sm text-slate-500">هنوز تصویری برای این نوع محصول ثبت نشده است.</div> }
+            @if (images().length) { <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">@for (image of images(); track image.id) { <article class="overflow-hidden rounded-xl border border-slate-200"><img [src]="'/api/Media/' + image.mediaId + '/file?thumbnail=true'" [alt]="image.altText || selectedVariant.sku" class="aspect-square w-full bg-slate-100 object-cover"><div class="space-y-2 p-3">@if (image.isMain) { <span class="inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">تصویر اصلی</span> } @else if (image.inherited) { <span class="inline-flex rounded-full bg-slate-100 px-2 py-1 text-[11px] text-slate-600">از محصول اصلی</span> } @else { <button type="button" (click)="setMainImage(image)" [disabled]="imageBusy()" class="text-xs font-semibold text-indigo-700">انتخاب به‌عنوان تصویر اصلی</button> } @if (!image.inherited) {
+                          @if (editingAltImageId() === image.id) {
+                            <label class="mt-2 block text-[11px] font-semibold text-slate-600">متن جایگزین تصویر (Alt)
+                              <input [value]="altTextDraft()" (input)="altTextDraft.set($any($event.target).value)" maxlength="200" [disabled]="imageBusy()" class="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs">
+                            </label>
+                            <div class="mt-2 flex flex-wrap gap-2"><button type="button" (click)="saveVariantImageAlt(image)" [disabled]="imageBusy()" class="rounded-lg bg-indigo-600 px-3 py-2 text-[11px] font-bold text-white">ذخیره Alt</button><button type="button" (click)="editingAltImageId.set(null)" [disabled]="imageBusy()" class="rounded-lg border border-slate-200 px-3 py-2 text-[11px]">انصراف</button></div>
+                          } @else {
+                            <p class="mt-2 line-clamp-2 text-[10px] text-slate-500">{{ image.altText || 'متن جایگزین ثبت نشده است.' }}</p>
+                            <button type="button" (click)="editVariantImageAlt(image)" [disabled]="imageBusy()" class="block text-xs font-semibold text-indigo-700">ویرایش متن جایگزین</button>
+                          }
+                          <button type="button" (click)="removeImage(image)" [disabled]="imageBusy()" class="mt-2 block text-xs font-semibold text-rose-600">حذف تصویر</button>
+                        }</div></article> }</div> } @else { <div class="py-10 text-center text-sm text-slate-500">هنوز تصویری برای این نوع محصول ثبت نشده است.</div> }
           </section>
         </div>
       }
@@ -207,6 +218,8 @@ export class ProductVariantsPage {
   protected readonly imageBusy = signal(false);
   protected readonly imageUsesProductImages = signal(true);
   protected readonly imageError = signal('');
+  protected readonly editingAltImageId = signal<number | null>(null);
+  protected readonly altTextDraft = signal('');
   protected readonly newVariantImageIds = signal<string[]>([]);
   protected readonly busyVariantId = signal<number | null>(null);
   protected readonly Number = Number;
@@ -393,7 +406,7 @@ export class ProductVariantsPage {
   }
 
   protected openImages(variant: VariantListItem): void {
-    this.imageVariant.set(variant); this.images.set([]); this.imageError.set(''); this.imageBusy.set(true);
+    this.imageVariant.set(variant); this.images.set([]); this.imageError.set(''); this.editingAltImageId.set(null); this.altTextDraft.set(''); this.imageBusy.set(true);
     forkJoin({ detail: this.api.getById(variant.id), images: this.api.getImages(variant.id) }).subscribe({ next: ({ detail, images }) => { this.imageUsesProductImages.set(detail.useProductImages); this.images.set(images); this.imageBusy.set(false); }, error: (error: unknown) => { this.imageBusy.set(false); this.imageError.set(this.readError(error, 'دریافت تصاویر این نوع محصول انجام نشد.')); } });
   }
 
@@ -425,6 +438,32 @@ export class ProductVariantsPage {
       });
     };
     attachNext(0);
+  }
+
+  protected editVariantImageAlt(image: VariantImage): void {
+    if (this.imageBusy() || image.inherited || !image.rowVersion) return;
+    this.editingAltImageId.set(image.id);
+    this.altTextDraft.set(image.altText ?? '');
+  }
+
+  protected saveVariantImageAlt(image: VariantImage): void {
+    const variant = this.imageVariant();
+    if (!variant || this.imageBusy() || image.inherited || !image.rowVersion || this.editingAltImageId() !== image.id) return;
+    this.imageBusy.set(true);
+    this.imageError.set('');
+    this.api.editImage(variant.id, image.id, {
+      altText: this.altTextDraft().trim(),
+      rowVersion: image.rowVersion,
+    }).subscribe({
+      next: () => {
+        this.editingAltImageId.set(null);
+        this.refreshImages(variant.id);
+      },
+      error: (error: unknown) => {
+        this.imageBusy.set(false);
+        this.imageError.set(this.readError(error, 'ذخیره متن جایگزین تصویر انجام نشد.'));
+      },
+    });
   }
 
   protected setMainImage(image: VariantImage): void {
