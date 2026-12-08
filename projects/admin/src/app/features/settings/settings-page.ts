@@ -373,11 +373,11 @@ export class SettingsPage {
 
   private readError(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 403) return 'حساب کاربری شما مجوز مدیریت تنظیمات سایت را ندارد (settings.manage).';
+      if (error.status === 403) return 'شما به این بخش دسترسی ندارید.';
       if (error.status === 409) return error.error?.detail ?? 'تنظیمات هم‌زمان توسط کاربر دیگری تغییر کرده است. اطلاعات را بازخوانی و دوباره تلاش کنید.';
       const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
       if (typeof message === 'string') return message;
-      if (error.status === 0) return 'ارتباط با API برقرار نشد. اجرای بک‌اند و پراکسی فرانت‌اند را بررسی کنید.';
+      if (error.status === 0) return 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
     }
     return fallback;
   }
