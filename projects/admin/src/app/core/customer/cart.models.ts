@@ -10,12 +10,14 @@ export interface CustomerCartItem {
   lineTotal: number;
   availableQuantity: number;
   isAvailable: boolean;
+  isDownloadable: boolean;
 }
 
 export interface CustomerCart {
   items: CustomerCartItem[];
   itemsTotal: number;
   canCheckout: boolean;
+  requiresShipping: boolean;
 }
 
 export interface SetCartItemRequest {
