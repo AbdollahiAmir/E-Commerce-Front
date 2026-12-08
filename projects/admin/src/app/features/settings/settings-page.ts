@@ -61,7 +61,7 @@ import {
               </div>
             </section>
           }
-          <p class="rounded-xl bg-slate-50 p-4 text-xs leading-6 text-slate-500">هر تنظیم جداگانه ذخیره می‌شود. محدودیت مقدار و معنای هر گزینه مستقیماً از تعریف‌های بک‌اند دریافت شده است.</p>
+          <p class="rounded-xl bg-slate-50 p-4 text-xs leading-6 text-slate-500">هر تنظیم جداگانه ذخیره می‌شود.</p>
         </div>
       } @else {
         @if (appearance(); as site) {
@@ -69,7 +69,7 @@ import {
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
               <div>
                 <h2 class="font-bold text-slate-900">لوگو و فاوآیکون</h2>
-                <p class="mt-1 text-xs leading-6 text-slate-500">تصاویر از مدیاسنتر بک‌اند بارگذاری می‌شوند؛ فاوآیکون باید مربع و حداقل ۱۹۲ در ۱۹۲ پیکسل باشد.</p>
+                <p class="mt-1 text-xs leading-6 text-slate-500">برای بهترین نمایش، فاوآیکون مربعی و حداقل ۱۹۲ در ۱۹۲ پیکسل باشد.</p>
               </div>
               <div class="mt-5 grid gap-6 lg:grid-cols-2">
                 <div class="rounded-xl border border-slate-100 p-4">
@@ -90,7 +90,7 @@ import {
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
               <div class="flex flex-wrap items-start justify-between gap-3">
-                <div><h2 class="font-bold text-slate-900">نشان اعتماد الکترونیکی (اینماد)</h2><p class="mt-1 text-xs leading-6 text-slate-500">کد HTML دریافتی از پنل اینماد را بدون تغییر وارد کنید؛ بک‌اند کد را اعتبارسنجی و لینک و تصویر را استخراج می‌کند.</p></div>
+                <div><h2 class="font-bold text-slate-900">نشان اعتماد الکترونیکی (اینماد)</h2><p class="mt-1 text-xs leading-6 text-slate-500">کد نمایش دریافتی از پنل اینماد را بدون تغییر وارد کنید.</p></div>
                 <span [class]="site.enamadEnabled && site.enamad ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1.5 text-xs font-semibold">{{ site.enamadEnabled && site.enamad ? 'فعال' : 'غیرفعال' }}</span>
               </div>
               @if (site.enamad) {
@@ -118,7 +118,7 @@ import {
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <div><h2 class="font-bold text-slate-900">پالت رنگ سایت</h2><p class="mt-1 text-xs leading-6 text-slate-500">هر رنگ با کلید تعریف‌شده در بک‌اند ذخیره می‌شود. فرمت مجاز #RRGGBB یا #RRGGBBAA است.</p></div>
+                <div><h2 class="font-bold text-slate-900">پالت رنگ سایت</h2><p class="mt-1 text-xs leading-6 text-slate-500">کد رنگ را با فرمت HEX وارد کنید؛ مانند #3366FF.</p></div>
                 <div class="flex gap-2">
                   <button type="button" (click)="paletteMode.set('light')" [class]="paletteMode() === 'light' ? 'rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white' : 'rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold'">روشن</button>
                   <button type="button" (click)="paletteMode.set('dark')" [class]="paletteMode() === 'dark' ? 'rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white' : 'rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold'">تاریک</button>
@@ -335,7 +335,7 @@ export class SettingsPage {
       return;
     }
     if (this.logoAlt.length > 200 || this.enamadCode.length > 2000) {
-      this.errorMessage.set('طول یکی از فیلدها بیشتر از محدودیت تعیین‌شده در بک‌اند است.');
+      this.errorMessage.set('یکی از مقادیر واردشده بیش از حد مجاز است.');
       return;
     }
     if (this.enamadCode.trim() && this.removeEnamad) {
