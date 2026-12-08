@@ -47,9 +47,10 @@ import {
                 @for (item of group.items; track item.key) {
                   <article class="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
                     <div class="min-w-0 flex-1">
-                      <h3 class="text-sm font-semibold text-slate-800">{{ item.displayName }}</h3>
-                      <p class="mt-1 text-xs text-slate-400" dir="ltr">{{ item.key }}</p>
-                      <p class="mt-1 text-xs text-slate-500">مقدار پیش‌فرض: {{ item.defaultValue.toLocaleString('fa-IR') }} · بازه مجاز: {{ item.min.toLocaleString('fa-IR') }} تا {{ item.max.toLocaleString('fa-IR') }}</p>
+                      <h3 class="text-sm font-semibold text-slate-800">{{ settingTitle(item) }}</h3>
+                      @if (settingDescription(item); as description) {
+                        <p class="mt-1 text-xs leading-6 text-slate-500">{{ description }}</p>
+                      }
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                       @if (item.key === 'blog.autoApproveComments') {
@@ -220,6 +221,28 @@ export class SettingsPage {
     return Array.from(groups, ([name, items]) => ({ name, items }));
   }
 
+  protected settingTitle(item: SettingItem): string {
+    const titles: Record<string, string> = {
+      'orders.returnWindowDays': 'مهلت درخواست مرجوعی',
+      'orders.paymentWindowMinutes': 'مهلت پرداخت سفارش',
+      'orders.maxPendingOrdersPerUser': 'حداکثر سفارش‌های پرداخت‌نشده برای هر مشتری',
+      'media.unusedRetentionHours': 'مدت نگهداری فایل‌های استفاده‌نشده',
+      'blog.autoApproveComments': 'تأیید خودکار دیدگاه‌های بلاگ',
+    };
+    return titles[item.key] ?? item.displayName;
+  }
+
+  protected settingDescription(item: SettingItem): string {
+    const descriptions: Record<string, string> = {
+      'orders.returnWindowDays': 'مشتری تا چند روز پس از ثبت سفارش فرصت دارد درخواست مرجوعی ثبت کند.',
+      'orders.paymentWindowMinutes': 'اگر پرداخت تا این زمان انجام نشود، سفارش در مسیر انقضا و لغو قرار می‌گیرد.',
+      'orders.maxPendingOrdersPerUser': 'تعداد سفارش‌های پرداخت‌نشده‌ای که هر مشتری می‌تواند هم‌زمان داشته باشد.',
+      'media.unusedRetentionHours': 'فایل‌هایی که به هیچ بخشی از فروشگاه متصل نیستند، پس از این مدت پاک می‌شوند. صفر یعنی پاک‌سازی خودکار غیرفعال است.',
+      'blog.autoApproveComments': 'با فعال‌کردن این گزینه، دیدگاه‌های جدید بلافاصله منتشر می‌شوند. با غیرفعال‌بودن آن، دیدگاه‌ها تا تأیید مدیر منتشر نخواهند شد.',
+    };
+    return descriptions[item.key] ?? '';
+  }
+
   protected updateSettingDraft(key: string, value: number): void {
     this.settingDrafts.update((drafts) => ({ ...drafts, [key]: value }));
   }
@@ -227,7 +250,7 @@ export class SettingsPage {
   protected saveSetting(item: SettingItem): void {
     const value = this.settingDrafts()[item.key] ?? item.value;
     if (!Number.isInteger(value) || value < item.min || value > item.max) {
-      this.errorMessage.set(`مقدار «${item.displayName}» باید بین ${item.min} و ${item.max} باشد.`);
+      this.errorMessage.set(`مقدار «${this.settingTitle(item)}» خارج از محدوده مجاز است.`);
       return;
     }
     this.savingSettingKey.set(item.key);
@@ -238,7 +261,7 @@ export class SettingsPage {
         this.settings.update((items) => items.map((current) => current.key === updated.key ? updated : current));
         this.settingDrafts.update((drafts) => ({ ...drafts, [updated.key]: updated.value }));
         this.savingSettingKey.set(null);
-        this.successMessage.set(`تنظیم «${updated.displayName}» ذخیره شد.`);
+        this.successMessage.set(`تنظیم «${this.settingTitle(updated)}» ذخیره شد.`);
       },
       error: (error: unknown) => {
         this.savingSettingKey.set(null);
