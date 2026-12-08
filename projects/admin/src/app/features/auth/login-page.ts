@@ -3,68 +3,80 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { SiteSettingsApiService } from '../../core/settings/site-settings-api.service';
 import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
 
 @Component({
   selector: 'app-login-page',
   imports: [ReactiveFormsModule, RouterLink, ThemeToggleComponent],
   template: `
-    <main class="relative flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+    <main class="relative flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10 sm:px-6">
       <div class="absolute left-4 top-4 z-10"><app-theme-toggle /></div>
-      <div class="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-xl shadow-slate-200/70 lg:grid-cols-2">
-        <section class="hidden flex-col justify-between bg-gradient-to-br from-indigo-700 via-indigo-700 to-violet-800 p-12 text-white lg:flex">
-          <div class="flex items-center gap-3">
-            <div class="flex size-12 items-center justify-center rounded-2xl bg-white/15 text-2xl font-bold">ف</div>
-            <div><p class="text-lg font-bold">فروشگاه شما</p><p class="mt-1 text-sm text-indigo-200">حساب کاربری</p></div>
-          </div>
-          <div>
-            <p class="text-sm font-medium text-indigo-200">خرید آسان‌تر، تجربه بهتر</p>
-            <h1 class="mt-4 text-4xl leading-[1.6] font-bold">به حساب خود وارد شوید.</h1>
-          </div>
-          <p class="text-xs text-indigo-200">فروشگاه شما</p>
-        </section>
-        <section class="flex items-center justify-center px-6 py-12 sm:px-12 lg:px-14">
-          <div class="w-full max-w-md">
-            <div class="mb-10 lg:hidden">
-              <div class="flex size-12 items-center justify-center rounded-2xl bg-indigo-600 text-2xl font-bold text-white">ف</div>
-              <p class="mt-4 text-lg font-bold text-slate-900">فروشگاه شما</p>
-            </div>
-            <div>
-              <p class="text-sm font-semibold text-indigo-600">خوش آمدید</p>
-              <h2 class="mt-2 text-3xl font-bold text-slate-900">ورود به حساب</h2>
-              <p class="mt-3 text-sm leading-7 text-slate-500">شماره موبایل و رمز عبور خود را وارد کنید.</p>
-            </div>
-            <form class="mt-8 space-y-5" [formGroup]="form" (ngSubmit)="submit()">
-              <div>
-                <label for="phoneNumber" class="mb-2 block text-sm font-semibold text-slate-700">شماره موبایل</label>
-                <input id="phoneNumber" type="tel" inputmode="tel" autocomplete="username" formControlName="phoneNumber"
-                  placeholder="مثلاً 09123456789" class="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-left text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" dir="ltr" />
-                @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid) {
-                  <p class="mt-2 text-xs text-rose-600">شماره موبایل را وارد کنید.</p>
-                }
-              </div>
-              <div>
-                <label for="password" class="mb-2 block text-sm font-semibold text-slate-700">رمز عبور</label>
-                <input id="password" type="password" autocomplete="current-password" formControlName="password"
-                  placeholder="رمز عبور حساب" class="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
-                @if (form.controls.password.touched && form.controls.password.invalid) {
-                  <p class="mt-2 text-xs text-rose-600">رمز عبور الزامی است.</p>
-                }
-              </div>
-              @if (errorMessage()) {
-                <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-700">{{ errorMessage() }}</div>
+
+      <section class="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70">
+        <header class="bg-indigo-600 px-6 py-6 text-white sm:px-8">
+          <a routerLink="/" class="inline-flex items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-white">
+            <span class="flex h-12 min-w-12 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white/15 px-2">
+              @if (logoUrl()) {
+                <img [src]="logoUrl()" alt="لوگوی سایت" class="max-h-10 max-w-32 object-contain">
+              } @else {
+                <span class="text-sm font-extrabold">فروشگاه</span>
               }
-              <button type="submit" [disabled]="form.invalid || isSubmitting()"
-                class="flex h-12 w-full items-center justify-center rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
-                {{ isSubmitting() ? 'در حال ورود...' : 'ورود' }}
-              </button>
-            </form>
-            <p class="mt-7 text-center text-sm text-slate-500">حساب ندارید؟
-              <a routerLink="/register" class="font-bold text-indigo-600 hover:text-indigo-700">ثبت‌نام کنید</a>
-            </p>
+            </span>
+            <span>
+              <span class="block text-lg font-bold">حساب کاربری</span>
+              <span class="mt-0.5 block text-xs text-indigo-100">ورود امن به حساب شما</span>
+            </span>
+          </a>
+        </header>
+
+        <div class="p-6 sm:p-8">
+          <div class="mb-7">
+            <p class="text-sm font-semibold text-indigo-600">خوش آمدید</p>
+            <h1 class="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">ورود به حساب</h1>
+            <p class="mt-2 text-sm leading-7 text-slate-500">شماره موبایل و رمز عبور خود را وارد کنید.</p>
           </div>
-        </section>
-      </div>
+
+          <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+            <div>
+              <label for="phoneNumber" class="mb-2 block text-sm font-semibold text-slate-700">شماره موبایل</label>
+              <input id="phoneNumber" type="tel" inputmode="tel" autocomplete="username" formControlName="phoneNumber"
+                placeholder="مثلاً 09123456789" class="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-left text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" dir="ltr" />
+              @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid) {
+                <p class="mt-1.5 text-xs text-rose-600">شماره موبایل را وارد کنید.</p>
+              }
+            </div>
+
+            <div>
+              <label for="password" class="mb-2 block text-sm font-semibold text-slate-700">رمز عبور</label>
+              <input id="password" type="password" autocomplete="current-password" formControlName="password"
+                placeholder="رمز عبور حساب" class="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
+              @if (form.controls.password.touched && form.controls.password.invalid) {
+                <p class="mt-1.5 text-xs text-rose-600">رمز عبور الزامی است.</p>
+              }
+            </div>
+
+            @if (errorMessage()) {
+              <div role="alert" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-700">{{ errorMessage() }}</div>
+            }
+
+            <button type="submit" [disabled]="form.invalid || isSubmitting()"
+              class="flex h-12 w-full items-center justify-center rounded-lg bg-indigo-600 px-4 text-sm font-bold text-white shadow-md shadow-indigo-600/15 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+              {{ isSubmitting() ? 'در حال ورود...' : 'ورود' }}
+            </button>
+          </form>
+
+          <div class="my-6 flex items-center gap-3">
+            <span class="h-px flex-1 bg-slate-100"></span>
+            <span class="text-xs text-slate-400">یا</span>
+            <span class="h-px flex-1 bg-slate-100"></span>
+          </div>
+
+          <p class="text-center text-sm text-slate-500">حساب ندارید؟
+            <a routerLink="/register" class="font-bold text-indigo-600 transition hover:text-indigo-700">ثبت‌نام کنید</a>
+          </p>
+        </div>
+      </section>
     </main>
   `,
 })
@@ -72,6 +84,13 @@ export class LoginPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly siteSettings = inject(SiteSettingsApiService);
+  protected readonly publicSite = this.siteSettings.publicSite;
+
+  protected logoUrl(): string | null {
+    const id = this.publicSite()?.logoMediaId;
+    return id ? `${this.siteSettings.mediaFileUrl(id)}?thumbnail=true` : null;
+  }
 
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal('');
