@@ -13,6 +13,9 @@ import {
   ProductQuery,
 } from './product.models';
 
+export interface ProductFileItem { id: number; title: string; fileName: string | null; size: number | null; externalUrl: string | null; createdAt: string; }
+export interface AddProductLinkRequest { title: string; url: string; }
+
 @Injectable({ providedIn: 'root' })
 export class ProductApiService {
   private readonly http = inject(HttpClient);
@@ -36,6 +39,11 @@ export class ProductApiService {
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`/api/Products/${id}`);
   }
+
+  getFiles(productId: number): Observable<ProductFileItem[]> { return this.http.get<ProductFileItem[]>(`/api/products/${productId}/files`); }
+  uploadFile(productId: number, title: string, file: File): Observable<ProductFileItem> { const body = new FormData(); body.append('title', title); body.append('file', file, file.name); return this.http.post<ProductFileItem>(`/api/products/${productId}/files`, body); }
+  addFileLink(productId: number, request: AddProductLinkRequest): Observable<ProductFileItem> { return this.http.post<ProductFileItem>(`/api/products/${productId}/files/link`, request); }
+  deleteFile(productId: number, fileId: number): Observable<void> { return this.http.delete<void>(`/api/products/${productId}/files/${fileId}`); }
 
   getImages(productId: number): Observable<ProductImage[]> {
     return this.http.get<ProductImage[]>(`/api/products/${productId}/images`);
