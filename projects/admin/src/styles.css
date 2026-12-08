@@ -883,3 +883,162 @@ main [class*="text-blue-"] {
     max-width: 112px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Shared feature components: filters, media library, tables and dialogs
+   -------------------------------------------------------------------------- */
+
+/* Filter panels: a calm inset surface distinct from the result table */
+main form:has(input[type="search"]),
+main form:has(select) {
+  min-width: 0;
+}
+
+main section:has(> form) {
+  min-width: 0;
+}
+
+main form label > span,
+main form label {
+  color: var(--color-text-muted);
+}
+
+main form :is(input, select, textarea) {
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+main form :is(input, select, textarea):hover:not(:focus) {
+  border-color: var(--color-border-strong, var(--color-input-border));
+}
+
+/* Result lists and data tables */
+main table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+main table tbody tr:focus-within {
+  background: var(--color-surface-alt);
+}
+
+main table td a:not([class*="bg-"]) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+main table td button,
+main table td a {
+  white-space: nowrap;
+}
+
+/* Media center: consistent asset tiles in both picker and library page */
+app-media-center article {
+  border-color: var(--color-card-border);
+  border-radius: var(--app-radius-card);
+  background: var(--color-card-background);
+  box-shadow: 0 1px 5px var(--color-shadow);
+}
+
+app-media-center article > button > div {
+  background: var(--color-surface);
+}
+
+app-media-center article > div:last-child {
+  background: var(--color-card-background);
+}
+
+app-media-center article [class*="ring-indigo"] {
+  --tw-ring-color: var(--color-focus-ring);
+}
+
+app-media-center img {
+  border-color: var(--color-card-border);
+}
+
+app-media-center [class*="border-dashed"] {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+app-media-center > div > div > section {
+  border: 1px solid var(--color-card-border);
+  background: var(--color-card-background);
+}
+
+app-media-center input[type="file"] {
+  min-height: 0;
+}
+
+app-media-center footer {
+  border-color: var(--color-card-border);
+}
+
+/* Dialogs and detail drawers */
+[role="dialog"] > section,
+[role="dialog"] > div > section {
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--app-radius-card);
+  background: var(--color-card-background);
+  color: var(--color-text);
+}
+
+[role="dialog"] :is(h1, h2, h3) {
+  color: var(--color-heading);
+}
+
+[role="dialog"] hr,
+[role="dialog"] [class*="border-t"],
+[role="dialog"] [class*="border-b"] {
+  border-color: var(--color-card-border);
+}
+
+/* Segmented controls and tab bars */
+main [role="tablist"],
+main [role="group"][aria-label] {
+  border-radius: var(--app-radius-control);
+}
+
+main [aria-pressed="true"] {
+  font-weight: 700;
+}
+
+/* Empty, loading and error states */
+main [class*="animate-pulse"] {
+  background-color: var(--color-skeleton, var(--color-surface-alt));
+}
+
+main [role="alert"] {
+  border-color: var(--color-error-border, var(--color-border));
+  background-color: var(--color-error-background);
+  color: var(--color-error);
+}
+
+main [role="status"] {
+  border-color: var(--color-success-border, var(--color-border));
+  background-color: var(--color-success-background);
+  color: var(--color-success);
+}
+
+/* Responsive controls: avoid cramped action rows and overflowing labels */
+@media (max-width: 767px) {
+  main form > div:has(> button[type="submit"]) {
+    flex-wrap: wrap;
+  }
+
+  main form > div:has(> button[type="submit"]) > button {
+    flex: 1 1 auto;
+  }
+
+  app-media-center article p[title] {
+    overflow-wrap: anywhere;
+  }
+
+  [role="dialog"] {
+    overscroll-behavior: contain;
+  }
+
+  [role="dialog"] > section {
+    max-width: calc(100vw - 1.5rem);
+  }
+}
