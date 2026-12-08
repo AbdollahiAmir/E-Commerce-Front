@@ -68,6 +68,15 @@ import { ProductDetails, ProductImage } from '../../core/products/product.models
                       <div class="space-y-2 p-3">
                         @if (image.isMain) { <span class="inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">تصویر اصلی</span> }
                         @else { <button type="button" (click)="setMainImage(image)" [disabled]="imagesBusy()" class="text-xs font-semibold text-indigo-700 disabled:opacity-50">انتخاب به‌عنوان تصویر اصلی</button> }
+                        @if (editingAltImageId() === image.id) {
+                          <label class="block text-[11px] font-semibold text-slate-600">متن جایگزین تصویر (Alt)
+                            <input [value]="altTextDraft()" (input)="altTextDraft.set($any($event.target).value)" maxlength="200" [disabled]="imagesBusy()" class="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs">
+                          </label>
+                          <div class="flex gap-2"><button type="button" (click)="saveImageAlt(image)" [disabled]="imagesBusy()" class="rounded-lg bg-indigo-600 px-3 py-2 text-[11px] font-bold text-white">ذخیره Alt</button><button type="button" (click)="editingAltImageId.set(null)" [disabled]="imagesBusy()" class="rounded-lg border border-slate-200 px-3 py-2 text-[11px]">انصراف</button></div>
+                        } @else {
+                          <p class="line-clamp-2 text-[10px] text-slate-500">{{ image.altText || 'متن جایگزین ثبت نشده است.' }}</p>
+                          <button type="button" (click)="editImageAlt(image)" [disabled]="imagesBusy()" class="text-xs font-semibold text-indigo-700 disabled:opacity-50">ویرایش متن جایگزین</button>
+                        }
                         <div class="flex items-center justify-between gap-2"><span class="text-[10px] text-slate-400">ترتیب {{ image.displayOrder }}</span><button type="button" (click)="deleteImage(image)" [disabled]="imagesBusy()" class="text-xs font-semibold text-rose-600 disabled:opacity-50">{{ deletingImageId() === image.id ? 'تأیید حذف؟' : 'حذف' }}</button></div>
                         @if (deletingImageId() === image.id) { <button type="button" (click)="deletingImageId.set(null)" class="text-[10px] text-slate-500">لغو</button> }
                       </div>
@@ -115,6 +124,8 @@ export class ProductDetailPage {
   protected readonly imagesBusy = signal(false);
   protected readonly imageError = signal('');
   protected readonly deletingImageId = signal<number | null>(null);
+  protected readonly editingAltImageId = signal<number | null>(null);
+  protected readonly altTextDraft = signal('');
 
   constructor() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -173,6 +184,35 @@ export class ProductDetailPage {
       });
     };
     attachNext(0);
+  }
+
+  protected editImageAlt(image: ProductImage): void {
+    if (this.imagesBusy()) return;
+    this.editingAltImageId.set(image.id);
+    this.altTextDraft.set(image.altText ?? '');
+  }
+
+  protected saveImageAlt(image: ProductImage): void {
+    const product = this.product();
+    if (!product || this.imagesBusy() || this.editingAltImageId() !== image.id) return;
+    this.imagesBusy.set(true);
+    this.imageError.set('');
+    this.api.editImage(product.id, image.id, {
+      altText: this.altTextDraft().trim(),
+      rowVersion: image.rowVersion,
+    }).subscribe({
+      next: () => {
+        this.editingAltImageId.set(null);
+        this.imagesBusy.set(false);
+        this.loadImages(product.id);
+      },
+      error: (error: unknown) => {
+        this.imagesBusy.set(false);
+        this.imageError.set(error instanceof HttpErrorResponse && error.status === 409
+          ? (error.error?.detail ?? 'تصویر هم‌زمان تغییر کرده است؛ دوباره اطلاعات را تازه کنید.')
+          : 'ذخیره متن جایگزین تصویر انجام نشد.');
+      },
+    });
   }
 
   protected setMainImage(image: ProductImage): void {
