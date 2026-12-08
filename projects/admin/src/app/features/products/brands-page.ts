@@ -26,12 +26,12 @@ import { BrandDetails, BrandListItem, CreateBrandRequest, PagedBrands } from '..
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <h2 class="font-bold text-slate-900">{{ editing() ? 'ویرایش برند' : 'ایجاد برند جدید' }}</h2>
           <form class="mt-5 grid gap-4 md:grid-cols-2" (ngSubmit)="save()">
-            <label class="block"><span class="mb-2 block text-xs font-semibold text-slate-600">نام برند *</span><input name="name" [(ngModel)]="name" required maxlength="150" class="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"></label>
-            <label class="block"><span class="mb-2 block text-xs font-semibold text-slate-600">نشانی (Slug)</span><input name="slug" [(ngModel)]="slug" maxlength="200" dir="ltr" class="h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm" placeholder="brand-name"></label>
-            <label class="block md:col-span-2"><span class="mb-2 block text-xs font-semibold text-slate-600">توضیحات</span><textarea name="description" [(ngModel)]="description" maxlength="1000" rows="3" class="w-full rounded-xl border border-slate-200 p-3 text-sm"></textarea></label>
+            <label class="block"><span class="mb-2 block text-xs font-semibold text-slate-600">نام برند *</span><input name="name" [(ngModel)]="name" required  class="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"></label>
+            <label class="block"><span class="mb-2 block text-xs font-semibold text-slate-600">نشانی (Slug)</span><input name="slug" [(ngModel)]="slug"  dir="ltr" class="h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm" placeholder="brand-name"></label>
+            <label class="block md:col-span-2"><span class="mb-2 block text-xs font-semibold text-slate-600">توضیحات</span><textarea name="description" [(ngModel)]="description"  rows="3" class="w-full rounded-xl border border-slate-200 p-3 text-sm"></textarea></label>
             <div class="md:col-span-2">
               <app-media-center label="لوگوی برند" [selectedIds]="logoId() ? [logoId()!] : []" (selectedIdsChange)="setLogoSelection($event)" />
-              <label class="mt-3 block"><span class="mb-2 block text-xs font-semibold text-slate-600">متن جایگزین لوگو (Alt)</span><input name="logoAlt" [(ngModel)]="logoAlt" maxlength="200" class="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm"></label>
+              <label class="mt-3 block"><span class="mb-2 block text-xs font-semibold text-slate-600">متن جایگزین لوگو (Alt)</span><input name="logoAlt" [(ngModel)]="logoAlt"  class="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm"></label>
             </div>
             <label class="flex items-center gap-2 text-sm text-slate-700 md:col-span-2"><input type="checkbox" name="isActive" [(ngModel)]="isActive" class="size-4 accent-indigo-600"> برند فعال باشد</label>
             <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end md:col-span-2">
