@@ -21,7 +21,7 @@ export class SiteSettingsApiService {
       this.publicSite.set(site);
       if (typeof document !== 'undefined') {
         const icon = document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
-        if (icon) icon.href = site.faviconMediaId ? '/api/site/favicon.png?size=32' : '/favicon.ico';
+        if (icon) icon.href = site.faviconMediaId ? `/api/site/favicon.png?size=32&v=${Date.now()}` : 'data:,';
       }
     }));
   }
