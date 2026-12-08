@@ -150,11 +150,11 @@ export class BrandsPage {
   protected cancelForm(): void { this.showForm.set(false); this.editing.set(null); this.name=''; this.slug=''; this.description=''; this.logoId.set(null); this.logoAlt=''; this.isActive=false; }
   private errorText(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 403) return 'حساب شما مجوز این عملیات را ندارد. مشاهده به یکی از مجوزهای brands.manage، products.view یا seo.manage و تغییرات به brands.manage نیاز دارد.';
+      if (error.status === 403) return 'شما به این بخش دسترسی ندارید.';
       if (error.status === 409) return error.error?.detail ?? 'اطلاعات برند هم‌زمان تغییر کرده است؛ دوباره اطلاعات را دریافت کنید.';
       const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
       if (typeof message === 'string') return message;
-      if (error.status === 0) return 'ارتباط با API برقرار نشد؛ بک‌اند و پراکسی را بررسی کنید.';
+      if (error.status === 0) return 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
     }
     return fallback;
   }
