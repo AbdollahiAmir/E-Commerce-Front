@@ -232,7 +232,7 @@ export class BlogPostsPage {
 
   protected closeEditor(): void { if (!this.saving() && this.actionBusyId() === null) this.showEditor.set(false); }
   protected statusLabel(status: BlogPostStatus, scheduled: boolean): string { return status === 'Draft' ? 'پیش‌نویس' : scheduled ? 'زمان‌بندی‌شده' : 'منتشرشده'; }
-  protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(date); }
+  protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium' }).format(date); }
   protected coverUrl(id: string): string { return this.mediaApi.fileUrl(id, true); }
 
   private errorMessage(error: unknown, fallback: string): string {
