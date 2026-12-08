@@ -73,7 +73,7 @@ export class BlogCommentsPage {
 
   protected statusLabel(status: BlogCommentStatus): string { return status === 'Pending' ? 'در انتظار بررسی' : status === 'Approved' ? 'تأییدشده' : 'ردشده'; }
   protected statusClass(status: BlogCommentStatus): string { return status === 'Approved' ? 'bg-emerald-50 text-emerald-700' : status === 'Rejected' ? 'bg-slate-100 text-slate-600' : 'bg-amber-50 text-amber-700'; }
-  protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(date); }
+  protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium', timeStyle: 'short' }).format(date); }
 
   private errorMessage(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse) {
