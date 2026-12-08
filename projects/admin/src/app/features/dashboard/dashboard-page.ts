@@ -161,7 +161,7 @@ export class DashboardPage {
       this.topProducts.set(result.products);
       this.maxSales.set(Math.max(1, ...result.trend.map((point) => point.sales), ...result.trend.map((point) => Math.max(0, point.grossProfit))));
       this.maxProductRevenue.set(Math.max(1, ...result.products.map((item) => item.revenue)));
-      this.lastUpdated.set(new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date()));
+      this.lastUpdated.set(new Intl.DateTimeFormat('fa-IR-u-ca-persian', { hour: '2-digit', minute: '2-digit' }).format(new Date()));
       if (!result.summary && this.hasReportAccess()) this.loadError.set('دریافت گزارش‌های اصلی کامل نشد. لطفاً دوباره تلاش کنید.');
       this.loading.set(false);
     });
@@ -192,5 +192,5 @@ export class DashboardPage {
     return { year: Number(parts.find((part) => part.type === 'year')?.value), month: Number(parts.find((part) => part.type === 'month')?.value), day: Number(parts.find((part) => part.type === 'day')?.value) };
   }
   private dateKey(date: Date): string { return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`; }
-  private faDate(date: Date): string { return new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date); }
+  private faDate(date: Date): string { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date); }
 }
