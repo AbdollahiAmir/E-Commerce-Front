@@ -67,12 +67,6 @@ export class CatalogApiService {
     return this.http.delete<void>(`/api/Categories/${id}`);
   }
 
-  uploadImage(file: File): Observable<{ id: string }> {
-    const body = new FormData();
-    body.append('image', file);
-    return this.http.post<{ id: string }>('/api/Media', body);
-  }
-
   imageUrl(id: string): string {
     return `/api/Media/${encodeURIComponent(id)}/file`;
   }
