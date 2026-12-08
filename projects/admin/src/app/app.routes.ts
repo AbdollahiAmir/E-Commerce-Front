@@ -77,6 +77,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/blog/blog-posts-page').then((m) => m.BlogPostsPage),
       },
       {
+        path: 'blog/categories',
+        loadComponent: () => import('./features/blog/blog-taxonomy-page').then((m) => m.BlogTaxonomyPage),
+      },
+      {
+        path: 'blog/comments',
+        loadComponent: () => import('./features/blog/blog-comments-page').then((m) => m.BlogCommentsPage),
+      },
+      {
         path: 'settings',
         loadComponent: () => import('./features/settings/settings-page').then((m) => m.SettingsPage),
       },
