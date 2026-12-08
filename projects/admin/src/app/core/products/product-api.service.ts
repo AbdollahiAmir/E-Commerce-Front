@@ -29,6 +29,14 @@ export class ProductApiService {
     return this.http.patch<ProductDetails>(`/api/Products/${id}`, request);
   }
 
+  setActive(id: number, isActive: boolean, rowVersion: string): Observable<ProductDetails> {
+    return this.http.post<ProductDetails>(`/api/Products/${id}/active`, { isActive, rowVersion });
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/Products/${id}`);
+  }
+
   getImages(productId: number): Observable<ProductImage[]> {
     return this.http.get<ProductImage[]>(`/api/products/${productId}/images`);
   }
