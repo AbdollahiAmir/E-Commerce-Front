@@ -5,7 +5,6 @@ import {
   EditSettingRequest,
   EditSiteAppearanceRequest,
   EditThemePaletteRequest,
-  MediaUploadResult,
   PublicSite,
   SettingItem,
   SiteAppearance,
@@ -37,12 +36,6 @@ export class SiteSettingsApiService {
 
   editPalette(mode: 'light' | 'dark', request: EditThemePaletteRequest): Observable<SiteAppearance> {
     return this.http.put<SiteAppearance>(`/api/admin/site/palettes/${mode}`, request);
-  }
-
-  uploadMedia(file: File): Observable<MediaUploadResult> {
-    const body = new FormData();
-    body.append('image', file);
-    return this.http.post<MediaUploadResult>('/api/Media', body);
   }
 
   mediaFileUrl(mediaId: string): string {
