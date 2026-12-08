@@ -13,7 +13,7 @@ export const routes: Routes = [
     { path: 'products', component: ProductsPage },
     { path: 'attributes', loadComponent: () => import('./features/products/attributes-page').then(m => m.AttributesPage) },
     { path: 'brands', loadComponent: () => import('./features/products/brands-page').then(m => m.BrandsPage) },
-    { path: 'media', loadComponent: () => import('./shared/media-center/media-center.component').then(m => m.MediaCenterComponent), data: { mediaCenterPage: true } },
+    { path: 'media', loadComponent: () => import('./features/media/media-center-page').then(m => m.MediaCenterPage) },
     { path: 'categories', loadComponent: () => import('./features/products/categories-page').then(m => m.CategoriesPage) },
     { path: 'products/new', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
     { path: 'products/:id/edit', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
