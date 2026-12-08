@@ -269,7 +269,7 @@ export class MediaCenterComponent implements OnInit {
   }
 
   protected formatDate(value: string): string {
-    return new Date(value).toLocaleDateString('fa-IR');
+    return new Date(value).toLocaleDateString('fa-IR-u-ca-persian');
   }
 
   private load(): void {
