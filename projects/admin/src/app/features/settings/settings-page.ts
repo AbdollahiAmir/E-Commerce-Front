@@ -147,9 +147,8 @@ import {
               }
               <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <button type="button" (click)="resetPalette()" class="text-xs font-semibold text-slate-500 underline">بازگردانی رنگ‌های پیش‌فرض</button>
-                <button type="button" (click)="savePalette()" [disabled]="savingPalette() || !isPaletteValid()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ savingPalette() ? 'در حال ذخیره...' : 'ذخیره پالت ' + (paletteMode() === 'light' ? 'روشن' : 'تاریک') }}</button>
+                <button type="button" (click)="savePalette()" [disabled]="savingPalette()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ savingPalette() ? 'در حال ذخیره...' : 'ذخیره پالت ' + (paletteMode() === 'light' ? 'روشن' : 'تاریک') }}</button>
               </div>
-              @if (!isPaletteValid()) { <p class="mt-3 text-xs text-rose-600">یکی از کدهای رنگ نامعتبر است. فقط #RRGGBB یا #RRGGBBAA وارد کنید.</p> }
             </section>
             <p class="text-xs leading-6 text-slate-400">اطلاعات آخرین ویرایش: {{ site.updatedAt ? formatJalaliDate(site.updatedAt) : 'هنوز ویرایش نشده' }}</p>
           </div>
@@ -328,11 +327,6 @@ export class SettingsPage {
     this.paletteDraft.update((draft) => ({ ...draft, [mode]: { ...draft[mode], [key]: value.trim() } }));
   }
 
-  protected isPaletteValid(): boolean {
-    const colors = this.paletteDraft()[this.paletteMode()];
-    return Object.values(colors).every((value) => /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(value));
-  }
-
   protected resetPalette(): void {
     const site = this.appearance();
     if (!site) return;
@@ -343,7 +337,7 @@ export class SettingsPage {
 
   protected savePalette(): void {
     const site = this.appearance();
-    if (!site || !this.isPaletteValid()) return;
+    if (!site) return;
     const mode = this.paletteMode();
     this.savingPalette.set(true);
     this.errorMessage.set('');
