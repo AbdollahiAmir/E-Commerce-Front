@@ -97,6 +97,8 @@ export interface OrdersQuery {
   orderId?: number;
   receiverPhone?: string;
   trackingCode?: string;
+  from?: string;
+  to?: string;
 }
 
 export interface ChangeOrderStatusRequest {
