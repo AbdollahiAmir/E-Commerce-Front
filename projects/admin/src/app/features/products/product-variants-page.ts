@@ -1,0 +1,360 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { ProductApiService } from '../../core/products/product-api.service';
+import { ProductDetails } from '../../core/products/product.models';
+import { VariantApiService } from '../../core/products/variant-api.service';
+import {
+  CreateVariantRequest,
+  EditVariantRequest,
+  ProductAttributeOption,
+  ProductVariant,
+  VariantAttributeInput,
+  VariantListItem,
+} from '../../core/products/variant.models';
+
+@Component({
+  selector: 'app-product-variants-page',
+  imports: [ReactiveFormsModule, RouterLink],
+  template: `
+    <section class="mx-auto max-w-6xl">
+      <div class="mb-6">
+        <a [routerLink]="['/admin/products', productId]" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">← بازگشت به محصول</a>
+        <div class="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p class="text-sm font-semibold text-indigo-600">مدیریت کاتالوگ</p>
+            <h1 class="mt-2 text-2xl font-bold text-slate-900">نوع‌های محصول</h1>
+            <p class="mt-2 text-sm text-slate-500">{{ product()?.name ?? 'در حال دریافت محصول...' }}</p>
+          </div>
+          <button type="button" (click)="startCreate()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">افزودن نوع محصول</button>
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ errorMessage() }}</div>
+      }
+
+      @if (isLoading()) {
+        <div class="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">در حال دریافت نوع‌های محصول...</div>
+      } @else {
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <h2 class="font-bold text-slate-900">فهرست نوع‌ها</h2>
+            <span class="text-xs text-slate-500">{{ variants().length.toLocaleString('fa-IR') }} نوع</span>
+          </div>
+          @if (variants().length) {
+            <div class="hidden overflow-x-auto md:block">
+              <table class="w-full min-w-[760px] text-right">
+                <thead class="bg-slate-50 text-xs text-slate-500"><tr>
+                  <th class="px-5 py-4">SKU</th><th class="px-4 py-4">قیمت</th><th class="px-4 py-4">موجودی</th><th class="px-4 py-4">وضعیت</th><th class="px-5 py-4">عملیات</th>
+                </tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (variant of variants(); track variant.id) {
+                    <tr>
+                      <td class="px-5 py-4 text-sm font-semibold text-slate-800" dir="ltr">{{ variant.sku }}</td>
+                      <td class="px-4 py-4 text-sm text-slate-600">{{ formatMoney(variant.price) }} تومان</td>
+                      <td class="px-4 py-4 text-sm text-slate-600">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</td>
+                      <td class="px-4 py-4"><span [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1 text-xs font-semibold">{{ variant.isActive ? 'فعال' : 'غیرفعال' }}</span></td>
+                      <td class="px-5 py-4"><div class="flex flex-wrap gap-2">
+                        <button type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">ویرایش</button>
+                        <button type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">اصلاح موجودی</button>
+                        @if (deleteId() === variant.id) {
+                          <button type="button" (click)="deleteVariant(variant.id)" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white">تأیید حذف</button>
+                          <button type="button" (click)="deleteId.set(null)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">لغو</button>
+                        } @else {
+                          <button type="button" (click)="deleteId.set(variant.id)" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50">حذف</button>
+                        }
+                      </div></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <div class="space-y-3 p-4 md:hidden">
+              @for (variant of variants(); track variant.id) {
+                <article class="rounded-xl border border-slate-100 p-4">
+                  <div class="flex items-center justify-between gap-3"><strong class="text-sm" dir="ltr">{{ variant.sku }}</strong><span [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1 text-xs">{{ variant.isActive ? 'فعال' : 'غیرفعال' }}</span></div>
+                  <div class="mt-3 grid grid-cols-2 gap-3 text-xs"><div><p class="text-slate-400">قیمت</p><p class="mt-1 font-semibold">{{ formatMoney(variant.price) }} تومان</p></div><div><p class="text-slate-400">موجودی</p><p class="mt-1 font-semibold">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div></div>
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    <button type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">ویرایش</button>
+                    <button type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">اصلاح موجودی</button>
+                    @if (deleteId() === variant.id) { <button type="button" (click)="deleteVariant(variant.id)" class="rounded-lg bg-rose-600 px-3 py-2 text-xs text-white">تأیید حذف</button> }
+                    @else { <button type="button" (click)="deleteId.set(variant.id)" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600">حذف</button> }
+                  </div>
+                </article>
+              }
+            </div>
+          } @else {
+            <div class="px-5 py-16 text-center"><h3 class="font-bold text-slate-900">هنوز نوعی ثبت نشده است</h3><p class="mt-2 text-sm text-slate-500">برای تعریف قیمت، موجودی و ویژگی‌هایی مثل رنگ یا اندازه، اولین نوع را اضافه کنید.</p><button type="button" (click)="startCreate()" class="mt-5 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white">افزودن اولین نوع</button></div>
+          }
+        </section>
+      }
+
+      @if (stockVariant(); as item) {
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4" role="dialog" aria-modal="true" aria-label="اصلاح موجودی">
+          <section class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <h2 class="text-lg font-bold text-slate-900">اصلاح موجودی</h2><p class="mt-2 text-sm text-slate-500" dir="ltr">{{ item.sku }} · موجودی فعلی {{ item.stockQuantity }}</p>
+            <label class="mt-5 block text-sm font-semibold text-slate-700">مقدار تغییر (مثبت برای افزایش، منفی برای کاهش)
+              <input type="number" [value]="stockDelta()" (input)="stockDelta.set(Number($any($event.target).value))" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left" dir="ltr">
+            </label>
+            <div class="mt-5 flex justify-end gap-2"><button type="button" (click)="stockVariant.set(null)" class="rounded-xl border border-slate-200 px-4 py-2 text-sm">انصراف</button><button type="button" (click)="saveStock()" [disabled]="!stockDelta() || stockBusy()" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">ثبت تغییر</button></div>
+          </section>
+        </div>
+      }
+
+      @if (showEditor()) {
+        <div class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/40 p-3 sm:p-6">
+          <section class="mx-auto my-4 max-w-3xl rounded-2xl bg-white p-5 shadow-xl sm:p-7">
+            <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-indigo-600">مدیریت محصول</p><h2 class="mt-1 text-xl font-bold text-slate-900">{{ editingVariant() ? 'ویرایش نوع محصول' : 'افزودن نوع محصول' }}</h2></div><button type="button" (click)="closeEditor()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">بستن</button></div>
+            @if (editorError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-sm leading-6 text-rose-700">{{ editorError() }}</p> }
+            <form [formGroup]="form" (ngSubmit)="saveVariant()" class="mt-5 space-y-5">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label class="block text-sm font-semibold text-slate-700">SKU <span class="text-rose-500">*</span><input formControlName="sku" maxlength="100" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left font-normal" placeholder="PHONE-BLK-256"></label>
+                <label class="block text-sm font-semibold text-slate-700">قیمت (تومان) <span class="text-rose-500">*</span><input formControlName="price" type="number" min="0" step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label>
+                @if (!editingVariant()) { <label class="block text-sm font-semibold text-slate-700">موجودی اولیه<input formControlName="stockQuantity" type="number" min="0" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label> }
+                <label class="flex items-center gap-3 rounded-xl border border-slate-100 p-3 text-sm"><input type="checkbox" formControlName="isActive" class="size-4 accent-indigo-600"> فعال‌سازی این نوع</label>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm"><input type="checkbox" formControlName="useProductDescription" class="size-4 accent-indigo-600"> استفاده از توضیحات محصول اصلی</label>
+                <label class="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm"><input type="checkbox" formControlName="useProductImages" class="size-4 accent-indigo-600"> استفاده از تصاویر محصول اصلی</label>
+              </div>
+              @if (!form.controls.useProductDescription.value) {
+                <label class="block text-sm font-semibold text-slate-700">توضیحات اختصاصی<textarea formControlName="description" rows="3" maxlength="2000" class="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal"></textarea></label>
+              }
+              <section class="rounded-xl border border-slate-200 p-4">
+                <div class="flex items-center justify-between gap-3"><div><h3 class="font-bold text-slate-900">ویژگی‌ها</h3><p class="mt-1 text-xs text-slate-500">مثلاً رنگ، اندازه یا ظرفیت؛ ترکیب ویژگی‌ها باید یکتا باشد.</p></div><button type="button" (click)="addAttributeRow()" [disabled]="attributeRows.length >= 10" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 disabled:opacity-40">افزودن ویژگی</button></div>
+                <div formArrayName="attributes" class="mt-4 space-y-3">
+                  @for (row of attributeRows.controls; track $index; let i = $index) {
+                    <div [formGroupName]="i" class="grid gap-2 rounded-xl bg-slate-50 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+                      <select formControlName="attributeId" (change)="onAttributeChanged(i)" class="h-10 min-w-0 rounded-lg border border-slate-200 bg-white px-2 text-sm"><option value="">انتخاب ویژگی</option>@for (attribute of attributes(); track attribute.id) { <option [value]="attribute.id" [disabled]="!attribute.isActive">{{ attribute.name }}{{ attribute.isActive ? '' : ' (غیرفعال)' }}</option> }</select>
+                      <input formControlName="value" maxlength="150" placeholder="مقدار؛ مثلاً مشکی" class="h-10 min-w-0 rounded-lg border border-slate-200 px-3 text-sm">
+                      @if (isColorRow(i)) { <input formControlName="colorCode" type="color" class="h-10 w-full rounded-lg border border-slate-200 bg-white p-1"> } @else { <div class="flex items-center text-xs text-slate-400">مقدار ویژگی</div> }
+                      <button type="button" (click)="removeAttributeRow(i)" class="rounded-lg px-2 text-xs text-rose-600">حذف</button>
+                    </div>
+                  }
+                </div>
+                @if (!attributes().length) { <p class="mt-3 text-xs leading-6 text-amber-700">فهرست ویژگی‌ها خالی است. ابتدا از بخش ویژگی‌های محصولات، ویژگی‌هایی مثل رنگ یا اندازه تعریف کنید.</p> }
+              </section>
+              <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row"><button type="button" (click)="closeEditor()" class="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold">انصراف</button><button type="submit" [disabled]="saving()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره نوع محصول' }}</button></div>
+            </form>
+          </section>
+        </div>
+      }
+    </section>
+  `,
+})
+export class ProductVariantsPage {
+  private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
+  private readonly productsApi = inject(ProductApiService);
+  private readonly api = inject(VariantApiService);
+  readonly productId = Number(this.route.snapshot.paramMap.get('id'));
+  protected readonly product = signal<ProductDetails | null>(null);
+  protected readonly variants = signal<VariantListItem[]>([]);
+  protected readonly attributes = signal<ProductAttributeOption[]>([]);
+  protected readonly isLoading = signal(true);
+  protected readonly errorMessage = signal('');
+  protected readonly editorError = signal('');
+  protected readonly showEditor = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly editingVariant = signal<ProductVariant | null>(null);
+  protected readonly stockVariant = signal<VariantListItem | null>(null);
+  protected readonly stockDelta = signal(0);
+  protected readonly stockBusy = signal(false);
+  protected readonly deleteId = signal<number | null>(null);
+  protected readonly Number = Number;
+
+  protected readonly form = this.fb.nonNullable.group({
+    sku: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/^[A-Za-z0-9][A-Za-z0-9._-]*$/)]],
+    price: [0, [Validators.required, Validators.min(0), Validators.max(1_000_000_000_000)]],
+    stockQuantity: [0, [Validators.required, Validators.min(0)]],
+    description: [''],
+    useProductDescription: [true],
+    useProductImages: [true],
+    isActive: [false],
+    attributes: this.fb.array([]),
+  });
+
+  constructor() {
+    if (!Number.isInteger(this.productId) || this.productId < 1) {
+      this.isLoading.set(false);
+      this.errorMessage.set('شناسه محصول معتبر نیست.');
+      return;
+    }
+    this.reload();
+    this.api.getAttributes().subscribe({
+      next: (result) => this.attributes.set(result.items),
+      error: () => this.attributes.set([]),
+    });
+  }
+
+  protected get attributeRows(): FormArray {
+    return this.form.controls.attributes as FormArray;
+  }
+
+  protected reload(): void {
+    this.isLoading.set(true);
+    forkJoin({
+      product: this.productsApi.getById(this.productId),
+      variants: this.api.getForProduct(this.productId),
+    }).subscribe({
+      next: ({ product, variants }) => {
+        this.product.set(product);
+        this.variants.set(variants.items);
+        this.isLoading.set(false);
+      },
+      error: (error: unknown) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(this.readError(error, 'دریافت اطلاعات نوع‌های محصول انجام نشد.'));
+      },
+    });
+  }
+
+  protected startCreate(): void {
+    this.editingVariant.set(null);
+    this.form.reset({ sku: '', price: 0, stockQuantity: 0, description: '', useProductDescription: true, useProductImages: true, isActive: false });
+    this.attributeRows.clear();
+    this.editorError.set('');
+    this.showEditor.set(true);
+  }
+
+  protected editVariant(id: number): void {
+    this.api.getById(id).subscribe({
+      next: (variant) => {
+        this.editingVariant.set(variant);
+        this.form.reset({
+          sku: variant.sku,
+          price: variant.price,
+          stockQuantity: variant.stockQuantity,
+          description: variant.useProductDescription ? '' : variant.description ?? '',
+          useProductDescription: variant.useProductDescription,
+          useProductImages: variant.useProductImages,
+          isActive: variant.isActive,
+        });
+        this.attributeRows.clear();
+        for (const item of variant.attributes) {
+          this.attributeRows.push(this.attributeGroup(item.attributeId, item.value, item.colorCode ?? '#000000'));
+        }
+        this.editorError.set('');
+        this.showEditor.set(true);
+      },
+      error: (error: unknown) => this.errorMessage.set(this.readError(error, 'دریافت اطلاعات این نوع محصول انجام نشد.')),
+    });
+  }
+
+  protected addAttributeRow(): void {
+    if (this.attributeRows.length < 10) this.attributeRows.push(this.attributeGroup());
+  }
+
+  protected removeAttributeRow(index: number): void {
+    this.attributeRows.removeAt(index);
+  }
+
+  protected onAttributeChanged(index: number): void {
+    const group = this.attributeRows.at(index);
+    if (!this.isColorRow(index)) group.get('colorCode')?.setValue('');
+    else if (!group.get('colorCode')?.value) group.get('colorCode')?.setValue('#000000');
+  }
+
+  protected isColorRow(index: number): boolean {
+    const id = Number(this.attributeRows.at(index)?.get('attributeId')?.value);
+    return this.attributes().some((item) => item.id === id && item.isColor);
+  }
+
+  protected saveVariant(): void {
+    this.form.markAllAsTouched();
+    if (this.form.invalid) {
+      this.editorError.set('لطفاً فیلدهای ضروری را با مقادیر معتبر تکمیل کنید.');
+      return;
+    }
+    const value = this.form.getRawValue();
+    const attributes: VariantAttributeInput[] = value.attributes.map((item) => ({
+      attributeId: Number(item.attributeId),
+      value: item.value.trim(),
+      ...(item.colorCode ? { colorCode: item.colorCode } : {}),
+    }));
+    if (attributes.some((item) => !item.attributeId || !item.value)) {
+      this.editorError.set('برای هر ویژگی، هم نوع ویژگی و هم مقدار آن را انتخاب کنید.');
+      return;
+    }
+    const duplicateIds = new Set<number>();
+    for (const item of attributes) {
+      if (duplicateIds.has(item.attributeId)) {
+        this.editorError.set('هر ویژگی فقط یک‌بار می‌تواند برای یک نوع محصول ثبت شود.');
+        return;
+      }
+      duplicateIds.add(item.attributeId);
+    }
+    const common = {
+      sku: value.sku.trim(),
+      description: value.useProductDescription ? null : value.description.trim() || null,
+      useProductDescription: value.useProductDescription,
+      useProductImages: value.useProductImages,
+      price: Number(value.price),
+      isActive: value.isActive,
+      attributes,
+    };
+    const current = this.editingVariant();
+    this.saving.set(true);
+    this.editorError.set('');
+    const request = current
+      ? this.api.edit(current.id, { ...common, rowVersion: current.rowVersion } as EditVariantRequest)
+      : this.api.create({ ...common, productId: this.productId, stockQuantity: Number(value.stockQuantity) } as CreateVariantRequest);
+    request.subscribe({
+      next: () => { this.saving.set(false); this.showEditor.set(false); this.reload(); },
+      error: (error: unknown) => { this.saving.set(false); this.editorError.set(this.readError(error, 'ذخیره نوع محصول انجام نشد.')); },
+    });
+  }
+
+  protected closeEditor(): void {
+    if (!this.saving()) this.showEditor.set(false);
+  }
+
+  protected beginStock(variant: VariantListItem): void {
+    this.stockVariant.set(variant);
+    this.stockDelta.set(0);
+  }
+
+  protected saveStock(): void {
+    const item = this.stockVariant();
+    const delta = this.stockDelta();
+    if (!item || !Number.isInteger(delta) || delta === 0) return;
+    this.stockBusy.set(true);
+    this.api.adjustStock(item.id, delta).subscribe({
+      next: () => { this.stockBusy.set(false); this.stockVariant.set(null); this.reload(); },
+      error: (error: unknown) => { this.stockBusy.set(false); this.errorMessage.set(this.readError(error, 'اصلاح موجودی انجام نشد.')); },
+    });
+  }
+
+  protected deleteVariant(id: number): void {
+    this.api.delete(id).subscribe({
+      next: () => { this.deleteId.set(null); this.reload(); },
+      error: (error: unknown) => { this.deleteId.set(null); this.errorMessage.set(this.readError(error, 'حذف نوع محصول انجام نشد.')); },
+    });
+  }
+
+  protected formatMoney(value: number): string {
+    return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(value);
+  }
+
+  private attributeGroup(attributeId = 0, value = '', colorCode = '') {
+    return this.fb.nonNullable.group({
+      attributeId: [attributeId],
+      value: [value, [Validators.required, Validators.maxLength(150)]],
+      colorCode: [colorCode],
+    });
+  }
+
+  private readError(error: unknown, fallback: string): string {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 403) return 'نقش کاربری شما مجوز این عملیات را ندارد. دسترسی products.view، products.create یا products.edit را بررسی کنید.';
+      if (error.status === 409) return error.error?.detail ?? 'اطلاعات هم‌زمان تغییر کرده یا این SKU/ترکیب ویژگی قبلاً ثبت شده است. اطلاعات را تازه‌سازی کنید.';
+      const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
+      if (typeof message === 'string') return message;
+      if (error.status === 0) return 'ارتباط با API برقرار نشد. اجرای بک‌اند روی https://localhost:7269 را بررسی کنید.';
+    }
+    return fallback;
+  }
+}
