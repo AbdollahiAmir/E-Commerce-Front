@@ -395,7 +395,7 @@ export class ProductVariantsPage {
     if (this.busyVariantId() !== null) return;
     this.busyVariantId.set(variant.id);
     this.api.getById(variant.id).subscribe({
-      next: (detail) => this.api.edit(variant.id, { isActive: !detail.isActive, rowVersion: detail.rowVersion }).subscribe({
+      next: (detail) => this.api.setActive(variant.id, !detail.isActive, detail.rowVersion).subscribe({
         next: () => { this.busyVariantId.set(null); this.reload(); },
         error: (error: unknown) => { this.busyVariantId.set(null); this.errorMessage.set(this.readError(error, 'تغییر وضعیت تنوع انجام نشد.')); },
       }),
