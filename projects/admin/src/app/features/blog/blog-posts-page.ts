@@ -218,7 +218,7 @@ export class BlogPostsPage {
   }
 
   protected permanentDeletePost(post: BlogPostListItem): void {
-    if (this.actionBusyId() !== null || !post.deletedAt) return;
+    if (this.actionBusyId() !== null) return;
     if (this.deleteConfirmId() !== post.id) { this.deleteConfirmId.set(post.id); return; }
     this.actionBusyId.set(post.id);
     this.api.permanentDelete(post.id).subscribe({
