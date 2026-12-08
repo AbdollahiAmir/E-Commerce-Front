@@ -143,7 +143,6 @@ export class ReportsPage {
     const from = this.fromDate();
     const to = this.toDate();
     if (!from || !to || from > to) { this.rangeError.set('تاریخ شروع و پایان را درست انتخاب کنید.'); return; }
-    const days = Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000) + 1;
     const range: ReportRange = { from, to };
     this.rangeError.set('');
     this.rangeLabel.set(this.faDate(from) + ' تا ' + this.faDate(to));
