@@ -96,8 +96,8 @@ export class LoginPage {
   protected readonly errorMessage = signal('');
 
   protected readonly form = this.formBuilder.nonNullable.group({
-    phoneNumber: ['', [Validators.required, Validators.maxLength(20)]],
-    password: ['', [Validators.required, Validators.maxLength(128)]],
+    phoneNumber: ['', [Validators.required]],
+    password: ['', [Validators.required]],
   });
 
   protected submit(): void {
