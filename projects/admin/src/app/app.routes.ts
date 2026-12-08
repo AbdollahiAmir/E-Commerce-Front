@@ -11,6 +11,7 @@ export const routes: Routes = [
   { path: 'admin', component: AdminLayout, canActivate: [authGuard], children: [
     { path: '', component: DashboardPage },
     { path: 'products', component: ProductsPage },
+    { path: 'attributes', loadComponent: () => import('./features/products/attributes-page').then(m => m.AttributesPage) },
     { path: 'products/new', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
     { path: 'products/:id/edit', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
     { path: 'products/:id/variants', loadComponent: () => import('./features/products/product-variants-page').then(m => m.ProductVariantsPage) },
