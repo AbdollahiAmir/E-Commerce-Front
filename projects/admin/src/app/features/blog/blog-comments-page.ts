@@ -53,7 +53,7 @@ export class BlogCommentsPage {
   }
 
   protected moderate(comment: BlogCommentAdmin, action: 'approve' | 'reject'): void {
-    if (this.busyId() !== null || (action === 'approve' && comment.status === 'Approved') || (action === 'reject' && comment.status === 'Rejected')) return;
+    if (this.busyId() !== null) return;
     this.busyId.set(comment.id);
     const request = action === 'approve' ? this.api.approve(comment.id) : this.api.reject(comment.id);
     request.subscribe({
