@@ -8,6 +8,9 @@ import {
   ProductAttributeOption,
   ProductVariant,
   VariantListItem,
+  VariantImage,
+  AddVariantImageRequest,
+  EditVariantImageRequest,
 } from './variant.models';
 
 @Injectable({ providedIn: 'root' })
@@ -40,6 +43,22 @@ export class VariantApiService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`/api/Variants/${id}`);
+  }
+
+  getImages(variantId: number): Observable<VariantImage[]> {
+    return this.http.get<VariantImage[]>(`/api/variants/${variantId}/images`);
+  }
+
+  addImage(variantId: number, request: AddVariantImageRequest): Observable<VariantImage> {
+    return this.http.post<VariantImage>(`/api/variants/${variantId}/images`, request);
+  }
+
+  editImage(variantId: number, imageId: number, request: EditVariantImageRequest): Observable<VariantImage> {
+    return this.http.patch<VariantImage>(`/api/variants/${variantId}/images/${imageId}`, request);
+  }
+
+  deleteImage(variantId: number, imageId: number): Observable<void> {
+    return this.http.delete<void>(`/api/variants/${variantId}/images/${imageId}`);
   }
 
   getAttributes(): Observable<PagedResult<ProductAttributeOption>> {
