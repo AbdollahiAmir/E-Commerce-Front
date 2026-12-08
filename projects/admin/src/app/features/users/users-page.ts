@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { catchError, forkJoin, of, switchMap } from 'rxjs';
+import { forkJoin, of, switchMap } from 'rxjs';
 import { UsersApiService } from '../../core/users/users-api.service';
 import { RolesApiService } from '../../core/users/roles-api.service';
 import { RoleListItem, UserDetails, UserListItem } from '../../core/users/users.models';
@@ -131,8 +131,9 @@ export class UsersPage {
 
   constructor() {
     this.loadUsers();
-    this.rolesApi.getPermissions().pipe(catchError(() => of([]))).subscribe((permissions) => {
-      this.canManageUsers.set(permissions.some((permission) => permission.key === 'users.manage' && permission.canGrant));
+    this.rolesApi.getPermissions().subscribe({
+      next: (permissions) => this.canManageUsers.set(permissions.some((permission) => permission.key === 'users.manage' && permission.canGrant)),
+      error: (error: unknown) => this.pageError.set(this.errorMessage(error, 'دریافت مجوزهای مدیریت کاربران انجام نشد.')),
     });
   }
 
