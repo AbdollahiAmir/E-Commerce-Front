@@ -2,10 +2,11 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
+import { ThemeToggleComponent } from '../core/theme/theme-toggle.component';
 
 @Component({
   selector: 'app-storefront-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent],
   template: `
     <div class="min-h-screen bg-slate-50 text-slate-900" dir="rtl">
       <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
@@ -22,6 +23,7 @@ import { AuthService } from '../core/auth/auth.service';
             }
           </nav>
           <div class="flex items-center gap-2">
+            <app-theme-toggle />
             @if (isCustomer()) {
               <a routerLink="/account" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">حساب من</a>
             } @else if (isStaff()) {
