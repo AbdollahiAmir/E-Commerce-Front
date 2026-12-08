@@ -64,9 +64,10 @@ import { ProductDetails } from '../../core/products/product.models';
                 <div><dt class="text-xs text-slate-400">آخرین ویرایش</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.updatedAt ? formatDate(item.updatedAt) : '—' }}</dd></div>
               </dl>
             </article>
-            <article class="rounded-2xl border border-sky-200 bg-sky-50 p-5">
-              <h3 class="text-sm font-bold text-sky-900">مرحله بعد: نوع‌های محصول</h3>
-              <p class="mt-2 text-xs leading-7 text-sky-800">در این نسخه اطلاعات پایه محصول قابل مدیریت است. افزودن نوع‌ها، ویژگی‌ها، قیمت، موجودی و تصاویر در گام بعدی به همین صفحه متصل می‌شود.</p>
+            <article class="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
+              <h3 class="text-sm font-bold text-indigo-900">نوع‌های محصول</h3>
+              <p class="mt-2 text-xs leading-7 text-indigo-800">برای این محصول، SKU، قیمت، موجودی، ویژگی‌هایی مثل رنگ و اندازه و وضعیت هر نوع را جداگانه مدیریت کنید.</p>
+              <a [routerLink]="['/admin/products', item.id, 'variants']" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700">مدیریت نوع‌ها</a>
             </article>
           </aside>
         </div>
