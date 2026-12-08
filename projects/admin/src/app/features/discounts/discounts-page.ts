@@ -299,7 +299,7 @@ export class DiscountsPage {
   protected scopeLabel(scope: DiscountProductScope): string { return scope === 'AllProducts' ? 'همه محصولات' : 'محصولات منتخب'; }
   protected formatMoney(value: number): string { return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(value); }
   protected dateRange(item: DiscountListItem): string { return item.startsAt || item.endsAt ? `${item.startsAt ? this.formatDate(item.startsAt) : 'از ابتدا'} تا ${item.endsAt ? this.formatDate(item.endsAt) : 'بدون پایان'}` : 'بدون محدودیت زمانی'; }
-  protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(date); }
+  protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium' }).format(date); }
 
   private toLocalInput(value: string | null): string {
     if (!value) return '';
