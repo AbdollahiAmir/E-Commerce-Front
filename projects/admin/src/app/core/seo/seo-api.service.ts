@@ -32,4 +32,8 @@ export class SeoApiService {
   updateVariantImageAlt(imageId: number, request: SaveImageAltRequest): Observable<void> {
     return this.http.put<void>(`/api/admin/seo/alt/variant-images/${imageId}`, request);
   }
+
+  updateBlogCoverAlt(postId: number, request: SaveImageAltRequest): Observable<void> {
+    return this.http.put<void>(`/api/admin/seo/alt/blog-covers/${postId}`, request);
+  }
 }
