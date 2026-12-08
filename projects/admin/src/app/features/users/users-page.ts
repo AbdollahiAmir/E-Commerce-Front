@@ -27,7 +27,7 @@ import { RoleListItem, UserDetails, UserListItem } from '../../core/users/users.
       <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 md:grid-cols-[minmax(0,1fr)_200px_auto]">
           <label class="block text-xs font-semibold text-slate-500">جست‌وجوی نام یا شماره موبایل
-            <input formControlName="search" type="search" maxlength="100" placeholder="نام یا شماره موبایل..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-normal outline-none focus:border-indigo-500 focus:bg-white">
+            <input formControlName="search" type="search"  placeholder="نام یا شماره موبایل..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-normal outline-none focus:border-indigo-500 focus:bg-white">
           </label>
           <label class="block text-xs font-semibold text-slate-500">وضعیت حساب
             <select formControlName="status" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal">
@@ -89,7 +89,7 @@ import { RoleListItem, UserDetails, UserListItem } from '../../core/users/users.
             <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-indigo-600">مدیریت حساب</p><h2 class="mt-1 text-xl font-bold text-slate-900">ویرایش کاربر</h2><p class="mt-1 text-xs text-slate-500" dir="ltr">{{ user.phoneNumber }}</p></div><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm disabled:opacity-40">بستن</button></div>
             @if (editorError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-sm leading-6 text-rose-700">{{ editorError() }}</p> }
             <form [formGroup]="editorForm" (ngSubmit)="saveUser()" class="mt-5 space-y-4">
-              <label class="block text-sm font-semibold text-slate-700">نام و نام خانوادگی<input formControlName="fullName" maxlength="100" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"></label>
+              <label class="block text-sm font-semibold text-slate-700">نام و نام خانوادگی<input formControlName="fullName"  class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"></label>
               @if (editorForm.controls.fullName.invalid && editorForm.controls.fullName.touched) { <p class="text-xs text-rose-600">نام باید حداقل ۲ و حداکثر ۱۰۰ نویسه باشد.</p> }
               <div class="rounded-xl bg-slate-50 p-4"><label class="flex items-center gap-3 text-sm font-semibold text-slate-700"><input type="checkbox" formControlName="isActive" class="size-4 accent-indigo-600"> حساب کاربری فعال باشد</label><p class="mt-2 text-xs leading-6 text-slate-500">با غیرفعال‌کردن حساب، دسترسی کاربر متوقف می‌شود.</p></div>
               <section class="rounded-xl border border-slate-200 p-4"><div class="mb-3"><h3 class="text-sm font-bold text-slate-800">نقش‌های کاربر</h3><p class="mt-1 text-xs leading-5 text-slate-500">فقط نقش‌های مجاز برای حساب شما قابل انتخاب‌اند.</p></div><div class="grid gap-2 sm:grid-cols-2">@for (role of availableRoles(); track role.id) { <label class="flex items-start gap-3 rounded-lg border border-slate-100 p-3 text-xs"><input type="checkbox" [checked]="selectedRoleIds().includes(role.id)" [disabled]="saving()" (change)="toggleRole(role.id, $any($event.target).checked)" class="mt-0.5 size-4 accent-indigo-600"><span><span class="block font-semibold text-slate-700">{{ role.displayName }}</span><span class="mt-1 block text-[10px] text-slate-400" dir="ltr">{{ role.name }} · سطح {{ role.level }}</span></span></label> }</div></section>
@@ -111,7 +111,7 @@ export class UsersPage {
     status: new FormControl('all', { nonNullable: true }),
   });
   protected readonly editorForm = new FormGroup({
-    fullName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2), Validators.maxLength(100)] }),
+    fullName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     isActive: new FormControl(true, { nonNullable: true }),
   });
   protected readonly users = signal<UserListItem[]>([]);
