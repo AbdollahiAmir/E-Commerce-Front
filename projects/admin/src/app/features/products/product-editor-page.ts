@@ -305,10 +305,10 @@ export class ProductEditorPage {
     const selections: { attribute: ProductAttributeOption; values: { value: string; colorCode: string | null }[] }[] = [];
     for (const row of rows) {
       const attribute = this.attributeById(row.attributeId);
-      const values = row.values.split(/[,،\\n]/).map((value) => value.trim()).filter(Boolean);
+      const values = row.values.split(/[,،\n]/).map((value) => value.trim()).filter(Boolean);
       if (!attribute || !values.length) { this.variantDraftError.set('برای تمام ویژگی‌ها حداقل یک مقدار وارد کنید.'); return; }
       if (new Set(values).size !== values.length) { this.variantDraftError.set(`مقدار تکراری برای ویژگی «${attribute.name}» وارد شده است.`); return; }
-      const colors = row.colorCodes.split(/[,،\\n]/).map((value) => value.trim()).filter(Boolean);
+      const colors = row.colorCodes.split(/[,،\n]/).map((value) => value.trim()).filter(Boolean);
       if (attribute.isColor && (colors.length !== values.length || colors.some((color) => !/^#[0-9a-fA-F]{6}$/.test(color)))) {
         this.variantDraftError.set(`برای هر مقدار ویژگی رنگی «${attribute.name}» یک کد رنگ معتبر #RRGGBB وارد کنید.`); return;
       }
