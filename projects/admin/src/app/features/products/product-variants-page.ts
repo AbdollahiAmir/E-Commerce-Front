@@ -364,7 +364,7 @@ export class ProductVariantsPage {
     this.saving.set(true);
     this.editorError.set('');
     const request = current
-      ? this.api.edit(current.id, { ...common, rowVersion: current.rowVersion } as EditVariantRequest)
+      ? this.api.edit(current.id, { ...common, removeCostPrice: value.costPrice === null, rowVersion: current.rowVersion } as EditVariantRequest)
       : this.api.create({ ...common, productId: this.productId, stockQuantity: Number(value.stockQuantity) } as CreateVariantRequest);
     request.subscribe({
       next: (saved) => {
