@@ -13,6 +13,10 @@ export class MediaApiService {
     return this.http.get<PagedMedia>('/api/Media', { params });
   }
 
+  getById(id: string): Observable<MediaUploadResult> {
+    return this.http.get<MediaUploadResult>(`/api/Media/${encodeURIComponent(id)}`);
+  }
+
   upload(file: File): Observable<MediaUploadResult> {
     const body = new FormData();
     body.append('image', file);
