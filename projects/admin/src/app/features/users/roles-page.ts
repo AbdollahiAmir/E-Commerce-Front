@@ -94,7 +94,7 @@ export class RolesPage {
   protected readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     displayName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    description: new FormControl('', { nonNullable: true, [] }),
+    description: new FormControl('', { nonNullable: true }),
     level: new FormControl(1, { nonNullable: true, validators: [Validators.required] }),
   });
 
