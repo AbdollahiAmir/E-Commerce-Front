@@ -129,7 +129,7 @@ export class ProductEditorPage {
   protected readonly categories = signal<CategoryTreeItem[]>([]);
   protected readonly selectedCategoryIds = signal<number[]>([]);
   protected readonly selectedImageIds = signal<string[]>([]);
-  private product: ProductDetails | null = null;
+  protected product: ProductDetails | null = null;
 
   protected readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
