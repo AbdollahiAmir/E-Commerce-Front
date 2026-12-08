@@ -11,7 +11,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
     <section class="space-y-5">
       <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <p class="text-xs font-semibold text-violet-700">مدیریت فایل‌های محصولات دانلودی</p>
+          <p class="text-xs font-semibold text-slate-700">مدیریت فایل‌های محصولات دانلودی</p>
           <h2 class="mt-1 text-xl font-bold text-slate-900">فایل‌های دانلودی</h2>
           <p class="mt-2 text-sm leading-7 text-slate-500">فایل‌هایی که مشتری پس از خرید محصول دانلودی دریافت می‌کند، از این بخش مدیریت کنید.</p>
         </div>
@@ -25,7 +25,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
         <div class="mb-4 flex flex-col gap-3 sm:flex-row">
           <label class="min-w-0 flex-1">
             <span class="mb-2 block text-xs font-semibold text-slate-600">جست‌وجوی محصول دانلودی</span>
-            <input [(ngModel)]="searchText" [ngModelOptions]="{standalone:true}" (keydown.enter)="$event.preventDefault(); searchProducts()" type="search" placeholder="نام محصول..." class="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-violet-400">
+            <input [(ngModel)]="searchText" [ngModelOptions]="{standalone:true}" (keydown.enter)="$event.preventDefault(); searchProducts()" type="search" placeholder="نام محصول..." class="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-slate-400">
           </label>
           <button type="button" (click)="searchProducts()" [disabled]="loadingProducts()" class="h-11 self-end rounded-xl border border-slate-200 px-5 text-xs font-semibold text-slate-700 disabled:opacity-50">جست‌وجو</button>
         </div>
@@ -35,7 +35,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
         } @else if (products().length) {
           <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             @for (product of products(); track product.id) {
-              <button type="button" (click)="selectProduct(product)" [class.border-violet-400]="selectedProduct()?.id === product.id" [class.bg-violet-50]="selectedProduct()?.id === product.id" class="rounded-xl border border-slate-200 p-3 text-right transition hover:border-violet-300">
+              <button type="button" (click)="selectProduct(product)" [class.border-slate-400]="selectedProduct()?.id === product.id" [class.bg-slate-100]="selectedProduct()?.id === product.id" class="rounded-xl border border-slate-200 p-3 text-right transition hover:border-slate-300">
                 <span class="block truncate text-sm font-semibold text-slate-800">{{ product.name }}</span>
                 <span class="mt-1 block text-[11px] text-slate-500">شناسه {{ product.id.toLocaleString('fa-IR') }} · {{ product.isActive ? 'فعال' : 'غیرفعال' }}</span>
               </button>
@@ -65,7 +65,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
               <p class="text-xs text-slate-500">مدیریت فایل‌های محصول</p>
               <h3 class="mt-1 text-lg font-bold text-slate-900">{{ product.name }}</h3>
             </div>
-            <span class="rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700">{{ files().length.toLocaleString('fa-IR') }} از ۲۰ فایل</span>
+            <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">{{ files().length.toLocaleString('fa-IR') }} از ۲۰ فایل</span>
           </div>
 
           @if (loadingFiles()) {
@@ -74,14 +74,14 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
             <div class="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-100">
               @for (file of files(); track file.id) {
                 <div class="flex flex-wrap items-center gap-3 p-3 sm:p-4">
-                  <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-lg text-violet-700">↓</span>
+                  <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-lg text-slate-700">↓</span>
                   <div class="min-w-0 flex-1">
                     <p class="break-words text-sm font-semibold text-slate-800">{{ file.title }}</p>
                     <p class="mt-1 break-all text-[11px] leading-5 text-slate-500">{{ file.fileName || file.externalUrl || 'فایل ذخیره‌شده در سرور' }}</p>
                     <p class="mt-1 text-[10px] text-slate-400">{{ file.size === null ? 'لینک خارجی' : formatSize(file.size) }} · ثبت {{ formatDate(file.createdAt) }}</p>
                   </div>
                   @if (file.externalUrl) {
-                    <a [href]="file.externalUrl" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-violet-700">بازکردن لینک</a>
+                    <a [href]="file.externalUrl" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-700">بازکردن لینک</a>
                   }
                   @if (deletingId() === file.id) {
                     <div class="flex items-center gap-2">
@@ -105,23 +105,23 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
             <form class="space-y-3" (ngSubmit)="uploadFile(fileInput)">
               <h4 class="text-sm font-bold text-slate-800">بارگذاری فایل از دستگاه</h4>
               <label class="block text-xs font-semibold text-slate-600">عنوانی که مشتری می‌بیند
-                <input [(ngModel)]="uploadTitle" name="uploadTitle" maxlength="200" required class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-violet-400" placeholder="مثلاً راهنمای استفاده">
+                <input [(ngModel)]="uploadTitle" name="uploadTitle" maxlength="200" required class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-slate-400" placeholder="مثلاً راهنمای استفاده">
               </label>
               <input #fileInput type="file" (change)="selectedFile.set($any($event.target).files?.[0] ?? null)" class="block w-full text-xs text-slate-600">
               @if (selectedFile(); as chosen) { <p class="text-[11px] text-slate-500">{{ chosen.name }} · {{ formatSize(chosen.size) }}</p> }
-              <button type="submit" [disabled]="busy() || files().length >= 20 || !uploadTitle.trim() || !selectedFile()" class="rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال انجام...' : 'بارگذاری فایل' }}</button>
+              <button type="submit" [disabled]="busy() || files().length >= 20 || !uploadTitle.trim() || !selectedFile()" class="rounded-lg bg-slate-800 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال انجام...' : 'بارگذاری فایل' }}</button>
               <p class="text-[10px] leading-5 text-slate-400">حداکثر حجم درخواست در API حدود ۵۰۰ مگابایت است. محدودیت‌های هاست و سرور نیز ممکن است کمتر باشد.</p>
             </form>
 
             <form class="space-y-3" (ngSubmit)="addExternalLink()">
               <h4 class="text-sm font-bold text-slate-800">ثبت لینک فایل خارجی</h4>
               <label class="block text-xs font-semibold text-slate-600">عنوانی که مشتری می‌بیند
-                <input [(ngModel)]="linkTitle" name="linkTitle" maxlength="200" required class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-violet-400" placeholder="مثلاً فایل راهنما">
+                <input [(ngModel)]="linkTitle" name="linkTitle" maxlength="200" required class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-slate-400" placeholder="مثلاً فایل راهنما">
               </label>
               <label class="block text-xs font-semibold text-slate-600">نشانی کامل فایل (HTTP یا HTTPS)
-                <input [(ngModel)]="linkUrl" name="linkUrl" type="url" maxlength="2000" required dir="ltr" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-left text-sm font-normal outline-none focus:border-violet-400" placeholder="https://example.com/file.zip">
+                <input [(ngModel)]="linkUrl" name="linkUrl" type="url" maxlength="2000" required dir="ltr" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-left text-sm font-normal outline-none focus:border-slate-400" placeholder="https://example.com/file.zip">
               </label>
-              <button type="submit" [disabled]="busy() || files().length >= 20 || !linkTitle.trim() || !linkUrl.trim()" class="rounded-lg border border-violet-200 px-4 py-2.5 text-xs font-bold text-violet-700 disabled:opacity-40">ثبت لینک خارجی</button>
+              <button type="submit" [disabled]="busy() || files().length >= 20 || !linkTitle.trim() || !linkUrl.trim()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-40">ثبت لینک خارجی</button>
               <p class="text-[10px] leading-5 text-slate-400">نشانی باید کامل و با http یا https شروع شود.</p>
             </form>
           </div>
