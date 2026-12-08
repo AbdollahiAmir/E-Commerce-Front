@@ -103,6 +103,8 @@ export class RegisterPage {
           this.errorMessage.set('ارتباط با سرور برقرار نشد. دوباره تلاش کنید.');
         } else if (error instanceof HttpErrorResponse && error.status === 409) {
           this.errorMessage.set('این شماره موبایل قبلاً ثبت شده است.');
+        } else if (error instanceof HttpErrorResponse && error.status === 429) {
+          this.errorMessage.set('تعداد تلاش‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.');
         } else {
           this.errorMessage.set('ثبت‌نام انجام نشد. اطلاعات را بررسی کنید.');
         }
