@@ -68,3 +68,13 @@ export interface MediaUploadResult {
   height: number;
   createdAt: string;
 }
+
+export interface PublicSite {
+  logoMediaId: string | null;
+  logoAlt: string | null;
+  faviconMediaId: string | null;
+  lightColors: Record<string, string>;
+  darkColors: Record<string, string>;
+  enamad: EnamadInfo | null;
+  enamadVerificationCode: string | null;
+}
