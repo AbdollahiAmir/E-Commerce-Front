@@ -19,9 +19,17 @@ import { AuthService } from '../../core/auth/auth.service';
   `,
 })
 export class AccountPage {
-  private readonly auth = inject(AuthService);\n  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   protected readonly user = computed(() => this.auth.currentUser());
-  protected logout(): void {\n    this.auth.logout().subscribe({\n      next: () => void this.router.navigateByUrl('/login'),\n      error: () => void this.router.navigateByUrl('/login'),\n    });\n  }\n\n  protected formatDate(value: string): string {
+  protected logout(): void {
+    this.auth.logout().subscribe({
+      next: () => void this.router.navigateByUrl('/login'),
+      error: () => void this.router.navigateByUrl('/login'),
+    });
+  }
+
+  protected formatDate(value: string): string {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(date);
   }
