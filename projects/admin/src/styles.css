@@ -23,13 +23,17 @@ body {
 }
 
 button,
-input {
+input,
+textarea,
+select {
   font: inherit;
 }
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
   outline: 3px solid rgb(99 102 241 / 35%);
   outline-offset: 2px;
 }
@@ -37,4 +41,111 @@ input:focus-visible {
 ::selection {
   color: #312e81;
   background: #e0e7ff;
+}
+
+/* Shared dark palette for both the admin panel and storefront. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  background: #0b1220;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] body {
+  background: #0b1220;
+  color: #e2e8f0;
+}
+
+html[data-theme='dark'] .bg-white,
+html[data-theme='dark'] .bg-white\/95 {
+  background-color: #111827 !important;
+}
+
+html[data-theme='dark'] .bg-slate-50 {
+  background-color: #0b1220 !important;
+}
+
+html[data-theme='dark'] .bg-slate-100 {
+  background-color: #111827 !important;
+}
+
+html[data-theme='dark'] .bg-slate-200 {
+  background-color: #1e293b !important;
+}
+
+html[data-theme='dark'] .bg-indigo-50 {
+  background-color: #252b4b !important;
+}
+
+html[data-theme='dark'] .bg-indigo-100 {
+  background-color: #303963 !important;
+}
+
+html[data-theme='dark'] .text-slate-900 {
+  color: #f1f5f9 !important;
+}
+
+html[data-theme='dark'] .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+html[data-theme='dark'] .text-slate-700,
+html[data-theme='dark'] .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme='dark'] .text-slate-500,
+html[data-theme='dark'] .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+html[data-theme='dark'] .text-indigo-700,
+html[data-theme='dark'] .text-indigo-600 {
+  color: #a5b4fc !important;
+}
+
+html[data-theme='dark'] .border-slate-100,
+html[data-theme='dark'] .border-slate-200,
+html[data-theme='dark'] .border-slate-300 {
+  border-color: #334155 !important;
+}
+
+html[data-theme='dark'] .border-indigo-100,
+html[data-theme='dark'] .border-indigo-200 {
+  border-color: #414b78 !important;
+}
+
+html[data-theme='dark'] input,
+html[data-theme='dark'] textarea,
+html[data-theme='dark'] select {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
+html[data-theme='dark'] input::placeholder,
+html[data-theme='dark'] textarea::placeholder {
+  color: #64748b;
+}
+
+html[data-theme='dark'] [class*="hover:bg-slate-50"]:hover {
+  background-color: #1e293b !important;
+}
+
+html[data-theme='dark'] [class*="hover:bg-slate-100"]:hover {
+  background-color: #273449 !important;
+}
+
+html[data-theme='dark'] [class*="hover:text-indigo-700"]:hover {
+  color: #c7d2fe !important;
+}
+
+html[data-theme='dark'] .shadow-sm,
+html[data-theme='dark'] .shadow-md,
+html[data-theme='dark'] .shadow-xl {
+  --tw-shadow-color: rgb(0 0 0 / 25%);
+}
+
+html[data-theme='dark'] ::selection {
+  color: #eef2ff;
+  background: #3730a3;
 }
