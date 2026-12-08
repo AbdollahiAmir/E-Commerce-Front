@@ -17,6 +17,7 @@ export class OrdersApiService {
 
   getPaged(query: OrdersQuery): Observable<PagedOrders<OrderListItem>> {
     let params = new HttpParams().set('page', query.page).set('pageSize', query.pageSize);
+    if (query.userId !== undefined) params = params.set('userId', query.userId);
     if (query.status) params = params.set('status', query.status);
     if (query.refundRequired !== undefined) params = params.set('refundRequired', query.refundRequired);
     if (query.orderId !== undefined) params = params.set('search.orderId', query.orderId);
