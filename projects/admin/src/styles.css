@@ -731,3 +731,155 @@ main :is([role="dialog"], [role="menu"], [role="listbox"]) {
     overflow-wrap: anywhere;
   }
 }
+
+/* Shell refinement: sidebar, topbar and storefront navigation */
+app-admin-layout aside {
+  border-inline-start: 1px solid var(--color-card-border);
+  box-shadow: 4px 0 26px var(--color-shadow);
+}
+
+app-admin-layout aside > div:first-child {
+  min-height: 76px;
+  background: var(--color-card-background);
+}
+
+app-admin-layout aside nav {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+app-admin-layout aside nav a {
+  position: relative;
+  margin-block: 3px;
+  padding-inline: 13px;
+  color: var(--color-text-muted);
+  transition: color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+app-admin-layout aside nav a:hover {
+  color: var(--color-heading);
+  background: var(--color-surface-alt);
+}
+
+app-admin-layout aside nav a.bg-indigo-50 {
+  color: var(--color-primary) !important;
+  background: var(--color-surface-alt) !important;
+}
+
+app-admin-layout aside nav a.bg-indigo-50::before {
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--color-primary);
+  content: "";
+}
+
+app-admin-layout aside nav > p {
+  padding-block: 7px;
+  color: var(--color-text-muted);
+  letter-spacing: .01em;
+}
+
+app-admin-layout > div > header {
+  background: color-mix(in srgb, var(--color-header-background) 94%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+app-admin-layout aside > div:last-child > div {
+  border: 1px solid var(--color-card-border);
+  background: var(--color-surface);
+}
+
+app-storefront-layout header {
+  border-color: var(--color-card-border);
+  background: color-mix(in srgb, var(--color-header-background) 94%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+app-storefront-layout header nav a {
+  color: var(--color-text-muted);
+  transition: color 150ms ease;
+}
+
+app-storefront-layout header nav a:hover,
+app-storefront-layout header nav a.text-indigo-700 {
+  color: var(--color-primary) !important;
+}
+
+app-storefront-layout footer {
+  background: var(--color-footer-background);
+  color: var(--color-footer-text);
+}
+
+@supports not (background: color-mix(in srgb, white 90%, transparent)) {
+  app-admin-layout > div > header,
+  app-storefront-layout header {
+    background: var(--color-header-background);
+  }
+}
+
+/* Reusable visual rhythm for feature pages */
+main > section + section,
+main > div > section + section {
+  margin-top: 1.5rem;
+}
+
+main :is(.rounded-2xl, .rounded-3xl)[class*="border"] {
+  border-color: var(--color-card-border);
+}
+
+main :is(.rounded-2xl, .rounded-3xl)[class*="bg-white"] {
+  background-color: var(--color-card-background);
+}
+
+main :is(button, a)[class*="bg-indigo-600"],
+main :is(button, a)[class*="bg-indigo-700"] {
+  color: var(--color-on-primary);
+}
+
+main :is(button, a)[class*="bg-indigo-600"]:hover,
+main :is(button, a)[class*="bg-indigo-700"]:hover {
+  filter: brightness(.97);
+}
+
+main [class*="text-rose-"],
+main [class*="text-red-"] {
+  color: var(--color-error);
+}
+
+main [class*="text-emerald-"],
+main [class*="text-green-"] {
+  color: var(--color-success);
+}
+
+main [class*="text-amber-"],
+main [class*="text-orange-"] {
+  color: var(--color-warning);
+}
+
+main [class*="text-sky-"],
+main [class*="text-blue-"] {
+  color: var(--color-info);
+}
+
+@media (max-width: 1023px) {
+  app-admin-layout aside {
+    box-shadow: -12px 0 36px var(--color-shadow);
+  }
+}
+
+@media (max-width: 767px) {
+  app-admin-layout > div > header {
+    padding-inline: 14px;
+  }
+
+  app-storefront-layout header > div {
+    gap: 10px;
+  }
+
+  app-storefront-layout header a[aria-label="صفحه اصلی"] {
+    max-width: 112px;
+  }
+}
