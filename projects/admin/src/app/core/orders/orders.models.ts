@@ -38,6 +38,7 @@ export interface OrderItem {
   unitPrice: number;
   discountAmount: number;
   quantity: number;
+  isDownloadable: boolean;
 }
 
 export interface Payment {
@@ -66,6 +67,7 @@ export interface OrderDetails {
   id: number;
   userId: number;
   status: OrderStatus;
+  isDigitalOnly: boolean;
   itemsTotal: number;
   shippingCost: number;
   total: number;
