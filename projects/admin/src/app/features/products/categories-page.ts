@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { CatalogApiService } from '../../core/products/catalog-api.service';
 import { CategoryDetails, CategoryListItem, CategoryTreeItem, CreateCategoryRequest, PagedCategories } from '../../core/products/catalog.models';
 
@@ -8,7 +9,7 @@ interface ParentOption { id: number; label: string; }
 
 @Component({
   selector: 'app-categories-page',
-  imports: [FormsModule],
+  imports: [FormsModule, MediaCenterComponent],
   template: `
     <section class="space-y-6">
       <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -27,16 +28,11 @@ interface ParentOption { id: number; label: string; }
             <label class="block md:col-span-2"><span class="mb-2 block text-xs font-semibold text-slate-600">دسته‌بندی والد</span><select name="parentId" [(ngModel)]="parentId" class="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option [ngValue]="null">بدون والد (دسته‌ی اصلی)</option>@for (option of parentOptions(); track option.id) { <option [ngValue]="option.id">{{ option.label }}</option> }</select><span class="mt-1 block text-[11px] text-slate-400">در زمان ویرایش، خود دسته و زیرمجموعه‌هایش از گزینه‌ها حذف می‌شوند.</span></label>
             <label class="block md:col-span-2"><span class="mb-2 block text-xs font-semibold text-slate-600">توضیحات</span><textarea name="description" [(ngModel)]="description" maxlength="1000" rows="3" class="w-full rounded-xl border border-slate-200 p-3 text-sm"></textarea></label>
             <div class="md:col-span-2">
-              <span class="mb-2 block text-xs font-semibold text-slate-600">تصویر دسته‌بندی</span>
-              <div class="flex flex-wrap items-center gap-4">
-                @if (imageId()) { <img [src]="api.imageUrl(imageId()!)" alt="پیش‌نمایش تصویر دسته‌بندی" class="size-16 rounded-xl border border-slate-200 object-cover"> }
-                <label class="cursor-pointer rounded-xl border border-dashed border-slate-300 px-4 py-3 text-xs font-semibold text-slate-600 hover:bg-slate-50">{{ uploading() ? 'در حال بارگذاری...' : 'انتخاب و بارگذاری تصویر' }}<input type="file" accept="image/*" class="hidden" (change)="uploadImage($event)" [disabled]="uploading()"></label>
-                @if (imageId()) { <button type="button" (click)="removeImage()" class="text-xs font-semibold text-rose-600">حذف تصویر</button> }
-              </div>
+              <app-media-center label="تصویر دسته‌بندی" [selectedIds]="imageId() ? [imageId()!] : []" (selectedIdsChange)="setImageSelection($event)" />
               <label class="mt-3 block"><span class="mb-2 block text-xs font-semibold text-slate-600">متن جایگزین تصویر (Alt)</span><input name="imageAlt" [(ngModel)]="imageAlt" maxlength="200" class="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm"></label>
             </div>
             <label class="flex items-center gap-2 text-sm text-slate-700 md:col-span-2"><input type="checkbox" name="isActive" [(ngModel)]="isActive" class="size-4 accent-indigo-600"> دسته‌بندی فعال باشد</label>
-            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end md:col-span-2"><button type="button" (click)="cancelForm()" class="h-10 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-600">انصراف</button><button type="submit" [disabled]="saving() || uploading() || !name.trim()" class="h-10 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره دسته‌بندی' }}</button></div>
+            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end md:col-span-2"><button type="button" (click)="cancelForm()" class="h-10 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-600">انصراف</button><button type="submit" [disabled]="saving() || !name.trim()" class="h-10 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره دسته‌بندی' }}</button></div>
           </form>
         </section>
       }
@@ -62,7 +58,6 @@ export class CategoriesPage {
   protected readonly parentOptions = signal<ParentOption[]>([]);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
-  protected readonly uploading = signal(false);
   protected readonly showForm = signal(false);
   protected readonly editing = signal<CategoryDetails | null>(null);
   protected readonly imageId = signal<string | null>(null);
@@ -142,20 +137,14 @@ export class CategoriesPage {
       const request: CreateCategoryRequest={ name:cleanName, slug:this.slug.trim() || null, description:this.description.trim() || null, imageMediaId:this.imageId(), imageAlt:this.imageAlt.trim() || null, parentCategoryId:this.parentId, isActive:this.isActive };
       this.api.createCategory(request).subscribe({ next:(created)=>{ this.saving.set(false); this.cancelForm(); this.success.set(`دسته‌بندی «${created.name}» ایجاد شد.`); this.page.set(1); this.load(); this.loadTree(); }, error:(error:unknown)=>{ this.saving.set(false); this.error.set(this.errorText(error,'ایجاد دسته‌بندی انجام نشد.')); } });
     } else {
-      this.api.editCategory(current.id,{ name:cleanName, slug:this.slug.trim(), description:this.description.trim(), imageMediaId:this.imageId(), imageAlt:this.imageAlt.trim(), removeImage:!this.imageId(), parentCategoryId:this.parentId ?? undefined, removeParent:this.parentId === null, isActive:this.isActive, rowVersion:current.rowVersion }).subscribe({
+      this.api.editCategory(current.id,{ name:cleanName, slug:this.slug.trim(), description:this.description.trim(), imageMediaId:this.imageId(), imageAlt:this.imageAlt.trim(), removeImage:!!current.imageMediaId && !this.imageId(), parentCategoryId:this.parentId ?? undefined, removeParent:this.parentId === null, isActive:this.isActive, rowVersion:current.rowVersion }).subscribe({
         next:(updated)=>{ this.saving.set(false); this.cancelForm(); this.success.set(`دسته‌بندی «${updated.name}» ذخیره شد.`); this.load(); this.loadTree(); },
         error:(error:unknown)=>{ this.saving.set(false); this.error.set(this.errorText(error,'ویرایش دسته‌بندی انجام نشد.')); },
       });
     }
   }
 
-  protected uploadImage(event: Event): void {
-    const input=event.target as HTMLInputElement; const file=input.files?.[0]; if(!file) return;
-    this.uploading.set(true); this.error.set('');
-    this.api.uploadImage(file).subscribe({ next:(result)=>{this.imageId.set(result.id);this.uploading.set(false);input.value='';}, error:(error:unknown)=>{this.uploading.set(false);this.error.set(this.errorText(error,'بارگذاری تصویر انجام نشد.'));input.value='';} });
-  }
-
-  protected removeImage(): void { this.imageId.set(null); this.imageAlt=''; }
+  protected setImageSelection(ids: string[]): void { this.imageId.set(ids[0] ?? null); }
 
   protected delete(item: CategoryListItem): void {
     if(this.deletingId()!==item.id){this.deletingId.set(item.id);return;}
