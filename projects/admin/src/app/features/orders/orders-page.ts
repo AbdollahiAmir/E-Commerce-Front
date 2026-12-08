@@ -23,11 +23,12 @@ import {
       @if (pageError()) { <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ pageError() }}</div> }
 
       <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-7">
+        <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-8">
           <label class="block text-xs font-semibold text-slate-500">شماره سفارش<input formControlName="orderId" type="number" min="1" placeholder="مثلاً 125" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
           <label class="block text-xs font-semibold text-slate-500">شماره موبایل گیرنده<input formControlName="receiverPhone" type="tel" maxlength="20" placeholder="09..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
           <label class="block text-xs font-semibold text-slate-500">کد رهگیری<input formControlName="trackingCode" maxlength="100" placeholder="کد رهگیری..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
           <label class="block text-xs font-semibold text-slate-500">وضعیت سفارش<select formControlName="status" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه وضعیت‌ها</option>@for (status of statusOptions; track status.value) { <option [value]="status.value">{{ status.label }}</option> }</select></label>
+          <label class="block text-xs font-semibold text-slate-500">شناسه کاربر<input formControlName="userId" type="number" min="1" placeholder="شناسه مشتری" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
           <label class="block text-xs font-semibold text-slate-500">از تاریخ<input formControlName="fromDate" type="date" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
           <label class="block text-xs font-semibold text-slate-500">تا تاریخ<input formControlName="toDate" type="date" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
           <label class="block text-xs font-semibold text-slate-500">بازگشت وجه<select formControlName="refund" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه</option><option value="yes">نیازمند بازگشت</option><option value="no">بدون بازگشت معوق</option></select></label>
@@ -81,6 +82,7 @@ export class OrdersPage {
 
   protected readonly filterForm = new FormGroup({
     orderId: new FormControl('', { nonNullable: true }),
+    userId: new FormControl('', { nonNullable: true }),
     receiverPhone: new FormControl('', { nonNullable: true }),
     trackingCode: new FormControl('', { nonNullable: true }),
     status: new FormControl('all', { nonNullable: true }),
@@ -121,19 +123,21 @@ export class OrdersPage {
   constructor() { this.loadOrders(); }
 
   protected applyFilters(): void { this.currentPage.set(1); this.loadOrders(); }
-  protected clearFilters(): void { this.filterForm.reset({ orderId: '', receiverPhone: '', trackingCode: '', status: 'all', refund: 'all', fromDate: '', toDate: '' }); this.currentPage.set(1); this.loadOrders(); }
+  protected clearFilters(): void { this.filterForm.reset({ orderId: '', userId: '', receiverPhone: '', trackingCode: '', status: 'all', refund: 'all', fromDate: '', toDate: '' }); this.currentPage.set(1); this.loadOrders(); }
   protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.isLoading()) return; this.currentPage.set(page); this.loadOrders(); }
 
   protected loadOrders(): void {
     const requestId = ++this.requestNumber;
     const value = this.filterForm.getRawValue();
     const orderId = Number(value.orderId);
+    const userId = Number(value.userId);
     const query: OrdersQuery = {
       page: this.currentPage(),
       pageSize: 20,
       ...(value.status !== 'all' ? { status: value.status as OrderStatus } : {}),
       ...(value.refund !== 'all' ? { refundRequired: value.refund === 'yes' } : {}),
       ...(Number.isInteger(orderId) && orderId > 0 ? { orderId } : {}),
+      ...(Number.isInteger(userId) && userId > 0 ? { userId } : {}),
       receiverPhone: value.receiverPhone.trim(),
       trackingCode: value.trackingCode.trim(),
       ...(value.fromDate ? { from: this.dateBoundary(value.fromDate, false) } : {}),
