@@ -57,7 +57,7 @@ type AttributeFormGroup = FormGroup<{
             <div class="hidden overflow-x-auto md:block">
               <table class="w-full min-w-[760px] text-right">
                 <thead class="bg-slate-50 text-xs text-slate-500"><tr>
-                  <th class="px-5 py-4">SKU</th><th class="px-4 py-4">قیمت</th><th class="px-4 py-4">موجودی</th><th class="px-4 py-4">وضعیت</th><th class="px-5 py-4">عملیات</th>
+                  <th class="px-5 py-4">SKU</th><th class="px-4 py-4">قیمت</th><th class="px-4 py-4">قیمت تمام‌شده</th><th class="px-4 py-4">موجودی</th><th class="px-4 py-4">وضعیت</th><th class="px-5 py-4">عملیات</th>
                 </tr></thead>
                 <tbody class="divide-y divide-slate-100">
                   @for (variant of variants(); track variant.id) {
@@ -152,7 +152,7 @@ type AttributeFormGroup = FormGroup<{
             <form [formGroup]="form" (ngSubmit)="saveVariant()" class="mt-5 space-y-5">
               <div class="grid gap-4 sm:grid-cols-2">
                 <label class="block text-sm font-semibold text-slate-700">SKU <span class="text-rose-500">*</span><input formControlName="sku" maxlength="100" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left font-normal" placeholder="PHONE-BLK-256"></label>
-                <label class="block text-sm font-semibold text-slate-700">قیمت <span class="text-rose-500">*</span><input formControlName="price" type="number" min="0" step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label>
+                <label class="block text-sm font-semibold text-slate-700">قیمت <span class="text-rose-500">*</span><input formControlName="price" type="number" min="0" step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label><label class="block text-sm font-semibold text-slate-700">قیمت تمام‌شده<input formControlName="costPrice" type="number" min="0" step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr" placeholder="اختیاری"></label>
                 @if (!editingVariant()) { <label class="block text-sm font-semibold text-slate-700">موجودی اولیه<input formControlName="stockQuantity" type="number" min="0" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label> }
                 <label class="flex items-center gap-3 rounded-xl border border-slate-100 p-3 text-sm"><input type="checkbox" formControlName="isActive" class="size-4 accent-indigo-600"> فعال‌سازی این نوع</label>
               </div>
@@ -229,6 +229,7 @@ export class ProductVariantsPage {
   protected readonly form = this.fb.nonNullable.group({
     sku: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/^[A-Za-z0-9][A-Za-z0-9._-]*$/)]],
     price: [0, [Validators.required, Validators.min(0), Validators.max(1_000_000_000_000)]],
+    costPrice: [null as number | null, [Validators.min(0), Validators.max(1_000_000_000_000)]],
     stockQuantity: [0, [Validators.required, Validators.min(0)]],
     description: [''],
     useProductDescription: [true],
@@ -274,7 +275,7 @@ export class ProductVariantsPage {
 
   protected startCreate(): void {
     this.editingVariant.set(null);
-    this.form.reset({ sku: '', price: 0, stockQuantity: 0, description: '', useProductDescription: true, useProductImages: true, isActive: false });
+    this.form.reset({ sku: '', price: 0, costPrice: null, stockQuantity: 0, description: '', useProductDescription: true, useProductImages: true, isActive: false });
     this.attributeRows.clear();
     this.newVariantImageIds.set([]);
     this.editorError.set('');
@@ -288,6 +289,7 @@ export class ProductVariantsPage {
         this.form.reset({
           sku: variant.sku,
           price: variant.price,
+          costPrice: variant.costPrice ?? null,
           stockQuantity: variant.stockQuantity,
           description: variant.useProductDescription ? '' : variant.description ?? '',
           useProductDescription: variant.useProductDescription,
@@ -354,6 +356,7 @@ export class ProductVariantsPage {
       useProductDescription: value.useProductDescription,
       useProductImages: value.useProductImages,
       price: Number(value.price),
+      ...(value.costPrice === null ? { costPrice: null } : { costPrice: Number(value.costPrice) }),
       isActive: value.isActive,
       attributes,
     };
