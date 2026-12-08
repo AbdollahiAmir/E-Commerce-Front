@@ -97,7 +97,7 @@ export class CustomerOrderDetailPage {
   protected returnQuantity(orderItemId: number): number { return this.selectedReturnItems().find((item) => item.orderItemId === orderItemId)?.quantity ?? 1; }
 
   protected setReturnQuantity(item: OrderItem, quantity: number): void {
-    if (this.returnBusy() || !Number.isInteger(quantity) || quantity < 1) return;
+    if (this.returnBusy()) return;
     this.selectedReturnItems.update((current) => current.map((selected) => selected.orderItemId === item.id ? { ...selected, quantity } : selected));
   }
 
