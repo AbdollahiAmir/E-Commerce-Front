@@ -41,17 +41,19 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
               </button>
             }
           </div>
+      } @else {
+          <div class="rounded-xl border border-dashed border-slate-200 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-700">در این صفحه محصول دانلودی وجود ندارد</p>
+            <p class="mt-2 text-xs leading-6 text-slate-500">به صفحه بعد بروید یا عبارت جست‌وجو را تغییر دهید. فقط محصولاتی با نوع «دانلودی» در این بخش نمایش داده می‌شوند.</p>
+          </div>
+        }
+        @if (productPages() > 1) {
           <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
             <span>صفحه {{ productPage().toLocaleString('fa-IR') }} از {{ productPages().toLocaleString('fa-IR') }}</span>
             <div class="flex gap-2">
               <button type="button" (click)="changeProductPage(productPage()-1)" [disabled]="productPage() <= 1 || loadingProducts()" class="rounded-lg border border-slate-200 px-3 py-2 disabled:opacity-40">قبلی</button>
               <button type="button" (click)="changeProductPage(productPage()+1)" [disabled]="productPage() >= productPages() || loadingProducts()" class="rounded-lg border border-slate-200 px-3 py-2 disabled:opacity-40">بعدی</button>
             </div>
-          </div>
-        } @else {
-          <div class="rounded-xl border border-dashed border-slate-200 p-8 text-center">
-            <p class="text-sm font-semibold text-slate-700">محصول دانلودی پیدا نشد</p>
-            <p class="mt-2 text-xs leading-6 text-slate-500">محصولی با نوع «دانلودی» ثبت نشده یا عبارت جست‌وجو نتیجه‌ای نداشته است.</p>
           </div>
         }
       </section>
