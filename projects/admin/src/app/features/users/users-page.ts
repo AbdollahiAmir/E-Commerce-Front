@@ -1,8 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { catchError, forkJoin, of, switchMap } from 'rxjs';
 import { UsersApiService } from '../../core/users/users-api.service';
-import { UserDetails, UserListItem } from '../../core/users/users.models';
+import { RolesApiService } from '../../core/users/roles-api.service';
+import { RoleListItem, UserDetails, UserListItem } from '../../core/users/users.models';
 
 @Component({
   selector: 'app-users-page',
@@ -56,7 +58,7 @@ import { UserDetails, UserListItem } from '../../core/users/users.models';
                     <td class="px-4 py-4"><div class="flex max-w-sm flex-wrap gap-1.5">@for (role of user.roles; track role.id) { <span class="rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-700">{{ role.displayName }}</span> } @if (!user.roles.length) { <span class="text-xs text-slate-400">بدون نقش</span> }</div></td>
                     <td class="px-4 py-4"><span [class]="user.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'" class="rounded-full px-3 py-1 text-xs font-semibold">{{ user.isActive ? 'فعال' : 'غیرفعال' }}</span></td>
                     <td class="px-4 py-4 text-sm text-slate-500">{{ formatDate(user.createdAt) }}</td>
-                    <td class="px-5 py-4"><button type="button" (click)="openEditor(user)" [disabled]="!user.canManage || editorLoadingId() === user.id" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">{{ editorLoadingId() === user.id ? 'در حال دریافت...' : user.canManage ? 'ویرایش حساب' : 'غیرقابل ویرایش' }}</button></td>
+                    <td class="px-5 py-4"><button type="button" (click)="openEditor(user)" [disabled]="!canManageUsers() || !user.canManage || editorLoadingId() === user.id" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">{{ editorLoadingId() === user.id ? 'در حال دریافت...' : canManageUsers() && user.canManage ? 'مدیریت حساب و نقش‌ها' : 'فقط مشاهده' }}</button></td>
                   </tr>
                 }
               </tbody>
@@ -68,7 +70,7 @@ import { UserDetails, UserListItem } from '../../core/users/users.models';
                 <div class="flex items-start justify-between gap-3"><div class="min-w-0"><h3 class="truncate text-sm font-bold text-slate-800">{{ user.fullName }}</h3><p class="mt-1 text-xs text-slate-400" dir="ltr">{{ user.phoneNumber }}</p></div><span [class]="user.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'" class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold">{{ user.isActive ? 'فعال' : 'غیرفعال' }}</span></div>
                 <div class="mt-3 flex flex-wrap gap-1.5">@for (role of user.roles; track role.id) { <span class="rounded-lg bg-indigo-50 px-2 py-1 text-[11px] text-indigo-700">{{ role.displayName }}</span> } @if (!user.roles.length) { <span class="text-xs text-slate-400">بدون نقش</span> }</div>
                 <p class="mt-3 text-xs text-slate-400">عضویت: {{ formatDate(user.createdAt) }}</p>
-                <button type="button" (click)="openEditor(user)" [disabled]="!user.canManage || editorLoadingId() === user.id" class="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-600 disabled:opacity-40">{{ editorLoadingId() === user.id ? 'در حال دریافت...' : user.canManage ? 'ویرایش حساب' : 'غیرقابل ویرایش' }}</button>
+                <button type="button" (click)="openEditor(user)" [disabled]="!canManageUsers() || !user.canManage || editorLoadingId() === user.id" class="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-600 disabled:opacity-40">{{ editorLoadingId() === user.id ? 'در حال دریافت...' : canManageUsers() && user.canManage ? 'مدیریت حساب و نقش‌ها' : 'فقط مشاهده' }}</button>
               </article>
             }
           </div>
@@ -90,8 +92,8 @@ import { UserDetails, UserListItem } from '../../core/users/users.models';
               <label class="block text-sm font-semibold text-slate-700">نام و نام خانوادگی<input formControlName="fullName" maxlength="100" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"></label>
               @if (editorForm.controls.fullName.invalid && editorForm.controls.fullName.touched) { <p class="text-xs text-rose-600">نام باید حداقل ۲ و حداکثر ۱۰۰ نویسه باشد.</p> }
               <div class="rounded-xl bg-slate-50 p-4"><label class="flex items-center gap-3 text-sm font-semibold text-slate-700"><input type="checkbox" formControlName="isActive" class="size-4 accent-indigo-600"> حساب کاربری فعال باشد</label><p class="mt-2 text-xs leading-6 text-slate-500">غیرفعال‌کردن حساب باعث لغو نشست‌های فعال کاربر در بک‌اند می‌شود.</p></div>
-              <div><p class="mb-2 text-xs font-semibold text-slate-500">نقش‌های فعلی</p><div class="flex flex-wrap gap-2">@for (role of user.roles; track role.id) { <span class="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700">{{ role.displayName }}</span> }</div><p class="mt-2 text-[11px] leading-5 text-slate-400">تغییر نقش‌ها از بخش مدیریت نقش‌ها انجام می‌شود.</p></div>
-              <div class="flex justify-end gap-2 pt-2"><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold disabled:opacity-40">انصراف</button><button type="submit" [disabled]="saving() || editorForm.invalid || !editorForm.dirty" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره تغییرات' }}</button></div>
+              <section class="rounded-xl border border-slate-200 p-4"><div class="mb-3"><h3 class="text-sm font-bold text-slate-800">نقش‌های کاربر</h3><p class="mt-1 text-xs leading-5 text-slate-500">سطح نقش‌هایی که بالاتر یا مساوی سطح دسترسی شما باشند، توسط بک‌اند رد می‌شوند.</p></div><div class="grid gap-2 sm:grid-cols-2">@for (role of availableRoles(); track role.id) { <label class="flex items-start gap-3 rounded-lg border border-slate-100 p-3 text-xs"><input type="checkbox" [checked]="selectedRoleIds().includes(role.id)" [disabled]="saving()" (change)="toggleRole(role.id, $any($event.target).checked)" class="mt-0.5 size-4 accent-indigo-600"><span><span class="block font-semibold text-slate-700">{{ role.displayName }}</span><span class="mt-1 block text-[10px] text-slate-400" dir="ltr">{{ role.name }} · سطح {{ role.level }}</span></span></label> }</div></section>
+              <div class="flex justify-end gap-2 pt-2"><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold disabled:opacity-40">انصراف</button><button type="submit" [disabled]="saving() || editorForm.invalid || (!editorForm.dirty && !hasRoleChanges())" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره تغییرات' }}</button></div>
             </form>
           </section>
         </div>
@@ -101,6 +103,7 @@ import { UserDetails, UserListItem } from '../../core/users/users.models';
 })
 export class UsersPage {
   private readonly api = inject(UsersApiService);
+  private readonly rolesApi = inject(RolesApiService);
   private requestNumber = 0;
 
   protected readonly filterForm = new FormGroup({
@@ -112,6 +115,9 @@ export class UsersPage {
     isActive: new FormControl(true, { nonNullable: true }),
   });
   protected readonly users = signal<UserListItem[]>([]);
+  protected readonly canManageUsers = signal(false);
+  protected readonly availableRoles = signal<RoleListItem[]>([]);
+  protected readonly selectedRoleIds = signal<number[]>([]);
   protected readonly isLoading = signal(true);
   protected readonly pageError = signal('');
   protected readonly totalCount = signal(0);
@@ -123,7 +129,12 @@ export class UsersPage {
   protected readonly saving = signal(false);
   protected readonly loadingRows = [1, 2, 3, 4, 5];
 
-  constructor() { this.loadUsers(); }
+  constructor() {
+    this.loadUsers();
+    this.rolesApi.getPermissions().pipe(catchError(() => of([]))).subscribe((permissions) => {
+      this.canManageUsers.set(permissions.some((permission) => permission.key === 'users.manage' && permission.canGrant));
+    });
+  }
 
   protected applyFilters(): void { this.currentPage.set(1); this.loadUsers(); }
   protected clearFilters(): void { this.filterForm.reset({ search: '', status: 'all' }); this.currentPage.set(1); this.loadUsers(); }
@@ -165,10 +176,12 @@ export class UsersPage {
     if (!user.canManage || this.editorLoadingId() !== null || this.saving()) return;
     this.editorLoadingId.set(user.id);
     this.editorError.set('');
-    this.api.getById(user.id).subscribe({
-      next: (details) => {
+    forkJoin({ details: this.api.getById(user.id), roles: this.api.getRoles() }).subscribe({
+      next: ({ details, roles }) => {
         this.editorLoadingId.set(null);
         this.editingUser.set(details);
+        this.availableRoles.set(roles);
+        this.selectedRoleIds.set(details.roles.map((role) => role.id));
         this.editorForm.reset({ fullName: details.fullName, isActive: details.isActive });
       },
       error: (error: unknown) => {
@@ -178,18 +191,39 @@ export class UsersPage {
     });
   }
 
+  protected hasRoleChanges(): boolean {
+    const user = this.editingUser();
+    if (!user) return this.selectedRoleIds().length > 0;
+    const original = user.roles.map((role) => role.id).sort((a, b) => a - b);
+    const selected = [...this.selectedRoleIds()].sort((a, b) => a - b);
+    return original.length !== selected.length || original.some((id, index) => id !== selected[index]);
+  }
+
+  protected toggleRole(roleId: number, checked: boolean): void {
+    if (this.saving()) return;
+    this.selectedRoleIds.update((current) => checked
+      ? current.includes(roleId) ? current : [...current, roleId]
+      : current.filter((id) => id !== roleId));
+  }
+
   protected saveUser(): void {
     const user = this.editingUser();
-    if (!user || this.saving() || this.editorForm.invalid || !this.editorForm.dirty) return;
+    if (!user || this.saving() || this.editorForm.invalid) return;
     this.editorForm.markAllAsTouched();
+    const value = this.editorForm.getRawValue();
+    const profileChanged = value.fullName.trim() !== user.fullName || value.isActive !== user.isActive;
+    const rolesChanged = this.hasRoleChanges();
+    if (!profileChanged && !rolesChanged) return;
+
     this.saving.set(true);
     this.editorError.set('');
-    const value = this.editorForm.getRawValue();
-    this.api.edit(user.id, {
-      fullName: value.fullName.trim(),
-      isActive: value.isActive,
-      rowVersion: user.rowVersion,
-    }).subscribe({
+    const profileRequest = profileChanged
+      ? this.api.edit(user.id, { fullName: value.fullName.trim(), isActive: value.isActive, rowVersion: user.rowVersion })
+      : of(user);
+
+    profileRequest.pipe(switchMap((updated) => rolesChanged
+      ? this.api.setRoles(user.id, { roleIds: this.selectedRoleIds(), rowVersion: updated.rowVersion })
+      : of(updated))).subscribe({
       next: () => {
         this.saving.set(false);
         this.editingUser.set(null);
@@ -203,7 +237,11 @@ export class UsersPage {
   }
 
   protected closeEditor(): void {
-    if (!this.saving()) this.editingUser.set(null);
+    if (!this.saving()) {
+      this.editingUser.set(null);
+      this.availableRoles.set([]);
+      this.selectedRoleIds.set([]);
+    }
   }
 
   protected formatDate(value: string): string {
