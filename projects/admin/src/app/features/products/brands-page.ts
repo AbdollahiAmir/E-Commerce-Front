@@ -1,12 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { CatalogApiService } from '../../core/products/catalog-api.service';
 import { BrandDetails, BrandListItem, CreateBrandRequest, PagedBrands } from '../../core/products/catalog.models';
 
 @Component({
   selector: 'app-brands-page',
-  imports: [FormsModule],
+  imports: [FormsModule, MediaCenterComponent],
   template: `
     <section class="space-y-6">
       <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -29,21 +30,13 @@ import { BrandDetails, BrandListItem, CreateBrandRequest, PagedBrands } from '..
             <label class="block"><span class="mb-2 block text-xs font-semibold text-slate-600">نشانی (Slug)</span><input name="slug" [(ngModel)]="slug" maxlength="200" dir="ltr" class="h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm" placeholder="brand-name"></label>
             <label class="block md:col-span-2"><span class="mb-2 block text-xs font-semibold text-slate-600">توضیحات</span><textarea name="description" [(ngModel)]="description" maxlength="1000" rows="3" class="w-full rounded-xl border border-slate-200 p-3 text-sm"></textarea></label>
             <div class="md:col-span-2">
-              <span class="mb-2 block text-xs font-semibold text-slate-600">لوگوی برند</span>
-              <div class="flex flex-wrap items-center gap-4">
-                @if (logoId()) { <img [src]="api.imageUrl(logoId()!)" alt="پیش‌نمایش لوگوی برند" class="size-16 rounded-xl border border-slate-200 object-contain p-1"> }
-                <label class="cursor-pointer rounded-xl border border-dashed border-slate-300 px-4 py-3 text-xs font-semibold text-slate-600 hover:bg-slate-50">
-                  {{ uploading() ? 'در حال بارگذاری...' : 'انتخاب و بارگذاری تصویر' }}
-                  <input type="file" accept="image/*" class="hidden" (change)="uploadLogo($event)" [disabled]="uploading()">
-                </label>
-                @if (logoId()) { <button type="button" (click)="removeLogo()" class="text-xs font-semibold text-rose-600">حذف لوگو</button> }
-              </div>
+              <app-media-center label="لوگوی برند" [selectedIds]="logoId() ? [logoId()!] : []" (selectedIdsChange)="setLogoSelection($event)" />
               <label class="mt-3 block"><span class="mb-2 block text-xs font-semibold text-slate-600">متن جایگزین لوگو (Alt)</span><input name="logoAlt" [(ngModel)]="logoAlt" maxlength="200" class="h-10 w-full rounded-xl border border-slate-200 px-3 text-sm"></label>
             </div>
             <label class="flex items-center gap-2 text-sm text-slate-700 md:col-span-2"><input type="checkbox" name="isActive" [(ngModel)]="isActive" class="size-4 accent-indigo-600"> برند فعال باشد</label>
             <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end md:col-span-2">
               <button type="button" (click)="cancelForm()" class="h-10 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-600">انصراف</button>
-              <button type="submit" [disabled]="saving() || !name.trim() || uploading()" class="h-10 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره برند' }}</button>
+              <button type="submit" [disabled]="saving() || !name.trim()" class="h-10 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره برند' }}</button>
             </div>
           </form>
         </section>
@@ -86,7 +79,6 @@ export class BrandsPage {
   protected readonly items = signal<BrandListItem[]>([]);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
-  protected readonly uploading = signal(false);
   protected readonly showForm = signal(false);
   protected readonly editing = signal<BrandDetails | null>(null);
   protected readonly logoId = signal<string | null>(null);
@@ -135,25 +127,14 @@ export class BrandsPage {
       const request: CreateBrandRequest = { name: cleanName, slug: this.slug.trim() || null, description: this.description.trim() || null, logoMediaId: this.logoId(), logoAlt: this.logoAlt.trim() || null, isActive: this.isActive };
       this.api.createBrand(request).subscribe({ next: (created) => { this.saving.set(false); this.cancelForm(); this.success.set(`برند «${created.name}» ایجاد شد.`); this.page.set(1); this.load(); }, error: (error: unknown) => { this.saving.set(false); this.error.set(this.errorText(error, 'ایجاد برند انجام نشد.')); } });
     } else {
-      this.api.editBrand(current.id, { name: cleanName, slug: this.slug.trim(), description: this.description.trim(), logoMediaId: this.logoId(), logoAlt: this.logoAlt.trim() || undefined, removeLogo: !this.logoId(), isActive: this.isActive, rowVersion: current.rowVersion }).subscribe({
+      this.api.editBrand(current.id, { name: cleanName, slug: this.slug.trim(), description: this.description.trim(), logoMediaId: this.logoId(), logoAlt: this.logoAlt.trim() || undefined, removeLogo: !!current.logoMediaId && !this.logoId(), isActive: this.isActive, rowVersion: current.rowVersion }).subscribe({
         next: (updated) => { this.saving.set(false); this.cancelForm(); this.success.set(`برند «${updated.name}» ذخیره شد.`); this.load(); },
         error: (error: unknown) => { this.saving.set(false); this.error.set(this.errorText(error, 'ویرایش برند انجام نشد.')); },
       });
     }
   }
 
-  protected uploadLogo(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    this.uploading.set(true); this.error.set('');
-    this.api.uploadImage(file).subscribe({
-      next: (result) => { this.logoId.set(result.id); this.uploading.set(false); input.value = ''; },
-      error: (error: unknown) => { this.uploading.set(false); this.error.set(this.errorText(error, 'بارگذاری لوگو انجام نشد.')); input.value = ''; },
-    });
-  }
-
-  protected removeLogo(): void { this.logoId.set(null); this.logoAlt = ''; }
+  protected setLogoSelection(ids: string[]): void { this.logoId.set(ids[0] ?? null); }
 
   protected delete(item: BrandListItem): void {
     if (this.deletingId() !== item.id) { this.deletingId.set(item.id); return; }
