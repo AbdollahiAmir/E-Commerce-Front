@@ -1,0 +1,70 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import {
+  BlogCategory,
+  BlogPostDetails,
+  BlogPostListItem,
+  BlogPostStatus,
+  BlogTag,
+  EditBlogPostRequest,
+  PagedBlog,
+  PublishBlogPostRequest,
+  SaveBlogPostRequest,
+} from './blog.models';
+
+@Injectable({ providedIn: 'root' })
+export class BlogApiService {
+  private readonly http = inject(HttpClient);
+
+  getPaged(page: number, pageSize: number, options: { search?: string; status?: BlogPostStatus; categoryId?: number; mine?: boolean; trash?: boolean }): Observable<PagedBlog<BlogPostListItem>> {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    if (options.search?.trim()) params = params.set('search', options.search.trim());
+    if (options.status) params = params.set('status', options.status);
+    if (options.categoryId !== undefined) params = params.set('categoryId', options.categoryId);
+    if (options.mine) params = params.set('mine', true);
+    if (options.trash) params = params.set('trash', true);
+    return this.http.get<PagedBlog<BlogPostListItem>>('/api/admin/blog', { params });
+  }
+
+  getById(id: number): Observable<BlogPostDetails> {
+    return this.http.get<BlogPostDetails>(`/api/admin/blog/${id}`);
+  }
+
+  create(request: SaveBlogPostRequest): Observable<BlogPostDetails> {
+    return this.http.post<BlogPostDetails>('/api/admin/blog', request);
+  }
+
+  edit(id: number, request: EditBlogPostRequest): Observable<BlogPostDetails> {
+    return this.http.put<BlogPostDetails>(`/api/admin/blog/${id}`, request);
+  }
+
+  publish(id: number, request: PublishBlogPostRequest): Observable<BlogPostDetails> {
+    return this.http.post<BlogPostDetails>(`/api/admin/blog/${id}/publish`, request);
+  }
+
+  unpublish(id: number): Observable<BlogPostDetails> {
+    return this.http.post<BlogPostDetails>(`/api/admin/blog/${id}/unpublish`, {});
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/admin/blog/${id}`);
+  }
+
+  restore(id: number): Observable<BlogPostDetails> {
+    return this.http.post<BlogPostDetails>(`/api/admin/blog/${id}/restore`, {});
+  }
+
+  permanentDelete(id: number): Observable<void> {
+    return this.http.delete<void>(`/api/admin/blog/${id}/permanent`);
+  }
+
+  getCategories(): Observable<BlogCategory[]> {
+    return this.http.get<BlogCategory[]>('/api/admin/blog/categories');
+  }
+
+  getTags(page = 1, pageSize = 50, search = ''): Observable<PagedBlog<BlogTag>> {
+    const params = new HttpParams().set('page', page).set('pageSize', pageSize).set('search', search.trim());
+    return this.http.get<PagedBlog<BlogTag>>('/api/admin/blog/tags', { params });
+  }
+}
