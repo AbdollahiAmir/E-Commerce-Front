@@ -363,7 +363,7 @@ export class SettingsPage {
           removeFavicon: this.removeFavicon,
           enamadCode: this.enamadCode.trim() || null,
           removeEnamad: this.removeEnamad,
-          enamadEnabled: this.enamadEnabled,
+          enamadEnabled: this.removeEnamad ? false : this.enamadEnabled,
           enamadVerificationCode: this.enamadVerificationCode,
           rowVersion: site.rowVersion,
         };
