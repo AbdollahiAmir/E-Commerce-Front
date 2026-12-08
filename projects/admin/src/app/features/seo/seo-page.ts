@@ -121,11 +121,6 @@ export class SeoPage {
     });
   }
 
-  private validCanonical(value: string): boolean {
-    if (value.startsWith('/') && !value.startsWith('//') && !/\s/.test(value)) return true;
-    return /^https?:\/\/[^\s]+$/i.test(value);
-  }
-
   protected closeEditor(): void { if (!this.saving()) this.selectedItem.set(null); }
 
   private errorMessage(error: unknown, fallback: string): string {
