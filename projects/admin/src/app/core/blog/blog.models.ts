@@ -85,3 +85,73 @@ export interface SaveBlogCategoryRequest {
 export interface EditBlogCategoryRequest extends SaveBlogCategoryRequest {
   rowVersion: string;
 }
+
+export interface PublicBlogTag {
+  name: string;
+  slug: string;
+  postCount: number;
+}
+
+export interface PublicBlogCategory {
+  name: string;
+  slug: string;
+  description: string | null;
+  postCount: number;
+}
+
+export interface PublicBlogPostList {
+  title: string;
+  slug: string;
+  summary: string | null;
+  coverMediaId: string | null;
+  coverAlt: string | null;
+  categoryName: string | null;
+  categorySlug: string | null;
+  tags: PublicBlogTag[];
+  authorName: string | null;
+  viewCount: number;
+  publishedAt: string;
+}
+
+export interface PublicBlogProduct {
+  id: number;
+  name: string;
+  slug: string;
+  minPrice: number;
+  inStock: boolean;
+  imageMediaId: string | null;
+  imageAlt: string | null;
+}
+
+export interface PublicBlogLink {
+  title: string;
+  slug: string;
+}
+
+export interface PublicBlogPost extends PublicBlogPostList {
+  content: string;
+  metaTitle: string | null;
+  metaDescription: string | null;
+  canonicalUrl: string | null;
+  noIndex: boolean;
+  commentCount: number;
+  previous: PublicBlogLink | null;
+  next: PublicBlogLink | null;
+  related: PublicBlogPostList[];
+  products: PublicBlogProduct[];
+  imageMediaIds: string[];
+}
+
+export interface PublicBlogComment {
+  id: number;
+  parentId: number | null;
+  authorName: string;
+  body: string;
+  createdAt: string;
+  replies: PublicBlogComment[];
+}
+
+export interface BlogCommentCreated {
+  id: number;
+  status: 'Pending' | 'Approved' | 'Rejected';
+}
