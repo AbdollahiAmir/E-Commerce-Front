@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { ProductApiService } from '../../core/products/product-api.service';
 import { ProductDetails, ProductImage } from '../../core/products/product.models';
+import { SeoApiService } from '../../core/seo/seo-api.service';
 
 @Component({
   selector: 'app-product-detail',
@@ -115,6 +116,7 @@ import { ProductDetails, ProductImage } from '../../core/products/product.models
 })
 export class ProductDetailPage {
   private readonly api = inject(ProductApiService);
+  private readonly seoApi = inject(SeoApiService);
   private readonly route = inject(ActivatedRoute);
   protected readonly product = signal<ProductDetails | null>(null);
   protected readonly isLoading = signal(true);
@@ -197,8 +199,8 @@ export class ProductDetailPage {
     if (!product || this.imagesBusy() || this.editingAltImageId() !== image.id) return;
     this.imagesBusy.set(true);
     this.imageError.set('');
-    this.api.editImage(product.id, image.id, {
-      altText: this.altTextDraft().trim(),
+    this.seoApi.updateProductImageAlt(image.id, {
+      altText: this.altTextDraft().trim() || null,
       rowVersion: image.rowVersion,
     }).subscribe({
       next: () => {
