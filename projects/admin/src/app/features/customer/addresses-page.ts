@@ -15,12 +15,13 @@ import { CustomerAddress, CustomerCity, CustomerProvince, EditAddressRequest } f
       @else if (addresses().length) { <div class="grid gap-4 md:grid-cols-2">@for (address of addresses(); track address.id) { <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-start justify-between gap-3"><div><h2 class="font-bold text-slate-900">{{ address.receiverName }}</h2><p class="mt-1 text-xs text-slate-500" dir="ltr">{{ address.receiverPhone }}</p></div><span [class]="address.isDeliverable ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'" class="rounded-full px-2.5 py-1 text-[10px] font-semibold">{{ address.isDeliverable ? 'قابل ارسال' : 'فعلاً غیرقابل ارسال' }}</span></div><p class="mt-4 text-sm leading-7 text-slate-700">{{ address.provinceName }}، {{ address.cityName }}، {{ address.line }}</p><div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs"><span class="text-slate-400">کد پستی: <b class="text-slate-600" dir="ltr">{{ address.postalCode }}</b></span><span class="font-semibold text-slate-700">هزینه ارسال: {{ formatMoney(address.shippingCost) }}</span></div><div class="mt-4 flex gap-2"><button type="button" (click)="editAddress(address)" [disabled]="busyId() !== null" class="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold disabled:opacity-40">ویرایش</button><button type="button" (click)="deleteAddress(address)" [disabled]="busyId() !== null" class="rounded-lg border border-rose-200 px-4 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">{{ deleteConfirmId() === address.id ? 'تأیید حذف' : 'حذف' }}</button>@if (deleteConfirmId() === address.id) { <button type="button" (click)="deleteConfirmId.set(null)" [disabled]="busyId() !== null" class="rounded-lg border border-slate-200 px-4 py-2 text-xs">لغو</button> }</div></article> }</div> }
       @else { <div class="rounded-2xl border border-slate-200 bg-white px-5 py-16 text-center"><h2 class="font-bold text-slate-900">هنوز نشانی ثبت نکرده‌اید</h2><p class="mt-2 text-sm text-slate-500">برای ادامه خرید، یک نشانی معتبر اضافه کنید.</p><button type="button" (click)="startCreate()" class="mt-4 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white">ثبت اولین نشانی</button></div> }
 
-      @if (showEditor()) { <div class="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-label="ویرایش نشانی"><section class="my-6 w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl"><div class="flex items-center justify-between"><div><p class="text-sm font-semibold text-indigo-600">حساب مشتری</p><h2 class="mt-1 text-lg font-bold text-slate-900">{{ editingAddress() ? 'ویرایش نشانی' : 'نشانی جدید' }}</h2></div><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm disabled:opacity-40">بستن</button></div>@if (editorError()) { <p role="alert" class="mt-4 rounded-lg bg-rose-50 p-3 text-xs leading-6 text-rose-700">{{ editorError() }}</p> }<form [formGroup]="form" (ngSubmit)="saveAddress()" class="mt-4 space-y-3"><div class="grid gap-3 sm:grid-cols-2"><label class="block text-xs font-semibold text-slate-600">استان<select formControlName="provinceId" (change)="onProvinceChanged()" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"><option value="">انتخاب استان</option>@for (province of provinces(); track province.id) { <option [value]="province.id">{{ province.name }}</option> }</select></label><label class="block text-xs font-semibold text-slate-600">شهر<select formControlName="cityId" [disabled]="cityLoading() || !cities().length" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal disabled:bg-slate-50"><option value="">انتخاب شهر</option>@for (city of cities(); track city.id) { <option [value]="city.id">{{ city.name }}</option> }</select></label></div>@if (cityLoading()) { <p class="text-[11px] text-slate-400">در حال دریافت شهرها...</p> }<label class="block text-xs font-semibold text-slate-600">نام گیرنده<input formControlName="receiverName" maxlength="100" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"></label><label class="block text-xs font-semibold text-slate-600">شماره موبایل گیرنده<input formControlName="receiverPhone" maxlength="20" inputmode="tel" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm font-normal"></label><label class="block text-xs font-semibold text-slate-600">کد پستی (۱۰ رقم انگلیسی)<input formControlName="postalCode" maxlength="10" inputmode="numeric" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm font-normal"></label><label class="block text-xs font-semibold text-slate-600">نشانی کامل<textarea formControlName="line" maxlength="500" rows="3" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal"></textarea></label><div class="flex justify-end gap-2 pt-2"><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm">انصراف</button><button type="submit" [disabled]="saving() || form.invalid || cityLoading()" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40">{{ saving() ? 'در حال ذخیره...' : 'ذخیره نشانی' }}</button></div></form></section></div> }
+      @if (showEditor()) { <div class="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-label="ویرایش نشانی"><section class="my-6 w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl"><div class="flex items-center justify-between"><div><p class="text-sm font-semibold text-indigo-600">حساب مشتری</p><h2 class="mt-1 text-lg font-bold text-slate-900">{{ editingAddress() ? 'ویرایش نشانی' : 'نشانی جدید' }}</h2></div><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm disabled:opacity-40">بستن</button></div>@if (editorError()) { <p role="alert" class="mt-4 rounded-lg bg-rose-50 p-3 text-xs leading-6 text-rose-700">{{ editorError() }}</p> }<form [formGroup]="form" (ngSubmit)="saveAddress()" class="mt-4 space-y-3"><div class="grid gap-3 sm:grid-cols-2"><label class="block text-xs font-semibold text-slate-600">استان<select formControlName="provinceId" (change)="onProvinceChanged()" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"><option value="">انتخاب استان</option>@for (province of provinces(); track province.id) { <option [value]="province.id">{{ province.name }}</option> }</select></label><label class="block text-xs font-semibold text-slate-600">شهر<select formControlName="cityId" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal disabled:bg-slate-50"><option value="">انتخاب شهر</option>@for (city of cities(); track city.id) { <option [value]="city.id">{{ city.name }}</option> }</select></label></div>@if (cityLoading()) { <p class="text-[11px] text-slate-400">در حال دریافت شهرها...</p> }<label class="block text-xs font-semibold text-slate-600">نام گیرنده<input formControlName="receiverName" maxlength="100" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"></label><label class="block text-xs font-semibold text-slate-600">شماره موبایل گیرنده<input formControlName="receiverPhone" maxlength="20" inputmode="tel" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm font-normal"></label><label class="block text-xs font-semibold text-slate-600">کد پستی (۱۰ رقم انگلیسی)<input formControlName="postalCode" maxlength="10" inputmode="numeric" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm font-normal"></label><label class="block text-xs font-semibold text-slate-600">نشانی کامل<textarea formControlName="line" maxlength="500" rows="3" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal"></textarea></label><div class="flex justify-end gap-2 pt-2"><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm">انصراف</button><button type="submit" [disabled]="saving() || form.invalid || cityLoading()" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40">{{ saving() ? 'در حال ذخیره...' : 'ذخیره نشانی' }}</button></div></form></section></div> }
     </section>
   `,
 })
 export class AddressesPage {
   private readonly api = inject(CustomerApiService);
+  private cityRequestNumber = 0;
   protected readonly addresses = signal<CustomerAddress[]>([]);
   protected readonly provinces = signal<CustomerProvince[]>([]);
   protected readonly cities = signal<CustomerCity[]>([]);
@@ -43,6 +44,7 @@ export class AddressesPage {
   });
 
   constructor() {
+    this.form.controls.cityId.disable({ emitEvent: false });
     this.load();
   }
 
@@ -69,13 +71,15 @@ export class AddressesPage {
 
   protected onProvinceChanged(): void {
     const provinceId = Number(this.form.controls.provinceId.value);
+    const requestId = ++this.cityRequestNumber;
     this.form.controls.cityId.setValue('');
+    this.form.controls.cityId.disable({ emitEvent: false });
     this.cities.set([]);
-    if (!Number.isInteger(provinceId) || provinceId < 1) return;
+    if (!Number.isInteger(provinceId) || provinceId < 1) { this.cityLoading.set(false); return; }
     this.cityLoading.set(true);
     this.api.getCities(provinceId).subscribe({
-      next: (items) => { this.cities.set(items); this.cityLoading.set(false); },
-      error: (error: unknown) => { this.cityLoading.set(false); this.editorError.set(this.errorMessage(error, 'دریافت شهرها انجام نشد.')); },
+      next: (items) => { if (requestId !== this.cityRequestNumber) return; this.cities.set(items); this.cityLoading.set(false); if (items.length) this.form.controls.cityId.enable({ emitEvent: false }); },
+      error: (error: unknown) => { if (requestId !== this.cityRequestNumber) return; this.cityLoading.set(false); this.editorError.set(this.errorMessage(error, 'دریافت شهرها انجام نشد.')); },
     });
   }
 
@@ -83,22 +87,28 @@ export class AddressesPage {
     if (this.busyId() !== null || this.saving()) return;
     this.editingAddress.set(item);
     this.editorError.set('');
+    const requestId = ++this.cityRequestNumber;
+    this.form.controls.cityId.disable({ emitEvent: false });
     this.cityLoading.set(true);
     this.api.getCities(item.provinceId).subscribe({
       next: (cities) => {
+        if (requestId !== this.cityRequestNumber) return;
         this.cities.set(cities);
         this.cityLoading.set(false);
+        this.form.controls.cityId.enable({ emitEvent: false });
         this.form.reset({ provinceId: item.provinceId.toString(), cityId: item.cityId.toString(), receiverName: item.receiverName, receiverPhone: item.receiverPhone, postalCode: item.postalCode, line: item.line });
         this.showEditor.set(true);
       },
-      error: (error: unknown) => { this.cityLoading.set(false); this.pageError.set(this.errorMessage(error, 'دریافت شهرهای نشانی انجام نشد.')); },
+      error: (error: unknown) => { if (requestId !== this.cityRequestNumber) return; this.cityLoading.set(false); this.pageError.set(this.errorMessage(error, 'دریافت شهرهای نشانی انجام نشد.')); },
     });
   }
 
   protected saveAddress(): void {
     if (this.saving() || this.form.invalid || this.cityLoading()) return;
     const value = this.form.getRawValue();
-    const request = { cityId: Number(value.cityId), receiverName: value.receiverName.trim(), receiverPhone: value.receiverPhone.trim(), postalCode: value.postalCode.trim(), line: value.line.trim() };
+    const cityId = Number(value.cityId);
+    if (!Number.isInteger(cityId) || cityId < 1) { this.editorError.set('لطفاً یک شهر معتبر انتخاب کنید.'); return; }
+    const request = { cityId, receiverName: value.receiverName.trim(), receiverPhone: value.receiverPhone.trim(), postalCode: value.postalCode.trim(), line: value.line.trim() };
     this.saving.set(true);
     this.editorError.set('');
     const current = this.editingAddress();
