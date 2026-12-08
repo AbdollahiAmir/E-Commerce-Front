@@ -80,7 +80,7 @@ export class CustomerDownloadsPage {
       if (error.status === 409) return error.error?.detail ?? 'مهلت یا تعداد دفعات مجاز دانلود تمام شده است.';
       if (error.status === 429) {
         const retryAfter = error.headers.get('Retry-After');
-        const seconds = retryAfter && /^\\d+$/.test(retryAfter) ? Number(retryAfter) : null;
+        const seconds = retryAfter && /^\d+$/.test(retryAfter) ? Number(retryAfter) : null;
         return seconds
           ? `تعداد درخواست‌ها بیش از حد مجاز است. لطفاً ${seconds.toLocaleString('fa-IR')} ثانیه دیگر دوباره تلاش کنید.`
           : 'تعداد درخواست‌ها بیش از حد مجاز است. کمی صبر کنید و دوباره تلاش کنید.';
