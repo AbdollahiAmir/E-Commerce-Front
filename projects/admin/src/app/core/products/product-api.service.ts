@@ -2,6 +2,9 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  AddProductImageRequest,
+  EditProductImageRequest,
+  ProductImage,
   PagedResult,
   ProductCreateRequest,
   ProductDetails,
@@ -24,6 +27,22 @@ export class ProductApiService {
 
   edit(id: number, request: ProductEditRequest): Observable<ProductDetails> {
     return this.http.patch<ProductDetails>(`/api/Products/${id}`, request);
+  }
+
+  getImages(productId: number): Observable<ProductImage[]> {
+    return this.http.get<ProductImage[]>(`/api/products/${productId}/images`);
+  }
+
+  addImage(productId: number, request: AddProductImageRequest): Observable<ProductImage> {
+    return this.http.post<ProductImage>(`/api/products/${productId}/images`, request);
+  }
+
+  editImage(productId: number, imageId: number, request: EditProductImageRequest): Observable<ProductImage> {
+    return this.http.patch<ProductImage>(`/api/products/${productId}/images/${imageId}`, request);
+  }
+
+  deleteImage(productId: number, imageId: number): Observable<void> {
+    return this.http.delete<void>(`/api/products/${productId}/images/${imageId}`);
   }
 
   getPaged(query: ProductQuery): Observable<PagedResult<ProductListItem>> {
