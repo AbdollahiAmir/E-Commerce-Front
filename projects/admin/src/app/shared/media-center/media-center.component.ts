@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { MediaApiService } from '../../core/media/media-api.service';
@@ -26,8 +26,7 @@ import { MediaItem, PagedMedia } from '../../core/media/media.models';
             <div class="flex min-h-20 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 text-xs text-slate-400">هنوز تصویری انتخاب نشده است.</div>
           }
           <div class="flex flex-wrap gap-2">
-            <button type="button" (click)="openPicker()" class="h-10 rounded-xl border border-indigo-200 bg-indigo-50 px-4 text-xs font-bold text-indigo-700 hover:bg-indigo-100">انتخاب از مدیا سنتر</button>
-            <button type="button" (click)="openPicker(true)" class="h-10 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50">بارگذاری تصویر جدید</button>
+            <button type="button" (click)="openPicker()" class="h-10 rounded-xl border border-indigo-200 bg-indigo-50 px-4 text-xs font-bold text-indigo-700 hover:bg-indigo-100">انتخاب یا بارگذاری تصویر</button>
           </div>
           @if (multiple) { <p class="text-[11px] leading-5 text-slate-400">می‌توانید چند تصویر انتخاب کنید. با تأیید، شناسه همه تصاویر به فرم برمی‌گردد.</p> }
         </div>
@@ -124,7 +123,7 @@ import { MediaItem, PagedMedia } from '../../core/media/media.models';
     </div>
   `,
 })
-export class MediaCenterComponent {
+export class MediaCenterComponent implements OnInit {
   protected readonly api = inject(MediaApiService);
 
   @Input() pageMode = false;
@@ -154,15 +153,12 @@ export class MediaCenterComponent {
     if (this.pageMode) this.load();
   }
 
-  protected openPicker(uploadFirst = false): void {
+  protected openPicker(): void {
     this.selected.set([...this.selectedIds]);
     this.error.set('');
     this.success.set('');
     this.isOpen.set(true);
     this.load();
-    if (uploadFirst) {
-      // انتخاب فایل همچنان از کنترل بارگذاری داخل Modal انجام می‌شود.
-    }
   }
 
   protected closePicker(): void {
