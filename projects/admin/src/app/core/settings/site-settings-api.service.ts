@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
+import { signal } from '@angular/core';
 import {
   EditSettingRequest,
   EditSiteAppearanceRequest,
@@ -13,9 +14,16 @@ import {
 @Injectable({ providedIn: 'root' })
 export class SiteSettingsApiService {
   private readonly http = inject(HttpClient);
+  readonly publicSite = signal<PublicSite | null>(null);
 
   getPublicSite(): Observable<PublicSite> {
-    return this.http.get<PublicSite>('/api/site');
+    return this.http.get<PublicSite>('/api/site').pipe(tap((site) => {
+      this.publicSite.set(site);
+      if (typeof document !== 'undefined') {
+        const icon = document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
+        if (icon) icon.href = site.faviconMediaId ? '/api/site/favicon.png?size=32' : '/favicon.ico';
+      }
+    }));
   }
 
   getSettings(): Observable<SettingItem[]> {
