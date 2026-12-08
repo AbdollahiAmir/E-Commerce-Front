@@ -12,7 +12,7 @@ export interface CheckoutPreview {
 }
 
 export interface CreateCustomerOrderRequest {
-  addressId: number;
+  addressId?: number | null;
   expectedTotal: number;
   discountCode: string | null;
 }
@@ -35,8 +35,9 @@ export class CustomerOrdersApiService {
     return this.http.get<OrderDetails>(`/api/orders/${id}`);
   }
 
-  preview(addressId: number, discountCode: string): Observable<CheckoutPreview> {
-    let params = new HttpParams().set('addressId', addressId);
+  preview(addressId: number | null, discountCode: string): Observable<CheckoutPreview> {
+    let params = new HttpParams();
+    if (addressId !== null) params = params.set('addressId', addressId);
     if (discountCode.trim()) params = params.set('discountCode', discountCode.trim());
     return this.http.get<CheckoutPreview>('/api/orders/preview', { params });
   }
