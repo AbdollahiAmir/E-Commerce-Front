@@ -74,14 +74,14 @@ body {
 .bg-indigo-600 {
   background-color: var(--color-primary) !important;
 }
-.hover\\:bg-indigo-700:hover {
+.hover\:bg-indigo-700:hover {
   background-color: var(--color-primary-hover) !important;
 }
 .text-indigo-600,
 .text-indigo-700 {
   color: var(--color-link) !important;
 }
-.hover\\:text-indigo-700:hover {
+.hover\:text-indigo-700:hover {
   color: var(--color-link-hover) !important;
 }
 .bg-emerald-50 { background-color: var(--color-success-background) !important; }
@@ -94,8 +94,8 @@ body {
 .text-amber-700 { color: var(--color-warning) !important; }
 .bg-sky-50 { background-color: var(--color-info-background) !important; }
 .text-sky-700 { color: var(--color-info) !important; }
-.bg-slate-950\\/40,
-.bg-slate-950\\/50 { background-color: var(--color-overlay) !important; }
+.bg-slate-950\/40,
+.bg-slate-950\/50 { background-color: var(--color-overlay) !important; }
 .border-slate-100,
 .border-slate-200,
 .border-slate-300 {
