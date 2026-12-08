@@ -1,0 +1,56 @@
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { catchError, of } from 'rxjs';
+import { AuthService } from '../core/auth/auth.service';
+
+@Component({
+  selector: 'app-storefront-layout',
+  imports: [RouterLink, RouterOutlet],
+  template: `
+    <div class="min-h-screen bg-slate-50 text-slate-900" dir="rtl">
+      <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <a routerLink="/" class="flex shrink-0 items-center gap-2 font-bold text-slate-900"><span class="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm text-white">ف</span><span>فروشگاه</span></a>
+          <nav class="hidden items-center gap-5 text-sm font-semibold text-slate-600 md:flex">
+            <a routerLink="/" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="transition hover:text-indigo-700">خانه</a>
+            <a routerLink="/blog" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">مجله</a>
+            @if (isCustomer()) {
+              <a routerLink="/cart" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">سبد خرید</a>
+              <a routerLink="/account/orders" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">سفارش‌های من</a>
+            }
+          </nav>
+          <div class="flex items-center gap-2">
+            @if (isCustomer()) {
+              <a routerLink="/account" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">حساب من</a>
+            } @else if (isStaff()) {
+              <a routerLink="/admin" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">پنل مدیریت</a>
+            } @else {
+              <a routerLink="/login" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700">ورود / ثبت‌نام</a>
+            }
+          </div>
+        </div>
+      </header>
+      <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        <router-outlet />
+      </main>
+      <footer class="mt-12 border-t border-slate-200 bg-white"><div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6"><span>فروشگاه</span><a routerLink="/blog" class="font-semibold text-indigo-600">مجله و مطالب آموزشی</a></div></footer>
+    </div>
+  `,
+})
+export class StorefrontLayout {
+  private readonly auth = inject(AuthService);
+  protected readonly isCustomer = computed(() => {
+    const roles = this.auth.currentUser()?.roles ?? [];
+    return roles.length === 1 && roles[0] === 'Customer';
+  });
+  protected readonly isStaff = computed(() => {
+    const roles = this.auth.currentUser()?.roles ?? [];
+    return roles.length > 0 && !roles.every((role) => role === 'Customer');
+  });
+
+  constructor() {
+    if (this.auth.isAuthenticated && !this.auth.currentUser()) {
+      this.auth.loadCurrentUser().pipe(catchError(() => { this.auth.clearSession(); return of(null); })).subscribe();
+    }
+  }
+}
