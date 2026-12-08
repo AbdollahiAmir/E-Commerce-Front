@@ -83,7 +83,7 @@ import {
                   <h3 class="text-sm font-semibold text-slate-800">لوگوی سایت</h3>
                   <app-media-center class="mt-3 block" label="لوگوی سایت" [selectedIds]="logoMediaId() ? [logoMediaId()!] : []" (selectedIdsChange)="setLogoSelection($event)" />
                   <label class="mt-4 block text-xs font-semibold text-slate-600">متن جایگزین تصویر (Alt)
-                    <input type="text" maxlength="200" [(ngModel)]="logoAlt" name="logoAlt" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm">
+                    <input type="text"  [(ngModel)]="logoAlt" name="logoAlt" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm">
                   </label>
                   <button type="button" (click)="removeLogoNow()" [disabled]="savingAppearance() || !site.logoMediaId" class="mt-3 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف لوگوی فعلی</button>
                 </div>
@@ -107,10 +107,10 @@ import {
                 </div>
               }
               <label class="mt-4 block text-xs font-semibold text-slate-600">کد HTML اینماد
-                <textarea [(ngModel)]="enamadCode" name="enamadCode" rows="4" maxlength="2000" dir="ltr" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-left text-xs" placeholder="<a ...><img ...></a>"></textarea>
+                <textarea [(ngModel)]="enamadCode" name="enamadCode" rows="4"  dir="ltr" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-left text-xs" placeholder="<a ...><img ...></a>"></textarea>
               </label>
               <label class="mt-4 block text-xs font-semibold text-slate-600">کد تأیید اینماد
-                <input [(ngModel)]="enamadVerificationCode" name="enamadVerificationCode" maxlength="50" inputmode="numeric" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm" placeholder="فقط عدد">
+                <input [(ngModel)]="enamadVerificationCode" name="enamadVerificationCode"  inputmode="numeric" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm" placeholder="فقط عدد">
               </label>
               <div class="mt-4 flex flex-wrap gap-5">
                 <label class="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" [(ngModel)]="enamadEnabled" name="enamadEnabled" class="size-4 accent-indigo-600"> نمایش اینماد در سایت</label>
@@ -139,7 +139,7 @@ import {
                       <label class="flex min-w-0 items-center gap-3 rounded-xl border border-slate-100 p-3">
                         <span class="size-9 shrink-0 rounded-lg border border-black/10" [style.background]="paletteDraft()[paletteMode()][color.key]"></span>
                         <span class="min-w-0 flex-1"><span class="block truncate text-xs font-semibold text-slate-700">{{ color.displayName }}</span><span class="mt-1 block truncate text-[10px] text-slate-400" dir="ltr">{{ color.key }}</span></span>
-                        <input type="text" maxlength="9" spellcheck="false" [ngModel]="paletteDraft()[paletteMode()][color.key]" (ngModelChange)="updateColor(paletteMode(), color.key, $event)" [name]="paletteMode() + '-' + color.key" class="h-9 w-28 rounded-lg border border-slate-200 px-2 text-center text-xs uppercase" dir="ltr">
+                        <input type="text"  spellcheck="false" [ngModel]="paletteDraft()[paletteMode()][color.key]" (ngModelChange)="updateColor(paletteMode(), color.key, $event)" [name]="paletteMode() + '-' + color.key" class="h-9 w-28 rounded-lg border border-slate-200 px-2 text-center text-xs uppercase" dir="ltr">
                       </label>
                     }
                   </div>
@@ -411,14 +411,6 @@ export class SettingsPage {
   protected saveAppearance(): void {
     const site = this.appearance();
     if (!site) return;
-    if (this.enamadVerificationCode && !/^[0-9]{1,50}$/.test(this.enamadVerificationCode)) {
-      this.errorMessage.set('کد تأیید اینماد باید فقط شامل عدد و حداکثر ۵۰ رقم باشد.');
-      return;
-    }
-    if (this.logoAlt.length > 200 || this.enamadCode.length > 2000) {
-      this.errorMessage.set('یکی از مقادیر واردشده بیش از حد مجاز است.');
-      return;
-    }
 
     this.savingAppearance.set(true);
     this.errorMessage.set('');
