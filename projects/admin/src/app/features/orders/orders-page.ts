@@ -93,8 +93,8 @@ export class OrdersPage {
   });
   protected readonly statusForm = new FormGroup({
     status: new FormControl<OrderStatus>('Processing', { nonNullable: true, validators: [Validators.required] }),
-    trackingCode: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(100)] }),
-    note: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(500)] }),
+    trackingCode: new FormControl('', { nonNullable: true }),
+    note: new FormControl('', { nonNullable: true }),
   });
   protected readonly orders = signal<OrderListItem[]>([]);
   protected readonly isLoading = signal(true);
