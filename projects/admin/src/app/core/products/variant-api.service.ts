@@ -37,6 +37,10 @@ export class VariantApiService {
     return this.http.patch<ProductVariant>(`/api/Variants/${id}`, request);
   }
 
+  setActive(id: number, isActive: boolean, rowVersion: string): Observable<ProductVariant> {
+    return this.http.post<ProductVariant>(`/api/Variants/${id}/active`, { isActive, rowVersion });
+  }
+
   adjustStock(id: number, delta: number): Observable<ProductVariant> {
     return this.http.post<ProductVariant>(`/api/Variants/${id}/stock`, { delta });
   }
