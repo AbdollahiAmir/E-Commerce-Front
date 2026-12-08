@@ -44,7 +44,7 @@ import { RoleListItem } from '../../core/users/users.models';
               @else { <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-400">شناسه ثابت نقش</p><p class="mt-1 text-sm font-semibold" dir="ltr">{{ editingRole()?.name }}</p></div> }
               <label class="block text-sm font-semibold text-slate-700">عنوان نمایشی<input formControlName="displayName"  class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"></label>
               <label class="block text-sm font-semibold text-slate-700">توضیحات<textarea formControlName="description"  rows="2" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal"></textarea></label>
-              <label class="block max-w-xs text-sm font-semibold text-slate-700">سطح نقش<input formControlName="level" type="number"  class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
+              <label class="block max-w-xs text-sm font-semibold text-slate-700">سطح نقش<input formControlName="level" type="number" step="any"  class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
               <section class="rounded-xl border border-slate-200 p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="font-bold text-slate-900">مجوزهای نقش</h3><p class="mt-1 text-xs leading-6 text-slate-500">مجوزهای غیرفعال برای حساب شما قابل اعطا یا سلب نیستند و بدون تغییر حفظ می‌شوند.</p></div><span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">{{ selectedPermissions().length }} انتخاب</span></div>
                 <div class="mt-4 space-y-4">
