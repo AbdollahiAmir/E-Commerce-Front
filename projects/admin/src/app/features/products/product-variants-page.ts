@@ -155,7 +155,7 @@ type AttributeFormGroup = FormGroup<{
                 <section class="rounded-xl border border-slate-200 p-4">
                   <h3 class="font-bold text-slate-900">تصاویر این تنوع</h3>
                   <p class="mt-1 text-xs text-slate-500">تصاویر انتخابی پس از ایجاد تنوع به گالری آن متصل می‌شوند.</p>
-                  <app-media-center class="mt-3 block" label="انتخاب تصاویر تنوع" [multiple]="true" [selectedIds]="newVariantImageIds()" (selectedIdsChange)="newVariantImageIds.set($event.slice(0, 10))" />
+                  <app-media-center class="mt-3 block" label="انتخاب تصاویر تنوع" [multiple]="true" [selectedIds]="newVariantImageIds()" (selectedIdsChange)="setNewVariantImages($event)" />
                   <p class="mt-2 text-xs text-slate-400">حداکثر ۱۰ تصویر؛ اولین تصویر، تصویر اصلی خواهد بود.</p>
                 </section>
               }
@@ -368,6 +368,12 @@ export class ProductVariantsPage {
         this.reload();
       },
     });
+  }
+
+  protected setNewVariantImages(ids: string[]): void {
+    const selected = ids.slice(0, 10);
+    this.newVariantImageIds.set(selected);
+    if (selected.length) this.form.controls.useProductImages.setValue(false);
   }
 
   protected toggleVariantActive(variant: VariantListItem): void {
