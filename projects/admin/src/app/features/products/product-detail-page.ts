@@ -75,7 +75,7 @@ import { ProductDetails, ProductImage } from '../../core/products/product.models
                   }
                 </div>
               } @else { <div class="mt-5 rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">هنوز تصویری برای این محصول ثبت نشده است.</div> }
-              @if (productImages().length < 10) {
+              @if (!imagesLoading() && !imagesBusy() && productImages().length < 10) {
                 <div class="mt-5 border-t border-slate-100 pt-5">
                   <app-media-center label="افزودن تصویر به گالری محصول" [multiple]="true" (selectedIdsChange)="attachImages($event)" />
                 </div>
@@ -162,8 +162,9 @@ export class ProductDetailPage {
     const available = Math.max(0, 10 - this.productImages().length);
     const ids = mediaIds.filter((id) => !existing.has(id)).slice(0, available);
     if (!ids.length) { this.imageError.set('تصاویر انتخاب‌شده از قبل در گالری هستند یا ظرفیت گالری تکمیل شده است.'); return; }
+    if (mediaIds.length > available) this.imageError.set(`فقط ${available} تصویر دیگر قابل افزودن است؛ بقیه انتخاب‌ها نادیده گرفته می‌شوند.`);
+    else this.imageError.set('');
     this.imagesBusy.set(true);
-    this.imageError.set('');
     const attachNext = (index: number): void => {
       if (index >= ids.length) { this.loadImages(product.id); this.imagesBusy.set(false); return; }
       this.api.addImage(product.id, { mediaId: ids[index], isMain: this.productImages().length === 0 && index === 0 }).subscribe({
