@@ -317,6 +317,8 @@ export class SettingsPage {
     this.api.editPalette(mode, { colors: this.paletteDraft()[mode], rowVersion: site.rowVersion }).subscribe({
       next: (updated) => {
         this.setAppearance(updated);
+        const themeLink = document.querySelector<HTMLLinkElement>('link[href^="/api/site/theme.css"]');
+        if (themeLink) themeLink.href = `/api/site/theme.css?v=${Date.now()}`;
         this.savingPalette.set(false);
         this.successMessage.set(`پالت رنگ ${mode === 'light' ? 'روشن' : 'تاریک'} ذخیره شد.`);
       },
@@ -337,7 +339,7 @@ export class SettingsPage {
       enamadCode: null, removeEnamad: false, enamadEnabled: site.enamadEnabled,
       enamadVerificationCode: site.enamadVerificationCode ?? '', rowVersion: site.rowVersion,
     }).subscribe({
-      next: (updated) => { this.setAppearance(updated); this.savingAppearance.set(false); this.successMessage.set('لوگو حذف شد.'); },
+      next: (updated) => { this.setAppearance(updated); this.api.getPublicSite().subscribe({ error: () => undefined }); this.savingAppearance.set(false); this.successMessage.set('لوگو حذف شد.'); },
       error: (error: unknown) => { this.savingAppearance.set(false); this.errorMessage.set(this.readError(error, 'حذف لوگو انجام نشد.')); },
     });
   }
@@ -352,7 +354,7 @@ export class SettingsPage {
       enamadCode: null, removeEnamad: false, enamadEnabled: site.enamadEnabled,
       enamadVerificationCode: site.enamadVerificationCode ?? '', rowVersion: site.rowVersion,
     }).subscribe({
-      next: (updated) => { this.setAppearance(updated); this.savingAppearance.set(false); this.successMessage.set('فاوآیکون حذف شد.'); },
+      next: (updated) => { this.setAppearance(updated); this.api.getPublicSite().subscribe({ error: () => undefined }); this.savingAppearance.set(false); this.successMessage.set('فاوآیکون حذف شد.'); },
       error: (error: unknown) => { this.savingAppearance.set(false); this.errorMessage.set(this.readError(error, 'حذف فاوآیکون انجام نشد.')); },
     });
   }
@@ -367,7 +369,7 @@ export class SettingsPage {
       enamadCode: null, removeEnamad: true, enamadEnabled: false,
       enamadVerificationCode: site.enamadVerificationCode ?? '', rowVersion: site.rowVersion,
     }).subscribe({
-      next: (updated) => { this.setAppearance(updated); this.savingAppearance.set(false); this.successMessage.set('اینماد حذف شد.'); },
+      next: (updated) => { this.setAppearance(updated); this.api.getPublicSite().subscribe({ error: () => undefined }); this.savingAppearance.set(false); this.successMessage.set('اینماد حذف شد.'); },
       error: (error: unknown) => { this.savingAppearance.set(false); this.errorMessage.set(this.readError(error, 'حذف اینماد انجام نشد.')); },
     });
   }
@@ -402,6 +404,7 @@ export class SettingsPage {
 
       next: (updated) => {
         this.setAppearance(updated);
+        this.api.getPublicSite().subscribe({ error: () => undefined });
         this.savingAppearance.set(false);
         this.successMessage.set('تنظیمات ظاهر سایت ذخیره شد.');
       },
