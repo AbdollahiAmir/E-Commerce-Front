@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
@@ -7,7 +7,7 @@ import { AuthService } from '../../core/auth/auth.service';
   imports: [RouterLink],
   template: `
     <section>
-      <div class="rounded-3xl bg-gradient-to-l from-indigo-800 to-violet-700 p-7 text-white sm:p-9"><p class="text-sm font-semibold text-indigo-200">حساب کاربری</p><h1 class="mt-2 text-2xl font-bold">سلام {{ user()?.fullName || 'مشتری عزیز' }}</h1><p class="mt-2 text-sm text-indigo-100">از این بخش می‌توانید سفارش‌ها، نشانی‌ها و درخواست‌های مرجوعی خود را مدیریت کنید.</p></div>
+      <div class="rounded-3xl bg-gradient-to-l from-indigo-800 to-violet-700 p-7 text-white sm:p-9"><p class="text-sm font-semibold text-indigo-200">حساب کاربری</p><h1 class="mt-2 text-2xl font-bold">سلام {{ user()?.fullName || 'مشتری عزیز' }}</h1><p class="mt-2 text-sm text-indigo-100">سفارش‌ها، نشانی‌ها و اطلاعات حساب خود را مدیریت کنید.</p><button type="button" (click)="logout()" class="mt-5 rounded-xl border border-white/30 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/10">خروج از حساب</button></div>
       <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <a routerLink="/account/orders" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><span class="text-2xl text-indigo-600">▧</span><h2 class="mt-3 font-bold text-slate-900">سفارش‌های من</h2><p class="mt-2 text-sm leading-6 text-slate-500">مشاهده وضعیت، پرداخت و کد رهگیری سفارش‌ها.</p></a>
         <a routerLink="/account/addresses" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><span class="text-2xl text-indigo-600">⌖</span><h2 class="mt-3 font-bold text-slate-900">نشانی‌ها</h2><p class="mt-2 text-sm leading-6 text-slate-500">ثبت و ویرایش نشانی‌های تحویل سفارش.</p></a>
@@ -19,9 +19,9 @@ import { AuthService } from '../../core/auth/auth.service';
   `,
 })
 export class AccountPage {
-  private readonly auth = inject(AuthService);
+  private readonly auth = inject(AuthService);\n  private readonly router = inject(Router);
   protected readonly user = computed(() => this.auth.currentUser());
-  protected formatDate(value: string): string {
+  protected logout(): void {\n    this.auth.logout().subscribe({\n      next: () => void this.router.navigateByUrl('/login'),\n      error: () => void this.router.navigateByUrl('/login'),\n    });\n  }\n\n  protected formatDate(value: string): string {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(date);
   }
