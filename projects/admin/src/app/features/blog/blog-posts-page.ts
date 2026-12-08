@@ -176,7 +176,7 @@ export class BlogPostsPage {
 
   protected publishPost(): void {
     const post = this.editingPost();
-    if (!post || post.deletedAt || this.actionBusyId() !== null) return;
+    if (!post || this.actionBusyId() !== null) return;
     const publishAt = this.publishAt();
     const scheduled = publishAt ? new Date(publishAt) : null;
     if (scheduled && Number.isNaN(scheduled.getTime())) { this.editorError.set('زمان انتشار معتبر نیست.'); return; }
@@ -190,7 +190,7 @@ export class BlogPostsPage {
 
   protected unpublishPost(): void {
     const post = this.editingPost();
-    if (!post || post.status !== 'Published' || this.actionBusyId() !== null) return;
+    if (!post || this.actionBusyId() !== null) return;
     this.actionBusyId.set(post.id);
     this.api.unpublish(post.id).subscribe({
       next: (updated) => { this.actionBusyId.set(null); this.editingPost.set(updated); this.loadPosts(); },
