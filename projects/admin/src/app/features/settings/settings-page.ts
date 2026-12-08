@@ -52,8 +52,15 @@ import {
                       <p class="mt-1 text-xs text-slate-400" dir="ltr">{{ item.key }}</p>
                       <p class="mt-1 text-xs text-slate-500">مقدار پیش‌فرض: {{ item.defaultValue.toLocaleString('fa-IR') }} · بازه مجاز: {{ item.min.toLocaleString('fa-IR') }} تا {{ item.max.toLocaleString('fa-IR') }}</p>
                     </div>
-                    <div class="flex items-center gap-2">
-                      <input type="number" [min]="item.min" [max]="item.max" step="1" [ngModel]="settingDrafts()[item.key] ?? item.value" (ngModelChange)="updateSettingDraft(item.key, $event)" [name]="item.key" class="h-11 w-32 rounded-xl border border-slate-200 px-3 text-center text-sm" dir="ltr" [attr.aria-label]="item.displayName">
+                    <div class="flex flex-wrap items-center gap-2">
+                      @if (item.key === 'blog.autoApproveComments') {
+                        <div class="flex items-center gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="تأیید خودکار دیدگاه‌ها">
+                          <button type="button" (click)="updateSettingDraft(item.key, 1)" [attr.aria-pressed]="(settingDrafts()[item.key] ?? item.value) === 1" [class]="(settingDrafts()[item.key] ?? item.value) === 1 ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:bg-white/70'" class="rounded-lg px-4 py-2 text-sm font-semibold">بله</button>
+                          <button type="button" (click)="updateSettingDraft(item.key, 0)" [attr.aria-pressed]="(settingDrafts()[item.key] ?? item.value) === 0" [class]="(settingDrafts()[item.key] ?? item.value) === 0 ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:bg-white/70'" class="rounded-lg px-4 py-2 text-sm font-semibold">خیر</button>
+                        </div>
+                      } @else {
+                        <input type="number" [min]="item.min" [max]="item.max" step="1" [ngModel]="settingDrafts()[item.key] ?? item.value" (ngModelChange)="updateSettingDraft(item.key, $event)" [name]="item.key" class="h-11 w-32 rounded-xl border border-slate-200 px-3 text-center text-sm" dir="ltr" [attr.aria-label]="item.displayName">
+                      }
                       <button type="button" (click)="saveSetting(item)" [disabled]="savingSettingKey() === item.key || (settingDrafts()[item.key] ?? item.value) < item.min || (settingDrafts()[item.key] ?? item.value) > item.max || !Number.isInteger(settingDrafts()[item.key] ?? item.value)" class="h-11 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">{{ savingSettingKey() === item.key ? 'ذخیره...' : 'ذخیره' }}</button>
                     </div>
                   </article>
