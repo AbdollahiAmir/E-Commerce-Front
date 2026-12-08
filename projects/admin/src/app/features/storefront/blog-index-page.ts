@@ -45,14 +45,10 @@ export class BlogIndexPage {
     this.api.getPublicCategories().subscribe({ next: (items) => this.categories.set(items), error: () => this.categories.set([]) });
     this.api.getPublicTags().subscribe({ next: (items) => this.tags.set(items), error: () => this.tags.set([]) });
     this.route.queryParamMap.subscribe((params) => {
-      const tag = params.get('tag') ?? '';
-      if (tag !== this.filterForm.controls.tag.value) {
-        this.filterForm.controls.tag.setValue(tag);
-        this.currentPage.set(1);
-        this.loadPosts();
-      }
+      this.filterForm.controls.tag.setValue(params.get('tag') ?? '');
+      this.currentPage.set(1);
+      this.loadPosts();
     });
-    this.loadPosts();
   }
 
   protected applyFilters(): void { this.currentPage.set(1); this.loadPosts(); }
