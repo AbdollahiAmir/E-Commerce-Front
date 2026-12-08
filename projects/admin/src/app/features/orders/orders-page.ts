@@ -23,11 +23,13 @@ import {
       @if (pageError()) { <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ pageError() }}</div> }
 
       <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-7">
           <label class="block text-xs font-semibold text-slate-500">شماره سفارش<input formControlName="orderId" type="number" min="1" placeholder="مثلاً 125" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
           <label class="block text-xs font-semibold text-slate-500">شماره موبایل گیرنده<input formControlName="receiverPhone" type="tel" maxlength="20" placeholder="09..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
           <label class="block text-xs font-semibold text-slate-500">کد رهگیری<input formControlName="trackingCode" maxlength="100" placeholder="کد رهگیری..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
           <label class="block text-xs font-semibold text-slate-500">وضعیت سفارش<select formControlName="status" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه وضعیت‌ها</option>@for (status of statusOptions; track status.value) { <option [value]="status.value">{{ status.label }}</option> }</select></label>
+          <label class="block text-xs font-semibold text-slate-500">از تاریخ<input formControlName="fromDate" type="date" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
+          <label class="block text-xs font-semibold text-slate-500">تا تاریخ<input formControlName="toDate" type="date" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
           <label class="block text-xs font-semibold text-slate-500">بازگشت وجه<select formControlName="refund" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه</option><option value="yes">نیازمند بازگشت</option><option value="no">بدون بازگشت معوق</option></select></label>
           <div class="flex gap-2 sm:col-span-2 xl:col-span-5"><button type="submit" [disabled]="isLoading()" class="h-10 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50">اعمال فیلتر</button><button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="h-10 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-600 disabled:opacity-50">پاک‌کردن</button></div>
         </form>
@@ -83,6 +85,8 @@ export class OrdersPage {
     trackingCode: new FormControl('', { nonNullable: true }),
     status: new FormControl('all', { nonNullable: true }),
     refund: new FormControl('all', { nonNullable: true }),
+    fromDate: new FormControl('', { nonNullable: true }),
+    toDate: new FormControl('', { nonNullable: true }),
   });
   protected readonly statusForm = new FormGroup({
     status: new FormControl<OrderStatus>('Processing', { nonNullable: true, validators: [Validators.required] }),
@@ -117,7 +121,7 @@ export class OrdersPage {
   constructor() { this.loadOrders(); }
 
   protected applyFilters(): void { this.currentPage.set(1); this.loadOrders(); }
-  protected clearFilters(): void { this.filterForm.reset({ orderId: '', receiverPhone: '', trackingCode: '', status: 'all', refund: 'all' }); this.currentPage.set(1); this.loadOrders(); }
+  protected clearFilters(): void { this.filterForm.reset({ orderId: '', receiverPhone: '', trackingCode: '', status: 'all', refund: 'all', fromDate: '', toDate: '' }); this.currentPage.set(1); this.loadOrders(); }
   protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.isLoading()) return; this.currentPage.set(page); this.loadOrders(); }
 
   protected loadOrders(): void {
@@ -132,7 +136,14 @@ export class OrdersPage {
       ...(Number.isInteger(orderId) && orderId > 0 ? { orderId } : {}),
       receiverPhone: value.receiverPhone.trim(),
       trackingCode: value.trackingCode.trim(),
+      ...(value.fromDate ? { from: this.dateBoundary(value.fromDate, false) } : {}),
+      ...(value.toDate ? { to: this.dateBoundary(value.toDate, true) } : {}),
     };
+    if (value.fromDate && value.toDate && value.fromDate > value.toDate) {
+      this.isLoading.set(false);
+      this.pageError.set('تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.');
+      return;
+    }
     this.isLoading.set(true);
     this.pageError.set('');
     this.api.getPaged(query).subscribe({
@@ -279,6 +290,14 @@ export class OrdersPage {
     if (status === 'Shipped') return 'bg-sky-50 text-sky-700';
     if (status === 'PendingPayment') return 'bg-amber-50 text-amber-700';
     return 'bg-indigo-50 text-indigo-700';
+  }
+
+  private dateBoundary(value: string, endOfDay: boolean): string {
+    const [year, month, day] = value.split('-').map(Number);
+    const date = endOfDay
+      ? new Date(year, month - 1, day, 23, 59, 59, 999)
+      : new Date(year, month - 1, day, 0, 0, 0, 0);
+    return date.toISOString();
   }
 
   protected formatMoney(value: number): string {
