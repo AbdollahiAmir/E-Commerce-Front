@@ -3,6 +3,21 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface RegisterRequest {
+  fullName: string;
+  phoneNumber: string;
+  password: string;
+}
+
+export interface EditProfileRequest {
+  fullName: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface AuthResponse {
   tokenType: string;
   accessToken: string;
