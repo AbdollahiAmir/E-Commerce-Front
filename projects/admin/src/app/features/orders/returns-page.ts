@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ReturnsApiService } from '../../core/orders/returns-api.service';
 import { ReturnDetails, ReturnListItem, ReturnStatus } from '../../core/orders/returns.models';
 
