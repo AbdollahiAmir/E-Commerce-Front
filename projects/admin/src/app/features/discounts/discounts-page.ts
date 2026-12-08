@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { JalaliDatePickerComponent } from '../../shared/date-picker/jalali-date-picker.component';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProductApiService } from '../../core/products/product-api.service';
@@ -18,7 +19,7 @@ import {
 
 @Component({
   selector: 'app-discounts-page',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, JalaliDatePickerComponent],
   template: `
     <section>
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="text-sm font-semibold text-indigo-600">بازاریابی فروشگاه</p><h1 class="mt-2 text-2xl font-bold text-slate-900">کدهای تخفیف</h1><p class="mt-2 text-sm leading-7 text-slate-500">کدهای تخفیف عمومی یا اختصاصی، محدودیت مصرف و محصولات مشمول را مدیریت کنید.</p></div><button type="button" (click)="startCreate()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white">ایجاد کد تخفیف</button></div>
@@ -46,8 +47,8 @@ import {
               <label class="block text-xs font-semibold text-slate-600">حداقل مبلغ اقلام (اختیاری)<input formControlName="minItemsTotal" type="number" min="0.01" step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
               <label class="block text-xs font-semibold text-slate-600">سقف کل استفاده<input formControlName="totalUsageLimit" type="number" min="1" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr" placeholder="بدون محدودیت"></label>
               <label class="block text-xs font-semibold text-slate-600">سقف استفاده هر کاربر<input formControlName="perUserLimit" type="number" min="1" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr" placeholder="بدون محدودیت"></label>
-              <label class="block text-xs font-semibold text-slate-600">شروع اعتبار<input formControlName="startsAt" type="datetime-local" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
-              <label class="block text-xs font-semibold text-slate-600">پایان اعتبار<input formControlName="endsAt" type="datetime-local" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
+              <label class="block text-xs font-semibold text-slate-600">شروع اعتبار<app-jalali-date-picker class="mt-2 block" [showTime]="true" [value]="form.controls.startsAt.value" (valueChange)="form.controls.startsAt.setValue($event)" /></label>
+              <label class="block text-xs font-semibold text-slate-600">پایان اعتبار<app-jalali-date-picker class="mt-2 block" [showTime]="true" [value]="form.controls.endsAt.value" (valueChange)="form.controls.endsAt.setValue($event)" /></label>
             </div>
             <label class="block text-xs font-semibold text-slate-600">توضیحات<textarea formControlName="description" maxlength="200" rows="2" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal"></textarea></label>
             <div class="grid gap-3 sm:grid-cols-3"><label class="block text-xs font-semibold text-slate-600">مخاطب<select formControlName="audience" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"><option value="AllCustomers">همه مشتریان</option><option value="SpecificUsers">مشتریان انتخاب‌شده</option></select></label><label class="block text-xs font-semibold text-slate-600">محدوده محصولات<select formControlName="productScope" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"><option value="AllProducts">همه محصولات</option><option value="SelectedProducts">محصولات انتخاب‌شده</option></select></label><label class="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-xs font-semibold text-slate-700"><input type="checkbox" formControlName="isActive" class="size-4 accent-indigo-600"> کد تخفیف فعال باشد</label></div>
