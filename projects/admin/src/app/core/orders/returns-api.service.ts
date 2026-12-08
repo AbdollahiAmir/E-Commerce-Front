@@ -15,10 +15,11 @@ import {
 export class ReturnsApiService {
   private readonly http = inject(HttpClient);
 
-  getPaged(page: number, pageSize: number, status?: ReturnStatus, orderId?: number): Observable<PagedReturns<ReturnListItem>> {
+  getPaged(page: number, pageSize: number, status?: ReturnStatus, orderId?: number, userId?: number): Observable<PagedReturns<ReturnListItem>> {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
     if (status) params = params.set('status', status);
     if (orderId !== undefined) params = params.set('orderId', orderId);
+    if (userId !== undefined) params = params.set('userId', userId);
     return this.http.get<PagedReturns<ReturnListItem>>('/api/admin/returns', { params });
   }
 
