@@ -105,11 +105,11 @@ import { SeoApiService } from '../../core/seo/seo-api.service';
                 <div><dt class="text-xs text-slate-400">آخرین ویرایش</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.updatedAt ? formatDate(item.updatedAt) : '—' }}</dd></div>
               </dl>
             </article>
-            @if (item.type === 'Variable') { <article class="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
-              <h3 class="text-sm font-bold text-indigo-900">نوع‌های محصول</h3>
-              <p class="mt-2 text-xs leading-7 text-indigo-800">برای این محصول، SKU، قیمت، موجودی، ویژگی‌هایی مثل رنگ و اندازه و وضعیت هر نوع را جداگانه مدیریت کنید.</p>
-              <a [routerLink]="['/admin/products', item.id, 'variants']" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700">مدیریت نوع‌ها</a>
-            </article> }
+            <article class="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
+              <h3 class="text-sm font-bold text-indigo-900">{{ item.type === 'Variable' ? 'تنوع‌های محصول' : 'قیمت و موجودی' }}</h3>
+              <p class="mt-2 text-xs leading-7 text-indigo-800">{{ item.type === 'Variable' ? 'SKU، قیمت، موجودی، ویژگی‌ها و تصاویر هر تنوع را مدیریت کنید.' : 'قیمت فروش، قیمت تمام‌شده و اطلاعات نوع اصلی این محصول را مدیریت کنید.' }}</p>
+              <a [routerLink]="['/admin/products', item.id, 'variants']" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700">{{ item.type === 'Variable' ? 'مدیریت تنوع‌ها' : 'مدیریت قیمت و موجودی' }}</a>
+            </article>
           </aside>
         </div>
       }
