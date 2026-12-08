@@ -42,7 +42,7 @@ import {
               <label class="block text-xs font-semibold text-slate-600">کد تخفیف<input formControlName="code" maxlength="32" [readOnly]="codeLocked()" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal uppercase" placeholder="WINTER20"></label>
               <label class="block text-xs font-semibold text-slate-600">نوع تخفیف<select formControlName="type" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"><option value="Percentage">درصدی</option><option value="FixedAmount">مبلغ ثابت</option></select></label>
               <label class="block text-xs font-semibold text-slate-600">مقدار تخفیف<input formControlName="value" type="number" min="1" [max]="form.controls.type.value === 'Percentage' ? 100 : 1000000000000" [step]="form.controls.type.value === 'Percentage' ? 0.01 : 1" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
-              <label class="block text-xs font-semibold text-slate-600">سقف مبلغ تخفیف (اختیاری)<input formControlName="maxDiscountAmount" type="number" min="0.01" step="0.01" [disabled]="form.controls.type.value !== 'Percentage'" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal disabled:bg-slate-50" dir="ltr"></label>
+              <label class="block text-xs font-semibold text-slate-600">سقف مبلغ تخفیف (اختیاری)<input formControlName="maxDiscountAmount" type="number" min="0.01" step="0.01" [readOnly]="form.controls.type.value !== 'Percentage'" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal read-only:bg-slate-50" dir="ltr"></label>
               <label class="block text-xs font-semibold text-slate-600">حداقل مبلغ اقلام (اختیاری)<input formControlName="minItemsTotal" type="number" min="0.01" step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
               <label class="block text-xs font-semibold text-slate-600">سقف کل استفاده<input formControlName="totalUsageLimit" type="number" min="1" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr" placeholder="بدون محدودیت"></label>
               <label class="block text-xs font-semibold text-slate-600">سقف استفاده هر کاربر<input formControlName="perUserLimit" type="number" min="1" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr" placeholder="بدون محدودیت"></label>
@@ -239,6 +239,7 @@ export class DiscountsPage {
       isActive: value.isActive,
     };
     if ([request.maxDiscountAmount, request.minItemsTotal, request.totalUsageLimit, request.perUserLimit].some((number) => number !== null && (!Number.isFinite(number) || number <= 0))) { this.editorError.set('محدودیت‌های عددی باید بیشتر از صفر باشند.'); return; }
+    if ((request.totalUsageLimit !== null && !Number.isInteger(request.totalUsageLimit)) || (request.perUserLimit !== null && !Number.isInteger(request.perUserLimit))) { this.editorError.set('سقف تعداد استفاده باید عدد صحیح باشد.'); return; }
 
     this.saving.set(true);
     this.editorError.set('');
