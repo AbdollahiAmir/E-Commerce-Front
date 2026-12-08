@@ -12,9 +12,9 @@ export const authGuard: CanActivateFn = () => {
   }
 
   return auth.loadCurrentUser().pipe(
-    map((user) => user.roles.every((role) => role === 'Customer')
-      ? router.createUrlTree(['/'])
-      : true),
+    map((user) => user.roles.length > 0 && !user.roles.every((role) => role === 'Customer')
+      ? true
+      : router.createUrlTree(['/'])),
     catchError(() => {
       auth.clearSession();
       return of(router.createUrlTree(['/login']));
