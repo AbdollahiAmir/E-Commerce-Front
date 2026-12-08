@@ -403,7 +403,7 @@ export class ProductVariantsPage {
 
   private readError(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 403) return 'نقش کاربری شما مجوز این عملیات را ندارد. دسترسی products.view، products.create یا products.edit را بررسی کنید.';
+      if (error.status === 403) return 'نقش کاربری شما مجوز این عملیات را ندارد. برای نوع‌ها دسترسی‌های products.view، products.create، products.edit، products.activate و products.delete و برای بارگذاری تصویر دسترسی MediaPicker را بررسی کنید.';
       if (error.status === 409) return error.error?.detail ?? 'اطلاعات هم‌زمان تغییر کرده یا این SKU/ترکیب ویژگی قبلاً ثبت شده است. اطلاعات را تازه‌سازی کنید.';
       const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
       if (typeof message === 'string') return message;
