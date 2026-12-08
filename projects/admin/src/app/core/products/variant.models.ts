@@ -27,6 +27,7 @@ export interface VariantListItem {
   productName: string;
   sku: string;
   price: number;
+  costPrice?: number | null;
   stockQuantity: number;
   isActive: boolean;
 }
@@ -48,6 +49,7 @@ export interface CreateVariantRequest {
   useProductDescription: boolean;
   useProductImages: boolean;
   price: number;
+  costPrice?: number | null;
   stockQuantity: number;
   isActive: boolean;
   attributes: VariantAttributeInput[];
@@ -59,6 +61,8 @@ export interface EditVariantRequest {
   useProductDescription?: boolean;
   useProductImages?: boolean;
   price?: number;
+  costPrice?: number | null;
+  removeCostPrice?: boolean;
   stockQuantity?: number;
   isActive?: boolean;
   attributes?: VariantAttributeInput[];
