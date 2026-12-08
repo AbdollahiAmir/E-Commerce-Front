@@ -59,12 +59,36 @@ export class CustomerDownloadsPage {
     this.busyKey.set(key);
     this.pageError.set('');
     this.api.createLink(purchase.orderItemId, file.fileId).subscribe({
-      next: result => { this.busyKey.set(null); window.location.assign(result.url); this.load(); },
+      next: result => {
+        this.busyKey.set(null);
+        if (result.isExternal) {
+          window.open(result.url, '_blank', 'noopener,noreferrer');
+          this.load();
+          return;
+        }
+        window.location.assign(result.url);
+      },
       error: error => { this.busyKey.set(null); this.pageError.set(this.errorMessage(error)); this.load(); },
     });
   }
 
   protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(date); }
   protected formatBytes(size: number): string { if (size < 1024) return `${size} B`; if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`; return `${(size / 1024 / 1024).toFixed(1)} MB`; }
-  private errorMessage(error: unknown): string { if (error instanceof HttpErrorResponse) { if (error.status === 403) return 'برای دریافت فایل باید با حساب خریدار وارد شوید.'; if (error.status === 409) return error.error?.detail ?? 'مهلت یا تعداد دفعات مجاز دانلود تمام شده است.'; const message = error.error?.detail ?? error.error?.message ?? error.error?.title; if (typeof message === 'string') return message; if (error.status === 0) return 'ارتباط با سرور برقرار نشد.'; } return 'عملیات دانلود انجام نشد. دوباره تلاش کنید.'; }
+  private errorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 403) return 'برای دریافت فایل باید با حساب خریدار وارد شوید.';
+      if (error.status === 409) return error.error?.detail ?? 'مهلت یا تعداد دفعات مجاز دانلود تمام شده است.';
+      if (error.status === 429) {
+        const retryAfter = error.headers.get('Retry-After');
+        const seconds = retryAfter && /^\\d+$/.test(retryAfter) ? Number(retryAfter) : null;
+        return seconds
+          ? `تعداد درخواست‌ها بیش از حد مجاز است. لطفاً ${seconds.toLocaleString('fa-IR')} ثانیه دیگر دوباره تلاش کنید.`
+          : 'تعداد درخواست‌ها بیش از حد مجاز است. کمی صبر کنید و دوباره تلاش کنید.';
+      }
+      const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
+      if (typeof message === 'string') return message;
+      if (error.status === 0) return 'ارتباط با سرور برقرار نشد.';
+    }
+    return 'عملیات دانلود انجام نشد. دوباره تلاش کنید.';
+  }
 }
