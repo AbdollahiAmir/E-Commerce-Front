@@ -6,6 +6,7 @@ import {
   EditSiteAppearanceRequest,
   EditThemePaletteRequest,
   MediaUploadResult,
+  PublicSite,
   SettingItem,
   SiteAppearance,
 } from './site-settings.models';
@@ -14,7 +15,7 @@ import {
 export class SiteSettingsApiService {
   private readonly http = inject(HttpClient);
 
-  getSettings(): Observable<SettingItem[]> {
+  getPublicSite(): Observable<PublicSite> {\n    return this.http.get<PublicSite>('/api/site');\n  }\n\n  getSettings(): Observable<SettingItem[]> {
     return this.http.get<SettingItem[]>('/api/admin/settings');
   }
 
