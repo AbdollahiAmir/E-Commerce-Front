@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { SiteSettingsApiService } from './core/settings/site-settings-api.service';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
@@ -7,4 +8,10 @@ import { RouterOutlet } from '@angular/router';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App {}
+export class App {
+  private readonly siteSettings = inject(SiteSettingsApiService);
+
+  constructor() {
+    this.siteSettings.getPublicSite().subscribe({ error: () => undefined });
+  }
+}
