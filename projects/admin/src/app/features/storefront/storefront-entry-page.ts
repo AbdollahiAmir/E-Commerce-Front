@@ -1,43 +1,61 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, OnDestroy, OnInit, Renderer2, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { BlogApiService } from '../../core/blog/blog-api.service';
+import { PublicBlogPostList } from '../../core/blog/blog.models';
+import { MediaApiService } from '../../core/media/media-api.service';
 import { SiteSettingsApiService } from '../../core/settings/site-settings-api.service';
 import { PublicSite } from '../../core/settings/site-settings.models';
 
 @Component({
   selector: 'app-storefront-entry',
+  imports: [RouterLink],
   template: `
-    <main dir="rtl" class="flex min-h-screen items-center justify-center px-4 py-12" [style.background-color]="'var(--color-background, #f8fafc)'" [style.color]="'var(--color-text, #1c2024)'">
-      <section class="w-full max-w-2xl rounded-3xl border p-8 text-center shadow-sm sm:p-12" [style.background-color]="'var(--color-surface, #ffffff)'" [style.border-color]="'var(--color-border, #e2e8f0)'">
-        @if (isLoading()) {
-          <div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">…</div>
-          <p class="mt-5 text-sm" [style.color]="'var(--color-text-muted, #64748b)'">در حال دریافت اطلاعات فروشگاه...</p>
-        } @else {
-          @if (site()?.logoMediaId; as logoId) {
-            <img [src]="mediaFileUrl(logoId)" [alt]="site()?.logoAlt ?? 'لوگوی فروشگاه'" class="mx-auto max-h-24 max-w-56 object-contain">
-          } @else {
-            <div class="mx-auto flex size-14 items-center justify-center rounded-2xl text-2xl font-bold" [style.background-color]="'var(--color-primary, #2563eb)'" [style.color]="'var(--color-on-primary, #ffffff)'">ف</div>
-          }
-          <h1 class="mt-7 text-2xl font-bold" [style.color]="'var(--color-heading, var(--color-text, #111827))'">به فروشگاه خوش آمدید</h1>
-          <p class="mt-3 text-sm leading-8" [style.color]="'var(--color-text-muted, #64748b)'">فروشگاه در حال آماده‌سازی است. به‌زودی محصولات و خدمات این مجموعه در دسترس شما قرار می‌گیرد.</p>
-          @if (site()?.enamad; as enamad) {
-            <div class="mt-8 flex justify-center border-t pt-6" [style.border-color]="'var(--color-divider, #e5e7eb)'">
-              <a [href]="enamad.linkUrl" target="_blank" rel="noopener noreferrer" aria-label="اعتبارسنجی نشان اینماد">
-                <img [src]="enamad.imageUrl" alt="نشان اعتماد الکترونیکی" class="max-h-24 max-w-32 object-contain">
-              </a>
-            </div>
-          }
+    <section>
+      @if (isLoading()) {
+        <div class="rounded-3xl border border-slate-200 bg-white p-12 text-center"><p class="text-sm text-slate-500">در حال دریافت اطلاعات فروشگاه...</p></div>
+      } @else {
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-indigo-900 via-indigo-800 to-violet-700 p-7 text-white sm:p-12">
+          <div class="relative z-10 max-w-2xl">
+            @if (site()?.logoMediaId; as logoId) { <img [src]="mediaFileUrl(logoId)" [alt]="site()?.logoAlt ?? 'لوگوی فروشگاه'" class="mb-7 max-h-20 max-w-48 object-contain"> }
+            <p class="text-sm font-semibold text-indigo-200">فروشگاه آنلاین</p>
+            <h1 class="mt-3 text-3xl leading-relaxed font-bold sm:text-4xl">به فروشگاه خوش آمدید</h1>
+            <p class="mt-4 text-sm leading-8 text-indigo-100">برای آشنایی با مطالب و راهنماهای ما، سری به مجله فروشگاه بزنید. بخش‌های خرید و سفارش نیز در حال تکمیل هستند.</p>
+            <div class="mt-7 flex flex-wrap gap-3"><a routerLink="/blog" class="rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-800 hover:bg-indigo-50">مطالعه مجله</a><a routerLink="/login" class="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">ورود به حساب</a></div>
+          </div>
+          <div class="pointer-events-none absolute -left-12 -top-16 size-72 rounded-full border-[40px] border-white/5"></div><div class="pointer-events-none absolute -bottom-32 right-1/3 size-80 rounded-full bg-violet-400/10 blur-2xl"></div>
+        </section>
+
+        <section class="mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
+          <h2 class="font-bold text-amber-950">کاتالوگ محصولات در حال آماده‌سازی است</h2>
+          <p class="mt-2 text-sm leading-7 text-amber-900">بخش نمایش عمومی محصولات هنوز به API قابل‌دسترسی برای مشتریان و بازدیدکنندگان متصل نشده است. تا زمان آماده‌شدن مسیر عمومی کاتالوگ، محصول یا قیمت ساختگی نمایش داده نمی‌شود.</p>
+        </section>
+
+        <section class="mt-10">
+          <div class="mb-4 flex items-end justify-between gap-3"><div><p class="text-sm font-semibold text-indigo-600">از مجله فروشگاه</p><h2 class="mt-1 text-xl font-bold text-slate-900">آخرین مطالب</h2></div><a routerLink="/blog" class="text-xs font-semibold text-indigo-600">همه مطالب ←</a></div>
+          @if (blogLoading()) { <div class="grid gap-4 sm:grid-cols-3">@for (n of skeletons; track n) { <div class="h-56 animate-pulse rounded-2xl bg-slate-100"></div> }</div> }
+          @else if (latestPosts().length) { <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">@for (post of latestPosts(); track post.slug) { <a [routerLink]="['/blog', post.slug]" class="overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-md">@if (post.coverMediaId) { <img [src]="coverUrl(post.coverMediaId)" [alt]="post.coverAlt || post.title" loading="lazy" decoding="async" class="aspect-[16/9] w-full bg-slate-100 object-cover"> } @else { <div class="flex aspect-[16/9] items-center justify-center bg-slate-100 text-3xl text-slate-300">▤</div> }<div class="p-4">@if (post.categoryName) { <p class="text-[11px] font-semibold text-indigo-600">{{ post.categoryName }}</p> }<h3 class="mt-2 line-clamp-2 font-bold leading-7 text-slate-800">{{ post.title }}</h3><p class="mt-2 line-clamp-2 text-xs leading-6 text-slate-500">{{ post.summary }}</p></div></a> }</div> }
+          @else { <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">هنوز مطلبی منتشر نشده است.</div> }
+        </section>
+        @if (site()?.enamad; as enamad) {
+          <div class="mt-10 flex justify-center border-t border-slate-200 pt-6"><a [href]="enamad.linkUrl" target="_blank" rel="noopener noreferrer" aria-label="اعتبارسنجی نشان اینماد"><img [src]="enamad.imageUrl" alt="نشان اعتماد الکترونیکی" loading="lazy" class="max-h-24 max-w-32 object-contain"></a></div>
         }
-      </section>
-    </main>
+      }
+    </section>
   `,
 })
 export class StorefrontEntryPage implements OnInit, OnDestroy {
   private readonly api = inject(SiteSettingsApiService);
+  private readonly blogApi = inject(BlogApiService);
+  private readonly mediaApi = inject(MediaApiService);
   private readonly renderer = inject(Renderer2);
   private readonly document = inject(DOCUMENT);
 
   protected readonly site = signal<PublicSite | null>(null);
+  protected readonly latestPosts = signal<PublicBlogPostList[]>([]);
   protected readonly isLoading = signal(true);
+  protected readonly blogLoading = signal(true);
+  protected readonly skeletons = [1, 2, 3];
   private themeStylesheet: HTMLLinkElement | null = null;
   private faviconLink: HTMLLinkElement | null = null;
 
@@ -61,6 +79,11 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
       },
       error: () => this.isLoading.set(false),
     });
+
+    this.blogApi.getPublished(1, 3, { sort: 'newest' }).subscribe({
+      next: (result) => { this.latestPosts.set(result.items); this.blogLoading.set(false); },
+      error: () => this.blogLoading.set(false),
+    });
   }
 
   ngOnDestroy(): void {
@@ -68,7 +91,6 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
     if (this.faviconLink) this.renderer.removeChild(this.document.head, this.faviconLink);
   }
 
-  protected mediaFileUrl(mediaId: string): string {
-    return this.api.mediaFileUrl(mediaId);
-  }
+  protected mediaFileUrl(mediaId: string): string { return this.api.mediaFileUrl(mediaId); }
+  protected coverUrl(mediaId: string): string { return this.mediaApi.fileUrl(mediaId, true); }
 }
