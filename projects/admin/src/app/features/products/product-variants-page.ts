@@ -151,10 +151,10 @@ type AttributeFormGroup = FormGroup<{
               @if (!form.controls.useProductDescription.value) {
                 <label class="block text-sm font-semibold text-slate-700">توضیحات اختصاصی<textarea formControlName="description" rows="3" maxlength="2000" class="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal"></textarea></label>
               }
-              @if (!editingVariant() && !form.controls.useProductImages.value) {
+              @if (!editingVariant()) {
                 <section class="rounded-xl border border-slate-200 p-4">
                   <h3 class="font-bold text-slate-900">تصاویر این تنوع</h3>
-                  <p class="mt-1 text-xs text-slate-500">تصاویر انتخابی پس از ایجاد تنوع به گالری آن متصل می‌شوند.</p>
+                  <p class="mt-1 text-xs text-slate-500">با انتخاب تصویر، استفاده از تصاویر مستقل برای این تنوع فعال می‌شود و تصاویر انتخابی پس از ایجاد به گالری آن متصل خواهند شد.</p>
                   <app-media-center class="mt-3 block" label="انتخاب تصاویر تنوع" [multiple]="true" [selectedIds]="newVariantImageIds()" (selectedIdsChange)="setNewVariantImages($event)" />
                   <p class="mt-2 text-xs text-slate-400">حداکثر ۱۰ تصویر؛ اولین تصویر، تصویر اصلی خواهد بود.</p>
                 </section>
