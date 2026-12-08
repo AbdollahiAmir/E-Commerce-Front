@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { SiteSettingsApiService } from '../../core/settings/site-settings-api.service';
 import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
 
 @Component({
@@ -15,10 +16,16 @@ import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
       <section class="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-xl shadow-slate-200/70">
         <header class="bg-indigo-600 px-6 py-6 text-white sm:px-8">
           <a routerLink="/" class="inline-flex items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-white">
-            <span class="flex size-11 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-2xl font-extrabold">ف</span>
+            <span class="flex h-12 min-w-12 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white/15 px-2">
+              @if (logoUrl()) {
+                <img [src]="logoUrl()" alt="لوگوی سایت" class="max-h-10 max-w-32 object-contain">
+              } @else {
+                <span class="text-sm font-extrabold">فروشگاه</span>
+              }
+            </span>
             <span>
-              <span class="block text-lg font-bold">فروشگاه شما</span>
-              <span class="mt-0.5 block text-xs text-indigo-100">همراه خریدهای روزمره شما</span>
+              <span class="block text-lg font-bold">حساب کاربری</span>
+              <span class="mt-0.5 block text-xs text-indigo-100">ساخت حساب جدید</span>
             </span>
           </a>
         </header>
@@ -101,6 +108,13 @@ export class RegisterPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly siteSettings = inject(SiteSettingsApiService);
+  protected readonly publicSite = this.siteSettings.publicSite;
+
+  protected logoUrl(): string | null {
+    const id = this.publicSite()?.logoMediaId;
+    return id ? `${this.siteSettings.mediaFileUrl(id)}?thumbnail=true` : null;
+  }
 
   protected readonly isSubmitting = signal(false);
   protected readonly errorMessage = signal('');
