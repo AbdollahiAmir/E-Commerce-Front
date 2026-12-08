@@ -135,7 +135,7 @@ export class BrandsPage {
       const request: CreateBrandRequest = { name: cleanName, slug: this.slug.trim() || null, description: this.description.trim() || null, logoMediaId: this.logoId(), logoAlt: this.logoAlt.trim() || null, isActive: this.isActive };
       this.api.createBrand(request).subscribe({ next: (created) => { this.saving.set(false); this.cancelForm(); this.success.set(`برند «${created.name}» ایجاد شد.`); this.page.set(1); this.load(); }, error: (error: unknown) => { this.saving.set(false); this.error.set(this.errorText(error, 'ایجاد برند انجام نشد.')); } });
     } else {
-      this.api.editBrand(current.id, { name: cleanName, slug: this.slug.trim(), description: this.description.trim(), logoMediaId: this.logoId(), logoAlt: this.logoAlt.trim(), removeLogo: !this.logoId(), isActive: this.isActive, rowVersion: current.rowVersion }).subscribe({
+      this.api.editBrand(current.id, { name: cleanName, slug: this.slug.trim(), description: this.description.trim(), logoMediaId: this.logoId(), logoAlt: this.logoAlt.trim() || undefined, removeLogo: !this.logoId(), isActive: this.isActive, rowVersion: current.rowVersion }).subscribe({
         next: (updated) => { this.saving.set(false); this.cancelForm(); this.success.set(`برند «${updated.name}» ذخیره شد.`); this.load(); },
         error: (error: unknown) => { this.saving.set(false); this.error.set(this.errorText(error, 'ویرایش برند انجام نشد.')); },
       });
