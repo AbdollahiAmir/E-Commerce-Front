@@ -177,8 +177,7 @@ export class OrdersPage {
         this.selectedOrder.set(details);
         this.trackingDraft.set(details.trackingCode ?? '');
         this.refundReference.set('');
-        const allowed = this.nextStatuses(details.status);
-        this.statusForm.reset({ status: allowed[0]?.value ?? 'Processing', trackingCode: details.trackingCode ?? '', note: '' });
+        this.statusForm.reset({ status: details.status, trackingCode: details.trackingCode ?? '', note: '' });
       },
       error: (error: unknown) => {
         this.detailLoadingId.set(null);
@@ -187,32 +186,12 @@ export class OrdersPage {
     });
   }
 
-  protected allowedStatuses(): { value: OrderStatus; label: string }[] {
-    const order = this.selectedOrder();
-    return order ? this.nextStatuses(order.status) : [];
-  }
-
-  private nextStatuses(status: OrderStatus): { value: OrderStatus; label: string }[] {
-    const allowed: Record<OrderStatus, OrderStatus[]> = {
-      PendingPayment: ['Cancelled'],
-      Paid: ['Processing', 'Cancelled'],
-      Processing: ['Shipped', 'Cancelled'],
-      Shipped: ['Delivered'],
-      Delivered: [],
-      Cancelled: [],
-      Expired: [],
-    };
-    return this.statusOptions.filter((item) => allowed[status].includes(item.value));
-  }
+  protected allowedStatuses(): { value: OrderStatus; label: string }[] { return this.statusOptions; }
 
   protected changeStatus(): void {
     const order = this.selectedOrder();
-    if (!order || this.savingStatus() || !this.allowedStatuses().some((item) => item.value === this.statusForm.controls.status.value)) return;
+    if (!order || this.savingStatus()) return;
     const value = this.statusForm.getRawValue();
-    if (value.status === 'Shipped' && !value.trackingCode.trim()) {
-      this.detailError.set('برای ارسال سفارش، کد رهگیری الزامی است.');
-      return;
-    }
     this.savingStatus.set(true);
     this.detailError.set('');
     this.api.changeStatus(order.id, {
@@ -236,7 +215,7 @@ export class OrdersPage {
   protected saveTrackingCode(): void {
     const order = this.selectedOrder();
     const code = this.trackingDraft().trim();
-    if (!order || order.status !== 'Shipped' || this.savingTracking() || !code || code === order.trackingCode) return;
+    if (!order || this.savingTracking() || code === order.trackingCode) return;
     this.savingTracking.set(true);
     this.detailError.set('');
     this.api.editTrackingCode(order.id, { trackingCode: code, rowVersion: order.rowVersion }).subscribe({
@@ -248,7 +227,7 @@ export class OrdersPage {
   protected markRefunded(payment: Payment): void {
     const order = this.selectedOrder();
     const reference = this.refundReference().trim();
-    if (!order || payment.status !== 'RefundRequired' || this.refundBusyPaymentId() !== null || !reference) return;
+    if (!order || this.refundBusyPaymentId() !== null) return;
     this.refundBusyPaymentId.set(payment.id);
     this.detailError.set('');
     this.api.markRefunded(order.id, payment.id, { reference }).subscribe({
@@ -260,8 +239,7 @@ export class OrdersPage {
   private updateSelectedOrder(order: OrderDetails): void {
     this.selectedOrder.set(order);
     this.trackingDraft.set(order.trackingCode ?? '');
-    const allowed = this.nextStatuses(order.status);
-    this.statusForm.reset({ status: allowed[0]?.value ?? 'Processing', trackingCode: order.trackingCode ?? '', note: '' });
+    this.statusForm.reset({ status: order.status, trackingCode: order.trackingCode ?? '', note: '' });
   }
 
   protected isOrderBusy(): boolean {
