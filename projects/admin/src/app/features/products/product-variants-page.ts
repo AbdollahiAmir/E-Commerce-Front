@@ -64,6 +64,7 @@ type AttributeFormGroup = FormGroup<{
                     <tr>
                       <td class="px-5 py-4 text-sm font-semibold text-slate-800" dir="ltr">{{ variant.sku }}</td>
                       <td class="px-4 py-4 text-sm text-slate-600">{{ formatMoney(variant.price) }}</td>
+                      <td class="px-4 py-4 text-sm text-slate-600">{{ variant.costPrice == null ? '—' : formatMoney(variant.costPrice) }}</td>
                       <td class="px-4 py-4 text-sm text-slate-600">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</td>
                       <td class="px-4 py-4"><button type="button" (click)="toggleVariantActive(variant)" [disabled]="busyVariantId() === variant.id" [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></td>
                       <td class="px-5 py-4"><div class="flex flex-wrap gap-2">
