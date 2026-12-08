@@ -22,6 +22,8 @@ export class OrdersApiService {
     if (query.orderId !== undefined) params = params.set('search.orderId', query.orderId);
     if (query.receiverPhone?.trim()) params = params.set('search.receiverPhone', query.receiverPhone.trim());
     if (query.trackingCode?.trim()) params = params.set('search.trackingCode', query.trackingCode.trim());
+    if (query.from) params = params.set('search.from', query.from);
+    if (query.to) params = params.set('search.to', query.to);
     return this.http.get<PagedOrders<OrderListItem>>('/api/admin/orders', { params });
   }
 
