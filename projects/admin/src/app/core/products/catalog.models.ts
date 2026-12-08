@@ -9,9 +9,14 @@ export interface BrandListItem {
   productCount: number;
 }
 
-export interface BrandDetails extends BrandListItem {
+export interface BrandDetails {
+  id: number;
+  name: string;
+  slug: string;
   description: string | null;
+  logoMediaId: string | null;
   logoAlt: string | null;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string | null;
   rowVersion: string;
@@ -65,10 +70,16 @@ export interface CategoryBreadcrumbItem {
   slug: string;
 }
 
-export interface CategoryDetails extends CategoryListItem {
+export interface CategoryDetails {
+  id: number;
+  name: string;
+  slug: string;
   description: string | null;
+  imageMediaId: string | null;
   imageAlt: string | null;
+  parentCategoryId: number | null;
   breadcrumb: CategoryBreadcrumbItem[];
+  isActive: boolean;
   createdAt: string;
   updatedAt: string | null;
   rowVersion: string;
