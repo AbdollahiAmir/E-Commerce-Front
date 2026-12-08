@@ -130,7 +130,7 @@ export class CategoriesPage {
 
   protected save(): void {
     const cleanName=this.name.trim();
-    if (!cleanName || this.uploading()) return;
+    if (!cleanName) return;
     this.saving.set(true); this.error.set(''); this.success.set('');
     const current=this.editing();
     if (!current) {
