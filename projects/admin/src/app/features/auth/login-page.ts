@@ -3,12 +3,14 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ThemeToggleComponent],
   template: `
-    <main class="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+    <main class="relative flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+      <div class="absolute left-4 top-4 z-10"><app-theme-toggle /></div>
       <div class="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-xl shadow-slate-200/70 lg:grid-cols-2">
         <section class="hidden flex-col justify-between bg-gradient-to-br from-indigo-700 via-indigo-700 to-violet-800 p-12 text-white lg:flex">
           <div class="flex items-center gap-3">
