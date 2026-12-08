@@ -99,6 +99,7 @@ export interface OrdersQuery {
   trackingCode?: string;
   from?: string;
   to?: string;
+  userId?: number;
 }
 
 export interface ChangeOrderStatusRequest {
