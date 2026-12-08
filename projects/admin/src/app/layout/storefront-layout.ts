@@ -22,6 +22,7 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
             @if (isCustomer()) {
               <a routerLink="/cart" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">سبد خرید</a>
               <a routerLink="/account/orders" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">سفارش‌های من</a>
+              <a routerLink="/account/downloads" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">دانلودهای من</a>
               <a routerLink="/account/addresses" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">نشانی‌ها</a>
               <a routerLink="/account/returns" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">مرجوعی‌ها</a>
             }
