@@ -50,10 +50,10 @@ import { MediaItem, PagedMedia } from '../../core/media/media.models';
             @if (success()) { <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs leading-6 text-emerald-700">{{ success() }}</div> }
 
             <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
-              <form class="flex min-w-0 flex-1 gap-2" (ngSubmit)="search()">
-                <input name="search" [(ngModel)]="query" type="search" placeholder="جست‌وجو بر اساس نام فایل..." class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-500">
-                <button type="submit" class="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600">جست‌وجو</button>
-              </form>
+              <div class="flex min-w-0 flex-1 gap-2">
+                <input name="search" [(ngModel)]="query" (keydown.enter)="search()" type="search" placeholder="جست‌وجو بر اساس نام فایل..." class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-500">
+                <button type="button" (click)="search()" class="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600">جست‌وجو</button>
+              </div>
               <label class="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700" [class.opacity-50]="uploading()">
                 {{ uploading() ? 'در حال بارگذاری...' : 'بارگذاری تصویر' }}
                 <input type="file" accept="image/*" [multiple]="multiple || pageMode" [disabled]="uploading()" (change)="uploadFiles($event)" class="hidden">
