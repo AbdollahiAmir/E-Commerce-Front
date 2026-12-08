@@ -75,3 +75,13 @@ export interface EditBlogPostRequest extends SaveBlogPostRequest {
 export interface PublishBlogPostRequest {
   publishAt: string | null;
 }
+
+export interface SaveBlogCategoryRequest {
+  name: string;
+  slug: string | null;
+  description: string | null;
+}
+
+export interface EditBlogCategoryRequest extends SaveBlogCategoryRequest {
+  rowVersion: string;
+}
