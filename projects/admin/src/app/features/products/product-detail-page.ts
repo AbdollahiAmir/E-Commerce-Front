@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
-import { ProductApiService } from '../../core/products/product-api.service';
+import { ProductApiService, ProductFileItem } from '../../core/products/product-api.service';
 import { ProductDetails, ProductImage } from '../../core/products/product.models';
 import { SeoApiService } from '../../core/seo/seo-api.service';
 
@@ -42,6 +42,7 @@ import { SeoApiService } from '../../core/seo/seo-api.service';
                 <p class="mt-2 whitespace-pre-wrap text-sm leading-8 text-slate-600">{{ item.description || 'برای این محصول توضیحی ثبت نشده است.' }}</p>
               </div>
             </article>
+            @if (item.type === 'Downloadable') { <article class="rounded-2xl border border-violet-200 bg-white p-6 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">فایل‌های قابل دانلود</h2><p class="mt-1 text-xs text-slate-500">حداکثر ۲۰ فایل؛ فایل را بارگذاری یا لینک خارجی ثبت کنید.</p></div><span class="rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700">{{ productFiles().length }} / ۲۰</span></div>@if (fileError()) { <p role="alert" class="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{{ fileError() }}</p> }@if (fileMessage()) { <p class="mt-3 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-700">{{ fileMessage() }}</p> }@if (filesLoading()) { <p class="mt-4 text-sm text-slate-500">در حال دریافت فایل‌ها...</p> }<div class="mt-4 space-y-2">@for (file of productFiles(); track file.id) { <div class="flex flex-wrap items-center gap-3 rounded-xl border border-slate-100 p-3"><span class="flex size-10 items-center justify-center rounded-lg bg-violet-50 text-violet-700">↓</span><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-slate-800">{{ file.title }}</p><p class="mt-1 break-all text-[11px] text-slate-400">{{ file.fileName || file.externalUrl || 'فایل ذخیره‌شده' }} · {{ file.size ? formatBytes(file.size) : 'لینک خارجی' }}</p></div><button type="button" (click)="deleteProductFile(file)" [disabled]="filesBusy()" class="text-xs font-semibold text-rose-600 disabled:opacity-40">{{ deletingFileId() === file.id ? 'تأیید حذف' : 'حذف' }}</button>@if (deletingFileId() === file.id) { <button type="button" (click)="deletingFileId.set(null)" class="text-xs text-slate-500">لغو</button> }</div> }@if (!productFiles().length && !filesLoading()) { <p class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">هنوز فایلی ثبت نشده است. برای فعال‌سازی محصول دانلودی باید فایل قابل دانلود اضافه کنید.</p> }</div><div class="mt-5 grid gap-4 border-t border-slate-100 pt-5 md:grid-cols-2"><div class="space-y-3"><h3 class="text-sm font-bold text-slate-800">بارگذاری فایل</h3><label class="block text-xs font-semibold text-slate-600">عنوان فایل<input [value]="uploadTitle()" (input)="uploadTitle.set($any($event.target).value)" maxlength="200" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 font-normal"></label><input type="file" (change)="selectedUploadFile.set($any($event.target).files?.[0] ?? null)" class="block w-full text-xs"><button type="button" (click)="uploadProductFile()" [disabled]="filesBusy() || !selectedUploadFile() || !uploadTitle().trim() || productFiles().length >= 20" class="rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ filesBusy() ? 'در حال بارگذاری...' : 'بارگذاری فایل' }}</button><p class="text-[10px] leading-5 text-slate-400">حجم و پسوندهای مجاز توسط تنظیمات سرور کنترل می‌شوند.</p></div><div class="space-y-3"><h3 class="text-sm font-bold text-slate-800">ثبت لینک خارجی</h3><label class="block text-xs font-semibold text-slate-600">عنوان لینک<input [value]="linkTitle()" (input)="linkTitle.set($any($event.target).value)" maxlength="200" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 font-normal"></label><label class="block text-xs font-semibold text-slate-600">نشانی HTTP/HTTPS<input [value]="linkUrl()" (input)="linkUrl.set($any($event.target).value)" maxlength="2000" dir="ltr" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-left font-normal"></label><button type="button" (click)="addExternalFileLink()" [disabled]="filesBusy() || !linkTitle().trim() || !linkUrl().trim() || productFiles().length >= 20" class="rounded-lg border border-violet-200 px-4 py-2.5 text-xs font-bold text-violet-700 disabled:opacity-40">ثبت لینک</button></div></div></article> }
             <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 class="font-bold text-slate-900">دسته‌بندی‌ها</h2>
               @if (item.categories.length) {
@@ -98,16 +99,17 @@ import { SeoApiService } from '../../core/seo/seo-api.service';
               <dl class="mt-4 space-y-4 text-sm">
                 <div><dt class="text-xs text-slate-400">شناسه</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.id.toLocaleString('fa-IR') }}</dd></div>
                 <div><dt class="text-xs text-slate-400">برند</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.brandName || 'بدون برند' }}</dd></div>
+                <div><dt class="text-xs text-slate-400">نوع محصول</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.type === 'Downloadable' ? 'دانلودی' : item.type === 'Simple' ? 'ساده' : 'متغیر' }}</dd></div>
                 <div><dt class="text-xs text-slate-400">تعداد نوع محصول</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.variantCount.toLocaleString('fa-IR') }}</dd></div>
                 <div><dt class="text-xs text-slate-400">تاریخ ایجاد</dt><dd class="mt-1 font-semibold text-slate-700">{{ formatDate(item.createdAt) }}</dd></div>
                 <div><dt class="text-xs text-slate-400">آخرین ویرایش</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.updatedAt ? formatDate(item.updatedAt) : '—' }}</dd></div>
               </dl>
             </article>
-            <article class="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
+            @if (item.type === 'Variable') { <article class="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
               <h3 class="text-sm font-bold text-indigo-900">نوع‌های محصول</h3>
               <p class="mt-2 text-xs leading-7 text-indigo-800">برای این محصول، SKU، قیمت، موجودی، ویژگی‌هایی مثل رنگ و اندازه و وضعیت هر نوع را جداگانه مدیریت کنید.</p>
               <a [routerLink]="['/admin/products', item.id, 'variants']" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700">مدیریت نوع‌ها</a>
-            </article>
+            </article> }
           </aside>
         </div>
       }
@@ -128,6 +130,16 @@ export class ProductDetailPage {
   protected readonly deletingImageId = signal<number | null>(null);
   protected readonly editingAltImageId = signal<number | null>(null);
   protected readonly altTextDraft = signal('');
+  protected readonly productFiles = signal<ProductFileItem[]>([]);
+  protected readonly filesLoading = signal(false);
+  protected readonly filesBusy = signal(false);
+  protected readonly fileError = signal('');
+  protected readonly fileMessage = signal('');
+  protected readonly deletingFileId = signal<number | null>(null);
+  protected readonly uploadTitle = signal('');
+  protected readonly selectedUploadFile = signal<File | null>(null);
+  protected readonly linkTitle = signal('');
+  protected readonly linkUrl = signal('');
 
   constructor() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -137,7 +149,7 @@ export class ProductDetailPage {
       return;
     }
     this.api.getById(id).subscribe({
-      next: (item) => { this.product.set(item); this.isLoading.set(false); this.loadImages(item.id); },
+      next: (item) => { this.product.set(item); this.isLoading.set(false); this.loadImages(item.id); if (item.type === 'Downloadable') this.loadProductFiles(item.id); },
       error: (error: unknown) => {
         this.isLoading.set(false);
         if (error instanceof HttpErrorResponse && error.status === 403) {
@@ -150,6 +162,13 @@ export class ProductDetailPage {
       },
     });
   }
+
+  private loadProductFiles(productId: number): void { this.filesLoading.set(true); this.api.getFiles(productId).subscribe({ next: files => { this.productFiles.set(files); this.filesLoading.set(false); }, error: error => { this.filesLoading.set(false); this.fileError.set(error instanceof HttpErrorResponse && error.status === 403 ? 'برای مدیریت فایل‌های محصول مجوز Products.Edit لازم است.' : 'دریافت فایل‌های محصول انجام نشد.'); } }); }
+  protected uploadProductFile(): void { const product=this.product(); const file=this.selectedUploadFile(); if(!product || !file || !this.uploadTitle().trim() || this.filesBusy() || this.productFiles().length>=20) return; this.filesBusy.set(true); this.fileError.set(''); this.api.uploadFile(product.id,this.uploadTitle().trim(),file).subscribe({ next: saved=>{this.productFiles.update(items=>[...items,saved]);this.uploadTitle.set('');this.selectedUploadFile.set(null);this.filesBusy.set(false);this.fileMessage.set('فایل با موفقیت ثبت شد.');}, error:error=>{this.filesBusy.set(false);this.fileError.set(this.fileErrorMessage(error));} }); }
+  protected addExternalFileLink(): void { const product=this.product(); if(!product || this.filesBusy() || this.productFiles().length>=20 || !this.linkTitle().trim() || !this.linkUrl().trim()) return; this.filesBusy.set(true);this.fileError.set('');this.api.addFileLink(product.id,{title:this.linkTitle().trim(),url:this.linkUrl().trim()}).subscribe({next:saved=>{this.productFiles.update(items=>[...items,saved]);this.linkTitle.set('');this.linkUrl.set('');this.filesBusy.set(false);this.fileMessage.set('لینک دانلود ثبت شد.');},error:error=>{this.filesBusy.set(false);this.fileError.set(this.fileErrorMessage(error));}}); }
+  protected deleteProductFile(file: ProductFileItem): void { const product=this.product();if(!product || this.filesBusy())return;if(this.deletingFileId()!==file.id){this.deletingFileId.set(file.id);return;}this.filesBusy.set(true);this.api.deleteFile(product.id,file.id).subscribe({next:()=>{this.productFiles.update(items=>items.filter(x=>x.id!==file.id));this.deletingFileId.set(null);this.filesBusy.set(false);this.fileMessage.set('فایل حذف شد؛ وضعیت محصول از سرور تازه‌سازی شد.');this.api.getById(product.id).subscribe({next:p=>this.product.set(p)});},error:error=>{this.filesBusy.set(false);this.deletingFileId.set(null);this.fileError.set(this.fileErrorMessage(error));}}); }
+  protected formatBytes(size:number):string { if(size<1024)return `${size} B`;if(size<1024*1024)return `${(size/1024).toFixed(1)} KB`;return `${(size/1024/1024).toFixed(1)} MB`; }
+  private fileErrorMessage(error:unknown):string { if(error instanceof HttpErrorResponse){const message=error.error?.detail??error.error?.message;if(typeof message==='string')return message;if(error.status===413)return 'حجم فایل از حد مجاز سرور بیشتر است.';if(error.status===403)return 'مجوز مدیریت فایل‌های محصول را ندارید.';if(error.status===0)return 'ارتباط با سرور برقرار نشد.';}return 'عملیات فایل انجام نشد.'; }
 
   protected mediaUrl(mediaId: string): string {
     return `/api/Media/${encodeURIComponent(mediaId)}/file?thumbnail=true`;
