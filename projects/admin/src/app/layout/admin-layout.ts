@@ -94,6 +94,7 @@ import { ThemeToggleComponent } from '../core/theme/theme-toggle.component';
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-semibold text-slate-800">{{ currentUser()?.fullName ?? 'کاربر پنل' }}</p>
               <p class="mt-1 truncate text-xs text-slate-400">{{ userRoleLabel }}</p>
+              <a routerLink="/admin/profile" class="mt-1 inline-flex text-xs font-semibold text-indigo-600 hover:text-indigo-700">حساب من</a>
             </div>
             <button type="button" class="rounded-lg px-2 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50" (click)="logout()">خروج</button>
           </div>
