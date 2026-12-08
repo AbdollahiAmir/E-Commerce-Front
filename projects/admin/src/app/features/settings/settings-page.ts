@@ -6,7 +6,6 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
 import { forkJoin } from 'rxjs';
 import { SiteSettingsApiService } from '../../core/settings/site-settings-api.service';
 import {
-  EditSiteAppearanceRequest,
   SettingItem,
   SiteAppearance,
   ThemeColor,
