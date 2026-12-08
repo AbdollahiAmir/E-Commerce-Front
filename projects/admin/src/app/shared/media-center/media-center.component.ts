@@ -113,7 +113,7 @@ import { MediaItem, PagedMedia } from '../../core/media/media.models';
               @if (!pageMode) {
                 <div class="flex w-full gap-2 sm:w-auto">
                   <button type="button" (click)="closePicker()" class="h-10 flex-1 rounded-lg border border-slate-200 px-5 text-xs font-semibold text-slate-600 sm:flex-none">انصراف</button>
-                  <button type="button" (click)="confirmSelection()" [disabled]="selected().length === 0" class="h-10 flex-1 rounded-lg bg-indigo-600 px-6 text-xs font-bold text-white disabled:opacity-40 sm:flex-none">تأیید انتخاب ({{ selected().length }})</button>
+                  <button type="button" (click)="confirmSelection()" [disabled]="selected().length === 0 || uploading()" class="h-10 flex-1 rounded-lg bg-indigo-600 px-6 text-xs font-bold text-white disabled:opacity-40 sm:flex-none">تأیید انتخاب ({{ selected().length }})</button>
                 </div>
               }
             </footer>
