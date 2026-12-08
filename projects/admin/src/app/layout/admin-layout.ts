@@ -21,9 +21,7 @@ import { AuthService } from '../core/auth/auth.service';
         [class.translate-x-full]="!isMobileMenuOpen()"
       >
         <div class="flex h-20 items-center gap-3 border-b border-slate-100 px-6">
-          <div class="flex size-11 items-center justify-center rounded-2xl bg-indigo-600 text-xl font-bold text-white">
-            ن
-          </div>
+          <div class="flex size-11 items-center justify-center rounded-2xl bg-indigo-600 text-xl font-bold text-white">ن</div>
           <div>
             <p class="text-base font-bold text-slate-900">فروشگاه شما</p>
             <p class="mt-1 text-xs text-slate-400">مدیریت فروشگاه</p>
@@ -32,52 +30,34 @@ import { AuthService } from '../core/auth/auth.service';
 
         <nav class="flex-1 space-y-1 overflow-y-auto px-4 py-6" aria-label="منوی اصلی">
           <p class="mb-3 px-3 text-xs font-semibold text-slate-400">منوی اصلی</p>
-          <a
-            routerLink="/admin"
-            routerLinkActive="bg-indigo-50 text-indigo-700"
-            [routerLinkActiveOptions]="{ exact: true }"
-            class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-            (click)="closeMobileMenu()"
-          >
-            <span class="text-lg">▦</span>
-            <span>داشبورد</span>
+          <a routerLink="/admin" routerLinkActive="bg-indigo-50 text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
+            <span class="text-lg">▦</span><span>داشبورد</span>
           </a>
 
           <p class="mb-3 mt-8 px-3 text-xs font-semibold text-slate-400">مدیریت فروشگاه</p>
-          <a
-            routerLink="/admin/products"
-            routerLinkActive="bg-indigo-50 text-indigo-700"
-            class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-            (click)="closeMobileMenu()"
-          >
-            <span class="text-lg">▣</span>
-            <span>محصولات</span>
+          <a routerLink="/admin/products" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
+            <span class="text-lg">▣</span><span>محصولات</span>
           </a>
+          @if (isAdmin()) {
+            <a routerLink="/admin/settings" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
+              <span class="text-lg">⚙</span><span>تنظیمات سایت</span>
+            </a>
+          }
           @for (item of futureNavigation; track item.label) {
             <div class="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400" aria-disabled="true">
-              <span class="text-lg">{{ item.icon }}</span>
-              <span>{{ item.label }}</span>
-              <span class="ms-auto rounded-md bg-slate-100 px-2 py-0.5 text-[10px]">به‌زودی</span>
+              <span class="text-lg">{{ item.icon }}</span><span>{{ item.label }}</span><span class="ms-auto rounded-md bg-slate-100 px-2 py-0.5 text-[10px]">به‌زودی</span>
             </div>
           }
         </nav>
 
         <div class="border-t border-slate-100 p-4">
           <div class="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-            <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">
-              {{ currentUser()?.fullName?.charAt(0) ?? 'م' }}
-            </div>
+            <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">{{ currentUser()?.fullName?.charAt(0) ?? 'م' }}</div>
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-semibold text-slate-800">{{ currentUser()?.fullName ?? 'کاربر پنل' }}</p>
               <p class="mt-1 truncate text-xs text-slate-400">{{ userRoleLabel }}</p>
             </div>
-            <button
-              type="button"
-              class="rounded-lg px-2 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
-              (click)="logout()"
-            >
-              خروج
-            </button>
+            <button type="button" class="rounded-lg px-2 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50" (click)="logout()">خروج</button>
           </div>
         </div>
       </aside>
@@ -85,34 +65,16 @@ import { AuthService } from '../core/auth/auth.service';
       <div class="min-h-screen lg:pr-72">
         <header class="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-8">
           <div class="flex items-center gap-3">
-            <button
-              type="button"
-              class="flex size-10 items-center justify-center rounded-xl border border-slate-200 text-xl text-slate-600 lg:hidden"
-              aria-label="باز کردن منو"
-              [attr.aria-expanded]="isMobileMenuOpen()"
-              (click)="toggleMobileMenu()"
-            >
-              ☰
-            </button>
-            <div>
-              <p class="text-sm font-bold text-slate-900 sm:text-base">پنل مدیریت</p>
-              <p class="mt-1 hidden text-xs text-slate-400 sm:block">نمای کلی وضعیت فروشگاه شما</p>
-            </div>
+            <button type="button" class="flex size-10 items-center justify-center rounded-xl border border-slate-200 text-xl text-slate-600 lg:hidden" aria-label="باز کردن منو" [attr.aria-expanded]="isMobileMenuOpen()" (click)="toggleMobileMenu()">☰</button>
+            <div><p class="text-sm font-bold text-slate-900 sm:text-base">پنل مدیریت</p><p class="mt-1 hidden text-xs text-slate-400 sm:block">نمای کلی وضعیت فروشگاه شما</p></div>
           </div>
-
           <div class="flex items-center gap-2 sm:gap-4">
             <span class="hidden text-sm text-slate-500 sm:inline">{{ currentUser()?.fullName ?? 'خوش آمدید!' }}</span>
-            <button type="button" class="relative flex size-10 items-center justify-center rounded-xl border border-slate-200 text-lg text-slate-600" aria-label="اعلان‌ها">
-              ♧
-              <span class="absolute right-2 top-2 size-2 rounded-full bg-rose-500"></span>
-            </button>
+            <button type="button" class="relative flex size-10 items-center justify-center rounded-xl border border-slate-200 text-lg text-slate-600" aria-label="اعلان‌ها">♧<span class="absolute right-2 top-2 size-2 rounded-full bg-rose-500"></span></button>
             <div class="flex size-10 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">{{ currentUser()?.fullName?.charAt(0) ?? 'م' }}</div>
           </div>
         </header>
-
-        <main class="mx-auto w-full max-w-7xl p-4 sm:p-8">
-          <router-outlet />
-        </main>
+        <main class="mx-auto w-full max-w-7xl p-4 sm:p-8"><router-outlet /></main>
       </div>
     </div>
   `,
@@ -125,7 +87,11 @@ export class AdminLayout {
   protected readonly isMobileMenuOpen = signal(false);
 
   protected get userRoleLabel(): string {
-    return this.currentUser()?.roles.includes('Admin') ? 'مدیر سیستم' : 'کاربر مدیریتی';
+    return this.isAdmin() ? 'مدیر سیستم' : 'کاربر مدیریتی';
+  }
+
+  protected isAdmin(): boolean {
+    return this.currentUser()?.roles.includes('Admin') ?? false;
   }
 
   protected readonly futureNavigation = [
@@ -133,16 +99,10 @@ export class AdminLayout {
     { label: 'برندها', icon: '◇' },
     { label: 'سفارش‌ها', icon: '▧' },
     { label: 'مشتریان', icon: '♙' },
-    { label: 'تنظیمات', icon: '⚙' },
   ];
 
-  protected toggleMobileMenu(): void {
-    this.isMobileMenuOpen.update((isOpen) => !isOpen);
-  }
-
-  protected closeMobileMenu(): void {
-    this.isMobileMenuOpen.set(false);
-  }
+  protected toggleMobileMenu(): void { this.isMobileMenuOpen.update((isOpen) => !isOpen); }
+  protected closeMobileMenu(): void { this.isMobileMenuOpen.set(false); }
 
   protected logout(): void {
     this.auth.logout().subscribe({
