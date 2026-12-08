@@ -23,6 +23,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
       },
       {
+        path: 'profile',
+        loadComponent: () => import('./features/customer/account-security-page').then((m) => m.AccountSecurityPage),
+      },
+      {
         path: 'products',
         loadComponent: () => import('./features/products/products-page').then((m) => m.ProductsPage),
       },
