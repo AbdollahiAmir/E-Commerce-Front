@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { ThemeToggleComponent } from '../core/theme/theme-toggle.component';
+import { SiteSettingsApiService } from '../core/settings/site-settings-api.service';
 
 @Component({
   selector: 'app-storefront-layout',
@@ -11,7 +12,10 @@ import { ThemeToggleComponent } from '../core/theme/theme-toggle.component';
     <div class="min-h-screen bg-slate-50 text-slate-900" dir="rtl">
       <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <a routerLink="/" class="flex shrink-0 items-center gap-2 font-bold text-slate-900"><span class="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm text-white">ف</span><span>فروشگاه</span></a>
+          <a routerLink="/" class="flex min-h-10 max-w-40 shrink-0 items-center gap-2 font-bold text-slate-900" aria-label="صفحه اصلی">
+            @if (logoUrl()) { <img [src]="logoUrl()" [alt]="publicSite()?.logoAlt || 'لوگوی سایت'" class="max-h-10 max-w-40 object-contain"> }
+            @else { <span>فروشگاه</span> }
+          </a>
           <nav class="hidden items-center gap-5 text-sm font-semibold text-slate-600 md:flex">
             <a routerLink="/" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="transition hover:text-indigo-700">خانه</a>
             <a routerLink="/blog" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">مجله</a>
@@ -37,12 +41,19 @@ import { ThemeToggleComponent } from '../core/theme/theme-toggle.component';
       <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         <router-outlet />
       </main>
-      <footer class="mt-12 border-t border-slate-200 bg-white"><div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6"><span>فروشگاه</span><a routerLink="/blog" class="font-semibold text-indigo-600">مجله و مطالب آموزشی</a></div></footer>
+      <footer class="mt-12 border-t border-slate-200 bg-white"><div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">@if (logoUrl()) { <img [src]="logoUrl()" [alt]="publicSite()?.logoAlt || 'لوگوی سایت'" class="max-h-9 max-w-36 object-contain"> } @else { <span>فروشگاه</span> }<a routerLink="/blog" class="font-semibold text-indigo-600">مجله و مطالب آموزشی</a></div></footer>
     </div>
   `,
 })
 export class StorefrontLayout {
   private readonly auth = inject(AuthService);
+  private readonly siteSettings = inject(SiteSettingsApiService);
+  protected readonly publicSite = this.siteSettings.publicSite;
+  protected logoUrl(): string | null {
+    const id = this.publicSite()?.logoMediaId;
+    return id ? `${this.siteSettings.mediaFileUrl(id)}?thumbnail=true` : null;
+  }
+
   protected readonly isCustomer = computed(() => {
     const roles = this.auth.currentUser()?.roles ?? [];
     return roles.length === 1 && roles[0] === 'Customer';
