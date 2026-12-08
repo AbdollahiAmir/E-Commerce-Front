@@ -96,7 +96,7 @@ import {
                     } @else { <span class="text-xs text-slate-400">فاوآیکونی ثبت نشده است</span> }
                   </div>
                   <label class="mt-4 block text-xs font-semibold text-slate-600">انتخاب فایل فاوآیکون
-                    <input type="file" accept="image/*" (change)="selectFavicon($event)" class="mt-2 block w-full text-xs file:me-3 file:rounded-lg file:file:border-0 file:rounded-lg file:bg-indigo-50 file:px-3 file:py-2 file:font-semibold file:text-indigo-700">
+                    <input type="file" accept="image/*" (change)="selectFavicon($event)" class="mt-2 block w-full text-xs file:me-3 file:rounded-lg file:border-0 file:rounded-lg file:bg-indigo-50 file:px-3 file:py-2 file:font-semibold file:text-indigo-700">
                   </label>
                   @if (faviconFile()) { <p class="mt-2 text-xs text-indigo-700">{{ faviconFile()?.name }}</p> }
                   <label class="mt-3 flex items-center gap-2 text-xs text-rose-600"><input type="checkbox" [(ngModel)]="removeFavicon" name="removeFavicon" class="size-4 accent-rose-600"> حذف فاوآیکون فعلی</label>
@@ -269,13 +269,27 @@ export class SettingsPage {
   }
 
   protected selectLogo(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    if (file && (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024)) {
+      this.errorMessage.set('فایل لوگو باید تصویر و حداکثر ۱۰ مگابایت باشد.');
+      input.value = '';
+      return;
+    }
+    this.errorMessage.set('');
     this.logoFile.set(file);
     if (file) this.removeLogo = false;
   }
 
   protected selectFavicon(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    if (file && (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024)) {
+      this.errorMessage.set('فایل فاوآیکون باید تصویر و حداکثر ۱۰ مگابایت باشد.');
+      input.value = '';
+      return;
+    }
+    this.errorMessage.set('');
     this.faviconFile.set(file);
     if (file) this.removeFavicon = false;
   }
