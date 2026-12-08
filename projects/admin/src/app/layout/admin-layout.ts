@@ -64,11 +64,6 @@ import { AuthService } from '../core/auth/auth.service';
               <span class="text-lg">⚙</span><span>تنظیمات سایت</span>
             </a>
           }
-          @for (item of futureNavigation; track item.label) {
-            <div class="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-400" aria-disabled="true">
-              <span class="text-lg">{{ item.icon }}</span><span>{{ item.label }}</span><span class="ms-auto rounded-md bg-slate-100 px-2 py-0.5 text-[10px]">به‌زودی</span>
-            </div>
-          }
         </nav>
 
         <div class="border-t border-slate-100 p-4">
@@ -115,7 +110,6 @@ export class AdminLayout {
     return this.currentUser()?.roles.includes('Admin') ?? false;
   }
 
-  protected readonly futureNavigation = [];
 
   protected toggleMobileMenu(): void { this.isMobileMenuOpen.update((isOpen) => !isOpen); }
   protected closeMobileMenu(): void { this.isMobileMenuOpen.set(false); }
