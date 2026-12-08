@@ -134,6 +134,7 @@ export const routes: Routes = [
           { path: '', loadComponent: () => import('./features/customer/account-page').then((m) => m.AccountPage) },
           { path: 'addresses', loadComponent: () => import('./features/customer/addresses-page').then((m) => m.AddressesPage) },
           { path: 'orders', loadComponent: () => import('./features/customer/customer-orders-page').then((m) => m.CustomerOrdersPage) },
+          { path: 'downloads', loadComponent: () => import('./features/customer/customer-downloads-page').then((m) => m.CustomerDownloadsPage) },
           { path: 'orders/:id', loadComponent: () => import('./features/customer/customer-order-detail-page').then((m) => m.CustomerOrderDetailPage) },
           { path: 'returns', loadComponent: () => import('./features/customer/customer-returns-page').then((m) => m.CustomerReturnsPage) },
           { path: 'security', loadComponent: () => import('./features/customer/account-security-page').then((m) => m.AccountSecurityPage) },
