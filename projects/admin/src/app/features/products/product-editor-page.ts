@@ -4,9 +4,14 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { BrandOption, CategoryTreeItem, ProductDetails } from '../../core/products/product.models';
+import { ProductAttributeOption, VariantAttributeInput } from '../../core/products/variant.models';
+import { VariantApiService } from '../../core/products/variant-api.service';
 import { ProductApiService } from '../../core/products/product-api.service';
 import { ProductLookupService } from '../../core/products/product-lookup.service';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
+
+type AttributeDraft = { attributeId: number; values: string; colorCodes: string };
+type VariantDraft = { label: string; sku: string; price: number; costPrice: number | null; stockQuantity: number; attributes: VariantAttributeInput[] };
 
 @Component({
   selector: 'app-product-editor',
@@ -62,6 +67,65 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
               }
             </div>
           </section>
+
+          @if (!productId && form.controls.type.value === 'Variable') {
+            <section class="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-7">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div><h2 class="font-bold text-slate-900">ویژگی‌ها و تنوع‌های محصول</h2><p class="mt-1 text-sm leading-7 text-slate-500">ویژگی‌ها را انتخاب و مقادیرشان را وارد کنید؛ ترکیب‌ها ساخته می‌شوند و قیمت، SKU و موجودی هر تنوع را همین‌جا تنظیم می‌کنید.</p></div>
+                <span class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700">ساخت یک‌مرحله‌ای</span>
+              </div>
+              @if (!attributeOptions().length) {
+                <p class="mt-4 rounded-xl bg-amber-50 p-4 text-sm leading-7 text-amber-800">ویژگی فعالی برای استفاده وجود ندارد. ابتدا از بخش «ویژگی‌های محصولات» ویژگی‌هایی مثل رنگ یا اندازه تعریف کنید.</p>
+              } @else {
+                <div class="mt-5 space-y-3">
+                  @for (row of attributeRows(); track $index; let i = $index) {
+                    <div class="grid gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4 sm:grid-cols-2">
+                      <label class="block text-sm font-semibold text-slate-700">ویژگی
+                        <select [value]="row.attributeId" (change)="updateAttributeId(i, $any($event.target).value)" class="mt-2 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm">
+                          @for (attribute of attributeOptions(); track attribute.id) { <option [value]="attribute.id" [disabled]="attributeRows().some((other, index) => index !== i && other.attributeId === attribute.id)">{{ attribute.name }}{{ attribute.isColor ? ' (رنگی)' : '' }}</option> }
+                        </select>
+                      </label>
+                      <label class="block text-sm font-semibold text-slate-700">مقادیر ویژگی
+                        <input [value]="row.values" (input)="updateAttributeValues(i, $any($event.target).value)" class="mt-2 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm" placeholder="مثلاً قرمز، آبی، مشکی">
+                      </label>
+                      @if (attributeById(row.attributeId)?.isColor) {
+                        <label class="block text-sm font-semibold text-slate-700 sm:col-span-2">کد رنگ‌ها به همان ترتیب
+                          <input [value]="row.colorCodes" (input)="updateAttributeColors(i, $any($event.target).value)" dir="ltr" class="mt-2 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-left text-sm" placeholder="#FF0000, #0000FF, #000000">
+                          <span class="mt-1 block text-xs font-normal text-slate-400">برای هر مقدار رنگی یک کد HEX به شکل #RRGGBB وارد کنید.</span>
+                        </label>
+                      }
+                      <div class="flex justify-end sm:col-span-2"><button type="button" (click)="removeAttributeRow(i)" class="text-xs font-semibold text-rose-600 hover:text-rose-700">حذف این ویژگی</button></div>
+                    </div>
+                  }
+                </div>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <button type="button" (click)="addAttributeRow()" [disabled]="attributeRows().length >= 10 || attributeRows().length >= attributeOptions().length" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">+ افزودن ویژگی</button>
+                  <label class="flex items-center gap-2 text-sm text-slate-600">پیشوند SKU <input [value]="skuPrefix()" (input)="skuPrefix.set($any($event.target).value)" dir="ltr" maxlength="80" class="h-10 w-36 rounded-lg border border-slate-200 px-3 text-sm"></label>
+                  <button type="button" (click)="generateVariantDrafts()" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700">ساخت ترکیب‌ها</button>
+                </div>
+                @if (variantDraftError()) { <p role="alert" class="mt-3 text-sm text-rose-600">{{ variantDraftError() }}</p> }
+                @if (variantDrafts().length) {
+                  <div class="mt-6">
+                    <div class="mb-3 flex items-center justify-between gap-3"><h3 class="font-bold text-slate-800">تنوع‌های آماده ثبت</h3><span class="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">{{ numberOfDrafts() }} ترکیب</span></div>
+                    <div class="space-y-3">
+                      @for (draft of variantDrafts(); track $index; let i = $index) {
+                        <div class="rounded-xl border border-slate-200 p-4">
+                          <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-bold text-slate-800">{{ draft.label }}</p><span class="text-xs text-slate-400">تنوع {{ i + 1 }}</span></div>
+                          <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                            <label class="text-xs font-semibold text-slate-600">SKU<input [value]="draft.sku" (input)="updateDraftSku(i, $any($event.target).value)" dir="ltr" maxlength="100" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
+                            <label class="text-xs font-semibold text-slate-600">قیمت فروش<input [value]="draft.price" (input)="updateDraftPrice(i, $any($event.target).value)" type="number" min="0" step="0.01" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
+                            <label class="text-xs font-semibold text-slate-600">قیمت تمام‌شده<input [value]="draft.costPrice ?? ''" (input)="updateDraftCost(i, $any($event.target).value)" type="number" min="0" step="0.01" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
+                            <label class="text-xs font-semibold text-slate-600">موجودی اولیه<input [value]="draft.stockQuantity" (input)="updateDraftStock(i, $any($event.target).value)" type="number" min="0" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                    <p class="mt-3 text-xs leading-6 text-slate-500">همه تنوع‌ها در همین مرحله ساخته می‌شوند. برای هر ترکیب SKU مستقل لازم است؛ تنوع‌ها پس از ثبت به‌صورت غیرفعال ساخته می‌شوند و می‌توانید بعداً آن‌ها و خود محصول را فعال کنید.</p>
+                  </div>
+                }
+              }
+            </section>
+          }
 
           <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             <div class="flex items-center justify-between gap-3">
@@ -121,6 +185,7 @@ export class ProductEditorPage {
   private readonly router = inject(Router);
   private readonly api = inject(ProductApiService);
   private readonly lookups = inject(ProductLookupService);
+  private readonly variantApi = inject(VariantApiService);
 
   readonly productId = Number(this.route.snapshot.paramMap.get('id')) || null;
   protected readonly isLoading = signal(true);
@@ -128,6 +193,11 @@ export class ProductEditorPage {
   protected readonly errorMessage = signal('');
   protected readonly categoryError = signal('');
   protected readonly brands = signal<BrandOption[]>([]);
+  protected readonly attributeOptions = signal<ProductAttributeOption[]>([]);
+  protected readonly attributeRows = signal<AttributeDraft[]>([]);
+  protected readonly variantDrafts = signal<VariantDraft[]>([]);
+  protected readonly variantDraftError = signal('');
+  protected readonly skuPrefix = signal('VAR');
   protected readonly categories = signal<CategoryTreeItem[]>([]);
   protected readonly selectedCategoryIds = signal<number[]>([]);
   protected readonly selectedImageIds = signal<string[]>([]);
@@ -151,9 +221,11 @@ export class ProductEditorPage {
     forkJoin({
       brands: this.lookups.getBrands(),
       categories: this.lookups.getCategoryTree(),
+      attributes: this.variantApi.getAttributes(),
       product: this.productId ? this.api.getById(this.productId) : of(null),
     }).subscribe({
-      next: ({ brands, categories, product }) => {
+      next: ({ brands, categories, attributes, product }) => {
+        this.attributeOptions.set(attributes.items.filter((attribute) => attribute.isActive));
         this.brands.set(brands.items.filter((brand) => brand.isActive || product?.brandId === brand.id));
         this.categories.set(this.flattenCategories(categories));
         this.product = product;
@@ -178,6 +250,117 @@ export class ProductEditorPage {
     });
   }
 
+  protected numberOfDrafts(): number { return this.variantDrafts().length; }
+
+  protected attributeById(id: number): ProductAttributeOption | undefined {
+    return this.attributeOptions().find((item) => item.id === id);
+  }
+
+  protected addAttributeRow(): void {
+    const used = new Set(this.attributeRows().map((row) => row.attributeId));
+    const next = this.attributeOptions().find((item) => !used.has(item.id));
+    if (!next || this.attributeRows().length >= 10) return;
+    this.attributeRows.set([...this.attributeRows(), { attributeId: next.id, values: '', colorCodes: '' }]);
+    this.variantDrafts.set([]);
+    this.variantDraftError.set('');
+  }
+
+  protected removeAttributeRow(index: number): void {
+    this.attributeRows.set(this.attributeRows().filter((_, i) => i !== index));
+    this.variantDrafts.set([]);
+  }
+
+  protected updateAttributeId(index: number, value: string): void {
+    const rows = [...this.attributeRows()];
+    rows[index] = { ...rows[index], attributeId: Number(value), colorCodes: '' };
+    this.attributeRows.set(rows);
+    this.variantDrafts.set([]);
+  }
+
+  protected updateAttributeValues(index: number, values: string): void {
+    const rows = [...this.attributeRows()];
+    rows[index] = { ...rows[index], values };
+    this.attributeRows.set(rows);
+    this.variantDrafts.set([]);
+  }
+
+  protected updateAttributeColors(index: number, colorCodes: string): void {
+    const rows = [...this.attributeRows()];
+    rows[index] = { ...rows[index], colorCodes };
+    this.attributeRows.set(rows);
+    this.variantDrafts.set([]);
+  }
+
+  protected generateVariantDrafts(): void {
+    const rows = this.attributeRows();
+    if (!rows.length) { this.variantDraftError.set('حداقل یک ویژگی برای ساخت تنوع انتخاب کنید.'); return; }
+    const selections: { attribute: ProductAttributeOption; values: { value: string; colorCode: string | null }[] }[] = [];
+    for (const row of rows) {
+      const attribute = this.attributeById(row.attributeId);
+      const values = row.values.split(/[,،\\n]/).map((value) => value.trim()).filter(Boolean);
+      if (!attribute || !values.length) { this.variantDraftError.set('برای تمام ویژگی‌ها حداقل یک مقدار وارد کنید.'); return; }
+      if (new Set(values).size !== values.length) { this.variantDraftError.set(`مقدار تکراری برای ویژگی «${attribute.name}» وارد شده است.`); return; }
+      const colors = row.colorCodes.split(/[,،\\n]/).map((value) => value.trim()).filter(Boolean);
+      if (attribute.isColor && (colors.length !== values.length || colors.some((color) => !/^#[0-9a-fA-F]{6}$/.test(color)))) {
+        this.variantDraftError.set(`برای هر مقدار ویژگی رنگی «${attribute.name}» یک کد رنگ معتبر #RRGGBB وارد کنید.`); return;
+      }
+      selections.push({ attribute, values: values.map((value, i) => ({ value, colorCode: attribute.isColor ? colors[i].toUpperCase() : null })) });
+    }
+    let combinations: VariantAttributeInput[][] = [[]];
+    for (const selection of selections) {
+      combinations = combinations.flatMap((existing) => selection.values.map((item) => [...existing, { attributeId: selection.attribute.id, value: item.value, colorCode: item.colorCode }]));
+      if (combinations.length > 100) { this.variantDraftError.set('تعداد ترکیب‌ها بیشتر از ۱۰۰ مورد است. مقادیر ویژگی‌ها را کمتر کنید.'); return; }
+    }
+    const prefix = (this.skuPrefix().trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '-') || 'VAR').slice(0, 80);
+    const drafts = combinations.map((attributes, index) => ({
+      label: attributes.map((item) => `${this.attributeById(item.attributeId)?.name}: ${item.value}`).join(' / '),
+      sku: `${prefix}-${String(index + 1).padStart(3, '0')}`,
+      price: 0,
+      costPrice: null,
+      stockQuantity: 0,
+      attributes,
+    }));
+    this.variantDrafts.set(drafts);
+    this.variantDraftError.set('');
+  }
+
+  protected updateDraftSku(index: number, sku: string): void { this.updateDraft(index, { sku }); }
+  protected updateDraftPrice(index: number, value: string): void { this.updateDraft(index, { price: Number(value) }); }
+  protected updateDraftCost(index: number, value: string): void { this.updateDraft(index, { costPrice: value === '' ? null : Number(value) }); }
+  protected updateDraftStock(index: number, value: string): void { this.updateDraft(index, { stockQuantity: Number(value) }); }
+  private updateDraft(index: number, patch: Partial<VariantDraft>): void {
+    const drafts = [...this.variantDrafts()];
+    drafts[index] = { ...drafts[index], ...patch };
+    this.variantDrafts.set(drafts);
+  }
+
+  private createVariants(productId: number, drafts: VariantDraft[], index: number): void {
+    if (index >= drafts.length) {
+      this.attachProductImages(productId, this.selectedImageIds(), 0);
+      return;
+    }
+    const draft = drafts[index];
+    this.variantApi.create({
+      productId,
+      sku: draft.sku.trim(),
+      description: null,
+      useProductDescription: true,
+      useProductImages: true,
+      price: Number(draft.price),
+      ...(draft.costPrice === null ? {} : { costPrice: Number(draft.costPrice) }),
+      stockQuantity: Number(draft.stockQuantity),
+      isActive: false,
+      attributes: draft.attributes,
+    }).subscribe({
+      next: () => this.createVariants(productId, drafts, index + 1),
+      error: (error: unknown) => {
+        this.isSaving.set(false);
+        this.errorMessage.set(`محصول ساخته شد، اما ثبت تنوع شماره ${index + 1} ناموفق بود: ${this.readError(error, 'خطای نامشخص')}. از صفحه مدیریت تنوع‌ها می‌توانید ادامه دهید.`);
+        void this.router.navigateByUrl(`/admin/products/${productId}/variants`);
+      },
+    });
+  }
+
   protected toggleCategory(id: number, checked: boolean): void {
     const selected = this.selectedCategoryIds();
     if (checked && selected.length >= 10) {
@@ -191,6 +374,8 @@ export class ProductEditorPage {
   protected save(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
+    if (!this.productId && this.form.controls.type.value === 'Variable' && !this.variantDrafts().length) { this.variantDraftError.set('ابتدا ترکیب ویژگی‌ها را بسازید و قیمت هر تنوع را مشخص کنید.'); return; }
+    if (!this.productId && this.form.controls.type.value === 'Variable' && this.variantDrafts().some((draft) => !draft.sku.trim() || draft.sku.length > 100 || !Number.isFinite(draft.price) || draft.price < 0 || !Number.isInteger(draft.stockQuantity) || draft.stockQuantity < 0 || (draft.costPrice !== null && (!Number.isFinite(draft.costPrice) || draft.costPrice < 0)))) { this.variantDraftError.set('SKU، قیمت، قیمت تمام‌شده یا موجودی یکی از تنوع‌ها معتبر نیست.'); return; }
     if (!this.productId && this.form.controls.type.value !== 'Variable' && (!this.form.controls.sku.value.trim() || this.form.controls.price.value < 0)) { this.errorMessage.set('برای محصول ساده یا دانلودی، SKU و قیمت معتبر الزامی است.'); return; }
     if (this.selectedCategoryIds().length < 1 || this.selectedCategoryIds().length > 10) {
       this.categoryError.set('لطفاً بین ۱ تا ۱۰ دسته‌بندی انتخاب کنید.');
@@ -228,6 +413,7 @@ export class ProductEditorPage {
 
     request.subscribe({
       next: (saved) => {
+        if (!this.productId && value.type === 'Variable') { this.createVariants(saved.id, this.variantDrafts(), 0); return; }
         const imageIds = this.productId ? [] : this.selectedImageIds();
         if (!imageIds.length) {
           this.isSaving.set(false);
