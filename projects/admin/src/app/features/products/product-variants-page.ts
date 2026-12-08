@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs';
 import { ProductApiService } from '../../core/products/product-api.service';
 import { ProductDetails } from '../../core/products/product.models';
 import { VariantApiService } from '../../core/products/variant-api.service';
+import { SeoApiService } from '../../core/seo/seo-api.service';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import {
   CreateVariantRequest,
@@ -198,6 +199,7 @@ export class ProductVariantsPage {
   private readonly route = inject(ActivatedRoute);
   private readonly productsApi = inject(ProductApiService);
   private readonly api = inject(VariantApiService);
+  private readonly seoApi = inject(SeoApiService);
   readonly productId = Number(this.route.snapshot.paramMap.get('id'));
   protected readonly product = signal<ProductDetails | null>(null);
   protected readonly variants = signal<VariantListItem[]>([]);
@@ -451,8 +453,8 @@ export class ProductVariantsPage {
     if (!variant || this.imageBusy() || image.inherited || !image.rowVersion || this.editingAltImageId() !== image.id) return;
     this.imageBusy.set(true);
     this.imageError.set('');
-    this.api.editImage(variant.id, image.id, {
-      altText: this.altTextDraft().trim(),
+    this.seoApi.updateVariantImageAlt(image.id, {
+      altText: this.altTextDraft().trim() || null,
       rowVersion: image.rowVersion,
     }).subscribe({
       next: () => {
