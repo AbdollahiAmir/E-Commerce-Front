@@ -265,7 +265,7 @@ export class ProductsPage {
   private getErrorMessage(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
       if (error.status === 403) {
-        return 'حساب کاربری شما مجوز مشاهده محصولات را ندارد. از مدیر سیستم بخواهید دسترسی products.view را برای نقش شما فعال کند.';
+        return 'شما به این بخش دسترسی ندارید.';
       }
 
       const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
@@ -275,7 +275,7 @@ export class ProductsPage {
       }
 
       if (error.status === 0) {
-        return 'ارتباط با API برقرار نشد. مطمئن شوید بک‌اند روی آدرس https://localhost:7269 در حال اجراست.';
+        return 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
       }
     }
 
