@@ -22,6 +22,17 @@ export class SiteSettingsApiService {
       if (typeof document !== 'undefined') {
         const icon = document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
         if (icon) icon.href = site.faviconMediaId ? `/api/site/favicon.png?size=32&v=${Date.now()}` : 'data:,';
+
+        // کد تأیید اینماد برای احراز مالکیت دامنه باید در بخش head صفحه قرار بگیرد.
+        const verificationMeta = document.querySelector<HTMLMetaElement>('meta[name="enamad"]');
+        if (site.enamadVerificationCode) {
+          const meta = verificationMeta ?? document.createElement('meta');
+          meta.name = 'enamad';
+          meta.content = site.enamadVerificationCode;
+          if (!verificationMeta) document.head.appendChild(meta);
+        } else if (verificationMeta) {
+          verificationMeta.remove();
+        }
       }
     }));
   }
