@@ -1,0 +1,300 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ProductApiService } from '../../core/products/product-api.service';
+import { ProductListItem } from '../../core/products/product.models';
+import { DiscountsApiService } from '../../core/discounts/discounts-api.service';
+import {
+  CustomerLookup,
+  DiscountAudience,
+  DiscountDetails,
+  DiscountListItem,
+  DiscountProduct,
+  DiscountProductScope,
+  DiscountType,
+  DiscountUsage,
+  SaveDiscountRequest,
+} from '../../core/discounts/discounts.models';
+
+@Component({
+  selector: 'app-discounts-page',
+  imports: [ReactiveFormsModule],
+  template: `
+    <section>
+      <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="text-sm font-semibold text-indigo-600">بازاریابی فروشگاه</p><h1 class="mt-2 text-2xl font-bold text-slate-900">کدهای تخفیف</h1><p class="mt-2 text-sm leading-7 text-slate-500">کدهای تخفیف عمومی یا اختصاصی، محدودیت مصرف و محصولات مشمول را مدیریت کنید.</p></div><button type="button" (click)="startCreate()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white">ایجاد کد تخفیف</button></div>
+      @if (pageError()) { <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ pageError() }}</div> }
+      <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px_auto]"><label class="block text-xs font-semibold text-slate-500">جست‌وجوی کد تخفیف<input formControlName="search" maxlength="32" placeholder="مثلاً WINTER20" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label><label class="block text-xs font-semibold text-slate-500">وضعیت<select formControlName="status" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه</option><option value="active">فعال</option><option value="inactive">غیرفعال</option></select></label><div class="flex items-end gap-2"><button type="submit" [disabled]="isLoading()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50">فیلتر</button><button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="h-11 rounded-xl border border-slate-200 px-4 text-sm font-semibold disabled:opacity-50">پاک‌کردن</button></div></form></section>
+      <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-900">فهرست کدها</h2><span class="text-xs text-slate-500">{{ totalCount().toLocaleString('fa-IR') }} کد</span></div>
+        @if (isLoading()) { <div class="p-6 text-sm text-slate-500">در حال دریافت کدهای تخفیف...</div> }
+        @else if (discounts().length) {
+          <div class="hidden overflow-x-auto md:block"><table class="w-full min-w-[900px] text-right"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-5 py-4">کد</th><th class="px-4 py-4">نوع تخفیف</th><th class="px-4 py-4">مخاطب / محصولات</th><th class="px-4 py-4">مصرف</th><th class="px-4 py-4">اعتبار</th><th class="px-4 py-4">وضعیت</th><th class="px-5 py-4">عملیات</th></tr></thead><tbody class="divide-y divide-slate-100">@for (item of discounts(); track item.id) { <tr><td class="px-5 py-4"><p class="font-bold text-slate-800" dir="ltr">{{ item.code }}</p><p class="mt-1 max-w-xs truncate text-[11px] text-slate-400">{{ item.description || 'بدون توضیح' }}</p></td><td class="px-4 py-4 text-sm text-slate-600">{{ typeLabel(item.type) }} · {{ formatMoney(item.value) }}{{ item.type === 'Percentage' ? '٪' : '' }}</td><td class="px-4 py-4 text-xs text-slate-600">{{ audienceLabel(item.audience) }}<p class="mt-1 text-[11px] text-slate-400">{{ scopeLabel(item.productScope) }}</p></td><td class="px-4 py-4 text-sm text-slate-600">{{ item.usedCount }} / {{ item.totalUsageLimit ?? '∞' }}</td><td class="px-4 py-4 text-xs text-slate-500">{{ dateRange(item) }}</td><td class="px-4 py-4"><span [class]="item.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1 text-xs font-semibold">{{ item.isActive ? 'فعال' : 'غیرفعال' }}</span></td><td class="px-5 py-4"><div class="flex gap-2"><button type="button" (click)="editDiscount(item)" [disabled]="editorLoadingId() !== null" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold disabled:opacity-40">ویرایش</button><button type="button" (click)="openUsages(item)" [disabled]="usageLoading()" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs text-indigo-700 disabled:opacity-40">مصرف‌ها</button>@if (deleteConfirmId() === item.id) { <button type="button" (click)="deleteDiscount(item)" [disabled]="deleteBusyId() === item.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs text-white disabled:opacity-40">تأیید</button> } @else { <button type="button" (click)="deleteConfirmId.set(item.id)" [disabled]="deleteBusyId() !== null" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600 disabled:opacity-40">حذف</button> }</div></td></tr> }</tbody></table></div>
+          <div class="space-y-3 p-4 md:hidden">@for (item of discounts(); track item.id) { <article class="rounded-xl border border-slate-100 p-4"><div class="flex items-start justify-between gap-3"><div><p class="font-bold text-slate-800" dir="ltr">{{ item.code }}</p><p class="mt-1 text-xs text-slate-500">{{ typeLabel(item.type) }} · {{ formatMoney(item.value) }}{{ item.type === 'Percentage' ? '٪' : '' }}</p></div><span [class]="item.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-2.5 py-1 text-[11px]">{{ item.isActive ? 'فعال' : 'غیرفعال' }}</span></div><div class="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs"><div><p class="text-slate-400">مصرف</p><p class="mt-1 font-semibold">{{ item.usedCount }} / {{ item.totalUsageLimit ?? '∞' }}</p></div><div><p class="text-slate-400">مخاطب</p><p class="mt-1 font-semibold">{{ audienceLabel(item.audience) }}</p></div></div><div class="mt-3 flex flex-wrap gap-2"><button type="button" (click)="editDiscount(item)" [disabled]="editorLoadingId() !== null" class="rounded-lg border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">ویرایش</button><button type="button" (click)="openUsages(item)" [disabled]="usageLoading()" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs text-indigo-700">مصرف‌ها</button><button type="button" (click)="deleteConfirmId.set(item.id)" [disabled]="deleteBusyId() !== null" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600">حذف</button>@if (deleteConfirmId() === item.id) { <button type="button" (click)="deleteDiscount(item)" [disabled]="deleteBusyId() === item.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs text-white">تأیید حذف</button> }</div></article> }</div>
+          <div class="flex items-center justify-between border-t border-slate-100 px-5 py-4"><span class="text-xs text-slate-500">صفحه {{ currentPage() }} از {{ totalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changePage(currentPage()-1)" [disabled]="currentPage()<=1 || isLoading()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(currentPage()+1)" [disabled]="currentPage()>=totalPages() || isLoading()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40">بعدی</button></div></div>
+        } @else { <div class="px-5 py-16 text-center"><h3 class="font-bold text-slate-900">کد تخفیفی پیدا نشد</h3><p class="mt-2 text-sm text-slate-500">فیلترها را تغییر دهید یا کد جدیدی بسازید.</p></div> }
+      </section>
+
+      @if (showEditor()) {
+        <div class="fixed inset-0 z-[80] overflow-y-auto bg-slate-950/50 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="فرم کد تخفیف"><section class="mx-auto my-4 max-w-4xl rounded-2xl bg-white p-5 shadow-xl sm:p-7">
+          <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-indigo-600">مدیریت تخفیف</p><h2 class="mt-1 text-xl font-bold text-slate-900">{{ editingDiscount() ? 'ویرایش کد تخفیف' : 'ایجاد کد تخفیف' }}</h2></div><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm disabled:opacity-40">بستن</button></div>
+          @if (editorError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-sm leading-6 text-rose-700">{{ editorError() }}</p> }
+          <form [formGroup]="form" (ngSubmit)="saveDiscount()" class="mt-5 space-y-5">
+            <div class="grid gap-3 sm:grid-cols-2">
+              <label class="block text-xs font-semibold text-slate-600">کد تخفیف<input formControlName="code" maxlength="32" [readOnly]="codeLocked()" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal uppercase" placeholder="WINTER20"></label>
+              <label class="block text-xs font-semibold text-slate-600">نوع تخفیف<select formControlName="type" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"><option value="Percentage">درصدی</option><option value="FixedAmount">مبلغ ثابت</option></select></label>
+              <label class="block text-xs font-semibold text-slate-600">مقدار تخفیف<input formControlName="value" type="number" min="1" [max]="form.controls.type.value === 'Percentage' ? 100 : 1000000000000" [step]="form.controls.type.value === 'Percentage' ? 0.01 : 1" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
+              <label class="block text-xs font-semibold text-slate-600">سقف مبلغ تخفیف (اختیاری)<input formControlName="maxDiscountAmount" type="number" min="0.01" step="0.01" [disabled]="form.controls.type.value !== 'Percentage'" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal disabled:bg-slate-50" dir="ltr"></label>
+              <label class="block text-xs font-semibold text-slate-600">حداقل مبلغ اقلام (اختیاری)<input formControlName="minItemsTotal" type="number" min="0.01" step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
+              <label class="block text-xs font-semibold text-slate-600">سقف کل استفاده<input formControlName="totalUsageLimit" type="number" min="1" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr" placeholder="بدون محدودیت"></label>
+              <label class="block text-xs font-semibold text-slate-600">سقف استفاده هر کاربر<input formControlName="perUserLimit" type="number" min="1" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr" placeholder="بدون محدودیت"></label>
+              <label class="block text-xs font-semibold text-slate-600">شروع اعتبار<input formControlName="startsAt" type="datetime-local" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
+              <label class="block text-xs font-semibold text-slate-600">پایان اعتبار<input formControlName="endsAt" type="datetime-local" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label>
+            </div>
+            <label class="block text-xs font-semibold text-slate-600">توضیحات<textarea formControlName="description" maxlength="200" rows="2" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal"></textarea></label>
+            <div class="grid gap-3 sm:grid-cols-3"><label class="block text-xs font-semibold text-slate-600">مخاطب<select formControlName="audience" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"><option value="AllCustomers">همه مشتریان</option><option value="SpecificUsers">مشتریان انتخاب‌شده</option></select></label><label class="block text-xs font-semibold text-slate-600">محدوده محصولات<select formControlName="productScope" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"><option value="AllProducts">همه محصولات</option><option value="SelectedProducts">محصولات انتخاب‌شده</option></select></label><label class="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-xs font-semibold text-slate-700"><input type="checkbox" formControlName="isActive" class="size-4 accent-indigo-600"> کد تخفیف فعال باشد</label></div>
+            @if (form.controls.audience.value === 'SpecificUsers') {
+              <section class="rounded-xl border border-slate-200 p-4"><div class="flex items-center justify-between gap-2"><div><h3 class="text-sm font-bold text-slate-800">مشتریان مجاز</h3><p class="mt-1 text-xs text-slate-500">{{ selectedUsers().length }} مشتری انتخاب شده</p></div></div><div class="mt-3 flex gap-2"><input [value]="customerQuery()" (input)="customerQuery.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); searchCustomers()" placeholder="نام یا شماره موبایل" class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs"><button type="button" (click)="searchCustomers()" [disabled]="customerLoading()" class="rounded-lg border border-slate-200 px-4 text-xs disabled:opacity-40">جست‌وجو</button></div>@if (customerLoading()) { <p class="mt-3 text-xs text-slate-400">در حال جست‌وجو...</p> }<div class="mt-3 grid gap-2 sm:grid-cols-2">@for (customer of customerResults(); track customer.id) { <label class="flex items-center gap-2 rounded-lg bg-slate-50 p-2 text-xs"><input type="checkbox" [checked]="hasUser(customer.id)" (change)="toggleUser(customer, $any($event.target).checked)" class="size-4 accent-indigo-600"><span class="min-w-0"><span class="block font-semibold text-slate-700">{{ customer.fullName }}</span><span class="text-[10px] text-slate-400" dir="ltr">{{ customer.phoneNumber || 'بدون شماره' }}</span></span></label> }</div><div class="mt-3 flex flex-wrap gap-2">@for (customer of selectedUsers(); track customer.id) { <button type="button" (click)="toggleUser(customer, false)" class="rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] text-indigo-700">{{ customer.fullName }} ×</button> }</div></section>
+            }
+            @if (form.controls.productScope.value === 'SelectedProducts') {
+              <section class="rounded-xl border border-slate-200 p-4"><div><h3 class="text-sm font-bold text-slate-800">محصولات مشمول</h3><p class="mt-1 text-xs text-slate-500">{{ selectedProducts().length }} محصول انتخاب شده</p></div><div class="mt-3 flex gap-2"><input [value]="productQuery()" (input)="productQuery.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); searchProducts()" placeholder="جست‌وجوی نام محصول" class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs"><button type="button" (click)="searchProducts()" [disabled]="productLoading()" class="rounded-lg border border-slate-200 px-4 text-xs disabled:opacity-40">جست‌وجو</button></div>@if (productLoading()) { <p class="mt-3 text-xs text-slate-400">در حال جست‌وجو...</p> }<div class="mt-3 grid gap-2 sm:grid-cols-2">@for (product of productResults(); track product.id) { <label class="flex items-center gap-2 rounded-lg bg-slate-50 p-2 text-xs"><input type="checkbox" [checked]="hasProduct(product.id)" (change)="toggleProduct(product, $any($event.target).checked)" class="size-4 accent-indigo-600"><span class="font-semibold text-slate-700">{{ product.name }}</span></label> }</div><div class="mt-3 flex flex-wrap gap-2">@for (product of selectedProducts(); track product.id) { <button type="button" (click)="toggleProduct(product, false)" class="rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] text-indigo-700">{{ product.name }} ×</button> }</div></section>
+            }
+            <div class="flex justify-end gap-2 border-t border-slate-100 pt-4"><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold disabled:opacity-40">انصراف</button><button type="submit" [disabled]="saving() || form.invalid" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره کد تخفیف' }}</button></div>
+          </form>
+        </section></div>
+      }
+
+      @if (usageDiscount(); as item) {
+        <div class="fixed inset-0 z-[85] overflow-y-auto bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-label="سوابق مصرف کد تخفیف"><section class="mx-auto my-8 max-w-2xl rounded-2xl bg-white p-5 shadow-xl"><div class="flex items-start justify-between"><div><h2 class="text-lg font-bold text-slate-900">سوابق مصرف {{ item.code }}</h2><p class="mt-1 text-xs text-slate-500">سفارش‌هایی که این کد روی آن‌ها اعمال شده است.</p></div><button type="button" (click)="usageDiscount.set(null)" [disabled]="usageLoading()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm disabled:opacity-40">بستن</button></div>@if (usageLoading()) { <p class="py-8 text-sm text-slate-500">در حال دریافت سوابق...</p> } @else if (usageItems().length) { <div class="mt-4 divide-y divide-slate-100">@for (usage of usageItems(); track usage.orderId) { <div class="flex items-center justify-between gap-3 py-3"><div><p class="text-sm font-semibold text-slate-800">سفارش #{{ usage.orderId }}</p><p class="mt-1 text-xs text-slate-400">کاربر {{ usage.userId }} · {{ formatDate(usage.createdAt) }}</p></div><div class="text-left text-xs"><p class="font-semibold">{{ formatMoney(usage.discountAmount) }} تخفیف</p><p class="mt-1 text-slate-400">مبلغ سفارش {{ formatMoney(usage.total) }}</p></div></div> }</div> } @else { <p class="py-8 text-center text-sm text-slate-500">سابقه مصرفی وجود ندارد.</p> }</section></div>
+      }
+    </section>
+  `,
+})
+export class DiscountsPage {
+  private readonly api = inject(DiscountsApiService);
+  private readonly productsApi = inject(ProductApiService);
+  private requestNumber = 0;
+
+  protected readonly filterForm = new FormGroup({
+    search: new FormControl('', { nonNullable: true }),
+    status: new FormControl('all', { nonNullable: true }),
+  });
+  protected readonly form = new FormGroup({
+    code: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3), Validators.maxLength(32), Validators.pattern(/^[A-Za-z0-9_-]+$/)] }),
+    description: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(200)] }),
+    type: new FormControl<DiscountType>('Percentage', { nonNullable: true, validators: [Validators.required] }),
+    value: new FormControl(10, { nonNullable: true, validators: [Validators.required, Validators.min(0.01)] }),
+    maxDiscountAmount: new FormControl('', { nonNullable: true }),
+    minItemsTotal: new FormControl('', { nonNullable: true }),
+    startsAt: new FormControl('', { nonNullable: true }),
+    endsAt: new FormControl('', { nonNullable: true }),
+    totalUsageLimit: new FormControl('', { nonNullable: true }),
+    perUserLimit: new FormControl('', { nonNullable: true }),
+    audience: new FormControl<DiscountAudience>('AllCustomers', { nonNullable: true }),
+    productScope: new FormControl<DiscountProductScope>('AllProducts', { nonNullable: true }),
+    isActive: new FormControl(true, { nonNullable: true }),
+  });
+  protected readonly discounts = signal<DiscountListItem[]>([]);
+  protected readonly isLoading = signal(true);
+  protected readonly pageError = signal('');
+  protected readonly totalCount = signal(0);
+  protected readonly currentPage = signal(1);
+  protected readonly totalPages = signal(1);
+  protected readonly showEditor = signal(false);
+  protected readonly editingDiscount = signal<DiscountDetails | null>(null);
+  protected readonly editorLoadingId = signal<number | null>(null);
+  protected readonly editorError = signal('');
+  protected readonly saving = signal(false);
+  protected readonly deleteConfirmId = signal<number | null>(null);
+  protected readonly deleteBusyId = signal<number | null>(null);
+  protected readonly selectedUsers = signal<CustomerLookup[]>([]);
+  protected readonly selectedProducts = signal<DiscountProduct[]>([]);
+  protected readonly customerResults = signal<CustomerLookup[]>([]);
+  protected readonly productResults = signal<ProductListItem[]>([]);
+  protected readonly customerQuery = signal('');
+  protected readonly productQuery = signal('');
+  protected readonly customerLoading = signal(false);
+  protected readonly productLoading = signal(false);
+  protected readonly usageDiscount = signal<DiscountListItem | null>(null);
+  protected readonly usageItems = signal<DiscountUsage[]>([]);
+  protected readonly usageLoading = signal(false);
+
+  constructor() { this.loadDiscounts(); }
+
+  protected applyFilters(): void { this.currentPage.set(1); this.loadDiscounts(); }
+  protected clearFilters(): void { this.filterForm.reset({ search: '', status: 'all' }); this.currentPage.set(1); this.loadDiscounts(); }
+  protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.isLoading()) return; this.currentPage.set(page); this.loadDiscounts(); }
+
+  protected loadDiscounts(): void {
+    const requestId = ++this.requestNumber;
+    const value = this.filterForm.getRawValue();
+    this.isLoading.set(true);
+    this.pageError.set('');
+    this.api.getPaged(this.currentPage(), 20, value.search.trim(), value.status === 'all' ? undefined : value.status === 'active').subscribe({
+      next: (result) => { if (requestId !== this.requestNumber) return; this.discounts.set(result.items); this.totalCount.set(result.totalCount); this.totalPages.set(Math.max(1, result.totalPages)); this.isLoading.set(false); },
+      error: (error: unknown) => { if (requestId !== this.requestNumber) return; this.isLoading.set(false); this.pageError.set(this.errorMessage(error, 'دریافت کدهای تخفیف انجام نشد.')); },
+    });
+  }
+
+  protected startCreate(): void {
+    this.editingDiscount.set(null);
+    this.form.reset({ code: '', description: '', type: 'Percentage', value: 10, maxDiscountAmount: '', minItemsTotal: '', startsAt: '', endsAt: '', totalUsageLimit: '', perUserLimit: '', audience: 'AllCustomers', productScope: 'AllProducts', isActive: true });
+    this.form.controls.code.enable();
+    this.selectedUsers.set([]);
+    this.selectedProducts.set([]);
+    this.customerResults.set([]);
+    this.productResults.set([]);
+    this.editorError.set('');
+    this.showEditor.set(true);
+  }
+
+  protected editDiscount(item: DiscountListItem): void {
+    if (this.editorLoadingId() !== null || this.saving()) return;
+    this.editorLoadingId.set(item.id);
+    this.api.getById(item.id).subscribe({
+      next: (detail) => {
+        this.editorLoadingId.set(null);
+        this.editingDiscount.set(detail);
+        this.form.reset({
+          code: detail.code,
+          description: detail.description ?? '',
+          type: detail.type,
+          value: detail.value,
+          maxDiscountAmount: detail.maxDiscountAmount?.toString() ?? '',
+          minItemsTotal: detail.minItemsTotal?.toString() ?? '',
+          startsAt: this.toLocalInput(detail.startsAt),
+          endsAt: this.toLocalInput(detail.endsAt),
+          totalUsageLimit: detail.totalUsageLimit?.toString() ?? '',
+          perUserLimit: detail.perUserLimit?.toString() ?? '',
+          audience: detail.audience,
+          productScope: detail.productScope,
+          isActive: detail.isActive,
+        });
+        if (detail.usedCount > 0) this.form.controls.code.disable();
+        else this.form.controls.code.enable();
+        this.selectedUsers.set(detail.users.map((user) => ({ id: user.id, fullName: user.fullName, phoneNumber: user.phoneNumber })));
+        this.selectedProducts.set(detail.products.map((product) => ({ ...product })));
+        this.editorError.set('');
+        this.showEditor.set(true);
+      },
+      error: (error: unknown) => { this.editorLoadingId.set(null); this.pageError.set(this.errorMessage(error, 'دریافت اطلاعات کد تخفیف انجام نشد.')); },
+    });
+  }
+
+  protected codeLocked(): boolean { return !!this.editingDiscount() && this.form.controls.code.disabled; }
+
+  protected searchCustomers(): void {
+    if (this.customerLoading()) return;
+    this.customerLoading.set(true);
+    this.api.searchCustomers(this.customerQuery(), 1, 10).subscribe({
+      next: (result) => { this.customerResults.set(result.items); this.customerLoading.set(false); },
+      error: (error: unknown) => { this.customerLoading.set(false); this.editorError.set(this.errorMessage(error, 'جست‌وجوی مشتریان انجام نشد.')); },
+    });
+  }
+
+  protected searchProducts(): void {
+    if (this.productLoading()) return;
+    this.productLoading.set(true);
+    this.productsApi.getPaged({ page: 1, pageSize: 10, search: this.productQuery().trim() }).subscribe({
+      next: (result) => { this.productResults.set(result.items); this.productLoading.set(false); },
+      error: (error: unknown) => { this.productLoading.set(false); this.editorError.set(this.errorMessage(error, 'جست‌وجوی محصولات انجام نشد.')); },
+    });
+  }
+
+  protected hasUser(id: number): boolean { return this.selectedUsers().some((user) => user.id === id); }
+  protected hasProduct(id: number): boolean { return this.selectedProducts().some((product) => product.id === id); }
+  protected toggleUser(user: CustomerLookup, checked: boolean): void {
+    if (this.saving()) return;
+    this.selectedUsers.update((current) => checked ? current.some((item) => item.id === user.id) ? current : [...current, user] : current.filter((item) => item.id !== user.id));
+  }
+  protected toggleProduct(product: ProductListItem | DiscountProduct, checked: boolean): void {
+    if (this.saving()) return;
+    this.selectedProducts.update((current) => checked ? current.some((item) => item.id === product.id) ? current : [...current, { id: product.id, name: product.name }] : current.filter((item) => item.id !== product.id));
+  }
+
+  protected saveDiscount(): void {
+    if (this.saving() || this.form.invalid) return;
+    const value = this.form.getRawValue();
+    if (value.type === 'Percentage' && (value.value <= 0 || value.value > 100)) { this.editorError.set('درصد تخفیف باید بیشتر از صفر و حداکثر ۱۰۰ باشد.'); return; }
+    if (value.type === 'FixedAmount' && (!Number.isInteger(value.value) || value.value < 1)) { this.editorError.set('مبلغ ثابت تخفیف باید عدد صحیح و حداقل ۱ باشد.'); return; }
+    if (value.audience === 'SpecificUsers' && !this.selectedUsers().length) { this.editorError.set('برای تخفیف اختصاصی حداقل یک مشتری انتخاب کنید.'); return; }
+    if (value.productScope === 'SelectedProducts' && !this.selectedProducts().length) { this.editorError.set('برای تخفیف محصولی حداقل یک محصول انتخاب کنید.'); return; }
+    if (value.startsAt && value.endsAt && new Date(value.endsAt).getTime() <= new Date(value.startsAt).getTime()) { this.editorError.set('زمان پایان باید بعد از زمان شروع باشد.'); return; }
+
+    const optionalNumber = (input: string): number | null => input.trim() ? Number(input) : null;
+    const toIso = (input: string): string | null => input ? new Date(input).toISOString() : null;
+    const request: SaveDiscountRequest = {
+      code: value.code.trim().toUpperCase(),
+      description: value.description.trim() || null,
+      type: value.type,
+      value: Number(value.value),
+      maxDiscountAmount: value.type === 'Percentage' ? optionalNumber(value.maxDiscountAmount) : null,
+      minItemsTotal: optionalNumber(value.minItemsTotal),
+      startsAt: toIso(value.startsAt),
+      endsAt: toIso(value.endsAt),
+      totalUsageLimit: optionalNumber(value.totalUsageLimit),
+      perUserLimit: optionalNumber(value.perUserLimit),
+      audience: value.audience,
+      productScope: value.productScope,
+      userIds: value.audience === 'SpecificUsers' ? this.selectedUsers().map((user) => user.id) : [],
+      productIds: value.productScope === 'SelectedProducts' ? this.selectedProducts().map((product) => product.id) : [],
+      isActive: value.isActive,
+    };
+    if ([request.maxDiscountAmount, request.minItemsTotal, request.totalUsageLimit, request.perUserLimit].some((number) => number !== null && (!Number.isFinite(number) || number <= 0))) { this.editorError.set('محدودیت‌های عددی باید بیشتر از صفر باشند.'); return; }
+
+    this.saving.set(true);
+    this.editorError.set('');
+    const current = this.editingDiscount();
+    const operation = current ? this.api.edit(current.id, { ...request, rowVersion: current.rowVersion }) : this.api.create(request);
+    operation.subscribe({
+      next: () => { this.saving.set(false); this.showEditor.set(false); this.loadDiscounts(); },
+      error: (error: unknown) => { this.saving.set(false); this.editorError.set(this.errorMessage(error, 'ذخیره کد تخفیف انجام نشد.')); },
+    });
+  }
+
+  protected closeEditor(): void { if (!this.saving()) this.showEditor.set(false); }
+
+  protected deleteDiscount(item: DiscountListItem): void {
+    if (this.deleteBusyId() !== null || this.deleteConfirmId() !== item.id) return;
+    this.deleteBusyId.set(item.id);
+    this.api.delete(item.id).subscribe({
+      next: () => { this.deleteBusyId.set(null); this.deleteConfirmId.set(null); this.loadDiscounts(); },
+      error: (error: unknown) => { this.deleteBusyId.set(null); this.deleteConfirmId.set(null); this.pageError.set(this.errorMessage(error, 'حذف کد تخفیف انجام نشد. اگر قبلاً در سفارشی استفاده شده باشد، باید آن را غیرفعال کنید.')); },
+    });
+  }
+
+  protected openUsages(item: DiscountListItem): void {
+    if (this.usageLoading()) return;
+    this.usageDiscount.set(item);
+    this.usageItems.set([]);
+    this.usageLoading.set(true);
+    this.api.getUsages(item.id).subscribe({
+      next: (result) => { this.usageItems.set(result.items); this.usageLoading.set(false); },
+      error: (error: unknown) => { this.usageLoading.set(false); this.pageError.set(this.errorMessage(error, 'دریافت سوابق مصرف انجام نشد.')); this.usageDiscount.set(null); },
+    });
+  }
+
+  protected typeLabel(type: DiscountType): string { return type === 'Percentage' ? 'درصدی' : 'مبلغ ثابت'; }
+  protected audienceLabel(audience: DiscountAudience): string { return audience === 'AllCustomers' ? 'همه مشتریان' : 'مشتریان انتخاب‌شده'; }
+  protected scopeLabel(scope: DiscountProductScope): string { return scope === 'AllProducts' ? 'همه محصولات' : 'محصولات منتخب'; }
+  protected formatMoney(value: number): string { return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(value); }
+  protected dateRange(item: DiscountListItem): string { return item.startsAt || item.endsAt ? `${item.startsAt ? this.formatDate(item.startsAt) : 'از ابتدا'} تا ${item.endsAt ? this.formatDate(item.endsAt) : 'بدون پایان'}` : 'بدون محدودیت زمانی'; }
+  protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(date); }
+
+  private toLocalInput(value: string | null): string {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
+  }
+
+  private errorMessage(error: unknown, fallback: string): string {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 403) return 'حساب شما مجوز مشاهده یا مدیریت کدهای تخفیف را ندارد.';
+      if (error.status === 409) return error.error?.detail ?? 'کد تخفیف تکراری است یا به‌دلیل مصرف قبلی قابل حذف/تغییر نیست.';
+      const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
+      if (typeof message === 'string') return message;
+      if (error.status === 0) return 'ارتباط با API برقرار نشد. اجرای بک‌اند روی https://localhost:7269 را بررسی کنید.';
+    }
+    return fallback;
+  }
+}
