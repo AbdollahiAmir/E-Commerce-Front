@@ -7,6 +7,12 @@ import {
   BlogPostListItem,
   BlogPostStatus,
   BlogTag,
+  BlogCommentCreated,
+  PublicBlogCategory,
+  PublicBlogComment,
+  PublicBlogPost,
+  PublicBlogPostList,
+  PublicBlogTag,
   EditBlogPostRequest,
   EditBlogCategoryRequest,
   SaveBlogCategoryRequest,
@@ -84,5 +90,40 @@ export class BlogApiService {
 
   deleteTag(id: number): Observable<void> {
     return this.http.delete<void>(`/api/admin/blog/tags/${id}`);
+  }
+
+  getPublished(page: number, pageSize: number, options: { search?: string; category?: string; tag?: string; sort?: string }): Observable<PagedBlog<PublicBlogPostList>> {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    if (options.search?.trim()) params = params.set('search', options.search.trim());
+    if (options.category) params = params.set('category', options.category);
+    if (options.tag) params = params.set('tag', options.tag);
+    if (options.sort) params = params.set('sort', options.sort);
+    return this.http.get<PagedBlog<PublicBlogPostList>>('/api/blog', { params });
+  }
+
+  getPublicCategories(): Observable<PublicBlogCategory[]> {
+    return this.http.get<PublicBlogCategory[]>('/api/blog/categories');
+  }
+
+  getPublicTags(limit = 30): Observable<PublicBlogTag[]> {
+    const params = new HttpParams().set('limit', limit);
+    return this.http.get<PublicBlogTag[]>('/api/blog/tags', { params });
+  }
+
+  getPublishedBySlug(slug: string): Observable<PublicBlogPost> {
+    return this.http.get<PublicBlogPost>(`/api/blog/${encodeURIComponent(slug)}`);
+  }
+
+  registerView(slug: string): Observable<void> {
+    return this.http.post<void>(`/api/blog/${encodeURIComponent(slug)}/view`, {});
+  }
+
+  getPublicComments(slug: string, page = 1, pageSize = 20): Observable<PagedBlog<PublicBlogComment>> {
+    const params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    return this.http.get<PagedBlog<PublicBlogComment>>(`/api/blog/${encodeURIComponent(slug)}/comments`, { params });
+  }
+
+  createPublicComment(slug: string, body: string, parentId: number | null = null): Observable<BlogCommentCreated> {
+    return this.http.post<BlogCommentCreated>(`/api/blog/${encodeURIComponent(slug)}/comments`, { body, parentId });
   }
 }
