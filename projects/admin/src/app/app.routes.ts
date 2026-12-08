@@ -13,6 +13,7 @@ export const routes: Routes = [
     { path: 'products', component: ProductsPage },
     { path: 'products/new', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
     { path: 'products/:id/edit', loadComponent: () => import('./features/products/product-editor-page').then(m => m.ProductEditorPage) },
+    { path: 'products/:id/variants', loadComponent: () => import('./features/products/product-variants-page').then(m => m.ProductVariantsPage) },
     { path: 'products/:id', loadComponent: () => import('./features/products/product-detail-page').then(m => m.ProductDetailPage) },
   ]},
   { path: '', component: StorefrontEntryPage },
