@@ -54,7 +54,7 @@ import {
                   @for (variant of variants(); track variant.id) {
                     <tr>
                       <td class="px-5 py-4 text-sm font-semibold text-slate-800" dir="ltr">{{ variant.sku }}</td>
-                      <td class="px-4 py-4 text-sm text-slate-600">{{ formatMoney(variant.price) }} تومان</td>
+                      <td class="px-4 py-4 text-sm text-slate-600">{{ formatMoney(variant.price) }}</td>
                       <td class="px-4 py-4 text-sm text-slate-600">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</td>
                       <td class="px-4 py-4"><span [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1 text-xs font-semibold">{{ variant.isActive ? 'فعال' : 'غیرفعال' }}</span></td>
                       <td class="px-5 py-4"><div class="flex flex-wrap gap-2">
@@ -76,7 +76,7 @@ import {
               @for (variant of variants(); track variant.id) {
                 <article class="rounded-xl border border-slate-100 p-4">
                   <div class="flex items-center justify-between gap-3"><strong class="text-sm" dir="ltr">{{ variant.sku }}</strong><span [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1 text-xs">{{ variant.isActive ? 'فعال' : 'غیرفعال' }}</span></div>
-                  <div class="mt-3 grid grid-cols-2 gap-3 text-xs"><div><p class="text-slate-400">قیمت</p><p class="mt-1 font-semibold">{{ formatMoney(variant.price) }} تومان</p></div><div><p class="text-slate-400">موجودی</p><p class="mt-1 font-semibold">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div></div>
+                  <div class="mt-3 grid grid-cols-2 gap-3 text-xs"><div><p class="text-slate-400">قیمت</p><p class="mt-1 font-semibold">{{ formatMoney(variant.price) }}</p></div><div><p class="text-slate-400">موجودی</p><p class="mt-1 font-semibold">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div></div>
                   <div class="mt-4 flex flex-wrap gap-2">
                     <button type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">ویرایش</button>
                     <button type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">اصلاح موجودی</button>
@@ -112,7 +112,7 @@ import {
             <form [formGroup]="form" (ngSubmit)="saveVariant()" class="mt-5 space-y-5">
               <div class="grid gap-4 sm:grid-cols-2">
                 <label class="block text-sm font-semibold text-slate-700">SKU <span class="text-rose-500">*</span><input formControlName="sku" maxlength="100" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left font-normal" placeholder="PHONE-BLK-256"></label>
-                <label class="block text-sm font-semibold text-slate-700">قیمت (تومان) <span class="text-rose-500">*</span><input formControlName="price" type="number" min="0" step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label>
+                <label class="block text-sm font-semibold text-slate-700">قیمت <span class="text-rose-500">*</span><input formControlName="price" type="number" min="0" step="0.01" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label>
                 @if (!editingVariant()) { <label class="block text-sm font-semibold text-slate-700">موجودی اولیه<input formControlName="stockQuantity" type="number" min="0" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label> }
                 <label class="flex items-center gap-3 rounded-xl border border-slate-100 p-3 text-sm"><input type="checkbox" formControlName="isActive" class="size-4 accent-indigo-600"> فعال‌سازی این نوع</label>
               </div>
