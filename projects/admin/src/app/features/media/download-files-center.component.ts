@@ -280,7 +280,7 @@ export class DownloadFilesCenterComponent {
     if (error instanceof HttpErrorResponse) {
       if (error.status === 403) return 'حساب شما مجوز مدیریت فایل‌های محصول را ندارد.';
       if (error.status === 404) return 'محصول یا فایل موردنظر پیدا نشد.';
-      if (error.status === 409) return error.error?.detail ?? 'این عملیات با وضعیت فعلی محصول سازگار نیست؛ محدودیت تعداد فایل یا وضعیت فروش محصول را بررسی کنید.';
+      if (error.status === 409) return error.error?.detail ?? 'API این عملیات را نپذیرفت؛ جزئیات پاسخ سرور را بررسی کنید.';
       const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
       if (typeof message === 'string') return message;
       if (error.status === 0) return 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
