@@ -36,9 +36,10 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
         } @else if (products().length) {
           <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             @for (product of products(); track product.id) {
-              <button type="button" (click)="selectProduct(product)" [class.border-slate-400]="selectedProduct()?.id === product.id" [class.bg-slate-100]="selectedProduct()?.id === product.id" class="rounded-xl border border-slate-200 p-3 text-right transition hover:border-slate-300">
+              <button type="button" (click)="selectProduct(product)" [disabled]="product.type !== 'Downloadable'" [class.border-slate-400]="selectedProduct()?.id === product.id" [class.bg-slate-100]="selectedProduct()?.id === product.id" class="rounded-xl border border-slate-200 p-3 text-right transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-45">
                 <span class="block truncate text-sm font-semibold text-slate-800">{{ product.name }}</span>
                 <span class="mt-1 block text-[11px] text-slate-500">شناسه {{ product.id.toLocaleString('fa-IR') }} · نوع {{ productTypeLabel(product.type) }} · {{ product.isActive ? 'فعال' : 'غیرفعال' }}</span>
+                @if (product.type !== 'Downloadable') { <span class="mt-1 block text-[10px] text-amber-700">فقط محصولات دانلودی قابل انتخاب هستند</span> }
               </button>
             }
           </div>
@@ -138,7 +139,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
           </div>
         </section>
       } @else {
-        <div class="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">برای مشاهده و مدیریت فایل‌ها، ابتدا یک محصول دانلودی را انتخاب کنید.</div>
+        <div class="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">در فهرست فعلی، فقط محصولاتی با نوع «دانلودی» قابل انتخاب هستند. API موجود فیلتر نوع محصول ندارد؛ محصولات دیگر برای جلوگیری از خطای ثبت غیرفعال شده‌اند.</div>
       }
     </section>
   `,
