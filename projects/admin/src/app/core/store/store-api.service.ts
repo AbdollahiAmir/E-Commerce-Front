@@ -1,0 +1,47 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { StoreBrand, StoreCategory, StorePagedResult, StoreProduct, StoreProductListItem } from './store.models';
+
+export interface StoreProductFilters {
+  search?: string;
+  category?: string;
+  brand?: string;
+  minPrice?: number | null;
+  maxPrice?: number | null;
+  inStock?: boolean;
+  sort?: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class StoreApiService {
+  private readonly http = inject(HttpClient);
+
+  getProducts(page = 1, pageSize = 24, filters: StoreProductFilters = {}): Observable<StorePagedResult<StoreProductListItem>> {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    if (filters.search) params = params.set('search', filters.search);
+    if (filters.category) params = params.set('category', filters.category);
+    if (filters.brand) params = params.set('brand', filters.brand);
+    if (filters.minPrice !== null && filters.minPrice !== undefined) params = params.set('minPrice', filters.minPrice);
+    if (filters.maxPrice !== null && filters.maxPrice !== undefined) params = params.set('maxPrice', filters.maxPrice);
+    if (filters.inStock) params = params.set('inStock', true);
+    if (filters.sort) params = params.set('sort', filters.sort);
+    return this.http.get<StorePagedResult<StoreProductListItem>>('/api/store/products', { params });
+  }
+
+  getProduct(slug: string): Observable<StoreProduct> {
+    return this.http.get<StoreProduct>(`/api/store/products/${encodeURIComponent(slug)}`);
+  }
+
+  getCategories(): Observable<StoreCategory[]> {
+    return this.http.get<StoreCategory[]>('/api/store/categories');
+  }
+
+  getBrands(): Observable<StoreBrand[]> {
+    return this.http.get<StoreBrand[]>('/api/store/brands');
+  }
+
+  imageUrl(mediaId: string, thumbnail = false): string {
+    return `/api/Media/${encodeURIComponent(mediaId)}/file${thumbnail ? '?thumbnail=true' : ''}`;
+  }
+}
