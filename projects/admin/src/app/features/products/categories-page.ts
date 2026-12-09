@@ -41,12 +41,27 @@ interface ParentOption { id: number; label: string; }
       <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5"><div><h2 class="font-bold text-slate-900">فهرست دسته‌بندی‌ها</h2><p class="mt-1 text-xs text-slate-500">{{ totalCount().toLocaleString('fa-IR') }} دسته‌بندی در ساختار</p></div><form class="flex gap-2" (ngSubmit)="search()"><input name="query" [(ngModel)]="query" type="search" placeholder="جست‌وجوی دسته‌بندی..." class="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm sm:w-64"><button class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold">جست‌وجو</button></form></div>
         @if (loading()) { <div class="space-y-4 p-5">@for (n of [1,2,3,4]; track n) { <div class="h-12 animate-pulse rounded-xl bg-slate-100"></div> }</div> }
-        @else if (items().length) {
-          <div class="hidden overflow-x-auto md:block"><table class="w-full min-w-[820px] text-right"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-5 py-4">دسته‌بندی</th><th class="px-4 py-4">Slug</th><th class="px-4 py-4">زیرمجموعه</th><th class="px-4 py-4">محصول مستقیم</th><th class="px-4 py-4">وضعیت</th><th class="px-5 py-4">عملیات</th></tr></thead><tbody class="divide-y divide-slate-100">@for (item of items(); track item.id) {
-            <tr class="hover:bg-slate-50/70"><td class="px-5 py-4"><div class="flex items-center gap-3">@if (item.imageMediaId) { <img [src]="api.imageUrl(item.imageMediaId)" [alt]="item.name" class="size-10 rounded-lg object-cover"> } @else { <div class="size-10 rounded-lg bg-slate-100"></div> }<span class="text-sm font-semibold text-slate-800">{{ item.name }}</span></div></td><td class="px-4 py-4 text-xs text-slate-500" dir="ltr">{{ item.slug }}</td><td class="px-4 py-4 text-sm text-slate-600">{{ item.childCount.toLocaleString('fa-IR') }}</td><td class="px-4 py-4 text-sm text-slate-600">{{ item.directProductCount.toLocaleString('fa-IR') }}</td><td class="px-4 py-4"><button *appHasPermission="'categories.manage'" type="button" (click)="toggleActive(item)" [disabled]="busyId() !== null" [class]="item.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ item.isActive ? 'فعال' : 'غیرفعال' }}</button></td><td class="px-5 py-4"><div class="flex gap-2"><button *appHasPermission="'categories.manage'" type="button" (click)="edit(item)" [disabled]="busyId() !== null" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold disabled:opacity-40">ویرایش</button><button *appHasPermission="'categories.manage'" type="button" (click)="delete(item)" [disabled]="busyId() !== null" class="rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40">{{ deletingId() === item.id ? 'تأیید حذف؟' : 'حذف' }}</button>@if (deletingId() === item.id) { <button type="button" (click)="deletingId.set(null)" class="text-xs text-slate-500">لغو</button> }</div></td></tr>
-          }</tbody></table></div>
-          <div class="space-y-3 p-4 md:hidden">@for (item of items(); track item.id) { <article class="rounded-xl border border-slate-100 p-4"><div class="flex items-center gap-3">@if (item.imageMediaId) { <img [src]="api.imageUrl(item.imageMediaId)" [alt]="item.name" class="size-11 rounded-lg object-cover"> } @else { <div class="size-11 rounded-lg bg-slate-100"></div> }<div class="min-w-0 flex-1"><h3 class="font-semibold">{{ item.name }}</h3><p class="mt-1 truncate text-xs text-slate-400" dir="ltr">{{ item.slug }}</p></div><button *appHasPermission="'categories.manage'" type="button" (click)="toggleActive(item)" [disabled]="busyId() !== null" [class]="item.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-2 py-1 text-[11px] font-semibold disabled:opacity-50">{{ item.isActive ? 'فعال' : 'غیرفعال' }}</button></div><p class="mt-3 text-xs text-slate-500">{{ item.childCount }} زیرمجموعه · {{ item.directProductCount }} محصول مستقیم</p><div class="mt-3 flex gap-2 border-t border-slate-100 pt-3"><button *appHasPermission="'categories.manage'" type="button" (click)="edit(item)" [disabled]="busyId() !== null" class="rounded-lg border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">ویرایش</button><button *appHasPermission="'categories.manage'" type="button" (click)="delete(item)" [disabled]="busyId() !== null" class="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700 disabled:opacity-40">{{ deletingId() === item.id ? 'تأیید حذف؟' : 'حذف' }}</button>@if (deletingId() === item.id) { <button type="button" (click)="deletingId.set(null)" class="text-xs text-slate-500">لغو</button> }</div></article> }</div>
-          <div class="flex items-center justify-between border-t border-slate-100 px-5 py-4"><span class="text-xs text-slate-500">صفحه {{ page().toLocaleString('fa-IR') }} از {{ pages().toLocaleString('fa-IR') }}</span><div class="flex gap-2"><button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(page()+1)" [disabled]="page() >= pages()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40">بعدی</button></div></div>
+        @else if (visibleTreeItems().length) {
+          <div class="divide-y divide-slate-100">
+            @for (entry of visibleTreeItems(); track entry.node.id) {
+              <div class="flex flex-wrap items-center gap-3 px-4 py-3 transition hover:bg-slate-50 sm:px-5" [style.padding-inline-start.px]="20 + entry.depth * 24">
+                @if (entry.node.children.length) {
+                  <button type="button" (click)="toggleExpanded(entry.node.id)" class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-white" [attr.aria-label]="isExpanded(entry.node.id) ? 'بستن زیرمجموعه‌ها' : 'نمایش زیرمجموعه‌ها'">{{ isExpanded(entry.node.id) ? '−' : '+' }}</button>
+                } @else { <span class="size-8 shrink-0"></span> }
+                @if (entry.node.imageMediaId) { <img [src]="api.imageUrl(entry.node.imageMediaId)" [alt]="entry.node.name" class="size-10 shrink-0 rounded-lg object-cover"> } @else { <span class="size-10 shrink-0 rounded-lg bg-slate-100"></span> }
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-semibold text-slate-800">{{ entry.node.name }}</p>
+                  <p class="mt-1 truncate text-[11px] text-slate-400" dir="ltr">{{ entry.node.slug }}</p>
+                </div>
+                <button *appHasPermission="'categories.manage'" type="button" (click)="toggleActive(asListItem(entry.node))" [disabled]="busyId() !== null" [class]="entry.node.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-40">{{ entry.node.isActive ? 'فعال' : 'غیرفعال' }}</button>
+                <div class="flex gap-2">
+                  <button *appHasPermission="'categories.manage'" type="button" (click)="edit(asListItem(entry.node))" [disabled]="busyId() !== null" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold disabled:opacity-40">ویرایش</button>
+                  <button *appHasPermission="'categories.manage'" type="button" (click)="delete(asListItem(entry.node))" [disabled]="busyId() !== null" class="rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">{{ deletingId() === entry.node.id ? 'تأیید حذف؟' : 'حذف' }}</button>
+                  @if (deletingId() === entry.node.id) { <button type="button" (click)="deletingId.set(null)" class="text-xs text-slate-500">لغو</button> }
+                </div>
+              </div>
+            }
+          </div>
         } @else { <div class="px-5 py-16 text-center"><h3 class="font-bold text-slate-900">دسته‌بندی‌ای پیدا نشد</h3><p class="mt-2 text-sm text-slate-500">عبارت جست‌وجو را تغییر دهید یا دسته‌بندی جدیدی بسازید.</p></div> }
       </section>
       <p class="rounded-xl bg-slate-50 p-4 text-xs leading-6 text-slate-500">پیش از حذف دسته‌بندی، مطمئن شوید زیرمجموعه یا محصولی به آن وابسته نیست.</p>
@@ -57,6 +72,8 @@ export class CategoriesPage {
   protected readonly api = inject(CatalogApiService);
   protected readonly items = signal<CategoryListItem[]>([]);
   protected readonly parentOptions = signal<ParentOption[]>([]);
+  protected readonly categoryTree = signal<CategoryTreeItem[]>([]);
+  protected readonly expandedIds = signal<number[]>([]);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly showForm = signal(false);
@@ -90,7 +107,7 @@ export class CategoriesPage {
 
   private loadTree(excludeIds: number[] = []): void {
     this.api.getCategoryTree().subscribe({
-      next: (tree) => { const options: ParentOption[] = []; this.flattenTree(tree, 0, options, excludeIds); this.parentOptions.set(options); },
+      next: (tree) => { this.categoryTree.set(tree); this.expandedIds.set(tree.map(node => node.id)); const options: ParentOption[] = []; this.flattenTree(tree, 0, options, excludeIds); this.parentOptions.set(options); },
       error: (error: unknown) => this.error.set(this.errorText(error, 'دریافت ساختار دسته‌بندی‌ها انجام نشد.')),
     });
   }
@@ -113,6 +130,31 @@ export class CategoriesPage {
   private collectIds(node: CategoryTreeItem, result: number[]): void {
     result.push(node.id);
     for (const child of node.children ?? []) this.collectIds(child, result);
+  }
+
+  protected isExpanded(id: number): boolean { return this.expandedIds().includes(id); }
+
+  protected toggleExpanded(id: number): void {
+    this.expandedIds.update(ids => ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id]);
+  }
+
+  protected asListItem(node: CategoryTreeItem): CategoryListItem {
+    return { id: node.id, name: node.name, slug: node.slug, parentCategoryId: null, imageMediaId: node.imageMediaId, isActive: node.isActive, childCount: node.children.length, directProductCount: 0 };
+  }
+
+  protected visibleTreeItems(): { node: CategoryTreeItem; depth: number }[] {
+    const result: { node: CategoryTreeItem; depth: number }[] = [];
+    const query = this.appliedQuery.toLocaleLowerCase();
+    const hasMatch = (node: CategoryTreeItem): boolean => !query || node.name.toLocaleLowerCase().includes(query) || node.slug.toLocaleLowerCase().includes(query) || node.children.some(hasMatch);
+    const visit = (nodes: CategoryTreeItem[], depth: number): void => {
+      for (const node of nodes) {
+        if (!hasMatch(node)) continue;
+        result.push({ node, depth });
+        if (query || this.isExpanded(node.id)) visit(node.children ?? [], depth + 1);
+      }
+    };
+    visit(this.categoryTree(), 0);
+    return result;
   }
 
   protected search(): void { this.appliedQuery = this.query.trim(); this.page.set(1); this.load(); }
