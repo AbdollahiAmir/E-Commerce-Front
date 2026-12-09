@@ -40,10 +40,8 @@ import {
       } @else if (activeTab() === 'general') {
         <div class="space-y-5">
           @for (group of settingGroups(); track group.name) {
-            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div class="border-b border-slate-100 px-5 py-4">
-                <h2 class="font-bold text-slate-900">{{ group.name }}</h2>
-              </div>
+            <details class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>{{ group.name }}</span><span aria-hidden="true" class="text-slate-400">⌄</span></summary>
               <div class="divide-y divide-slate-100">
                 @for (item of group.items; track item.key) {
                   <article class="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
@@ -67,13 +65,16 @@ import {
                   </article>
                 }
               </div>
-            </section>
+            </details>
           }
           <p class="rounded-xl bg-slate-50 p-4 text-xs leading-6 text-slate-500">هر تنظیم جداگانه ذخیره می‌شود.</p>
         </div>
       } @else {
         @if (appearance(); as site) {
           <div class="space-y-6">
+            <details open class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>هویت بصری و نمادهای اعتماد</span><span aria-hidden="true" class="text-slate-400">⌄</span></summary>
+              <div class="space-y-5 p-5 sm:p-7">
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
               <div>
                 <h2 class="font-bold text-slate-900">لوگو و فاوآیکون</h2>
@@ -118,13 +119,17 @@ import {
                 <button *appHasPermission="'settings.manage'" type="button" (click)="removeEnamadNow()" [disabled]="savingAppearance() || !site.enamad" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف اینماد</button>
               </div>
             </section>
+              </div>
+            </details>
 
             <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="button" (click)="reload()" class="h-12 rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-600">بازخوانی اطلاعات</button>
               <button *appHasPermission="'settings.manage'" type="button" (click)="saveAppearance()" [disabled]="savingAppearance()" class="h-12 rounded-xl bg-indigo-600 px-7 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{{ savingAppearance() ? 'در حال ذخیره...' : 'ذخیره تنظیمات ظاهر' }}</button>
             </div>
 
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+            <details open class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>پالت‌های رنگی سایت</span><span aria-hidden="true" class="text-slate-400">⌄</span></summary>
+              <section class="p-5 sm:p-7">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div><h2 class="font-bold text-slate-900">پالت رنگ سایت</h2><p class="mt-1 text-xs leading-6 text-slate-500">کد رنگ را با فرمت HEX وارد کنید؛ مانند #3366FF.</p></div>
                 <div class="flex gap-2">
@@ -133,8 +138,9 @@ import {
                 </div>
               </div>
               @for (group of colorGroups(); track group.name) {
-                <div class="mt-6">
-                  <h3 class="mb-3 text-sm font-bold text-slate-700">{{ group.name }}</h3>
+                <details class="mt-4 rounded-xl border border-slate-100 bg-slate-50">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-slate-700"><span>{{ group.name }}</span><span aria-hidden="true" class="text-slate-400">⌄</span></summary>
+                  <div class="p-4 pt-1">
                   <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     @for (color of group.colors; track color.key) {
                       <label class="flex min-w-0 items-center gap-3 rounded-xl border border-slate-100 p-3">
@@ -144,13 +150,14 @@ import {
                       </label>
                     }
                   </div>
-                </div>
+                </details>
               }
               <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <button *appHasPermission="'settings.manage'" type="button" (click)="resetPalette()" class="text-xs font-semibold text-slate-500 underline">بازگردانی رنگ‌های پیش‌فرض</button>
                 <button *appHasPermission="'settings.manage'" type="button" (click)="savePalette()" [disabled]="savingPalette()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ savingPalette() ? 'در حال ذخیره...' : 'ذخیره پالت ' + (paletteMode() === 'light' ? 'روشن' : 'تاریک') }}</button>
               </div>
-            </section>
+              </section>
+            </details>
             <p class="text-xs leading-6 text-slate-400">اطلاعات آخرین ویرایش: {{ site.updatedAt ? formatJalaliDate(site.updatedAt) : 'هنوز ویرایش نشده' }}</p>
           </div>
         }
