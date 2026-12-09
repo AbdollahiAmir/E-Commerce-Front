@@ -1,5 +1,5 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { DOCUMENT, HttpErrorResponse } from '@angular/common';
+import { Component, Renderer2, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { CartApiService } from '../../core/customer/cart-api.service';
@@ -58,6 +58,9 @@ export class StoreProductDetailPage {
   private readonly auth = inject(AuthService);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
+  private readonly document = inject(DOCUMENT);
+  private readonly renderer = inject(Renderer2);
+  protected readonly currentUser = this.auth.currentUser;
   protected readonly product = signal<StoreProduct | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
@@ -96,13 +99,27 @@ export class StoreProductDetailPage {
         this.title.setTitle(item.metaTitle || item.name);
         if (item.metaDescription) this.meta.updateTag({ name: 'description', content: item.metaDescription });
         this.meta.updateTag({ name: 'robots', content: item.noIndex ? 'noindex, nofollow' : 'index, follow' });
-        if (item.canonicalUrl) this.meta.updateTag({ rel: 'canonical', href: item.canonicalUrl });
+        this.updateCanonical(item.canonicalUrl);
       },
       error: (error: unknown) => {
         this.loading.set(false);
         this.error.set(error instanceof HttpErrorResponse && error.status === 404 ? 'این محصول در دسترس نیست.' : 'دریافت اطلاعات محصول انجام نشد.');
       },
     });
+  }
+
+  private updateCanonical(url: string | null): void {
+    let link = this.document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!url) {
+      link?.remove();
+      return;
+    }
+    if (!link) {
+      link = this.renderer.createElement('link') as HTMLLinkElement;
+      this.renderer.setAttribute(link, 'rel', 'canonical');
+      this.renderer.appendChild(this.document.head, link);
+    }
+    this.renderer.setAttribute(link, 'href', url);
   }
 
   protected variantLabel(variant: StoreVariant): string {
