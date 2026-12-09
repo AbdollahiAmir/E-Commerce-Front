@@ -59,6 +59,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/products/brands-page').then((m) => m.BrandsPage),
       },
       {
+        path: 'files',
+        canActivate: [permissionGuard],
+        data: { permission: 'products.edit' },
+        loadComponent: () => import('./features/media/file-manager-page').then((m) => m.FileManagerPage),
+      },
+      {
         path: 'media',
         canActivate: [permissionGuard],
         data: { permission: ["media.manage","products.create","products.edit","brands.manage","categories.manage","blog.write","settings.manage","seo.manage"] },
