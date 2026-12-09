@@ -52,7 +52,6 @@ export interface RoleListItem {
   name: string;
   displayName: string;
   description: string | null;
-  level: number;
   isSystem: boolean;
   userCount: number;
   permissionCount: number;
