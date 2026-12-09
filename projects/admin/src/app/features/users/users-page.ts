@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin, of, switchMap } from 'rxjs';
+import { AuthService } from '../../core/auth/auth.service';
 import { UsersApiService } from '../../core/users/users-api.service';
 import { RolesApiService } from '../../core/users/roles-api.service';
 import { RoleListItem, UserDetails, UserListItem } from '../../core/users/users.models';
@@ -36,7 +37,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
               <option value="all">همه</option><option value="active">فعال</option><option value="inactive">غیرفعال</option>
             </select>
           </label>
-          <div class="flex items-end"><button *appHasPermission="'users.manage'" type="submit" [disabled]="isLoading()" class="h-11 w-full rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50 md:w-auto">اعمال فیلتر</button></div>
+          <div class="flex items-end"><button type="submit" [disabled]="isLoading()" class="h-11 w-full rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50 md:w-auto">اعمال فیلتر</button></div>
         </form>
       </section>
 
@@ -103,6 +104,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
   `,
 })
 export class UsersPage {
+  private readonly auth = inject(AuthService);
   private readonly api = inject(UsersApiService);
   private readonly rolesApi = inject(RolesApiService);
   private requestNumber = 0;
@@ -134,6 +136,7 @@ export class UsersPage {
 
   constructor() {
     this.loadUsers();
+    if (!this.auth.hasPermission('users.manage')) return;
     this.rolesApi.getPermissions().subscribe({
       next: (permissions) => this.canManageUsers.set(permissions.some((permission) => permission.key === 'users.manage' && permission.canGrant)),
       error: (error: unknown) => this.permissionsError.set(this.errorMessage(error, 'دریافت مجوزهای مدیریت کاربران انجام نشد.')),
