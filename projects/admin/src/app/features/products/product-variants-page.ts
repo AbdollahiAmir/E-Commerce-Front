@@ -187,7 +187,7 @@ type AttributeFormGroup = FormGroup<{
                 </div>
                 @if (!attributes().length) { <p class="mt-3 text-xs leading-6 text-amber-700">فهرست ویژگی‌ها خالی است. ابتدا از بخش ویژگی‌های محصولات، ویژگی‌هایی مثل رنگ یا اندازه تعریف کنید.</p> }
               </section> }
-              <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row"><button type="button" (click)="closeEditor()" class="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold">انصراف</button><button *appHasPermission="'products.edit'" type="submit" [disabled]="saving()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره نوع محصول' }}</button></div>
+              <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row"><button type="button" (click)="closeEditor()" class="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold">انصراف</button><button *appHasPermission="['products.create', 'products.edit']" type="submit" [disabled]="saving()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره نوع محصول' }}</button></div>
             </form>
           </section>
         </div>
