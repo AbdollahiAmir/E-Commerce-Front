@@ -1185,3 +1185,11 @@ label:has(input:disabled) {
 }
 .price-range__input:active::-webkit-slider-thumb,
 .price-range__input:active::-moz-range-thumb { cursor: grabbing; }
+
+
+/* Keep the cart drawer fully opaque even if the configured surface token is missing. */
+.cart-drawer-panel {
+  background-color: var(--color-card-background, #ffffff) !important;
+  opacity: 1;
+  isolation: isolate;
+}
