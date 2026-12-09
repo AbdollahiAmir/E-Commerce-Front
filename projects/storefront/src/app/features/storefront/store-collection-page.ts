@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
@@ -11,7 +12,7 @@ type Collection = StoreBrand | StoreCategory;
 
 @Component({
   selector: 'app-store-collection-page',
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule],
   template: `
     <section>
       <a routerLink="/products" class="text-xs font-semibold text-slate-500 hover:text-slate-800">بازگشت به محصولات</a>
@@ -39,6 +40,20 @@ type Collection = StoreBrand | StoreCategory;
             }
           </nav>
         }
+
+        <form (ngSubmit)="applyPriceFilter()" class="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
+          <label class="text-xs font-semibold text-slate-600">حداقل قیمت (تومان)
+            <input type="number" min="0" step="1" [ngModel]="minPrice()" (ngModelChange)="minPrice.set($event)" [ngModelOptions]="{standalone:true}" inputmode="numeric" placeholder="از" class="mt-2 h-10 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal">
+          </label>
+          <label class="text-xs font-semibold text-slate-600">حداکثر قیمت (تومان)
+            <input type="number" min="0" step="1" [ngModel]="maxPrice()" (ngModelChange)="maxPrice.set($event)" [ngModelOptions]="{standalone:true}" inputmode="numeric" placeholder="تا" class="mt-2 h-10 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal">
+          </label>
+          <div class="flex items-end gap-2">
+            <button type="submit" [disabled]="loadingProducts()" class="h-10 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-50">اعمال فیلتر قیمت</button>
+            <button type="button" (click)="clearPriceFilter()" [disabled]="loadingProducts()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold disabled:opacity-50">پاک‌کردن</button>
+          </div>
+          @if (priceFilterError()) { <p role="alert" class="text-xs text-rose-600 sm:col-span-3">{{ priceFilterError() }}</p> }
+        </form>
 
         <div class="mt-8 flex items-center justify-between gap-3">
           <h2 class="text-lg font-bold text-slate-900">محصولات {{ isBrand ? 'این برند' : 'این دسته‌بندی' }}</h2>
@@ -89,6 +104,9 @@ export class StoreCollectionPage implements OnDestroy {
   protected readonly page = signal(1);
   protected readonly totalPages = signal(1);
   protected readonly totalCount = signal(0);
+  protected readonly minPrice = signal<number | null>(null);
+  protected readonly maxPrice = signal<number | null>(null);
+  protected readonly priceFilterError = signal('');
   protected readonly skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
   private canonicalLink: HTMLLinkElement | null = null;
 
@@ -114,6 +132,26 @@ export class StoreCollectionPage implements OnDestroy {
 
   protected imageAlt(item: Collection): string {
     return (this.isCategory(item) ? item.imageAlt : item.logoAlt) || item.name;
+  }
+
+  protected applyPriceFilter(): void {
+    const min = this.minPrice();
+    const max = this.maxPrice();
+    if ((min !== null && min < 0) || (max !== null && max < 0) || (min !== null && max !== null && min > max)) {
+      this.priceFilterError.set('محدوده قیمت واردشده معتبر نیست.');
+      return;
+    }
+    this.priceFilterError.set('');
+    this.page.set(1);
+    this.loadProducts();
+  }
+
+  protected clearPriceFilter(): void {
+    this.minPrice.set(null);
+    this.maxPrice.set(null);
+    this.priceFilterError.set('');
+    this.page.set(1);
+    this.loadProducts();
   }
 
   protected changePage(next: number): void {
@@ -157,7 +195,9 @@ export class StoreCollectionPage implements OnDestroy {
     const item = this.collection();
     if (!item) return;
     this.loadingProducts.set(true);
-    const filters = this.isBrand ? { brand: item.slug } : { category: item.slug };
+    const filters = this.isBrand
+      ? { brand: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice() }
+      : { category: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice() };
     this.subscription.add(this.api.getProducts(this.page(), 24, filters).subscribe({
       next: result => {
         this.products.set(result.items);
