@@ -2,9 +2,12 @@ import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, signa
 
 interface CalendarDay { key: string; iso: string; day: string; inMonth: boolean; selected: boolean; }
 
+import { IconComponent } from '../ui/icon.component';
+
 @Component({
   selector: 'app-jalali-date-picker',
   standalone: true,
+  imports: [IconComponent],
   template: `
     <div class="jalali-date-picker relative" (keydown.escape)="open.set(false)">
       <div class="flex items-center gap-2">
@@ -15,7 +18,7 @@ interface CalendarDay { key: string; iso: string; day: string; inMonth: boolean;
           <input type="time" [value]="timeValue()" (change)="changeTime($any($event.target).value)"
             aria-label="ساعت" class="jalali-date-picker__time h-11 w-28 rounded-xl border px-2 text-sm" dir="ltr">
         }
-        <button type="button" (click)="open.set(!open())" class="jalali-date-picker__trigger flex size-11 shrink-0 items-center justify-center rounded-lg border text-sm transition" aria-label="باز کردن تقویم">▦</button>
+        <button type="button" (click)="open.set(!open())" class="jalali-date-picker__trigger flex size-11 shrink-0 items-center justify-center rounded-lg border text-sm transition" aria-label="باز کردن تقویم"><app-icon name="calendar" size="18" /></button>
       </div>
       @if (open()) {
         <div class="jalali-date-picker__popover absolute right-0 z-[120] mt-2 w-[min(19rem,calc(100vw-2rem))] rounded-lg border p-3 shadow-xl" role="dialog" aria-label="تقویم جلالی">
