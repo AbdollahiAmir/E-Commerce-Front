@@ -16,15 +16,55 @@ import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../
         <p class="mt-2 text-sm leading-7 text-slate-500">محصول موردنظرتان را جست‌وجو و بررسی کنید.</p>
       </header>
 
-      <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6">
+      <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" aria-label="دسته‌بندی محصولات">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-slate-900">{{ categoryPath().length ? 'زیر‌دسته‌ها' : 'دسته‌بندی‌های محصولات' }}</h2>
+            <p class="mt-1 text-xs leading-6 text-slate-500">برای دیدن زیر‌دسته‌ها یا محدود کردن محصولات، یک دسته را انتخاب کنید.</p>
+          </div>
+          @if (categoryPath().length) {
+            <button type="button" (click)="goToParentCategory()" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">بازگشت</button>
+          }
+        </div>
+        @if (categoryPath().length) {
+          <nav class="mt-4 flex flex-wrap items-center gap-2 text-xs" aria-label="مسیر دسته‌بندی">
+            <button type="button" (click)="goToRoot()" class="font-semibold text-indigo-700 hover:underline">همه دسته‌ها</button>
+            @for (item of categoryPath(); track item.id; let i = $index) {
+              <span class="text-slate-300">/</span>
+              @if (i === categoryPath().length - 1) { <span class="font-semibold text-slate-700">{{ item.name }}</span> }
+              @else { <button type="button" (click)="goToPath(i)" class="text-indigo-700 hover:underline">{{ item.name }}</button> }
+            }
+          </nav>
+        }
+        @if (visibleCategories().length) {
+          <div #categoryCarousel class="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3" aria-label="کاروسل دسته‌بندی‌ها">
+            @for (category of visibleCategories(); track category.id) {
+              <button type="button" (click)="selectCategory(category)" class="group w-36 shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white text-start transition hover:-translate-y-1 hover:border-indigo-300 hover:shadow-md sm:w-44">
+                <div class="aspect-[4/3] overflow-hidden bg-slate-100">
+                  @if (category.imageMediaId) { <img [src]="api.imageUrl(category.imageMediaId, true)" [alt]="category.imageAlt || category.name" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-300 group-hover:scale-105"> }
+                  @else { <div class="flex h-full w-full items-center justify-center text-4xl text-slate-300" aria-hidden="true">▧</div> }
+                </div>
+                <div class="p-3">
+                  <span class="block truncate text-sm font-bold text-slate-800 group-hover:text-indigo-700">{{ category.name }}</span>
+                  <span class="mt-1 block text-xs text-slate-500">{{ category.children.length ? category.children.length.toLocaleString('fa-IR') + ' زیر‌دسته' : 'مشاهده محصولات' }}</span>
+                </div>
+              </button>
+            }
+          </div>
+          @if (visibleCategories().length > 1) {
+            <div class="mt-2 flex justify-end gap-2">
+              <button type="button" (click)="scrollCategories(categoryCarousel, -1)" class="flex size-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="دسته‌های قبلی">‹</button>
+              <button type="button" (click)="scrollCategories(categoryCarousel, 1)" class="flex size-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="دسته‌های بعدی">›</button>
+            </div>
+          }
+        } @else {
+          <p class="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">{{ categoryPath().length ? 'این دسته زیر‌دسته‌ای ندارد؛ محصولات آن در ادامه نمایش داده می‌شوند.' : 'دسته‌بندی فعالی برای نمایش وجود ندارد.' }}</p>
+        }
+      </section>
+
+      <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
         <label class="text-xs font-semibold text-slate-600 lg:col-span-2">جست‌وجو
           <input formControlName="search" placeholder="نام محصول..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal">
-        </label>
-        <label class="text-xs font-semibold text-slate-600">دسته‌بندی
-          <select formControlName="category" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal">
-            <option value="">همه دسته‌ها</option>
-            @for (category of categories(); track category.id) { <option [value]="category.slug">{{ category.name }}</option> }
-          </select>
         </label>
         <label class="text-xs font-semibold text-slate-600">برند
           <select formControlName="brand" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal">
@@ -84,6 +124,7 @@ export class StoreProductsPage {
   protected readonly totalPages = signal(1);
   protected readonly totalCount = signal(0);
   protected readonly skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
+  protected readonly categoryPath = signal<StoreCategory[]>([]);
 
   constructor() {
     this.api.getCategories().subscribe({ next: (items) => this.categories.set(items), error: () => undefined });
@@ -91,8 +132,39 @@ export class StoreProductsPage {
     this.load();
   }
 
+  protected scrollCategories(element: HTMLElement, direction: number): void {
+    element.scrollBy({ left: direction * Math.max(element.clientWidth * 0.75, 220), behavior: 'smooth' });
+  }
+  protected visibleCategories(): StoreCategory[] {
+    const path = this.categoryPath();
+    return path.length ? (path[path.length - 1].children ?? []) : this.categories();
+  }
+  protected selectCategory(category: StoreCategory): void {
+    this.categoryPath.update(path => [...path, category]);
+    this.filters.controls.category.setValue(category.slug);
+    this.page.set(1);
+    this.load();
+  }
+  protected goToRoot(): void {
+    this.categoryPath.set([]);
+    this.filters.controls.category.setValue('');
+    this.page.set(1);
+    this.load();
+  }
+  protected goToParentCategory(): void {
+    this.categoryPath.update(path => path.slice(0, -1));
+    this.filters.controls.category.setValue(this.categoryPath().at(-1)?.slug ?? '');
+    this.page.set(1);
+    this.load();
+  }
+  protected goToPath(index: number): void {
+    this.categoryPath.update(path => path.slice(0, index + 1));
+    this.filters.controls.category.setValue(this.categoryPath().at(-1)?.slug ?? '');
+    this.page.set(1);
+    this.load();
+  }
   protected applyFilters(): void { this.page.set(1); this.load(); }
-  protected clearFilters(): void { this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', inStock: false }); this.page.set(1); this.load(); }
+  protected clearFilters(): void { this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', inStock: false }); this.categoryPath.set([]); this.page.set(1); this.load(); }
   protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.loading()) return; this.page.set(page); this.load(); }
 
   private load(): void {
