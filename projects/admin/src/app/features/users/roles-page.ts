@@ -151,7 +151,7 @@ export class RolesPage {
     this.editorError.set('');
     const request = role
       ? this.api.edit(role.id, { displayName: value.displayName.trim(), description: value.description.trim() || null, permissions, rowVersion: role.rowVersion })
-      : this.api.create({ name: value.name.trim(), displayName: value.displayName.trim(), description: value.description.trim() || null, level: Number(value.level), permissions });
+      : this.api.create({ name: value.name.trim(), displayName: value.displayName.trim(), description: value.description.trim() || null, permissions });
     request.subscribe({
       next: () => { this.saving.set(false); this.showEditor.set(false); this.load(); },
       error: (error: unknown) => { this.saving.set(false); this.editorError.set(this.errorMessage(error, 'ذخیره نقش انجام نشد.')); },
