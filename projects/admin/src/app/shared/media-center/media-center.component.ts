@@ -34,8 +34,8 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
       }
 
       @if (pageMode || isOpen()) {
-        <div [class]="pageMode ? 'w-full' : 'fixed inset-0 z-[100] overflow-y-auto bg-slate-950/60 p-3 sm:p-6'" [attr.role]="pageMode ? null : 'dialog'" [attr.aria-modal]="pageMode ? null : 'true'" [attr.aria-label]="pageMode ? null : 'انتخاب از مدیا سنتر'">
-          <section [class]="pageMode ? 'mx-auto max-w-7xl space-y-5' : 'mx-auto my-3 max-w-6xl space-y-5 rounded-2xl bg-white p-4 shadow-2xl sm:my-6 sm:p-6'">
+        <div [class]="pageMode ? 'w-full' : 'media-center-picker__overlay fixed inset-0 z-[100] overflow-y-auto p-3 sm:p-6'" [attr.role]="pageMode ? null : 'dialog'" [attr.aria-modal]="pageMode ? null : 'true'" [attr.aria-label]="pageMode ? null : 'انتخاب از مدیا سنتر'">
+          <section [class]="pageMode ? 'mx-auto max-w-7xl space-y-5' : 'media-center-picker__panel mx-auto my-3 max-w-6xl space-y-5 rounded-lg p-4 shadow-2xl sm:my-6 sm:p-6'">
             <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
                 <p class="text-xs font-semibold text-indigo-600">مدیریت فایل‌های تصویری</p>
@@ -50,7 +50,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             @if (error()) { <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs leading-6 text-rose-700">{{ error() }}</div> }
             @if (success()) { <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs leading-6 text-emerald-700">{{ success() }}</div> }
 
-            <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="media-center-picker__toolbar flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between">
               <div class="flex min-w-0 flex-1 gap-2">
                 <input name="search" [(ngModel)]="query" [ngModelOptions]="{ standalone: true }" (keydown.enter)="$event.preventDefault(); search()" type="search" placeholder="جست‌وجو بر اساس نام فایل..." class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-500">
                 <button type="button" (click)="search()" [disabled]="loading() || uploading()" class="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 disabled:opacity-40">جست‌وجو</button>
@@ -69,7 +69,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             @if (loading()) {
               <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">@for (n of [1,2,3,4,5,6,7,8,9,10]; track n) { <div class="aspect-square animate-pulse rounded-xl bg-slate-100"></div> }</div>
             } @else if (items().length) {
-              <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              <div class="media-center-picker__grid grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 @for (item of items(); track item.id) {
                   <article class="overflow-hidden rounded-xl border bg-white transition" [class.border-indigo-500]="isSelected(item.id)" [class.ring-2]="isSelected(item.id)" [class.ring-indigo-100]="isSelected(item.id)" [class.border-slate-200]="!isSelected(item.id)">
                     <button type="button" (click)="choose(item)" [disabled]="pageMode" class="block w-full text-right disabled:cursor-default">
