@@ -1,10 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../../admin/src/app/core/auth/auth.service';
+import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
 
 @Component({
   selector: 'app-customer-account-page',
-  imports: [RouterLink],
+  imports: [RouterLink, IconComponent],
   template: `
     <section class="account-page">
       <header class="account-page__heading">
@@ -17,14 +18,14 @@ import { AuthService } from '../../../../../admin/src/app/core/auth/auth.service
       </header>
 
       <nav class="account-page__links" aria-label="بخش‌های حساب کاربری">
-        <a routerLink="/account/orders"><span aria-hidden="true">▤</span><span><strong>سفارش‌های من</strong><small>مشاهده و پیگیری سفارش‌ها</small></span><span class="account-page__arrow" aria-hidden="true">←</span></a>
-        <a routerLink="/account/downloads"><span aria-hidden="true">↓</span><span><strong>دانلودهای من</strong><small>فایل محصولات خریداری‌شده</small></span><span class="account-page__arrow" aria-hidden="true">←</span></a>
-        <a routerLink="/account/addresses"><span aria-hidden="true">⌖</span><span><strong>نشانی‌های من</strong><small>مدیریت نشانی‌های تحویل</small></span><span class="account-page__arrow" aria-hidden="true">←</span></a>
-        <a routerLink="/account/returns"><span aria-hidden="true">↩</span><span><strong>مرجوعی‌های من</strong><small>پیگیری درخواست‌های مرجوعی</small></span><span class="account-page__arrow" aria-hidden="true">←</span></a>
+        <a routerLink="/account/orders"><app-icon name="newspaper" size="20" /><span><strong>سفارش‌های من</strong><small>مشاهده و پیگیری سفارش‌ها</small></span><span class="account-page__arrow" aria-hidden="true">←</span></a>
+        <a routerLink="/account/downloads"><app-icon name="download" size="20" /><span><strong>دانلودهای من</strong><small>فایل محصولات خریداری‌شده</small></span><span class="account-page__arrow" aria-hidden="true">←</span></a>
+        <a routerLink="/account/addresses"><app-icon name="pin" size="20" /><span><strong>نشانی‌های من</strong><small>مدیریت نشانی‌های تحویل</small></span><span class="account-page__arrow" aria-hidden="true">←</span></a>
+        <a routerLink="/account/returns"><app-icon name="return" size="20" /><span><strong>مرجوعی‌های من</strong><small>پیگیری درخواست‌های مرجوعی</small></span><span class="account-page__arrow" aria-hidden="true">←</span></a>
       </nav>
 
       <section class="account-page__details">
-        <div class="account-page__section-heading"><div><p>اطلاعات شخصی</p><h2>اطلاعات حساب</h2></div><a routerLink="/account/security">ویرایش اطلاعات و امنیت حساب <span aria-hidden="true">←</span></a></div>
+        <div class="account-page__section-heading"><div><p>اطلاعات شخصی</p><h2>اطلاعات حساب</h2></div><a routerLink="/account/security">ویرایش اطلاعات و امنیت حساب <app-icon name="arrow-left" size="20" /></a></div>
         <dl>
           <div><dt>نام و نام خانوادگی</dt><dd>{{ user()?.fullName || '—' }}</dd></div>
           <div><dt>شماره موبایل</dt><dd dir="ltr">{{ user()?.phoneNumber || '—' }}</dd></div>
@@ -45,6 +46,7 @@ import { AuthService } from '../../../../../admin/src/app/core/auth/auth.service
     .account-page__links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1.5rem; margin-top:1.5rem; border-top:1px solid var(--color-border); }
     .account-page__links a { display:flex; align-items:center; gap:1rem; min-width:0; padding:1.15rem .5rem; border-bottom:1px solid var(--color-border); color:var(--color-primary); transition:background .2s; }
     .account-page__links a:hover { background:var(--color-surface); }
+    .account-page__links a > app-icon { display:grid; place-items:center; width:2.5rem; height:2.5rem; flex:0 0 auto; border:1px solid var(--color-border); color:var(--color-primary); }
     .account-page__links a > span:first-child { display:grid; place-items:center; width:2.5rem; height:2.5rem; flex:0 0 auto; border:1px solid var(--color-border); color:var(--color-primary); font-size:1.25rem; }
     .account-page__links a > span:nth-child(2) { display:grid; gap:.25rem; min-width:0; }
     .account-page__links strong { color:var(--color-heading); font-size:.85rem; }
