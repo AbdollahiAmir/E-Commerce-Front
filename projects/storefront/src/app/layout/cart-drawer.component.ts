@@ -6,13 +6,14 @@ import { CartBadgeService } from '../../../../admin/src/app/core/customer/cart-b
 import { CustomerCart, CustomerCartItem } from '../../../../admin/src/app/core/customer/cart.models';
 import { GuestCartItem, GuestCartService } from '../../../../admin/src/app/core/customer/guest-cart.service';
 import { MediaApiService } from '../../../../admin/src/app/core/media/media-api.service';
+import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.component';
 
 @Component({
   selector: 'app-cart-drawer',
-  imports: [RouterLink],
+  imports: [RouterLink, IconComponent],
   template: `
     <button type="button" (click)="openDrawer()" class="relative flex size-10 items-center justify-center rounded-none border border-[var(--color-border)] text-[var(--color-text)] transition hover:bg-[var(--color-surface)]" aria-label="باز کردن سبد خرید">
-      <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+      <app-icon name="shopping-bag" size="20" />
       @if (cartCount() > 0) { <span class="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-[var(--color-primary)] px-1 text-[10px] font-bold leading-5 text-white">{{ cartCount() > 99 ? '۹۹+' : cartCount().toLocaleString('fa-IR') }}</span> }
     </button>
 
@@ -22,7 +23,7 @@ import { MediaApiService } from '../../../../admin/src/app/core/media/media-api.
         <aside role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" class="cart-drawer-panel relative z-10 flex h-full w-full max-w-md flex-col border-s border-[var(--color-border)] bg-[var(--color-card-background)] shadow-2xl">
           <header class="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-4">
             <div><h2 id="cart-drawer-title" class="font-bold text-[var(--color-heading)]">سبد خرید</h2><p class="mt-1 text-xs text-[var(--color-text-muted)]">{{ cartCount().toLocaleString('fa-IR') }} عدد کالا</p></div>
-            <button type="button" (click)="closeDrawer()" aria-label="بستن" class="flex size-9 items-center justify-center rounded-none border border-[var(--color-border)] text-[var(--color-text)] transition hover:bg-[var(--color-surface)]"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            <button type="button" (click)="closeDrawer()" aria-label="بستن" class="flex size-9 items-center justify-center rounded-none border border-[var(--color-border)] text-[var(--color-text)] transition hover:bg-[var(--color-surface)]"><app-icon name="close" size="19" /></button>
           </header>
 
           @if (loading()) {
@@ -33,7 +34,7 @@ import { MediaApiService } from '../../../../admin/src/app/core/media/media-api.
             <div class="flex flex-1 items-center justify-center p-6 text-center text-sm leading-7 text-[var(--color-text-muted)]">سبد خرید برای حساب مشتری در دسترس است.</div>
           } @else if (isGuest() ? !guestItems().length : !cart()?.items.length) {
             <div class="flex min-h-[calc(100dvh-76px)] flex-1 flex-col items-center justify-center p-8 text-center">
-              <svg viewBox="0 0 48 48" class="size-14 text-[var(--color-text-muted)]" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 16h32l-2.5 26h-27L8 16Z"/><path d="M17 17v-5a7 7 0 0 1 14 0v5"/></svg>
+              <app-icon name="shopping-bag" size="48" strokeWidth="1.35" />
               <p class="mt-4 font-bold text-[var(--color-heading)]">سبد خرید خالی است</p><p class="mt-2 text-sm text-[var(--color-text-muted)]">هنوز محصولی به سبد خرید اضافه نکرده‌اید.</p>
               <a routerLink="/products" (click)="closeDrawer()" class="mt-5 rounded-none bg-[var(--color-primary)] px-5 py-3 text-sm font-bold text-white">مشاهده محصولات</a>
             </div>
