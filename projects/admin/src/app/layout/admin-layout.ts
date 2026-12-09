@@ -135,7 +135,7 @@ export class AdminLayout {
   }
 
   protected isAdmin(): boolean {
-    return this.currentUser()?.roles.includes('Admin') ?? false;
+    return this.currentUser()?.isAdmin ?? false;
   }
 
   protected hasPermission(required: string | readonly string[]): boolean {
