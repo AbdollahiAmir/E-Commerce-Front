@@ -987,9 +987,18 @@ app-media-center footer {
 [role="dialog"] > section,
 [role="dialog"] > div > section {
   border: 1px solid var(--color-card-border);
-  border-radius: var(--app-radius-card);
   background: var(--color-card-background);
   color: var(--color-text);
+}
+
+app-admin-layout [role="dialog"] > section,
+app-admin-layout [role="dialog"] > div > section {
+  border-radius: var(--app-radius-card);
+}
+
+app-storefront-layout [role="dialog"] > section,
+app-storefront-layout [role="dialog"] > div > section {
+  border-radius: 4px;
 }
 
 [role="dialog"] :is(h1, h2, h3) {
