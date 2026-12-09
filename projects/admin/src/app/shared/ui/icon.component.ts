@@ -38,6 +38,8 @@ import { Component, input } from '@angular/core';
         @case ('pin') { <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/> }
         @case ('file') { <path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/> }
         @case ('arrow-left') { <path d="M19 12H5m7 7-7-7 7-7"/> }
+        @case ('arrow-up-right') { <path d="M7 17 17 7M8 7h9v9"/> }
+        @case ('check') { <path d="m5 12 4 4L19 6"/> }
         @case ('package') { <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9M8 5.2l8 4.6"/> }
         @case ('calendar') { <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/> }
         @default { <circle cx="12" cy="12" r="8"/> }
