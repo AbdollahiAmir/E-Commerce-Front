@@ -1194,20 +1194,13 @@ select {
   min-width: 0;
   padding-block: 0.625rem;
   padding-inline: 0.875rem 2.75rem;
-  appearance: none;
-  -webkit-appearance: none;
+  /* Keep the browser's native select appearance and dropdown arrow. */
+  appearance: auto;
+  -webkit-appearance: auto;
   border: 1px solid var(--color-input-border);
   border-radius: var(--app-radius-control);
   background-color: var(--color-input-background);
-  /* Two adjacent strokes form a single, centered downward chevron in RTL. */
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--color-input-text) 50%),
-    linear-gradient(135deg, var(--color-input-text) 50%, transparent 50%);
-  background-position:
-    left calc(1rem + 3px) center,
-    left 1rem center;
-  background-repeat: no-repeat;
-  background-size: 6px 6px, 6px 6px;
+  background-image: none;
   color: var(--color-input-text);
   line-height: 1.5;
   cursor: pointer;
@@ -1276,9 +1269,6 @@ main table select {
   min-height: 36px;
   padding-block: 0.4rem;
   padding-inline: 0.65rem 2.25rem;
-  background-position:
-    left calc(0.8rem + 3px) center,
-    left 0.8rem center;
 }
 
 /* Keep the cart drawer fully opaque even if the configured surface token is missing. */
