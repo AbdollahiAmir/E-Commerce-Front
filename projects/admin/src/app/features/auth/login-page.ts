@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { GuestCartService } from '../../core/customer/guest-cart.service';
 import { CartBadgeService } from '../../core/customer/cart-badge.service';
+import { CartApiService } from '../../core/customer/cart-api.service';
 import { SiteSettingsApiService } from '../../core/settings/site-settings-api.service';
 import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
 
@@ -89,6 +90,7 @@ export class LoginPage {
   private readonly route = inject(ActivatedRoute);
   private readonly guestCart = inject(GuestCartService);
   private readonly cartBadge = inject(CartBadgeService);
+  private readonly cartApi = inject(CartApiService);
   private readonly siteSettings = inject(SiteSettingsApiService);
   protected readonly publicSite = this.siteSettings.publicSite;
   protected readonly returnQueryParams = this.route.snapshot.queryParamMap.get('returnUrl') ? { returnUrl: this.route.snapshot.queryParamMap.get('returnUrl') } : {};
@@ -128,7 +130,10 @@ export class LoginPage {
             const destination = this.safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
             const mergeRequest = this.guestCart.merge();
             if (!mergeRequest) {
-              void this.router.navigateByUrl(destination);
+              this.cartApi.getCart().subscribe({
+                next: cart => { this.cartBadge.update(cart); void this.router.navigateByUrl(destination); },
+                error: () => void this.router.navigateByUrl(destination),
+              });
               return;
             }
             this.isSubmitting.set(true);
