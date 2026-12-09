@@ -3,7 +3,9 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ProductApiService } from '../../core/products/product-api.service';
-import { CategoryTreeItem, PagedResult, ProductListItem } from '../../core/products/product.models';
+import { PagedResult, ProductListItem } from '../../core/products/product.models';
+import { CategoryTreeItem } from '../../core/products/catalog.models';
+import { CatalogApiService } from '../../core/products/catalog-api.service';
 import { ProductLookupService } from '../../core/products/product-lookup.service';
 import { VariantApiService } from '../../core/products/variant-api.service';
 import { VariantListItem } from '../../core/products/variant.models';
@@ -32,9 +34,15 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             <h2 class="font-bold text-slate-900">{{ categoryPath().length ? 'زیر‌دسته‌ها' : 'دسته‌بندی‌های اصلی' }}</h2>
             <p class="mt-1 text-xs leading-6 text-slate-500">{{ categoryPath().length ? 'برای ورود به زیر‌دسته، آن را انتخاب کنید.' : 'برای محدود کردن فهرست، یکی از دسته‌بندی‌ها را انتخاب کنید.' }}</p>
           </div>
-          @if (categoryPath().length) {
-            <button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50" (click)="goToParentCategory()">بازگشت به سطح قبل</button>
-          }
+          <div class="flex items-center gap-2">
+            @if (visibleCategories().length > 1) {
+              <button type="button" (click)="scrollCategories(categoryCarousel, -1)" class="flex size-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="دسته‌های قبلی">‹</button>
+              <button type="button" (click)="scrollCategories(categoryCarousel, 1)" class="flex size-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="دسته‌های بعدی">›</button>
+            }
+            @if (categoryPath().length) {
+              <button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50" (click)="goToParentCategory()">بازگشت</button>
+            }
+          </div>
         </div>
 
         @if (categoryError()) {
@@ -63,14 +71,17 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             </nav>
           }
           @if (visibleCategories().length) {
-            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div #categoryCarousel class="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3" aria-label="کاروسل دسته‌بندی‌ها">
               @for (category of visibleCategories(); track category.id) {
-                <button type="button" (click)="selectCategory(category)" class="group flex min-h-24 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-start transition hover:border-indigo-300 hover:bg-indigo-50">
-                  <span class="min-w-0">
+                <button type="button" (click)="selectCategory(category)" class="group w-36 shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white text-start transition hover:-translate-y-1 hover:border-indigo-300 hover:shadow-md sm:w-44">
+                  <div class="aspect-[4/3] overflow-hidden bg-slate-100">
+                    @if (category.imageMediaId) { <img [src]="catalogApi.imageUrl(category.imageMediaId)" [alt]="category.name" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-300 group-hover:scale-105"> }
+                    @else { <div class="flex h-full w-full items-center justify-center text-4xl text-slate-300" aria-hidden="true">▧</div> }
+                  </div>
+                  <div class="p-3">
                     <span class="block truncate text-sm font-bold text-slate-800 group-hover:text-indigo-700">{{ category.name }}</span>
-                    <span class="mt-2 block text-xs text-slate-500">{{ category.children.length ? category.children.length.toLocaleString('fa-IR') + ' زیر‌دسته' : 'مشاهده محصولات' }}</span>
-                  </span>
-                  <span class="text-lg text-slate-400 transition group-hover:-translate-x-1 group-hover:text-indigo-600" aria-hidden="true">‹</span>
+                    <span class="mt-1 block text-xs text-slate-500">{{ category.children.length ? category.children.length.toLocaleString('fa-IR') + ' زیر‌دسته' : 'مشاهده محصولات' }}</span>
+                  </div>
                 </button>
               }
             </div>
@@ -198,6 +209,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
 export class ProductsPage {
   private readonly productApi = inject(ProductApiService);
   private readonly productLookup = inject(ProductLookupService);
+  protected readonly catalogApi = inject(CatalogApiService);
   private readonly variantApi = inject(VariantApiService);
   private requestNumber = 0;
 
@@ -219,6 +231,10 @@ export class ProductsPage {
   protected readonly categoryPath = signal<CategoryTreeItem[]>([]);
   protected readonly isCategoriesLoading = signal(true);
   protected readonly categoryError = signal('');
+
+  protected scrollCategories(element: HTMLElement, direction: number): void {
+    element.scrollBy({ left: direction * Math.max(element.clientWidth * 0.75, 220), behavior: 'smooth' });
+  }
 
   protected visibleCategories(): CategoryTreeItem[] {
     const path = this.categoryPath();
