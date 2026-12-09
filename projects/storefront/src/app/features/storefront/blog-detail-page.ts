@@ -9,15 +9,17 @@ import { BlogApiService } from '../../../../../admin/src/app/core/blog/blog-api.
 import { PublicBlogComment, PublicBlogPost } from '../../../../../admin/src/app/core/blog/blog.models';
 import { MediaApiService } from '../../../../../admin/src/app/core/media/media-api.service';
 
+import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
+
 @Component({
   selector: 'app-blog-detail-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [IconComponent, ReactiveFormsModule, RouterLink],
   template: `
     @if (isLoading()) { <div class="mx-auto max-w-3xl space-y-4"><div class="h-8 w-2/3 animate-pulse rounded bg-slate-100"></div><div class="aspect-[16/9] animate-pulse rounded-2xl bg-slate-100"></div><div class="h-4 animate-pulse rounded bg-slate-100"></div><div class="h-4 w-4/5 animate-pulse rounded bg-slate-100"></div></div> }
     @else if (pageError()) { <div role="alert" class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm leading-7 text-rose-700">{{ pageError() }}<a routerLink="/blog" class="ms-2 font-bold underline">بازگشت به مقالات</a></div> }
     @else if (post(); as article) {
       <article class="mx-auto max-w-4xl">
-        <a routerLink="/blog" class="text-sm font-semibold text-indigo-600">← بازگشت به مقالات</a>
+        <a routerLink="/blog" class="text-sm font-semibold text-indigo-600"><app-icon name="arrow-left" size="15" /> بازگشت به مقالات</a>
         <header class="mt-5"><div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">@if (article.categoryName) { <span class="rounded-full bg-indigo-50 px-3 py-1 font-semibold text-indigo-700">{{ article.categoryName }}</span> }<span>{{ formatDate(article.publishedAt) }}</span><span>·</span><span>{{ article.viewCount.toLocaleString('fa-IR') }} بازدید</span><span>·</span><span>{{ article.authorName || 'تحریریه' }}</span></div><h1 class="mt-4 text-3xl leading-[1.7] font-bold text-slate-900 sm:text-4xl">{{ article.title }}</h1>@if (article.summary) { <p class="mt-4 text-base leading-9 text-slate-600">{{ article.summary }}</p> }</header>
         @if (article.coverMediaId) { <img [src]="coverUrl(article.coverMediaId)" [alt]="article.coverAlt || article.title" fetchpriority="high" decoding="async" class="mt-7 max-h-[520px] w-full rounded-2xl bg-slate-100 object-cover"> }
         <div class="blog-content mt-8 text-base leading-9 text-slate-700" [innerHTML]="article.content"></div>
