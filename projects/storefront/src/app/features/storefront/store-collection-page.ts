@@ -46,7 +46,7 @@ type Collection = StoreBrand | StoreCategory;
             <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-slate-800">{{ (minPrice() ?? 0).toLocaleString('fa-IR') }} تا {{ (maxPrice() ?? 100000000).toLocaleString('fa-IR') }} تومان</span></div>
             <div class="price-range mt-3">
               <div class="price-range__track"></div>
-              <div class="price-range__selected" [style.left.%]="minPricePercent()" [style.width.%]="maxPricePercent() - minPricePercent()"></div>
+              <div class="price-range__selected" [style.right.%]="100 - maxPricePercent()" [style.width.%]="maxPricePercent() - minPricePercent()"></div>
               <input type="range" min="0" max="100000000" step="10000" [value]="minPrice() ?? 0" (input)="minPrice.set(+$any($event.target).value)" [max]="maxPrice() ?? 100000000" aria-label="حداقل قیمت" class="price-range__input">
               <input type="range" min="0" max="100000000" step="10000" [value]="maxPrice() ?? 100000000" (input)="maxPrice.set(+$any($event.target).value)" [min]="minPrice() ?? 0" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
             </div>
