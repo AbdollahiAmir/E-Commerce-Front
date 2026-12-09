@@ -26,6 +26,11 @@ import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/
 
           </nav>
           <div class="flex items-center gap-2">
+            <a routerLink="/cart" class="relative flex size-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50" aria-label="سبد خرید">
+              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+              @if (cartCount() > 0) { <span class="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold leading-5 text-white">{{ cartCount() > 99 ? '۹۹+' : cartCount().toLocaleString('fa-IR') }}</span> }
+            </a>
+            <app-theme-toggle />
             <button type="button" class="flex size-10 items-center justify-center border border-slate-200 text-slate-700 transition hover:bg-slate-50 md:hidden" (click)="mobileMenuOpen.update(open => !open)" [attr.aria-expanded]="mobileMenuOpen()" aria-controls="storefront-mobile-menu" [attr.aria-label]="mobileMenuOpen() ? 'بستن منو' : 'باز کردن منو'">
               @if (mobileMenuOpen()) {
                 <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
@@ -33,11 +38,6 @@ import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/
                 <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
               }
             </button>
-            <app-theme-toggle />
-            <a routerLink="/cart" class="relative flex size-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50" aria-label="سبد خرید">
-              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
-              @if (cartCount() > 0) { <span class="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold leading-5 text-white">{{ cartCount() > 99 ? '۹۹+' : cartCount().toLocaleString('fa-IR') }}</span> }
-            </a>
             @if (isCustomer()) {
               <a routerLink="/account" class="hidden rounded-xl border sm:inline-flex border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">حساب من</a>
             } @else if (isStaff()) {
