@@ -19,6 +19,8 @@ const user: CurrentUser = {
   fullName: 'کاربر آزمایشی',
   phoneNumber: '09120000000',
   roles: ['Customer'],
+  level: 0,
+  permissions: [],
   createdAt: '2026-01-01T00:00:00Z',
 };
 
@@ -64,6 +66,15 @@ describe('AuthService', () => {
     expect(await first).toEqual(user);
     expect(await second).toEqual(user);
     expect(service.currentUser()).toEqual(user);
+  });
+
+
+  it('checks permissions from the Me response', () => {
+    service.currentUser.set({ ...user, permissions: ['products.view', 'orders.view'] });
+
+    expect(service.hasPermission('products.view')).toBeTrue();
+    expect(service.hasPermission(['products.edit', 'orders.view'])).toBeTrue();
+    expect(service.hasPermission('products.delete')).toBeFalse();
   });
 
   it('shares a single refresh request between concurrent callers', async () => {
