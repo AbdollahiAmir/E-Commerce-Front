@@ -94,7 +94,7 @@ type AttributeFormGroup = FormGroup<{
                     <button *appHasPermission="'products.edit'" type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">اصلاح موجودی</button>
                     <button *appHasPermission="'products.edit'" type="button" (click)="openImages(variant)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs text-indigo-700">تصاویر</button>
                     @if (product()?.type === 'Variable' && deleteId() === variant.id) { <button *appHasPermission="'products.delete'" type="button" (click)="deleteVariant(variant.id)" [disabled]="deletingVariantId() === variant.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs text-white disabled:opacity-50">{{ deletingVariantId() === variant.id ? 'در حال حذف...' : 'تأیید حذف' }}</button> }
-                    @else if (product()?.type === 'Variable') { <button type="button" (click)="deleteId.set(variant.id)" [disabled]="deletingVariantId() !== null" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600 disabled:opacity-40">حذف</button> }
+                    @else if (product()?.type === 'Variable') { <button *appHasPermission="'products.delete'" type="button" (click)="deleteId.set(variant.id)" [disabled]="deletingVariantId() !== null" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600 disabled:opacity-40">حذف</button> }
                   </div>
                 </article>
               }
