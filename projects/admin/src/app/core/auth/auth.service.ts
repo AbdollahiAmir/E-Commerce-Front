@@ -24,6 +24,12 @@ export class AuthService {
     return this.tokenStorage.accessToken !== null;
   }
 
+  hasPermission(required: string | readonly string[]): boolean {
+    const permissions = this.currentUser()?.permissions ?? [];
+    const requested = typeof required === 'string' ? [required] : required;
+    return requested.some((permission) => permissions.includes(permission));
+  }
+
   login(credentials: LoginRequest): Observable<AuthResponse> {
     this.clearSession();
     return this.http.post<AuthResponse>('/api/auth/login', credentials).pipe(
