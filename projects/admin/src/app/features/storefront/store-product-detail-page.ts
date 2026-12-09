@@ -1,4 +1,5 @@
-import { DOCUMENT, HttpErrorResponse } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, Renderer2, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
@@ -61,6 +62,7 @@ export class StoreProductDetailPage {
   private readonly document = inject(DOCUMENT);
   private readonly renderer = inject(Renderer2);
   protected readonly currentUser = this.auth.currentUser;
+  protected readonly isAuthenticated = computed(() => this.auth.isAuthenticated);
   protected readonly product = signal<StoreProduct | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
