@@ -78,7 +78,7 @@ import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../
           </select>
         </label>
         <label class="flex items-center gap-2 self-end rounded-xl bg-slate-50 p-3 text-xs font-semibold text-slate-600"><input type="checkbox" formControlName="inStock" class="size-4 accent-indigo-600"> فقط موجودها</label>
-        <div class="flex gap-2 sm:col-span-2 lg:col-span-6">
+        <div class="flex gap-2 sm:col-span-2 lg:col-span-5">
           <button type="submit" [disabled]="loading()" class="h-10 rounded-xl bg-indigo-600 px-5 text-xs font-bold text-white disabled:opacity-50">اعمال فیلتر</button>
           <button type="button" (click)="clearFilters()" [disabled]="loading()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold disabled:opacity-50">پاک‌کردن</button>
         </div>
