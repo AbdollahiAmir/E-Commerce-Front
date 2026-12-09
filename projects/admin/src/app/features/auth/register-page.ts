@@ -162,7 +162,15 @@ export class RegisterPage {
               next: result => {
                 this.cartBadge.update(result.cart);
                 this.isSubmitting.set(false);
-                void this.router.navigateByUrl(destination, { state: { cartMergeSkipped: result.skippedVariantIds.length, cartMergeReduced: result.reducedVariantIds.length } });
+                if (result.skippedVariantIds.length || result.reducedVariantIds.length) {
+                  const query = new URLSearchParams({
+                    mergeSkipped: String(result.skippedVariantIds.length),
+                    mergeReduced: String(result.reducedVariantIds.length),
+                  });
+                  void this.router.navigateByUrl('/cart?' + query.toString());
+                } else {
+                  void this.router.navigateByUrl(destination);
+                }
               },
               error: () => {
                 this.isSubmitting.set(false);
