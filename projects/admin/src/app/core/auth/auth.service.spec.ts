@@ -72,9 +72,9 @@ describe('AuthService', () => {
   it('checks permissions from the Me response', () => {
     service.currentUser.set({ ...user, permissions: ['products.view', 'orders.view'] });
 
-    expect(service.hasPermission('products.view')).toBeTrue();
+    expect(service.hasPermission('products.view')).toBe(true);
     expect(service.hasPermission(['products.edit', 'orders.view'])).toBeTrue();
-    expect(service.hasPermission('products.delete')).toBeFalse();
+    expect(service.hasPermission('products.delete')).toBe(false);
   });
 
   it('shares a single refresh request between concurrent callers', async () => {
