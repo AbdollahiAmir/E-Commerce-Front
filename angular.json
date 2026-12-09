@@ -7,27 +7,29 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "admin": {
+    "application": {
       "projectType": "application",
       "schematics": {},
-      "root": "projects/admin",
-      "sourceRoot": "projects/admin/src",
-      "prefix": "app",
+      "root": "projects/storefront",
+      "sourceRoot": "projects/storefront/src",
+      "prefix": "shop",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "projects/admin/src/main.ts",
-            "tsConfig": "projects/admin/tsconfig.app.json",
+            "browser": "projects/storefront/src/main.ts",
+            "index": "projects/storefront/src/index.html",
+            "tsConfig": "projects/storefront/tsconfig.app.json",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "projects/admin/public"
+                "input": "projects/storefront/public"
               }
             ],
             "styles": [
               "projects/admin/src/styles.css"
-            ]
+            ],
+            "outputPath": "dist/application"
           },
           "configurations": {
             "production": {
@@ -57,75 +59,6 @@
           "builder": "@angular/build:dev-server",
           "options": {
             "port": 4200,
-            "host": "localhost",
-            "proxyConfig": "projects/admin/proxy.conf.json"
-          },
-          "configurations": {
-            "production": {
-              "buildTarget": "admin:build:production"
-            },
-            "development": {
-              "buildTarget": "admin:build:development"
-            }
-          },
-          "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test"
-        }
-      }
-    },
-    "storefront": {
-      "projectType": "application",
-      "schematics": {},
-      "root": "projects/storefront",
-      "sourceRoot": "projects/storefront/src",
-      "prefix": "shop",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:application",
-          "options": {
-            "browser": "projects/storefront/src/main.ts",
-            "index": "projects/storefront/src/index.html",
-            "tsConfig": "projects/storefront/tsconfig.app.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "projects/storefront/public"
-              }
-            ],
-            "styles": [
-              "projects/admin/src/styles.css"
-            ]
-          },
-          "configurations": {
-            "production": {
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
-              ],
-              "outputHashing": "all"
-            },
-            "development": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve": {
-          "builder": "@angular/build:dev-server",
-          "options": {
-            "port": 4201,
             "host": "localhost",
             "proxyConfig": "projects/storefront/proxy.conf.json"
           },
