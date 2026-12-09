@@ -23,3 +23,14 @@ export interface CustomerCart {
 export interface SetCartItemRequest {
   quantity: number;
 }
+
+export interface MergeCartItemRequest {
+  variantId: number;
+  quantity: number;
+}
+
+export interface MergeCartResult {
+  cart: CustomerCart;
+  skippedVariantIds: number[];
+  reducedVariantIds: number[];
+}
