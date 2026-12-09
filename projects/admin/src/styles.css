@@ -532,11 +532,16 @@ main [class~="rounded-full"][class*="px-"] {
 }
 
 /* Popovers, menus, and modal surfaces */
-[role="dialog"],
 [role="menu"],
 [role="listbox"] {
   border-radius: var(--app-radius-card);
   box-shadow: var(--app-shadow-popover);
+}
+
+/* A dialog role is often placed on the full-screen backdrop. Style the
+   actual panel below instead of rounding/shadowing the backdrop itself. */
+[role="dialog"] {
+  color: var(--color-text);
 }
 
 main [class*="fixed"][class*="z-"] [class~="bg-white"] {
