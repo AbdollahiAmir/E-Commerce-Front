@@ -5,11 +5,13 @@ import { CustomerOrdersApiService } from '../../../../../admin/src/app/core/cust
 import { CustomerReturnsApiService } from '../../../../../admin/src/app/core/customer/customer-returns-api.service';
 import { OrderDetails, OrderItem, OrderStatus } from '../../../../../admin/src/app/core/orders/orders.models';
 
+import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
+
 @Component({
   selector: 'app-customer-order-detail-page',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   template: `
-    <section class="account-page"><a routerLink="/account/orders" class="text-sm font-semibold text-[var(--color-primary)]">← بازگشت به سفارش‌ها</a>
+    <section class="account-page"><a routerLink="/account/orders" class="text-sm font-semibold text-[var(--color-primary)]"><app-icon name="arrow-left" size="15" /> بازگشت به سفارش‌ها</a>
       @if (isLoading()) { <p class="mt-5 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] p-8 text-sm text-[var(--color-text-muted)]">در حال دریافت سفارش...</p> }
       @else if (pageError()) { <p role="alert" class="mt-5 rounded-[4px] bg-rose-50 p-4 text-sm text-rose-700">{{ pageError() }}</p> }
       @else if (order(); as item) {
