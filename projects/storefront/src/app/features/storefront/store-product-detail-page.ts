@@ -4,6 +4,8 @@ import { Component, Renderer2, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title, Meta } from '@angular/platform-browser';
 import { CartApiService } from '../../../../../admin/src/app/core/customer/cart-api.service';
+import { GuestCartService } from '../../../../../admin/src/app/core/customer/guest-cart.service';
+import { CartBadgeService } from '../../../../../admin/src/app/core/customer/cart-badge.service';
 import { AuthService } from '../../../../../admin/src/app/core/auth/auth.service';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StoreProduct, StoreVariant } from '../../../../../admin/src/app/core/store/store.models';
@@ -42,8 +44,8 @@ import { StoreProduct, StoreVariant } from '../../../../../admin/src/app/core/st
           @if (cartError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ cartError() }}</p> }
           <div class="mt-6">
             @if (!item.inStock || !selectedVariant()?.inStock) { <button type="button" disabled class="h-12 w-full cursor-not-allowed rounded-xl bg-slate-200 text-sm font-bold text-slate-500">ناموجود</button> }
-            @else if (isCustomer()) { <button type="button" (click)="addToCart()" [disabled]="adding()" class="h-12 w-full rounded-xl bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{{ adding() ? 'در حال افزودن...' : 'افزودن به سبد خرید' }}</button> }
-            @else { <a routerLink="/login" class="flex h-12 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700">ورود برای خرید</a> }
+            @else if (isCustomer() || !isAuthenticated()) { <button type="button" (click)="addToCart()" [disabled]="adding()" class="h-12 w-full rounded-xl bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{{ adding() ? 'در حال افزودن...' : 'افزودن به سبد خرید' }}</button> }
+            @else { <p class="rounded-xl bg-amber-50 p-3 text-xs leading-6 text-amber-800">افزودن کالا به سبد خرید با حساب مشتری امکان‌پذیر است.</p> }
             <a routerLink="/cart" class="mt-3 flex h-11 items-center justify-center rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">مشاهده سبد خرید</a>
           </div>
         </section>
@@ -56,6 +58,8 @@ export class StoreProductDetailPage {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(StoreApiService);
   private readonly cartApi = inject(CartApiService);
+  private readonly guestCart = inject(GuestCartService);
+  private readonly cartBadge = inject(CartBadgeService);
   private readonly auth = inject(AuthService);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
@@ -137,19 +141,47 @@ export class StoreProductDetailPage {
   }
 
   protected addToCart(): void {
+    const product = this.product();
     const variant = this.selectedVariant();
-    if (!variant || this.adding() || !this.isCustomer()) return;
-    this.adding.set(true);
+    if (!product || !variant || this.adding()) return;
     this.cartMessage.set('');
     this.cartError.set('');
+
+    if (!this.isAuthenticated()) {
+      try {
+        this.guestCart.add({
+          variantId: variant.id,
+          productId: product.id,
+          productSlug: product.slug,
+          productName: product.name,
+          sku: variant.sku,
+          variantTitle: this.variantLabel(variant),
+          imageMediaId: this.gallery()[0] ?? product.images[0]?.mediaId ?? null,
+          unitPrice: variant.price,
+          quantity: 1,
+          maxQuantity: Math.max(1, variant.maxQuantity),
+          isDownloadable: product.type === 'Downloadable',
+        });
+        this.cartMessage.set('محصول به سبد خرید مهمان اضافه شد. برای ثبت سفارش، پس از ورود سبد شما به حساب منتقل می‌شود.');
+      } catch (error) {
+        this.cartError.set(error instanceof Error ? error.message : 'افزودن محصول به سبد خرید انجام نشد.');
+      }
+      return;
+    }
+
+    if (!this.isCustomer()) return;
+    this.adding.set(true);
     this.cartApi.setItem(variant.id, { quantity: 1 }).subscribe({
-      next: () => { this.adding.set(false); this.cartMessage.set('محصول به سبد خرید اضافه شد.'); },
+      next: cart => {
+        this.adding.set(false);
+        this.cartBadge.update(cart);
+        this.cartMessage.set('محصول به سبد خرید اضافه شد.');
+      },
       error: (error: unknown) => {
         this.adding.set(false);
         this.cartError.set(error instanceof HttpErrorResponse ? error.error?.detail ?? 'افزودن محصول به سبد خرید انجام نشد.' : 'افزودن محصول به سبد خرید انجام نشد.');
       },
     });
   }
-
   protected imageUrl(id: string, thumbnail = false): string { return this.api.imageUrl(id, thumbnail); }
 }
