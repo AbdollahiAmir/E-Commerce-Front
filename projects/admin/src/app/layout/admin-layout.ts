@@ -147,7 +147,7 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
     .admin-nav-group__items { margin:.2rem 0 .5rem; padding-inline-start:.65rem; border-inline-start:1px solid var(--color-card-border); margin-inline-start:.9rem; display:grid; gap:.2rem; }
     .admin-nav-group__items a { display:flex; align-items:center; gap:.65rem; border-radius:.65rem; padding:.62rem .7rem; color:var(--color-text-muted); font-size:.8rem; font-weight:600; transition:background .18s ease,color .18s ease; }
     .admin-nav-group__items a:hover { background:var(--color-surface-hover,var(--color-surface-alt)); color:var(--color-text); }
-    .admin-nav-group__items a[aria-current='page'] { background:var(--color-selected-background,var(--color-surface-alt)); color:var(--color-primary); }
+    .admin-nav-group__items a.active { background:var(--color-selected-background,var(--color-surface-alt)); color:var(--color-primary); }
     @media (prefers-reduced-motion: reduce) { .admin-nav-group > summary, .admin-nav-group__items a { transition:none; } }
   `],
 })
