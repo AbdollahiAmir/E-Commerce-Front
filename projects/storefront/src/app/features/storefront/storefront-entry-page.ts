@@ -44,7 +44,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
                 @if (product.imageMediaId) {
                   <img [src]="productImageUrl(product.imageMediaId)" [alt]="product.imageAlt || product.name" fetchpriority="high">
                 } @else {
-                  <div class="home-image-placeholder" aria-hidden="true">▧</div>
+                  <div class="home-image-placeholder" aria-hidden="true"><app-icon name="image" size="28" /></div>
                 }
               </div>
               <div class="home-featured-product__details">
@@ -71,7 +71,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
             <p class="home-section-kicker">برای انتخاب بهتر</p>
             <h2 id="home-products-title">تازه‌های فروشگاه</h2>
           </div>
-          <a routerLink="/products" class="home-text-link">همه محصولات <span aria-hidden="true">←</span></a>
+          <a routerLink="/products" class="home-text-link">همه محصولات <app-icon name="arrow-left" size="16" /></a>
         </div>
         @if (productsLoading()) {
           <div class="home-product-grid" aria-label="در حال بارگذاری محصولات">
@@ -110,7 +110,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
               <p class="home-section-kicker">دسته‌بندی‌ها</p>
               <h2 id="home-categories-title">از کجا شروع کنیم؟</h2>
             </div>
-            <a routerLink="/products" class="home-text-link">مشاهده همه محصولات <span aria-hidden="true">←</span></a>
+            <a routerLink="/products" class="home-text-link">مشاهده همه محصولات <app-icon name="arrow-left" size="16" /></a>
           </div>
           <div class="home-category-grid">
             @for (category of categories().slice(0, 6); track category.id) {
@@ -135,7 +135,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           <p class="home-section-kicker">مقالات فروشگاه</p>
           <h2>قبل از خرید،<br>بیشتر بدانید.</h2>
           <p>راهنماها و مطالب کاربردی را بخوانید تا با اطلاعات کامل‌تری انتخاب کنید.</p>
-          <a routerLink="/blog" class="home-button home-button--outline">رفتن به مقالات <span aria-hidden="true">←</span></a>
+          <a routerLink="/blog" class="home-button home-button--outline">رفتن به مقالات <app-icon name="arrow-left" size="16" /></a>
         </div>
         <div class="home-editorial__posts">
           @if (blogLoading()) {
