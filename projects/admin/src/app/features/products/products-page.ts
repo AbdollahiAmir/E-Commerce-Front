@@ -17,7 +17,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
         <div>
           <p class="text-sm font-semibold text-indigo-600">مدیریت فروشگاه</p>
           <h1 class="mt-2 text-2xl font-bold text-slate-900">محصولات</h1>
-          <p class="mt-2 text-sm leading-7 text-slate-500">دسته‌بندی موردنظر را انتخاب کنید یا همه محصولات فروشگاه را ببینید.</p>
+          <p class="mt-2 text-sm leading-7 text-slate-500">فهرست محصولات فروشگاه را جست‌وجو و مدیریت کنید.</p>
           <a *appHasPermission="'products.create'" routerLink="/admin/products/new" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white transition hover:bg-indigo-700">افزودن محصول</a>
         </div>
         <button type="button" class="inline-flex h-10 items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 sm:self-auto" (click)="refresh()" [disabled]="isLoading()">
