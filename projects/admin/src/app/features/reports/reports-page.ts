@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { JalaliDatePickerComponent } from '../../shared/date-picker/jalali-date-picker.component';
 import { Component, inject, signal } from '@angular/core';
+import { AuthService } from '../../core/auth/auth.service';
 import { forkJoin, catchError, of } from 'rxjs';
 import {
   CustomerReport, InventoryReport, OperationsReport, ReportChartItem, ReportRange,
@@ -37,14 +38,14 @@ import {
       @if (loading()) {
         <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">در حال دریافت گزارش‌ها از سرور...</div>
       } @else if (!hasAccess()) {
-        <div role="alert" class="rounded-2xl border border-slate-200 bg-amber-50 p-6 text-sm leading-8 text-amber-800">حساب شما مجوز مشاهده گزارش‌ها را ندارد. از مدیر سیستم بخواهید مجوز <b dir="ltr">Reports.View</b> را به نقش شما اختصاص دهد.</div>
+        <div role="alert" class="rounded-2xl border border-slate-200 bg-amber-50 p-6 text-sm leading-8 text-amber-800">حساب شما مجوز مشاهده گزارش‌ها را ندارد. از مدیر سیستم بخواهید مجوز <b dir="ltr">مجوزهای مرتبط با همان گزارش را به نقش شما اختصاص دهد.</div>
       } @else {
         @if (errorMessage()) { <div role="alert" class="rounded-xl border border-slate-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ errorMessage() }}</div> }
 
         @if (summary(); as report) {
           <section class="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm font-semibold text-slate-500">فروش ناخالص</p><p class="mt-3 text-2xl font-black text-slate-900">{{ money(report.current.sales) }}</p><p class="mt-2 text-xs text-slate-500">تغییر نسبت به دوره قبل: <b [class]="deltaClass(report.current.sales, report.previous.sales)">{{ delta(report.current.sales, report.previous.sales) }}</b></p></article>
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm font-semibold text-slate-500">سود ناخالص</p><p class="mt-3 text-2xl font-black text-slate-900">{{ money(report.current.grossProfit) }}</p><p class="mt-2 text-xs text-slate-500">تغییر نسبت به دوره قبل: <b [class]="deltaClass(report.current.grossProfit, report.previous.grossProfit)">{{ delta(report.current.grossProfit, report.previous.grossProfit) }}</b></p></article>
+            @if (canSeeProfit()) { <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm font-semibold text-slate-500">سود ناخالص</p><p class="mt-3 text-2xl font-black text-slate-900">{{ money(report.current.grossProfit) }}</p><p class="mt-2 text-xs text-slate-500">تغییر نسبت به دوره قبل: <b [class]="deltaClass(report.current.grossProfit, report.previous.grossProfit)">{{ delta(report.current.grossProfit, report.previous.grossProfit) }}</b></p></article> }
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm font-semibold text-slate-500">سفارش‌های پرداخت‌شده</p><p class="mt-3 text-2xl font-black text-slate-900">{{ number(report.current.orders) }}</p><p class="mt-2 text-xs text-slate-500">تغییر نسبت به دوره قبل: <b [class]="deltaClass(report.current.orders, report.previous.orders)">{{ delta(report.current.orders, report.previous.orders) }}</b></p></article>
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm font-semibold text-slate-500">میانگین ارزش سفارش</p><p class="mt-3 text-2xl font-black text-slate-900">{{ money(report.current.averageOrderValue) }}</p><p class="mt-2 text-xs text-slate-500">فروش تقسیم بر تعداد سفارش‌ها</p></article>
           </section>
@@ -52,16 +53,16 @@ import {
             <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-500">فروش خالص</p><p class="mt-2 text-lg font-black text-slate-900">{{ money(report.current.netSales) }}</p></div>
             <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-500">بازپرداخت</p><p class="mt-2 text-lg font-black text-slate-900">{{ money(report.current.refunds) }}</p></div>
             <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-500">تعداد اقلام فروخته‌شده</p><p class="mt-2 text-lg font-black text-slate-900">{{ number(report.current.itemsSold) }}</p></div>
-            <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-500">پوشش بهای تمام‌شده</p><p class="mt-2 text-lg font-black text-slate-900">{{ number(report.current.costCoveragePercent) }}٪</p></div>
+            @if (canSeeProfit()) { <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-500">پوشش بهای تمام‌شده</p><p class="mt-2 text-lg font-black text-slate-900">{{ number(report.current.costCoveragePercent) }}٪</p></div> }
           </section>
         }
 
         <section class="grid gap-5 xl:grid-cols-3">
           <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2 sm:p-6">
-            <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="font-bold text-slate-900">روند فروش و سود</h2><p class="mt-1 text-xs text-slate-500">مقایسه فروش و سود ناخالص در بازه انتخابی</p></div><div class="flex gap-4 text-xs text-slate-500"><span>■ فروش</span><span>■ سود</span></div></div>
+            <div class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="font-bold text-slate-900">روند فروش و سود</h2><p class="mt-1 text-xs text-slate-500">مقایسه فروش و سود ناخالص در بازه انتخابی</p></div><div class="flex gap-4 text-xs text-slate-500"><span>■ فروش</span>@if (canSeeProfit()) { <span>■ سود</span> }</div></div>
             @if (trend().length) {
               <div class="mt-6 overflow-x-auto"><div class="flex h-52 min-w-full items-end gap-2 border-b border-slate-100 pb-1" [style.min-width.px]="trend().length * 22">
-                @for (point of trend(); track point.start) { <div class="group flex h-full min-w-0 flex-1 items-end justify-center gap-0.5" [title]="point.label + ' | فروش: ' + money(point.sales) + ' | سود: ' + money(point.grossProfit)"><div class="w-2/5 max-w-5 rounded-t bg-indigo-600" [style.height.%]="bar(point.sales, maxSales())"></div><div class="w-2/5 max-w-5 rounded-t bg-emerald-600" [style.height.%]="bar(Math.max(0, point.grossProfit), maxSales())"></div></div> }
+                @for (point of trend(); track point.start) { <div class="group flex h-full min-w-0 flex-1 items-end justify-center gap-0.5" [title]="point.label + ' | فروش: ' + money(point.sales) + ' | سود: ' + money(point.grossProfit)"><div class="w-2/5 max-w-5 rounded-t bg-indigo-600" [style.height.%]="bar(point.sales, maxSales())"></div>@if (canSeeProfit()) { <div class="w-2/5 max-w-5 rounded-t bg-emerald-600" [style.height.%]="bar(Math.max(0, point.grossProfit), maxSales())"></div> }</div> }
               </div></div>
               <div class="mt-3 flex justify-between text-[11px] text-slate-400"><span>{{ trend()[0].label }}</span><span>{{ trend()[trend().length - 1].label }}</span></div>
             } @else { <p class="mt-8 rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-400">در این بازه فروشی ثبت نشده است.</p> }
@@ -74,14 +75,14 @@ import {
 
         <section class="grid gap-5 xl:grid-cols-2">
           <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">محصولات برتر</h2><p class="mt-1 text-xs text-slate-500">حداکثر ۵۰ محصول بر اساس معیار انتخابی</p></div><select [value]="topSort()" (change)="topSort.set($any($event.target).value); load()" class="rounded-lg border border-slate-200 px-3 py-2 text-xs"><option value="revenue">درآمد</option><option value="quantity">تعداد فروش</option><option value="profit">سود</option></select></div>
-            <div class="mt-5 overflow-x-auto"><table class="w-full text-right text-sm"><thead class="text-xs text-slate-500"><tr><th class="pb-3">محصول</th><th class="pb-3">تعداد</th><th class="pb-3">درآمد</th><th class="pb-3">سود</th></tr></thead><tbody>@for (item of topProducts(); track item.productId) { <tr class="border-t border-slate-100"><td class="py-3 font-semibold text-slate-700">{{ item.productName }}</td><td class="py-3 tabular-nums">{{ number(item.quantity) }}</td><td class="py-3 tabular-nums">{{ money(item.revenue) }}</td><td class="py-3 tabular-nums">{{ money(item.profit) }}</td></tr> } @empty { <tr><td colspan="4" class="py-8 text-center text-slate-400">داده‌ای موجود نیست.</td></tr> }</tbody></table></div>
+            <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">محصولات برتر</h2><p class="mt-1 text-xs text-slate-500">حداکثر ۵۰ محصول بر اساس معیار انتخابی</p></div><select [value]="topSort()" (change)="topSort.set($any($event.target).value); load()" class="rounded-lg border border-slate-200 px-3 py-2 text-xs"><option value="revenue">درآمد</option><option value="quantity">تعداد فروش</option>@if (canSeeProfit()) { <option value="profit">سود</option> }</select></div>
+            <div class="mt-5 overflow-x-auto"><table class="w-full text-right text-sm"><thead class="text-xs text-slate-500"><tr><th class="pb-3">محصول</th><th class="pb-3">تعداد</th><th class="pb-3">درآمد</th>@if (canSeeProfit()) { <th class="pb-3">سود</th> }</tr></thead><tbody>@for (item of topProducts(); track item.productId) { <tr class="border-t border-slate-100"><td class="py-3 font-semibold text-slate-700">{{ item.productName }}</td><td class="py-3 tabular-nums">{{ number(item.quantity) }}</td><td class="py-3 tabular-nums">{{ money(item.revenue) }}</td>@if (canSeeProfit()) { <td class="py-3 tabular-nums">{{ money(item.profit) }}</td> }</tr> } @empty { <tr><td colspan="4" class="py-8 text-center text-slate-400">داده‌ای موجود نیست.</td></tr> }</tbody></table></div>
           </article>
           <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">وضعیت موجودی</h2><p class="mt-1 text-xs text-slate-500">فقط تنوع‌های فعال محصولات فیزیکی</p></div><label class="flex items-center gap-2 text-xs text-slate-500">آستانه کمبود <input type="number" step="any" [value]="threshold() ?? ''" (change)="setThreshold($any($event.target).value)" class="w-20 rounded-lg border border-slate-200 px-2 py-1.5"></label></div>
             @if (inventory(); as stock) {
               <div class="mt-5 grid grid-cols-3 gap-2 text-center"><div class="rounded-xl bg-emerald-50 p-3"><b class="text-xl text-emerald-700">{{ number(stock.inStock) }}</b><p class="mt-1 text-xs text-emerald-700">موجود</p></div><div class="rounded-xl bg-amber-50 p-3"><b class="text-xl text-amber-700">{{ number(stock.lowStock) }}</b><p class="mt-1 text-xs text-amber-700">کم‌موجود</p></div><div class="rounded-xl bg-rose-50 p-3"><b class="text-xl text-rose-700">{{ number(stock.outOfStock) }}</b><p class="mt-1 text-xs text-rose-700">ناموجود</p></div></div>
-              <div class="mt-4 space-y-2 text-xs"><div class="flex justify-between"><span class="text-slate-500">ارزش موجودی به قیمت فروش</span><b>{{ money(stock.stockValueAtPrice) }}</b></div><div class="flex justify-between"><span class="text-slate-500">ارزش موجودی به بهای تمام‌شده</span><b>{{ money(stock.stockValueAtCost) }}</b></div><div class="flex justify-between"><span class="text-slate-500">تنوع بدون بهای تمام‌شده</span><b>{{ number(stock.itemsWithoutCost) }}</b></div></div>
+              <div class="mt-4 space-y-2 text-xs"><div class="flex justify-between"><span class="text-slate-500">ارزش موجودی به قیمت فروش</span><b>{{ money(stock.stockValueAtPrice) }}</b></div>@if (canSeeProfit()) { <div class="flex justify-between"><span class="text-slate-500">ارزش موجودی به بهای تمام‌شده</span><b>{{ money(stock.stockValueAtCost) }}</b></div><div class="flex justify-between"><span class="text-slate-500">تنوع بدون بهای تمام‌شده</span><b>{{ number(stock.itemsWithoutCost) }}</b></div> }</div>
               <div class="mt-5 overflow-x-auto border-t border-slate-100 pt-4"><h3 class="mb-3 text-xs font-bold text-slate-700">موارد نیازمند تأمین</h3><table class="w-full text-right text-xs"><thead class="text-slate-400"><tr><th class="pb-2">محصول</th><th class="pb-2">SKU</th><th class="pb-2">موجودی</th></tr></thead><tbody>@for (item of stock.lowStockItems; track item.variantId) { <tr class="border-t border-slate-100"><td class="py-2">{{ item.productName }}</td><td class="py-2" dir="ltr">{{ item.sku }}</td><td class="py-2 font-bold">{{ number(item.stock) }}</td></tr> } @empty { <tr><td colspan="3" class="py-4 text-center text-slate-400">موجودی کم ثبت نشده است.</td></tr> }</tbody></table></div>
             } @else { <p class="py-10 text-center text-sm text-slate-400">گزارش موجودی در دسترس نیست.</p> }
           </article>
@@ -99,6 +100,12 @@ import {
 })
 export class ReportsPage {
   private readonly reports = inject(ReportsApiService);
+  private readonly auth = inject(AuthService);
+  protected canViewSales(): boolean { return this.auth.hasPermission('orders.view'); }
+  protected canViewProducts(): boolean { return this.auth.hasPermission('products.view'); }
+  protected canViewCustomers(): boolean { return this.auth.hasPermission('users.view'); }
+  protected canViewDiscounts(): boolean { return this.auth.hasPermission('discounts.view'); }
+  protected canSeeProfit(): boolean { return this.auth.hasPermission('reports.profit'); }
   protected readonly Math = Math;
   protected readonly fromDate = signal('');
   protected readonly toDate = signal('');
@@ -145,16 +152,22 @@ export class ReportsPage {
     this.loading.set(true);
     this.errorMessage.set('');
     this.hasAccess.set(true);
+    const canSales = this.canViewSales();
+    const canProducts = this.canViewProducts();
+    const canCustomers = this.canViewCustomers();
+    const canDiscounts = this.canViewDiscounts();
+    const canProfit = this.canSeeProfit();
+    const productSort = !canProfit && this.topSort() === 'profit' ? 'revenue' : this.topSort();
     forkJoin({
-      summary: this.reports.getSummary(range).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })),
-      trend: this.reports.getSalesTrend(range, this.interval()).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })),
-      breakdown: this.reports.getSalesBreakdown(range, this.breakdownBy()).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })),
-      products: this.reports.getTopProducts(range, this.topSort(), 50).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })),
-      inventory: this.reports.getInventory(this.threshold() ?? undefined).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })),
-      customers: this.reports.getCustomers(range).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })),
-      operations: this.reports.getOperations(range).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })),
-      discounts: this.reports.getDiscounts(range).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })),
-    }).subscribe(result => {
+      summary: canSales ? this.reports.getSummary(range).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })) : of(null),
+      trend: canSales ? this.reports.getSalesTrend(range, this.interval()).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })) : of([]),
+      breakdown: canSales ? this.reports.getSalesBreakdown(range, this.breakdownBy()).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })) : of([]),
+      products: canSales && canProducts ? this.reports.getTopProducts(range, productSort, 50).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })) : of([]),
+      inventory: canProducts ? this.reports.getInventory(this.threshold() ?? undefined).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })) : of(null),
+      customers: canCustomers ? this.reports.getCustomers(range).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })) : of(null),
+      operations: canSales ? this.reports.getOperations(range).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })) : of(null),
+      discounts: canDiscounts ? this.reports.getDiscounts(range).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })) : of([]),
+    })    }).subscribe(result => {
       this.summary.set(result.summary);
       this.trend.set(result.trend);
       this.breakdown.set(result.breakdown);
@@ -165,13 +178,13 @@ export class ReportsPage {
       this.discounts.set(result.discounts);
       this.maxSales.set(Math.max(1, ...result.trend.map(p => p.sales), ...result.trend.map(p => Math.max(0, p.grossProfit))));
       this.lastUpdated.set(new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date()));
-      if (!result.summary && this.hasAccess()) this.errorMessage.set('گزارش اصلی دریافت نشد. لطفاً دوباره تلاش کنید.');
+      if (!result.summary && this.canViewSales()) this.errorMessage.set('گزارش فروش دریافت نشد. لطفاً دوباره تلاش کنید.');
       this.loading.set(false);
     });
   }
 
   private handleError(error: unknown): void {
-    if (error instanceof HttpErrorResponse && error.status === 403) this.hasAccess.set(false);
+    if (error instanceof HttpErrorResponse && error.status === 403) this.errorMessage.set('برای دریافت بخشی از این گزارش، مجوز لازم را ندارید.');
     else this.errorMessage.set('بخشی از اطلاعات دریافت نشد؛ سایر گزارش‌های در دسترس نمایش داده می‌شوند.');
   }
   protected money(value: number): string { return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(value) + ' تومان'; }
