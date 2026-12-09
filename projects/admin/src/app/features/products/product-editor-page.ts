@@ -15,13 +15,15 @@ import { AuthService } from '../../core/auth/auth.service';
 type AttributeDraft = { attributeId: number; values: string; colorCodes: string };
 type VariantDraft = { label: string; sku: string; price: number; costPrice: number | null; stockQuantity: number; attributes: VariantAttributeInput[] };
 
+import { IconComponent } from '../../shared/ui/icon.component';
+
 @Component({
   selector: 'app-product-editor',
-  imports: [ReactiveFormsModule, RouterLink, MediaCenterComponent, HasPermissionDirective],
+  imports: [IconComponent, ReactiveFormsModule, RouterLink, MediaCenterComponent, HasPermissionDirective],
   template: `
     <section class="mx-auto max-w-4xl">
       <div class="mb-6">
-        <a routerLink="/admin/products" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">← بازگشت به محصولات</a>
+        <a routerLink="/admin/products" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700"><app-icon name="arrow-left" size="15" /> بازگشت به محصولات</a>
         <p class="mt-5 text-sm font-semibold text-indigo-600">مدیریت فروشگاه</p>
         <h1 class="mt-2 text-2xl font-bold text-slate-900">{{ productId ? 'ویرایش محصول' : 'افزودن محصول' }}</h1>
         <p class="mt-2 text-sm leading-7 text-slate-500">{{ form.controls.type.value === 'Downloadable' ? 'اطلاعات محصول دانلودی و محدودیت‌های دریافت فایل را مشخص کنید.' : form.controls.type.value === 'Simple' ? 'اطلاعات محصول ساده، قیمت و موجودی اولیه را وارد کنید.' : 'اطلاعات محصول متغیر را وارد کنید؛ قیمت و موجودی هر تنوع جداگانه مدیریت می‌شود.' }}</p>
