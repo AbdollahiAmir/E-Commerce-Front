@@ -55,7 +55,7 @@ import {
             </label>
             <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end md:col-span-2">
               <button type="button" (click)="resetCreateForm()" class="h-10 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-600">انصراف</button>
-              <button type="submit" [disabled]="isCreating() || !isCreateFormValid()" class="h-10 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{{ isCreating() ? 'در حال ایجاد...' : 'ایجاد ویژگی' }}</button>
+              <button *appHasPermission="['products.create', 'products.edit']" type="submit" [disabled]="isCreating() || !isCreateFormValid()" class="h-10 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{{ isCreating() ? 'در حال ایجاد...' : 'ایجاد ویژگی' }}</button>
             </div>
           </form>
         </section>
@@ -76,7 +76,7 @@ import {
               <input [(ngModel)]="editName" name="editName" required  class="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm">
             </label>
             <div class="flex items-end">
-              <button type="submit" [disabled]="isSavingEdit() || !editName.trim()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ isSavingEdit() ? 'در حال ذخیره...' : 'ذخیره تغییرات' }}</button>
+              <button *appHasPermission="['products.create', 'products.edit']" type="submit" [disabled]="isSavingEdit() || !editName.trim()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ isSavingEdit() ? 'در حال ذخیره...' : 'ذخیره تغییرات' }}</button>
             </div>
           </form>
         </section>
@@ -91,7 +91,7 @@ import {
             </div>
             <form (ngSubmit)="applySearch()" class="flex gap-2">
               <input [(ngModel)]="searchText" name="searchText" type="search" class="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm sm:w-64" placeholder="جست‌وجوی نام یا کد...">
-              <button type="submit" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50">جست‌وجو</button>
+              <button *appHasPermission="['products.create', 'products.edit']" type="submit" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50">جست‌وجو</button>
             </form>
           </div>
         </div>
