@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AttributeApiService } from '../../core/products/attribute-api.service';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { IconComponent } from '../../shared/ui/icon.component';
 import {
   AttributeDetails,
   AttributeListItem,
@@ -12,7 +13,7 @@ import {
 
 @Component({
   selector: 'app-attributes-page',
-  imports: [FormsModule, HasPermissionDirective],
+  imports: [FormsModule, HasPermissionDirective, IconComponent],
   template: `
     <section class="space-y-6">
       <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -175,7 +176,7 @@ import {
           </div>
         } @else {
           <div class="px-5 py-16 text-center">
-            <div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-2xl text-slate-500">◇</div>
+            <div class="mx-auto flex size-14 items-center justify-center border border-slate-200 text-slate-500"><app-icon name="tag" size="24" /></div>
             <h3 class="mt-4 font-bold text-slate-900">ویژگی‌ای پیدا نشد</h3>
             <p class="mt-2 text-sm text-slate-500">می‌توانید یک ویژگی جدید ایجاد کنید یا عبارت جست‌وجو را تغییر دهید.</p>
           </div>
