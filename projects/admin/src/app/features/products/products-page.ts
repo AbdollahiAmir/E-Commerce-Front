@@ -135,7 +135,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
                               <div><strong dir="ltr">{{ variant.sku }}</strong><span class="ms-3 text-slate-500">{{ variant.price.toLocaleString('fa-IR') }} تومان</span><span class="ms-3 text-slate-500">موجودی {{ variant.stockQuantity.toLocaleString('fa-IR') }}</span></div>
                               <button *appHasPermission="'products.activate'" type="button" (click)="toggleListVariantActive(variant)" [disabled]="busyVariantId() === variant.id" class="font-semibold disabled:opacity-50" [class]="variant.isActive ? 'text-emerald-700' : 'text-slate-500'">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button>
-                              <a [routerLink]="['/admin/products', product.id, 'variants']" class="font-semibold text-indigo-700">مدیریت تنوع‌ها</a>
+                              <a *appHasPermission="'products.view'" [routerLink]="['/admin/products', product.id, 'variants']" class="font-semibold text-indigo-700">مدیریت تنوع‌ها</a>
                             </div>
                           }
                         </div>
@@ -177,7 +177,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                     @else { @for (variant of variantRows()[product.id] ?? []; track variant.id) {
                       <div class="rounded-lg bg-slate-50 p-3 text-xs"><div class="flex justify-between gap-2"><strong dir="ltr">{{ variant.sku }}</strong><button *appHasPermission="'products.activate'" type="button" (click)="toggleListVariantActive(variant)" [disabled]="busyVariantId() === variant.id" class="font-semibold disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></div><p class="mt-2 text-slate-500">{{ variant.price.toLocaleString('fa-IR') }} تومان · موجودی {{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div>
                     } }
-                    <a [routerLink]="['/admin/products', product.id, 'variants']" class="inline-flex pt-1 text-xs font-semibold text-indigo-700">مدیریت تنوع‌ها ←</a>
+                    <a *appHasPermission="'products.view'" [routerLink]="['/admin/products', product.id, 'variants']" class="inline-flex pt-1 text-xs font-semibold text-indigo-700">مدیریت تنوع‌ها ←</a>
                   </div>
                 }
                 <div class="mt-3 flex gap-2 border-t border-slate-100 pt-3"><a *appHasPermission="'products.edit'" [routerLink]="['/admin/products', product.id, 'edit']" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">ویرایش</a><button *appHasPermission="'products.delete'" type="button" (click)="deleteProduct(product)" [disabled]="deletingProductId() === product.id" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600 disabled:opacity-50">{{ deleteConfirmId() === product.id ? 'تأیید حذف' : 'حذف' }}</button></div>
