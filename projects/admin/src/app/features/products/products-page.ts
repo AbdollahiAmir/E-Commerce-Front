@@ -7,10 +7,11 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
 import { VariantApiService } from '../../core/products/variant-api.service';
 import { VariantListItem } from '../../core/products/variant.models';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { IconComponent } from '../../shared/ui/icon.component';
 
 @Component({
   selector: 'app-products-page',
-  imports: [ReactiveFormsModule, RouterLink, HasPermissionDirective],
+  imports: [IconComponent, ReactiveFormsModule, RouterLink, HasPermissionDirective],
   template: `
     <section>
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -106,7 +107,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                   <div class="mt-3 space-y-2 border-t border-slate-100 pt-3">
                     @if (loadingVariantsId() === product.id) { <p class="text-xs text-slate-500">در حال دریافت تنوع‌ها...</p> }
                     @else { @for (variant of variantRows()[product.id] ?? []; track variant.id) { <div class="rounded-lg bg-slate-50 p-3 text-xs"><div class="flex justify-between gap-2"><strong dir="ltr">{{ variant.sku }}</strong><button *appHasPermission="'products.activate'" type="button" (click)="toggleListVariantActive(variant)" [disabled]="busyVariantId() === variant.id" class="font-semibold disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></div><p class="mt-2 text-slate-500">{{ variant.price.toLocaleString('fa-IR') }} تومان · موجودی {{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div> } }
-                    <a *appHasPermission="'products.view'" [routerLink]="['/admin/products', product.id, 'variants']" class="inline-flex pt-1 text-xs font-semibold text-indigo-700">مدیریت تنوع‌ها ←</a>
+                    <a *appHasPermission="'products.view'" [routerLink]="['/admin/products', product.id, 'variants']" class="inline-flex pt-1 text-xs font-semibold text-indigo-700">مدیریت تنوع‌ها <app-icon name="arrow-left" size="14" /></a>
                   </div>
                 }
                 <div class="mt-3 flex gap-2 border-t border-slate-100 pt-3"><a *appHasPermission="'products.edit'" [routerLink]="['/admin/products', product.id, 'edit']" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">ویرایش</a><button *appHasPermission="'products.delete'" type="button" (click)="deleteProduct(product)" [disabled]="deletingProductId() === product.id" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600 disabled:opacity-50">{{ deleteConfirmId() === product.id ? 'تأیید حذف' : 'حذف' }}</button></div>
@@ -120,7 +121,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
           </div>
         } @else {
           <div class="px-5 py-16 text-center">
-            <div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-2xl text-slate-500">▣</div>
+            <div class="mx-auto flex size-14 items-center justify-center border border-slate-200 text-slate-500"><app-icon name="boxes" size="24" /></div>
             <h3 class="mt-4 font-bold text-slate-900">محصولی پیدا نشد</h3>
             <p class="mt-2 text-sm text-slate-500">عبارت جست‌وجو یا فیلتر وضعیت را تغییر دهید.</p>
             <div class="mt-4 flex flex-wrap justify-center gap-3"><button type="button" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700" (click)="clearFilters()">پاک‌کردن فیلترها</button></div>
