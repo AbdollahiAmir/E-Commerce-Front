@@ -1,10 +1,8 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
-import { customerGuard } from './core/auth/customer.guard';
 import { guestGuard } from './core/auth/guest.guard';
 import { permissionGuard } from './core/auth/permission.guard';
 import { AdminLayout } from './layout/admin-layout';
-import { StorefrontLayout } from './layout/storefront-layout';
 
 export const routes: Routes = [
   {
@@ -168,58 +166,6 @@ export const routes: Routes = [
       },
     ],
   },
-  {
-    path: '',
-    component: StorefrontLayout,
-    children: [
-      {
-        path: '',
-        loadComponent: () => import('./features/storefront/storefront-entry-page').then((m) => m.StorefrontEntryPage),
-      },
-      {
-        path: 'products',
-        loadComponent: () => import('./features/storefront/store-products-page').then((m) => m.StoreProductsPage),
-      },
-      {
-        path: 'products/:slug',
-        loadComponent: () => import('./features/storefront/store-product-detail-page').then((m) => m.StoreProductDetailPage),
-      },
-      {
-        path: 'blog',
-        loadComponent: () => import('./features/storefront/blog-index-page').then((m) => m.BlogIndexPage),
-      },
-      {
-        path: 'blog/:slug',
-        loadComponent: () => import('./features/storefront/blog-detail-page').then((m) => m.BlogDetailPage),
-      },
-      {
-        path: 'account',
-        canActivate: [customerGuard],
-        children: [
-          { path: '', loadComponent: () => import('./features/customer/account-page').then((m) => m.AccountPage) },
-          { path: 'addresses', loadComponent: () => import('./features/customer/addresses-page').then((m) => m.AddressesPage) },
-          { path: 'orders', loadComponent: () => import('./features/customer/customer-orders-page').then((m) => m.CustomerOrdersPage) },
-          { path: 'downloads', loadComponent: () => import('./features/customer/customer-downloads-page').then((m) => m.CustomerDownloadsPage) },
-          { path: 'orders/:id', loadComponent: () => import('./features/customer/customer-order-detail-page').then((m) => m.CustomerOrderDetailPage) },
-          { path: 'returns', loadComponent: () => import('./features/customer/customer-returns-page').then((m) => m.CustomerReturnsPage) },
-          { path: 'security', loadComponent: () => import('./features/customer/account-security-page').then((m) => m.AccountSecurityPage) },
-        ],
-      },
-      {
-        path: 'cart',
-        canActivate: [customerGuard],
-        loadComponent: () => import('./features/customer/cart-page').then((m) => m.CartPage),
-      },
-      {
-        path: 'checkout',
-        canActivate: [customerGuard],
-        loadComponent: () => import('./features/customer/checkout-page').then((m) => m.CheckoutPage),
-      },
-      {
-        path: 'payment/result',
-        loadComponent: () => import('./features/customer/payment-result-page').then((m) => m.PaymentResultPage),
-      },
-    ],
-  },
-  { path: '**', redirectTo: '' },
+
+  { path: '**', redirectTo: '/admin' },
 ];
