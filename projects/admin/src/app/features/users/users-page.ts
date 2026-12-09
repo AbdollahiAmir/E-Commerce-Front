@@ -270,7 +270,7 @@ export class UsersPage {
 
   private errorMessage(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 403) return 'حساب کاربری شما مجوز این عملیات را ندارد یا سطح دسترسی هدف بالاتر است.';
+      if (error.status === 403) return 'حساب کاربری شما مجوز این عملیات را ندارد یا مجوزهای کاربر هدف خارج از محدوده دسترسی شماست.';
       if (error.status === 409) return 'اطلاعات کاربر هم‌زمان تغییر کرده است. صفحه را تازه‌سازی و دوباره تلاش کنید.';
       const message = error.error?.detail ?? error.error?.message ?? error.error?.title;
       if (typeof message === 'string') return message;
