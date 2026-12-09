@@ -35,7 +35,7 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
           <a routerLink="/admin" routerLinkActive="bg-indigo-50 text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▦</span><span>داشبورد</span></a>
 
           <p class="mb-3 mt-8 px-3 text-xs font-semibold text-slate-400">مدیریت فروشگاه</p>
-          @if (hasPermission('reports.view')) {
+          @if (hasPermission(['orders.view', 'products.view', 'users.view', 'discounts.view', 'seo.read'])) {
             <a routerLink="/admin/reports" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▥</span><span>گزارش‌ها</span></a>
           }
           @if (hasPermission(['products.view', 'discounts.manage', 'blog.write', 'seo.manage'])) {
