@@ -18,14 +18,12 @@ export interface CreateRoleRequest {
   name: string;
   displayName: string;
   description: string | null;
-  level: number;
   permissions: string[];
 }
 
 export interface EditRoleRequest {
   displayName: string;
   description: string | null;
-  level: number;
   permissions: string[];
   rowVersion: string;
 }
