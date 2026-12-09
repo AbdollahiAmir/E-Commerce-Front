@@ -76,7 +76,7 @@ import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../
           <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-slate-800">{{ (filters.controls.minPrice.value ?? 0).toLocaleString('fa-IR') }} تا {{ (filters.controls.maxPrice.value ?? 100000000).toLocaleString('fa-IR') }} تومان</span></div>
           <div class="price-range mt-3">
             <div class="price-range__track"></div>
-            <div class="price-range__selected" [style.left.%]="minPricePercent()" [style.width.%]="maxPricePercent() - minPricePercent()"></div>
+            <div class="price-range__selected" [style.right.%]="100 - maxPricePercent()" [style.width.%]="maxPricePercent() - minPricePercent()"></div>
             <input type="range" min="0" max="100000000" step="10000" formControlName="minPrice" [max]="filters.controls.maxPrice.value" aria-label="حداقل قیمت" class="price-range__input">
             <input type="range" min="0" max="100000000" step="10000" formControlName="maxPrice" [min]="filters.controls.minPrice.value" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
           </div>
@@ -87,7 +87,6 @@ import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../
             <option value="newest">جدیدترین</option><option value="oldest">قدیمی‌ترین</option><option value="price_asc">ارزان‌ترین</option><option value="price_desc">گران‌ترین</option><option value="name">نام محصول</option>
           </select>
         </label>
-        <label class="flex items-center gap-2 self-end rounded-xl bg-slate-50 p-3 text-xs font-semibold text-slate-600"><input type="checkbox" formControlName="inStock" class="size-4 accent-indigo-600"> فقط موجودها</label>
         @if (filterError()) { <p role="alert" class="text-xs text-rose-600 sm:col-span-2 lg:col-span-6">{{ filterError() }}</p> }
         <div class="flex gap-2 sm:col-span-2 lg:col-span-6">
           <button type="submit" [disabled]="loading()" class="h-10 rounded-xl bg-indigo-600 px-5 text-xs font-bold text-white disabled:opacity-50">اعمال فیلتر</button>
@@ -126,7 +125,6 @@ export class StoreProductsPage {
     sort: new FormControl('newest', { nonNullable: true }),
     minPrice: new FormControl<number>(0, { nonNullable: true }),
     maxPrice: new FormControl<number>(100000000, { nonNullable: true }),
-    inStock: new FormControl(false, { nonNullable: true }),
   });
   protected readonly products = signal<StoreProductListItem[]>([]);
   protected readonly categories = signal<StoreCategory[]>([]);
@@ -195,7 +193,7 @@ export class StoreProductsPage {
     this.load();
   }
   protected clearFilters(): void {
-    this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', minPrice: 0, maxPrice: 100000000, inStock: false });
+    this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', minPrice: 0, maxPrice: 100000000 });
     this.filterError.set('');
     this.categoryPath.set([]);
     this.page.set(1);
