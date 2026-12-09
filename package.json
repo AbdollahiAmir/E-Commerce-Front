@@ -3,14 +3,16 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
+    "start": "ng serve application",
+    "build": "ng build application",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "start:admin": "ng serve admin",
-    "build:admin": "ng build admin",
-    "start:storefront": "ng serve storefront",
-    "build:storefront": "ng build storefront"
+    "start:admin": "ng serve application",
+    "build:admin": "ng build application",
+    "start:storefront": "ng serve application",
+    "build:storefront": "ng build application",
+    "start:app": "ng serve application",
+    "build:app": "ng build application"
   },
   "private": true,
   "packageManager": "npm@10.9.2",
