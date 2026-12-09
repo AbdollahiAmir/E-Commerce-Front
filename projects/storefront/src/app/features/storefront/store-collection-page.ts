@@ -1,5 +1,5 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DOCUMENT, OnDestroy, inject, signal } from '@angular/core';
+import { DOCUMENT, HttpErrorResponse } from '@angular/common';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
