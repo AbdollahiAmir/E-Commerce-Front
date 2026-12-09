@@ -117,7 +117,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                       <p class="mt-1 text-[11px] text-slate-400">شناسه: {{ product.id.toLocaleString('fa-IR') }}</p>
                     </td>
                     <td class="px-4 py-4 text-sm text-slate-600">{{ product.brandName || 'بدون برند' }}</td>
-                    <td class="px-4 py-4"><button type="button" (click)="toggleVariants(product.id)" class="text-sm font-semibold text-indigo-700 hover:underline">{{ product.variantCount.toLocaleString('fa-IR') }} مورد {{ expandedProductId() === product.id ? '−' : '+' }}</button></td>
+                    <td class="px-4 py-4"><button *appHasPermission="'products.view'" type="button" (click)="toggleVariants(product.id)" class="text-sm font-semibold text-indigo-700 hover:underline">{{ product.variantCount.toLocaleString('fa-IR') }} مورد {{ expandedProductId() === product.id ? '−' : '+' }}</button></td>
                     <td class="px-4 py-4">
                       <button *appHasPermission="'products.activate'" type="button" (click)="toggleActive(product)" [disabled]="busyProductId() === product.id" [class]="product.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="inline-flex rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">
                         {{ busyProductId() === product.id ? '...' : (product.isActive ? 'فعال' : 'غیرفعال') }}
