@@ -196,7 +196,7 @@ export class StoreProductsPage {
     this.load();
   }
   protected clearFilters(): void {
-    this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', minPrice: 0, maxPrice: ${max}, inStock: false });
+    this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', minPrice: 0, maxPrice: 100000000, inStock: false });
     this.filterError.set('');
     this.categoryPath.set([]);
     this.page.set(1);
