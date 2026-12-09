@@ -117,7 +117,7 @@ export class CustomerReturnsPage {
   protected statusLabel(status: ReturnStatus): string { return this.statuses.find((item) => item.value === status)?.label ?? status; }
   protected statusClass(status: ReturnStatus): string { if (status === 'Refunded') return 'bg-emerald-50 text-emerald-700'; if (status === 'Rejected' || status === 'Cancelled') return 'bg-slate-100 text-slate-600'; if (status === 'Requested') return 'bg-amber-50 text-amber-700'; return 'bg-indigo-50 text-indigo-700'; }
   protected formatMoney(value: number): string { return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(value); }
-  protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(date); }
+  protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium', timeStyle: 'short' }).format(date); }
 
   private errorMessage(error: unknown, fallback: string): string {
     if (error instanceof HttpErrorResponse) {
