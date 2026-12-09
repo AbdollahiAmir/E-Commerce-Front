@@ -1123,27 +1123,26 @@ label:has(input:disabled) {
   direction: rtl;
   isolation: isolate;
 }
-.price-range__track,
-.price-range__selected {
+.price-range__track {
   position: absolute;
   top: 50%;
+  inset-inline: 9px;
   height: 5px;
   border-radius: 9999px;
   transform: translateY(-50%);
   pointer-events: none;
-}
-.price-range__track {
-  inset-inline: 0;
-  background: var(--color-border);
-}
-.price-range__selected {
-  background: var(--color-primary);
+  background: linear-gradient(
+    to right,
+    var(--color-border) 0 var(--range-start, 0%),
+    var(--color-primary) var(--range-start, 0%) var(--range-end, 100%),
+    var(--color-border) var(--range-end, 100%) 100%
+  );
 }
 .price-range__input {
   position: absolute;
-  inset: 50% 0 auto;
+  inset: 50% 9px auto;
   z-index: 2;
-  width: 100%;
+  width: calc(100% - 18px);
   height: 2rem;
   margin: 0;
   padding: 0;
