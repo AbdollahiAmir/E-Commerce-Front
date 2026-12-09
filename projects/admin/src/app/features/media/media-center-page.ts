@@ -2,9 +2,10 @@ import { Component, signal } from '@angular/core';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { DownloadFilesCenterComponent } from './download-files-center.component';
 
+import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 @Component({
   selector: 'app-media-center-page',
-  imports: [MediaCenterComponent, DownloadFilesCenterComponent],
+  imports: [MediaCenterComponent, DownloadFilesCenterComponent, HasPermissionDirective],
   template: `
     <section class="mx-auto max-w-7xl space-y-5">
       <header>
@@ -21,7 +22,7 @@ import { DownloadFilesCenterComponent } from './download-files-center.component'
       @if (activeTab() === 'images') {
         <app-media-center [pageMode]="true" />
       } @else {
-        <app-download-files-center />
+        <app-download-files-center *appHasPermission="'products.edit'" />
       }
     </section>
   `,
