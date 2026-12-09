@@ -123,7 +123,7 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "proxyConfig": "projects/admin/proxy.conf.json"
+            "proxyConfig": "projects/storefront/proxy.conf.json"
           },
           "configurations": {
             "production": {
