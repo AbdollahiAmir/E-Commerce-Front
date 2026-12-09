@@ -183,6 +183,8 @@ export class StoreCollectionPage implements OnDestroy {
     this.subscription.add(request.subscribe({
       next: (item: Collection) => {
         this.collection.set(item);
+        const trackView = this.isBrand ? this.api.trackBrandView(item.slug) : this.api.trackCategoryView(item.slug);
+        trackView.subscribe({ error: () => undefined });
         this.loadingDetails.set(false);
         this.title.setTitle(item.metaTitle || item.name);
         this.meta.updateTag({ name: 'description', content: item.metaDescription || item.description || '' });
