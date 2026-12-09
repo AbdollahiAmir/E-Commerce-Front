@@ -46,8 +46,8 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             @if (item.type === 'Downloadable') {
               <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <h2 class="font-bold text-slate-900">فایل‌های قابل دانلود</h2>
-                <p class="mt-2 text-sm leading-7 text-slate-500">مدیریت فایل‌ها، بارگذاری و ثبت لینک دانلود این محصول از مدیا سنتر انجام می‌شود تا همه فایل‌های فروشگاه در یک محل مدیریت شوند.</p>
-                <a *appHasPermission="['media.manage', 'products.create', 'products.edit', 'brands.manage', 'categories.manage', 'blog.write', 'settings.manage', 'seo.manage']" routerLink="/admin/media" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl border border-slate-300 px-4 text-xs font-bold text-slate-700 hover:bg-slate-50">رفتن به مدیا سنتر</a>
+                <p class="mt-2 text-sm leading-7 text-slate-500">مدیریت فایل‌ها، بارگذاری و ثبت لینک دانلود این محصول از فایل منیجر انجام می‌شود.</p>
+                <a *appHasPermission="['media.manage', 'products.create', 'products.edit', 'brands.manage', 'categories.manage', 'blog.write', 'settings.manage', 'seo.manage']" routerLink="/admin/files" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl border border-slate-300 px-4 text-xs font-bold text-slate-700 hover:bg-slate-50">رفتن به فایل منیجر</a>
               </article>
             }
             <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
