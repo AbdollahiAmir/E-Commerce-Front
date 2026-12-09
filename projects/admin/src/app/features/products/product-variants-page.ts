@@ -114,7 +114,7 @@ type AttributeFormGroup = FormGroup<{
             @if (!imageBusy() && !imageUsesProductImages()) {
               <div class="mt-5 rounded-xl border border-slate-100 bg-slate-50 p-4">
                 <p class="mb-3 text-sm font-semibold text-slate-800">افزودن تصاویر به گالری</p>
-                <app-media-center label="انتخاب تصاویر" [multiple]="true" (selectedIdsChange)="attachVariantImages($event)" />
+                <app-media-center *appHasPermission="'products.edit'" label="انتخاب تصاویر" [multiple]="true" (selectedIdsChange)="attachVariantImages($event)" />
                 <p class="mt-2 text-[11px] text-slate-400">انتخاب تصویر اصلی در صورت خالی بودن گالری به‌صورت خودکار انجام می‌شود.</p>
               </div>
             }
@@ -169,7 +169,7 @@ type AttributeFormGroup = FormGroup<{
                 <section class="rounded-xl border border-slate-200 p-4">
                   <h3 class="font-bold text-slate-900">تصاویر این تنوع</h3>
                   <p class="mt-1 text-xs text-slate-500">با انتخاب تصویر، استفاده از تصاویر مستقل برای این تنوع فعال می‌شود و تصاویر انتخابی پس از ایجاد به گالری آن متصل خواهند شد.</p>
-                  <app-media-center class="mt-3 block" label="انتخاب تصاویر تنوع" [multiple]="true" [selectedIds]="newVariantImageIds()" (selectedIdsChange)="setNewVariantImages($event)" />
+                  <app-media-center *appHasPermission="'products.edit'" class="mt-3 block" label="انتخاب تصاویر تنوع" [multiple]="true" [selectedIds]="newVariantImageIds()" (selectedIdsChange)="setNewVariantImages($event)" />
                   <p class="mt-2 text-xs text-slate-400">اولین تصویر، تصویر اصلی خواهد بود.</p>
                 </section>
               }
