@@ -5,9 +5,10 @@ import { forkJoin } from 'rxjs';
 import { MediaApiService } from '../../core/media/media-api.service';
 import { MediaItem, PagedMedia } from '../../core/media/media.models';
 
+import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 @Component({
   selector: 'app-media-center',
-  imports: [FormsModule],
+  imports: [FormsModule, HasPermissionDirective],
   template: `
     <div>
       @if (!pageMode) {
@@ -85,10 +86,10 @@ import { MediaItem, PagedMedia } from '../../core/media/media.models';
                         <span class="text-[10px] text-slate-400">{{ formatDate(item.createdAt) }}</span>
                         @if (pageMode) {
                           @if (deletingId() === item.id) {
-                            <button type="button" (click)="deleteItem(item)" [disabled]="busyDeleteId() === item.id" class="text-[10px] font-bold text-rose-700 disabled:opacity-40">{{ busyDeleteId() === item.id ? 'در حال حذف...' : 'تأیید' }}</button>
+                            <button *appHasPermission="'media.manage'" type="button" (click)="deleteItem(item)" [disabled]="busyDeleteId() === item.id" class="text-[10px] font-bold text-rose-700 disabled:opacity-40">{{ busyDeleteId() === item.id ? 'در حال حذف...' : 'تأیید' }}</button>
                             <button type="button" (click)="deletingId.set(null)" [disabled]="busyDeleteId() === item.id" class="text-[10px] text-slate-500 disabled:opacity-40">لغو</button>
                           } @else {
-                            <button type="button" (click)="requestDelete(item)" [disabled]="item.isUsed || busyDeleteId() === item.id" [title]="item.isUsed ? 'این فایل در یک بخش سایت استفاده می‌شود و قابل حذف نیست.' : 'حذف فایل'" class="text-[10px] font-semibold text-rose-600 disabled:cursor-not-allowed disabled:opacity-30">حذف</button>
+                            <button *appHasPermission="'media.manage'" type="button" (click)="requestDelete(item)" [disabled]="item.isUsed || busyDeleteId() === item.id" [title]="item.isUsed ? 'این فایل در یک بخش سایت استفاده می‌شود و قابل حذف نیست.' : 'حذف فایل'" class="text-[10px] font-semibold text-rose-600 disabled:cursor-not-allowed disabled:opacity-30">حذف</button>
                           }
                         }
                       </div>
