@@ -10,110 +10,122 @@ import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <section>
-      <header class="mb-7">
-        <p class="text-sm font-semibold text-indigo-600">فروشگاه</p>
-        <h1 class="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">همه محصولات</h1>
-        <p class="mt-2 text-sm leading-7 text-slate-500">محصول موردنظرتان را جست‌وجو و بررسی کنید.</p>
+      <header class="products-page-heading">
+        <div>
+          <p class="products-page-heading__eyebrow">فروشگاه</p>
+          <h1>محصولات</h1>
+          <p>محصولات را بررسی کنید، جزئیات را مقایسه کنید و انتخابی آگاهانه داشته باشید.</p>
+        </div>
+        <span class="products-page-heading__count">{{ totalCount().toLocaleString('fa-IR') }} محصول</span>
       </header>
 
-      <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" aria-label="دسته‌بندی محصولات">
+      <section class="mb-6 border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 sm:p-5" aria-label="دسته‌بندی محصولات">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-bold text-slate-900">{{ categoryPath().length ? 'زیر‌دسته‌ها' : 'دسته‌بندی‌های محصولات' }}</h2>
-            <p class="mt-1 text-xs leading-6 text-slate-500">برای دیدن زیر‌دسته‌ها یا محدود کردن محصولات، یک دسته را انتخاب کنید.</p>
+            <h2 class="font-bold text-[var(--color-heading)]">{{ categoryPath().length ? 'زیر‌دسته‌ها' : 'دسته‌بندی‌های محصولات' }}</h2>
+            <p class="mt-1 text-xs leading-6 text-[var(--color-text-muted)]">برای دیدن زیر‌دسته‌ها یا محدود کردن محصولات، یک دسته را انتخاب کنید.</p>
           </div>
           @if (categoryPath().length) {
-            <button type="button" (click)="goToParentCategory()" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">بازگشت</button>
+            <button type="button" (click)="goToParentCategory()" class="border border-[var(--color-border)] px-3 py-2 text-xs font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface)]">بازگشت</button>
           }
         </div>
         @if (categoryPath().length) {
-          <nav class="mt-4 flex flex-wrap items-center gap-2 text-xs" aria-label="مسیر دسته‌بندی">
-            <button type="button" (click)="goToRoot()" class="font-semibold text-indigo-700 hover:underline">همه دسته‌ها</button>
+          <nav class="mt-4 flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-muted)]" aria-label="مسیر دسته‌بندی">
+            <button type="button" (click)="goToRoot()" class="font-semibold text-[var(--color-primary)] hover:underline">همه دسته‌ها</button>
             @for (item of categoryPath(); track item.id; let i = $index) {
               <span class="text-slate-300">/</span>
-              @if (i === categoryPath().length - 1) { <span class="font-semibold text-slate-700">{{ item.name }}</span> }
-              @else { <button type="button" (click)="goToPath(i)" class="text-indigo-700 hover:underline">{{ item.name }}</button> }
+              @if (i === categoryPath().length - 1) { <span class="font-semibold text-[var(--color-heading)]">{{ item.name }}</span> }
+              @else { <button type="button" (click)="goToPath(i)" class="text-[var(--color-primary)] hover:underline">{{ item.name }}</button> }
             }
           </nav>
         }
         @if (visibleCategories().length) {
           <div #categoryCarousel class="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3" aria-label="کاروسل دسته‌بندی‌ها">
             @for (category of visibleCategories(); track category.id) {
-              <button type="button" (click)="selectCategory(category)" class="group w-36 shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white text-start transition hover:-translate-y-1 hover:border-indigo-300 hover:shadow-md sm:w-44">
-                <div class="aspect-[4/3] overflow-hidden bg-slate-100">
+              <button type="button" (click)="selectCategory(category)" class="group w-36 shrink-0 snap-start overflow-hidden border border-[var(--color-border)] bg-[var(--color-card-background)] text-start transition hover:border-[var(--color-primary)] sm:w-44">
+                <div class="aspect-[4/3] overflow-hidden bg-[var(--color-surface)]">
                   @if (category.imageMediaId) { <img [src]="api.imageUrl(category.imageMediaId, true)" [alt]="category.imageAlt || category.name" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-300 group-hover:scale-105"> }
-                  @else { <div class="flex h-full w-full items-center justify-center text-4xl text-slate-300" aria-hidden="true">▧</div> }
+                  @else { <div class="flex h-full w-full items-center justify-center bg-[var(--color-surface)] text-4xl text-[var(--color-text-muted)]" aria-hidden="true">▧</div> }
                 </div>
                 <div class="p-3">
-                  <span class="block truncate text-sm font-bold text-slate-800 group-hover:text-indigo-700">{{ category.name }}</span>
-                  <span class="mt-1 block text-xs text-slate-500">{{ category.children.length ? category.children.length.toLocaleString('fa-IR') + ' زیر‌دسته' : 'مشاهده محصولات' }}</span>
+                  <span class="block truncate text-sm font-bold text-[var(--color-heading)] group-hover:text-[var(--color-primary)]">{{ category.name }}</span>
+                  <span class="mt-1 block text-xs text-[var(--color-text-muted)]">{{ category.children.length ? category.children.length.toLocaleString('fa-IR') + ' زیر‌دسته' : 'مشاهده محصولات' }}</span>
                 </div>
               </button>
             }
           </div>
           @if (visibleCategories().length > 1) {
             <div class="mt-2 flex justify-end gap-2">
-              <button type="button" (click)="scrollCategories(categoryCarousel, -1)" class="flex size-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="دسته‌های قبلی">‹</button>
-              <button type="button" (click)="scrollCategories(categoryCarousel, 1)" class="flex size-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="دسته‌های بعدی">›</button>
+              <button type="button" (click)="scrollCategories(categoryCarousel, -1)" class="flex size-9 items-center justify-center border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface)]" aria-label="دسته‌های قبلی">‹</button>
+              <button type="button" (click)="scrollCategories(categoryCarousel, 1)" class="flex size-9 items-center justify-center border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface)]" aria-label="دسته‌های بعدی">›</button>
             </div>
           }
         } @else {
-          <p class="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">{{ categoryPath().length ? 'این دسته زیر‌دسته‌ای ندارد؛ محصولات آن در ادامه نمایش داده می‌شوند.' : 'دسته‌بندی فعالی برای نمایش وجود ندارد.' }}</p>
+          <p class="mt-4 border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm text-[var(--color-text-muted)]">{{ categoryPath().length ? 'این دسته زیر‌دسته‌ای ندارد؛ محصولات آن در ادامه نمایش داده می‌شوند.' : 'دسته‌بندی فعالی برای نمایش وجود ندارد.' }}</p>
         }
       </section>
 
-      <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6">
-        <label class="text-xs font-semibold text-slate-600 lg:col-span-2">جست‌وجو
-          <input formControlName="search" placeholder="نام محصول..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal">
+      <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="mb-6 grid gap-3 border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 sm:grid-cols-2 lg:grid-cols-6">
+        <label class="text-xs font-semibold text-[var(--color-text-muted)] lg:col-span-2">جست‌وجو
+          <input formControlName="search" placeholder="نام محصول..." class="mt-2 h-11 w-full rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm font-normal text-[var(--color-text)]">
         </label>
-        <label class="text-xs font-semibold text-slate-600">برند
-          <select formControlName="brand" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal">
+        <label class="text-xs font-semibold text-[var(--color-text-muted)]">برند
+          <select formControlName="brand" class="mt-2 h-11 w-full rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm font-normal text-[var(--color-text)]">
             <option value="">همه برندها</option>
             @for (brand of brands(); track brand.id) { <option [value]="brand.slug">{{ brand.name }}</option> }
           </select>
         </label>
-        <div class="text-xs font-semibold text-slate-600 lg:col-span-2">
-          <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-slate-800">{{ (filters.controls.minPrice.value ?? 0).toLocaleString('fa-IR') }} تا {{ (filters.controls.maxPrice.value ?? 100000000).toLocaleString('fa-IR') }} تومان</span></div>
+        <div class="text-xs font-semibold text-[var(--color-text-muted)] lg:col-span-2">
+          <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-[var(--color-heading)]">{{ (filters.controls.minPrice.value ?? 0).toLocaleString('fa-IR') }} تا {{ (filters.controls.maxPrice.value ?? 100000000).toLocaleString('fa-IR') }} تومان</span></div>
           <div class="price-range mt-3">
             <div class="price-range__track" [style.--range-start]="(100 - maxPricePercent()) + '%'" [style.--range-end]="(100 - minPricePercent()) + '%'"></div>
             <input type="range" min="0" max="100000000" step="10000" formControlName="minPrice" [max]="filters.controls.maxPrice.value" aria-label="حداقل قیمت" class="price-range__input">
             <input type="range" min="0" max="100000000" step="10000" formControlName="maxPrice" [min]="filters.controls.minPrice.value" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
           </div>
-          <div class="flex justify-between text-[10px] font-normal text-slate-400"><span>۰ تومان</span><span>100,000,000 تومان</span></div>
+          <div class="flex justify-between text-[10px] font-normal text-[var(--color-text-muted)]"><span>۰ تومان</span><span>100,000,000 تومان</span></div>
         </div>
-        <label class="text-xs font-semibold text-slate-600">مرتب‌سازی
-          <select formControlName="sort" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal">
+        <label class="text-xs font-semibold text-[var(--color-text-muted)]">مرتب‌سازی
+          <select formControlName="sort" class="mt-2 h-11 w-full rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm font-normal text-[var(--color-text)]">
             <option value="newest">جدیدترین</option><option value="oldest">قدیمی‌ترین</option><option value="price_asc">ارزان‌ترین</option><option value="price_desc">گران‌ترین</option><option value="name">نام محصول</option>
           </select>
         </label>
         @if (filterError()) { <p role="alert" class="text-xs text-rose-600 sm:col-span-2 lg:col-span-6">{{ filterError() }}</p> }
         <div class="flex gap-2 sm:col-span-2 lg:col-span-6">
-          <button type="submit" [disabled]="loading()" class="h-10 rounded-xl bg-indigo-600 px-5 text-xs font-bold text-white disabled:opacity-50">اعمال فیلتر</button>
-          <button type="button" (click)="clearFilters()" [disabled]="loading()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold disabled:opacity-50">پاک‌کردن</button>
+          <button type="submit" [disabled]="loading()" class="h-10 rounded-[4px] bg-[var(--color-primary)] px-5 text-xs font-bold text-[var(--color-on-primary)] disabled:opacity-50">اعمال فیلتر</button>
+          <button type="button" (click)="clearFilters()" [disabled]="loading()" class="h-10 rounded-[4px] border border-[var(--color-border)] px-4 text-xs font-semibold text-[var(--color-text)] disabled:opacity-50">پاک‌کردن</button>
         </div>
       </form>
 
       @if (error()) { <div role="alert" class="mb-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{{ error() }}</div> }
       @if (loading()) {
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">@for (item of skeletons; track item) { <div class="h-72 animate-pulse rounded-2xl bg-slate-100"></div> }</div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">@for (item of skeletons; track item) { <div class="h-72 animate-pulse border border-[var(--color-border)] bg-[var(--color-surface)]"></div> }</div>
       } @else if (products().length) {
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           @for (product of products(); track product.id) {
-            <a [routerLink]="['/products', product.slug]" class="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
-              @if (product.imageMediaId) { <img [src]="imageUrl(product.imageMediaId)" [alt]="product.imageAlt || product.name" loading="lazy" decoding="async" class="aspect-square w-full bg-slate-100 object-cover"> }
-              @else { <div class="flex aspect-square items-center justify-center bg-slate-50 text-4xl text-slate-300">▧</div> }
+            <a [routerLink]="['/products', product.slug]" class="group overflow-hidden border border-[var(--color-card-border)] bg-[var(--color-card-background)] transition-colors hover:border-[var(--color-primary)]">
+              @if (product.imageMediaId) { <img [src]="imageUrl(product.imageMediaId)" [alt]="product.imageAlt || product.name" loading="lazy" decoding="async" class="aspect-square w-full bg-[var(--color-surface)] object-cover"> }
+              @else { <div class="flex aspect-square items-center justify-center bg-[var(--color-surface)] text-4xl text-[var(--color-text-muted)]">▧</div> }
               <div class="p-4">
-                @if (product.brandName) { <p class="text-[11px] font-semibold text-indigo-600">{{ product.brandName }}</p> }
-                <h2 class="mt-1 line-clamp-2 min-h-12 font-bold leading-6 text-slate-800 group-hover:text-indigo-700">{{ product.name }}</h2>
-                <div class="mt-4 flex items-center justify-between gap-2"><p class="text-sm font-bold text-slate-900">{{ priceRange(product) }}</p><span [class]="product.inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'" class="rounded-full px-2.5 py-1 text-[10px] font-semibold">{{ product.inStock ? 'موجود' : 'ناموجود' }}</span></div>
+                @if (product.brandName) { <p class="text-[11px] font-semibold text-[var(--color-primary)]">{{ product.brandName }}</p> }
+                <h2 class="mt-1 line-clamp-2 min-h-12 font-bold leading-6 text-[var(--color-heading)] group-hover:text-[var(--color-primary)]">{{ product.name }}</h2>
+                <div class="mt-4 flex items-center justify-between gap-2"><p class="text-sm font-bold text-[var(--color-heading)]">{{ priceRange(product) }}</p><span [class]="product.inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'" class="rounded-[3px] px-2.5 py-1 text-[10px] font-semibold">{{ product.inStock ? 'موجود' : 'ناموجود' }}</span></div>
               </div>
             </a>
           }
         </div>
-        <div class="mt-7 flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3"><span class="text-xs text-slate-500">{{ totalCount().toLocaleString('fa-IR') }} محصول · صفحه {{ page() }} از {{ totalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(page()+1)" [disabled]="page() >= totalPages() || loading()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40">بعدی</button></div></div>
-      } @else { <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center"><h2 class="font-bold text-slate-800">محصولی پیدا نشد</h2><p class="mt-2 text-sm text-slate-500">فیلترها را تغییر دهید یا بعداً دوباره سر بزنید.</p></div> }
+        <div class="mt-7 flex items-center justify-between border border-[var(--color-border)] bg-[var(--color-card-background)] px-4 py-3"><span class="text-xs text-[var(--color-text-muted)]">{{ totalCount().toLocaleString('fa-IR') }} محصول · صفحه {{ page() }} از {{ totalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-text)] disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(page()+1)" [disabled]="page() >= totalPages() || loading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-text)] disabled:opacity-40">بعدی</button></div></div>
+      } @else { <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center"><h2 class="font-bold text-[var(--color-heading)]">محصولی پیدا نشد</h2><p class="mt-2 text-sm text-slate-500">فیلترها را تغییر دهید یا بعداً دوباره سر بزنید.</p></div> }
     </section>
   `,
+  styles: [`
+    :host { display: block; }
+    .products-page-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin: 0 0 1.5rem; padding: 0 0 1.15rem; border-bottom: 1px solid var(--color-border); }
+    .products-page-heading__eyebrow { margin: 0 0 .25rem; color: var(--color-primary); font-size: .7rem; font-weight: 700; }
+    .products-page-heading h1 { margin: 0; color: var(--color-heading); font-size: clamp(1.35rem, 2.5vw, 1.75rem); font-weight: 800; line-height: 1.6; }
+    .products-page-heading > div > p:last-child { margin: .25rem 0 0; color: var(--color-text-muted); font-size: .8rem; line-height: 1.9; }
+    .products-page-heading__count { flex-shrink: 0; padding-bottom: .2rem; color: var(--color-text-muted); font-size: .72rem; }
+    @media (max-width: 520px) { .products-page-heading { align-items: start; } .products-page-heading__count { padding-top: 1.6rem; } }
+  `],
 })
 export class StoreProductsPage {
   private readonly api = inject(StoreApiService);
