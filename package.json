@@ -6,7 +6,11 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "start:admin": "ng serve admin",
+    "build:admin": "ng build admin",
+    "start:storefront": "ng serve storefront",
+    "build:storefront": "ng build storefront"
   },
   "private": true,
   "packageManager": "npm@10.9.2",
