@@ -1,5 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
+import { storefrontConfig } from './app/app.config';
 import { StorefrontApp } from './app/app';
 
-bootstrapApplication(StorefrontApp, appConfig).catch((error) => console.error(error));
+bootstrapApplication(StorefrontApp, storefrontConfig).catch((error) => console.error(error));
