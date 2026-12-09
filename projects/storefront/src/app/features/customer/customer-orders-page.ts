@@ -9,7 +9,7 @@ import { OrderListItem, OrderStatus } from '../../../../../admin/src/app/core/or
   selector: 'app-customer-orders-page',
   imports: [ReactiveFormsModule, RouterLink],
   template: `
-    <section><div class="mb-6"><p class="text-sm font-semibold text-[var(--color-primary)]">حساب مشتری</p><h1 class="mt-2 text-2xl font-bold text-[var(--color-heading)]">سفارش‌های من</h1></div>
+    <section class="account-page"><div class="mb-6"><p class="text-sm font-semibold text-[var(--color-primary)]">حساب مشتری</p><h1 class="mt-2 text-2xl font-bold text-[var(--color-heading)]">سفارش‌های من</h1></div>
       @if (pageError()) { <p role="alert" class="mb-4 rounded-[4px] bg-rose-50 p-4 text-sm text-rose-700">{{ pageError() }}</p> }
       <form [formGroup]="filterForm" (ngSubmit)="applyFilter()" class="mb-5 flex flex-wrap items-end gap-3 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] p-4"><label class="block min-w-48 flex-1 text-xs font-semibold text-[var(--color-text-muted)]">وضعیت سفارش<select formControlName="status" class="mt-2 h-10 w-full rounded-[4px] border border-[var(--color-border)] px-3 text-sm font-normal"><option value="all">همه سفارش‌ها</option>@for (item of statuses; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></label><button type="submit" [disabled]="isLoading()" class="h-10 rounded-[4px] bg-[var(--color-primary)] px-5 text-xs font-bold text-white disabled:opacity-40">فیلتر</button></form>
       @if (isLoading()) { <p class="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] p-8 text-sm text-[var(--color-text-muted)]">در حال دریافت سفارش‌ها...</p> }
