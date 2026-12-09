@@ -171,6 +171,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/storefront/storefront-entry-page').then((m) => m.StorefrontEntryPage),
       },
       {
+        path: 'products',
+        loadComponent: () => import('./features/storefront/store-products-page').then((m) => m.StoreProductsPage),
+      },
+      {
+        path: 'products/:slug',
+        loadComponent: () => import('./features/storefront/store-product-detail-page').then((m) => m.StoreProductDetailPage),
+      },
+      {
         path: 'blog',
         loadComponent: () => import('./features/storefront/blog-index-page').then((m) => m.BlogIndexPage),
       },
