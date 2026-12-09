@@ -5,6 +5,7 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
 import { MediaApiService } from '../../core/media/media-api.service';
 import { forkJoin } from 'rxjs';
 import { SiteSettingsApiService } from '../../core/settings/site-settings-api.service';
+import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import {
   SettingItem,
   SiteAppearance,
@@ -13,7 +14,7 @@ import {
 
 @Component({
   selector: 'app-settings-page',
-  imports: [FormsModule, MediaCenterComponent],
+  imports: [FormsModule, MediaCenterComponent, HasPermissionDirective],
   template: `
     <section class="mx-auto max-w-7xl space-y-6">
       <header>
@@ -61,7 +62,7 @@ import {
                       } @else {
                         <input type="number" [min]="item.min" [max]="item.max" step="1" [ngModel]="settingDrafts()[item.key] ?? item.value" (ngModelChange)="updateSettingDraft(item.key, $event)" [name]="item.key" class="h-11 w-32 rounded-xl border border-slate-200 px-3 text-center text-sm" dir="ltr" [attr.aria-label]="item.displayName">
                       }
-                      <button type="button" (click)="saveSetting(item)" [disabled]="savingSettingKey() === item.key || (settingDrafts()[item.key] ?? item.value) < item.min || (settingDrafts()[item.key] ?? item.value) > item.max || !Number.isInteger(settingDrafts()[item.key] ?? item.value)" class="h-11 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">{{ savingSettingKey() === item.key ? 'ذخیره...' : 'ذخیره' }}</button>
+                      <button *appHasPermission="'settings.manage'" type="button" (click)="saveSetting(item)" [disabled]="savingSettingKey() === item.key || (settingDrafts()[item.key] ?? item.value) < item.min || (settingDrafts()[item.key] ?? item.value) > item.max || !Number.isInteger(settingDrafts()[item.key] ?? item.value)" class="h-11 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">{{ savingSettingKey() === item.key ? 'ذخیره...' : 'ذخیره' }}</button>
                     </div>
                   </article>
                 }
@@ -85,12 +86,12 @@ import {
                   <label class="mt-4 block text-xs font-semibold text-slate-600">متن جایگزین تصویر (Alt)
                     <input type="text"  [(ngModel)]="logoAlt" name="logoAlt" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm">
                   </label>
-                  <button type="button" (click)="removeLogoNow()" [disabled]="savingAppearance() || !site.logoMediaId" class="mt-3 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف لوگوی فعلی</button>
+                  <button *appHasPermission="'settings.manage'" type="button" (click)="removeLogoNow()" [disabled]="savingAppearance() || !site.logoMediaId" class="mt-3 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف لوگوی فعلی</button>
                 </div>
                 <div class="rounded-xl border border-slate-100 p-4">
                   <h3 class="text-sm font-semibold text-slate-800">فاوآیکون</h3>
                   <app-media-center class="mt-3 block" label="فاوآیکون سایت" [selectedIds]="faviconMediaId() ? [faviconMediaId()!] : []" (selectedIdsChange)="setFaviconSelection($event)" />
-                  <button type="button" (click)="removeFaviconNow()" [disabled]="savingAppearance() || !site.faviconMediaId" class="mt-3 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف فاوآیکون فعلی</button>
+                  <button *appHasPermission="'settings.manage'" type="button" (click)="removeFaviconNow()" [disabled]="savingAppearance() || !site.faviconMediaId" class="mt-3 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف فاوآیکون فعلی</button>
                 </div>
               </div>
             </section>
@@ -114,13 +115,13 @@ import {
               </label>
               <div class="mt-4 flex flex-wrap gap-5">
                 <label class="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" [(ngModel)]="enamadEnabled" name="enamadEnabled" class="size-4 accent-indigo-600"> نمایش اینماد در سایت</label>
-                <button type="button" (click)="removeEnamadNow()" [disabled]="savingAppearance() || !site.enamad" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف اینماد</button>
+                <button *appHasPermission="'settings.manage'" type="button" (click)="removeEnamadNow()" [disabled]="savingAppearance() || !site.enamad" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف اینماد</button>
               </div>
             </section>
 
             <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button type="button" (click)="reload()" class="h-12 rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-600">بازخوانی اطلاعات</button>
-              <button type="button" (click)="saveAppearance()" [disabled]="savingAppearance()" class="h-12 rounded-xl bg-indigo-600 px-7 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{{ savingAppearance() ? 'در حال ذخیره...' : 'ذخیره تنظیمات ظاهر' }}</button>
+              <button *appHasPermission="'settings.manage'" type="button" (click)="saveAppearance()" [disabled]="savingAppearance()" class="h-12 rounded-xl bg-indigo-600 px-7 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{{ savingAppearance() ? 'در حال ذخیره...' : 'ذخیره تنظیمات ظاهر' }}</button>
             </div>
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
@@ -146,8 +147,8 @@ import {
                 </div>
               }
               <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <button type="button" (click)="resetPalette()" class="text-xs font-semibold text-slate-500 underline">بازگردانی رنگ‌های پیش‌فرض</button>
-                <button type="button" (click)="savePalette()" [disabled]="savingPalette()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ savingPalette() ? 'در حال ذخیره...' : 'ذخیره پالت ' + (paletteMode() === 'light' ? 'روشن' : 'تاریک') }}</button>
+                <button *appHasPermission="'settings.manage'" type="button" (click)="resetPalette()" class="text-xs font-semibold text-slate-500 underline">بازگردانی رنگ‌های پیش‌فرض</button>
+                <button *appHasPermission="'settings.manage'" type="button" (click)="savePalette()" [disabled]="savingPalette()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ savingPalette() ? 'در حال ذخیره...' : 'ذخیره پالت ' + (paletteMode() === 'light' ? 'روشن' : 'تاریک') }}</button>
               </div>
             </section>
             <p class="text-xs leading-6 text-slate-400">اطلاعات آخرین ویرایش: {{ site.updatedAt ? formatJalaliDate(site.updatedAt) : 'هنوز ویرایش نشده' }}</p>
