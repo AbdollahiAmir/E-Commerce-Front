@@ -16,7 +16,7 @@ import {
   selector: 'app-settings-page',
   imports: [FormsModule, MediaCenterComponent, HasPermissionDirective],
   template: `
-    <section class="mx-auto max-w-7xl space-y-6">
+    <section class="settings-page mx-auto max-w-7xl space-y-6">
       <header>
         <p class="text-sm font-semibold text-indigo-600">پیکربندی فروشگاه</p>
         <h1 class="mt-2 text-2xl font-bold text-slate-900">تنظیمات سایت</h1>
@@ -67,14 +67,48 @@ import {
               </div>
             </details>
           }
+          @if (appearance(); as site) {
+            <details class="settings-accordion overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>اطلاعات هویتی و نماد اعتماد</span><span aria-hidden="true" class="settings-accordion__chevron text-slate-400">⌄</span></summary>
+              <div class="settings-accordion__content">
+                <div class="p-5 sm:p-7">
+              <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div><h2 class="font-bold text-slate-900">نشان اعتماد الکترونیکی (اینماد)</h2><p class="mt-1 text-xs leading-6 text-slate-500">کد نمایش دریافتی از پنل اینماد را بدون تغییر وارد کنید.</p></div>
+                  <span [class]="site.enamadEnabled && site.enamad ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1.5 text-xs font-semibold">{{ site.enamadEnabled && site.enamad ? 'فعال' : 'غیرفعال' }}</span>
+                </div>
+                @if (site.enamad) {
+                  <div class="mt-4 flex flex-wrap items-center gap-4 rounded-xl bg-slate-50 p-4">
+                    <img [src]="site.enamad.imageUrl" alt="نشان اینماد" class="max-h-20 max-w-28 object-contain">
+                    <a [href]="site.enamad.linkUrl" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 underline">مشاهده صفحه اعتبارسنجی اینماد</a>
+                  </div>
+                }
+                <label class="mt-4 block text-xs font-semibold text-slate-600">کد HTML اینماد
+                  <textarea [(ngModel)]="enamadCode" name="enamadCode" rows="4"  dir="ltr" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-left text-xs" placeholder="<a ...><img ...></a>"></textarea>
+                </label>
+                <label class="mt-4 block text-xs font-semibold text-slate-600">کد تأیید اینماد
+                  <input [(ngModel)]="enamadVerificationCode" name="enamadVerificationCode"  inputmode="numeric" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm" placeholder="فقط عدد">
+                </label>
+                <div class="mt-4 flex flex-wrap gap-5">
+                  <label class="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" [(ngModel)]="enamadEnabled" name="enamadEnabled" class="size-4 accent-indigo-600"> نمایش اینماد در سایت</label>
+                  <button *appHasPermission="'settings.manage'" type="button" (click)="removeEnamadNow()" [disabled]="savingAppearance() || !site.enamad" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف اینماد</button>
+                </div>
+              </section>
+                  <div class="mt-6 flex justify-end">
+                    <button *appHasPermission="'settings.manage'" type="button" (click)="saveAppearance()" [disabled]="savingAppearance()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{{ savingAppearance() ? 'در حال ذخیره...' : 'ذخیره اطلاعات اینماد' }}</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+          }
           <p class="rounded-xl bg-slate-50 p-4 text-xs leading-6 text-slate-500">هر تنظیم جداگانه ذخیره می‌شود.</p>
         </div>
       } @else {
         @if (appearance(); as site) {
           <div class="space-y-6">
-            <details open class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>هویت بصری و نمادهای اعتماد</span><span aria-hidden="true" class="text-slate-400">⌄</span></summary>
-              <div class="space-y-5 p-5 sm:p-7">
+            <details open class="settings-accordion overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>هویت بصری</span><span aria-hidden="true" class="settings-accordion__chevron text-slate-400">⌄</span></summary>
+              <div class="settings-accordion__content"><div class="space-y-5 p-5 sm:p-7">
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
               <div>
                 <h2 class="font-bold text-slate-900">لوگو و فاوآیکون</h2>
@@ -97,39 +131,13 @@ import {
               </div>
             </section>
 
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div><h2 class="font-bold text-slate-900">نشان اعتماد الکترونیکی (اینماد)</h2><p class="mt-1 text-xs leading-6 text-slate-500">کد نمایش دریافتی از پنل اینماد را بدون تغییر وارد کنید.</p></div>
-                <span [class]="site.enamadEnabled && site.enamad ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1.5 text-xs font-semibold">{{ site.enamadEnabled && site.enamad ? 'فعال' : 'غیرفعال' }}</span>
-              </div>
-              @if (site.enamad) {
-                <div class="mt-4 flex flex-wrap items-center gap-4 rounded-xl bg-slate-50 p-4">
-                  <img [src]="site.enamad.imageUrl" alt="نشان اینماد" class="max-h-20 max-w-28 object-contain">
-                  <a [href]="site.enamad.linkUrl" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 underline">مشاهده صفحه اعتبارسنجی اینماد</a>
-                </div>
-              }
-              <label class="mt-4 block text-xs font-semibold text-slate-600">کد HTML اینماد
-                <textarea [(ngModel)]="enamadCode" name="enamadCode" rows="4"  dir="ltr" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-left text-xs" placeholder="<a ...><img ...></a>"></textarea>
-              </label>
-              <label class="mt-4 block text-xs font-semibold text-slate-600">کد تأیید اینماد
-                <input [(ngModel)]="enamadVerificationCode" name="enamadVerificationCode"  inputmode="numeric" dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm" placeholder="فقط عدد">
-              </label>
-              <div class="mt-4 flex flex-wrap gap-5">
-                <label class="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" [(ngModel)]="enamadEnabled" name="enamadEnabled" class="size-4 accent-indigo-600"> نمایش اینماد در سایت</label>
-                <button *appHasPermission="'settings.manage'" type="button" (click)="removeEnamadNow()" [disabled]="savingAppearance() || !site.enamad" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف اینماد</button>
-              </div>
-            </section>
-              </div>
+
+              </div></div>
             </details>
 
-            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <button type="button" (click)="reload()" class="h-12 rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-600">بازخوانی اطلاعات</button>
-              <button *appHasPermission="'settings.manage'" type="button" (click)="saveAppearance()" [disabled]="savingAppearance()" class="h-12 rounded-xl bg-indigo-600 px-7 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{{ savingAppearance() ? 'در حال ذخیره...' : 'ذخیره تنظیمات ظاهر' }}</button>
-            </div>
-
-            <details open class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>پالت‌های رنگی سایت</span><span aria-hidden="true" class="text-slate-400">⌄</span></summary>
-              <section class="p-5 sm:p-7">
+            <details open class="settings-accordion overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>پالت‌های رنگی سایت</span><span aria-hidden="true" class="settings-accordion__chevron text-slate-400">⌄</span></summary>
+              <div class="settings-accordion__content"><section class="p-5 sm:p-7">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div><h2 class="font-bold text-slate-900">پالت رنگ سایت</h2><p class="mt-1 text-xs leading-6 text-slate-500">کد رنگ را با فرمت HEX وارد کنید؛ مانند #3366FF.</p></div>
                 <div class="flex gap-2">
@@ -157,8 +165,12 @@ import {
                 <button *appHasPermission="'settings.manage'" type="button" (click)="resetPalette()" class="text-xs font-semibold text-slate-500 underline">بازگردانی رنگ‌های پیش‌فرض</button>
                 <button *appHasPermission="'settings.manage'" type="button" (click)="savePalette()" [disabled]="savingPalette()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ savingPalette() ? 'در حال ذخیره...' : 'ذخیره پالت ' + (paletteMode() === 'light' ? 'روشن' : 'تاریک') }}</button>
               </div>
-              </section>
+              </section></div>
             </details>
+            <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <button type="button" (click)="reload()" class="h-11 rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-600">بازخوانی اطلاعات</button>
+              <button *appHasPermission="'settings.manage'" type="button" (click)="saveAppearance()" [disabled]="savingAppearance()" class="h-11 rounded-xl bg-indigo-600 px-7 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{{ savingAppearance() ? 'در حال ذخیره...' : 'ذخیره هویت بصری' }}</button>
+            </div>
             <p class="text-xs leading-6 text-slate-400">اطلاعات آخرین ویرایش: {{ site.updatedAt ? formatJalaliDate(site.updatedAt) : 'هنوز ویرایش نشده' }}</p>
           </div>
         }
