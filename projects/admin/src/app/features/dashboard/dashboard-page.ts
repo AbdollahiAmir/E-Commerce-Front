@@ -3,12 +3,13 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { IconComponent } from '../../shared/ui/icon.component';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct } from '../../core/reports/reports-api.service';
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, HasPermissionDirective],
+  imports: [RouterLink, HasPermissionDirective, IconComponent],
   template: `
     <div class="admin-dashboard space-y-7">
       <section class="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 text-slate-900 shadow-sm sm:p-9">
@@ -45,7 +46,7 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
         @if (summary(); as report) {
           <section class="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">فروش ناخالص</span><span class="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-lg text-indigo-700">↗</span></div>
+              <div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">فروش ناخالص</span><app-icon name="chart" size="20" class="text-indigo-700" /></div>
               <div class="mt-4 text-2xl font-black tabular-nums text-slate-900">{{ money(report.current.sales) }}</div>
               <div class="mt-3 flex items-center gap-2 text-xs"><span [class]="deltaClass(report.current.sales, report.previous.sales)">{{ delta(report.current.sales, report.previous.sales) }}</span><span class="text-slate-400">نسبت به دوره قبل</span></div>
             </article>
@@ -55,7 +56,7 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
               <div class="mt-3 flex items-center gap-2 text-xs"><span [class]="deltaClass(report.current.grossProfit, report.previous.grossProfit)">{{ delta(report.current.grossProfit, report.previous.grossProfit) }}</span><span class="text-slate-400">نسبت به دوره قبل</span></div>
             </article> }
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">سفارش‌های پرداخت‌شده</span><span class="flex size-10 items-center justify-center rounded-xl bg-sky-50 text-lg text-sky-700">▤</span></div>
+              <div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">سفارش‌های پرداخت‌شده</span><app-icon name="newspaper" size="20" class="text-sky-700" /></div>
               <div class="mt-4 text-2xl font-black tabular-nums text-slate-900">{{ number(report.current.orders) }}</div>
               <div class="mt-3 flex items-center gap-2 text-xs"><span [class]="deltaClass(report.current.orders, report.previous.orders)">{{ delta(report.current.orders, report.previous.orders) }}</span><span class="text-slate-400">نسبت به دوره قبل</span></div>
             </article>
@@ -90,7 +91,7 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
 
           <section class="grid gap-5">
             @if (canViewProducts()) { <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">محصولات پرفروش</h2><p class="mt-1 text-xs text-slate-500">مرتب‌شده بر اساس درآمد فروش در بازه انتخابی</p></div><a *appHasPermission="['products.view', 'discounts.manage', 'blog.write', 'seo.manage']" routerLink="/admin/products" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">همه محصولات ←</a></div>
+              <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">محصولات پرفروش</h2><p class="mt-1 text-xs text-slate-500">مرتب‌شده بر اساس درآمد فروش در بازه انتخابی</p></div><a *appHasPermission="['products.view', 'discounts.manage', 'blog.write', 'seo.manage']" routerLink="/admin/products" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">همه محصولات <app-icon name="arrow-left" size="14" /></a></div>
               <div class="mt-5 space-y-4">
                 @for (item of topProducts(); track item.productId; let i = $index) {
                   <div class="flex items-center gap-3"><span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-xs font-bold text-slate-500">{{ number(i + 1) }}</span><div class="min-w-0 flex-1"><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><span class="truncate text-sm font-semibold text-slate-700">{{ item.productName }}</span><span class="text-xs font-bold tabular-nums text-slate-700">{{ money(item.revenue) }}</span></div><div class="h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-indigo-600" [style.width.%]="bar(item.revenue, maxProductRevenue())"></div></div><p class="mt-1 text-[11px] text-slate-400">{{ number(item.quantity) }} عدد فروخته‌شده</p></div></div>
@@ -109,11 +110,11 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
       <section aria-labelledby="modules-title">
         <div class="mb-4"><h2 id="modules-title" class="text-lg font-bold text-slate-900">دسترسی سریع به بخش‌ها</h2><p class="mt-1 text-sm text-slate-500">مدیریت روزمره فروشگاه</p></div>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          <a *appHasPermission="'products.view'" routerLink="/admin/products" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-indigo-600">▣</span><h3 class="mt-3 text-sm font-bold text-slate-800">محصولات</h3></a>
-          <a *appHasPermission="'orders.view'" routerLink="/admin/orders" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-sky-700">▤</span><h3 class="mt-3 text-sm font-bold text-slate-800">سفارش‌ها</h3></a>
-          <a *appHasPermission="'orders.view'" routerLink="/admin/returns" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-amber-700">↩</span><h3 class="mt-3 text-sm font-bold text-slate-800">مرجوعی‌ها</h3></a>
+          <a *appHasPermission="'products.view'" routerLink="/admin/products" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><app-icon name="boxes" size="21" class="text-indigo-600" /><h3 class="mt-3 text-sm font-bold text-slate-800">محصولات</h3></a>
+          <a *appHasPermission="'orders.view'" routerLink="/admin/orders" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><app-icon name="newspaper" size="21" class="text-sky-700" /><h3 class="mt-3 text-sm font-bold text-slate-800">سفارش‌ها</h3></a>
+          <a *appHasPermission="'orders.view'" routerLink="/admin/returns" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><app-icon name="return" size="21" class="text-amber-700" /><h3 class="mt-3 text-sm font-bold text-slate-800">مرجوعی‌ها</h3></a>
           <a *appHasPermission="'discounts.view'" routerLink="/admin/discounts" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-indigo-600">％</span><h3 class="mt-3 text-sm font-bold text-slate-800">تخفیف‌ها</h3></a>
-          <a *appHasPermission="'users.view'" routerLink="/admin/users" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-indigo-600">♙</span><h3 class="mt-3 text-sm font-bold text-slate-800">کاربران</h3></a>
+          <a *appHasPermission="'users.view'" routerLink="/admin/users" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><app-icon name="users" size="21" class="text-indigo-600" /><h3 class="mt-3 text-sm font-bold text-slate-800">کاربران</h3></a>
         </div>
       </section>
     </div>
