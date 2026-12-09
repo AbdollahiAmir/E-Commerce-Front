@@ -1223,18 +1223,35 @@ select:disabled {
   opacity: 1;
 }
 
-select option,
-select optgroup {
+/* Native dropdown rows (the actual <option> elements). Keep these rules
+   deliberately simple: Chromium/Windows honors foreground/background/font,
+   while row padding, radius and hover rendering remain browser/OS controlled. */
+select option {
+  padding: 0.65rem 0.9rem;
   background-color: var(--color-card-background);
   color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+select optgroup {
+  padding-block: 0.35rem;
+  background-color: var(--color-card-background);
+  color: var(--color-heading);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 select option:checked {
-  background-color: var(--color-surface-alt);
-  color: var(--color-heading);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 700;
 }
 
 select option:disabled {
+  background-color: var(--color-card-background);
   color: var(--color-text-muted);
 }
 
@@ -1242,6 +1259,15 @@ html[data-theme='dark'] select option,
 html[data-theme='dark'] select optgroup {
   background-color: var(--color-card-background);
   color: var(--color-text);
+}
+
+html[data-theme='dark'] select option:checked {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+html[data-theme='dark'] select option:disabled {
+  color: var(--color-text-muted);
 }
 
 /* Preserve compact sizing for native selects used in dense table toolbars. */
