@@ -91,7 +91,7 @@ import {
             </div>
             <form (ngSubmit)="applySearch()" class="flex gap-2">
               <input [(ngModel)]="searchText" name="searchText" type="search" class="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm sm:w-64" placeholder="جست‌وجوی نام یا کد...">
-              <button *appHasPermission="['products.create', 'products.edit']" type="submit" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50">جست‌وجو</button>
+              <button type="submit" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50">جست‌وجو</button>
             </form>
           </div>
         </div>
