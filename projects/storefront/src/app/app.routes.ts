@@ -3,8 +3,6 @@ import { customerGuard } from '../../../admin/src/app/core/auth/customer.guard';
 import { guestGuard } from '../../../admin/src/app/core/auth/guest.guard';
 import { StorefrontLayout } from '../../../admin/src/app/layout/storefront-layout';
 
-const adminSource = '../../../admin/src/app/features';
-
 export const storefrontRoutes: Routes = [
   {
     path: 'login',
