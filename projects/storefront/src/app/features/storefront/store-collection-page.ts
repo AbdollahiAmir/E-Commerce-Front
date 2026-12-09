@@ -13,7 +13,7 @@ type Collection = StoreBrand | StoreCategory;
 
 @Component({
   selector: 'app-store-collection-page',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, IconComponent],
   template: `
     <section>
       <a routerLink="/products" class="text-xs font-semibold text-slate-500 hover:text-slate-800">بازگشت به محصولات</a>
