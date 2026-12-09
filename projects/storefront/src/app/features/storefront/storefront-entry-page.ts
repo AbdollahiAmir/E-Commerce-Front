@@ -230,7 +230,8 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
     .home-stock { color: var(--color-error); font-size: .65rem; }
     .home-stock--available { color: var(--color-success); }
     .home-product-skeleton { min-height: 275px; border: 1px solid var(--color-border); background: var(--color-skeleton); animation: home-pulse 1.3s ease-in-out infinite alternate; }
-    .home-empty-state { display: flex; min-height: 140px; align-items: center; justify-content: center; padding: 2rem; border: 1px solid var(--color-card-border); background-color: var(--color-card-background); color: var(--color-text-muted); text-align: center; font-size: .82rem; }\n    .home-post-empty { display: flex; min-height: 100%; align-items: center; justify-content: center; padding: 2rem; border: 1px solid var(--color-card-border); background-color: var(--color-background) !important; color: var(--color-text-muted); text-align: center; font-size: .82rem; }
+    .home-empty-state { display: flex; min-height: 140px; align-items: center; justify-content: center; padding: 2rem; border: 1px solid var(--color-card-border); background-color: var(--color-card-background); color: var(--color-text-muted); text-align: center; font-size: .82rem; }
+    .home-post-empty { display: flex; min-height: 100%; align-items: center; justify-content: center; padding: 2rem; border: 1px solid var(--color-card-border); background-color: var(--color-background) !important; color: var(--color-text-muted); text-align: center; font-size: .82rem; }
     .home-editorial { display: grid; grid-template-columns: minmax(220px, .72fr) minmax(0, 1.28fr); gap: 2rem; margin-top: clamp(3.25rem, 6vw, 5rem); padding: clamp(1.3rem, 3vw, 2.4rem); border: 1px solid var(--color-border); background: var(--color-surface); }
     .home-editorial__copy { align-self: center; }
     .home-editorial h2 { font-size: clamp(1.55rem, 3vw, 2.2rem); }
