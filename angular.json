@@ -24,6 +24,10 @@
               {
                 "glob": "**/*",
                 "input": "projects/storefront/public"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/admin/public"
               }
             ],
             "styles": [
