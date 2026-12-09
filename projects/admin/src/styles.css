@@ -1114,3 +1114,75 @@ label:has(input:disabled) {
   cursor: not-allowed;
 }
 
+
+/* Dual price range slider shared by storefront product and collection filters. */
+.price-range {
+  position: relative;
+  height: 2.5rem;
+  width: 100%;
+  direction: ltr;
+  isolation: isolate;
+}
+.price-range__track,
+.price-range__selected {
+  position: absolute;
+  top: 50%;
+  height: 5px;
+  border-radius: 9999px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.price-range__track {
+  inset-inline: 0;
+  background: var(--color-border);
+}
+.price-range__selected {
+  background: var(--color-primary);
+}
+.price-range__input {
+  position: absolute;
+  inset: 50% 0 auto;
+  z-index: 2;
+  width: 100%;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  transform: translateY(-50%);
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0 !important;
+  border-radius: 0;
+  outline: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+  pointer-events: none;
+}
+.price-range__input--max { z-index: 3; }
+.price-range__input::-webkit-slider-runnable-track { height: 5px; background: transparent; }
+.price-range__input::-moz-range-track { height: 5px; background: transparent; }
+.price-range__input::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6.5px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 3px solid var(--color-card-background);
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary), 0 2px 5px var(--color-shadow);
+  cursor: grab;
+  pointer-events: auto;
+}
+.price-range__input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--color-card-background);
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary), 0 2px 5px var(--color-shadow);
+  cursor: grab;
+  pointer-events: auto;
+}
+.price-range__input:active::-webkit-slider-thumb,
+.price-range__input:active::-moz-range-thumb { cursor: grabbing; }
