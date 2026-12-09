@@ -307,21 +307,40 @@ export class ProductEditorPage {
   protected generateVariantDrafts(): void {
     const rows = this.attributeRows();
     if (!rows.length) { this.variantDraftError.set('حداقل یک ویژگی برای ساخت تنوع انتخاب کنید.'); return; }
+    if (rows.length > 10) { this.variantDraftError.set('هر تنوع حداکثر می‌تواند ۱۰ ویژگی داشته باشد.'); return; }
+    if (new Set(rows.map(row => row.attributeId)).size !== rows.length) { this.variantDraftError.set('هر ویژگی فقط یک‌بار می‌تواند انتخاب شود.'); return; }
+
     const selections: { attribute: ProductAttributeOption; values: { value: string; colorCode: string | null }[] }[] = [];
     for (const row of rows) {
       const attribute = this.attributeById(row.attributeId);
-      const values = row.values.split(/[,،\n]/).map((value) => value.trim()).filter(Boolean);
+      const values = row.values.split(/[,،\n]/).map(value => value.trim()).filter(Boolean);
       if (!attribute || !values.length) { this.variantDraftError.set('برای تمام ویژگی‌ها حداقل یک مقدار وارد کنید.'); return; }
-      const colors = row.colorCodes.split(/[,،\n]/).map((value) => value.trim()).filter(Boolean);
+      if (values.some(value => value.length > 150)) { this.variantDraftError.set('مقدار هر ویژگی حداکثر می‌تواند ۱۵۰ کاراکتر باشد.'); return; }
+
+      const colors = row.colorCodes.split(/[,،\n]/).map(value => value.trim()).filter(Boolean);
+      if (attribute.isColor && colors.length !== values.length) {
+        this.variantDraftError.set(`برای ویژگی رنگی «${attribute.name}»، به تعداد مقادیر باید کد رنگ وارد کنید.`);
+        return;
+      }
+      if (attribute.isColor && colors.some(color => !/^#[0-9a-fA-F]{6}$/.test(color))) {
+        this.variantDraftError.set(`کدهای رنگ «${attribute.name}» باید با قالب #RRGGBB وارد شوند.`);
+        return;
+      }
+      if (!attribute.isColor && colors.length) {
+        this.variantDraftError.set(`برای ویژگی «${attribute.name}» که رنگی نیست، کد رنگ وارد نکنید.`);
+        return;
+      }
+
       selections.push({ attribute, values: values.map((value, i) => ({ value, colorCode: attribute.isColor ? colors[i].toUpperCase() : null })) });
     }
+
     let combinations: VariantAttributeInput[][] = [[]];
     for (const selection of selections) {
-      combinations = combinations.flatMap((existing) => selection.values.map((item) => [...existing, { attributeId: selection.attribute.id, value: item.value, colorCode: item.colorCode }]));
+      combinations = combinations.flatMap(existing => selection.values.map(item => [...existing, { attributeId: selection.attribute.id, value: item.value, colorCode: item.colorCode }]));
     }
     const prefix = this.skuPrefix().trim();
     const drafts = combinations.map((attributes, index) => ({
-      label: attributes.map((item) => `${this.attributeById(item.attributeId)?.name}: ${item.value}`).join(' / '),
+      label: attributes.map(item => `${this.attributeById(item.attributeId)?.name}: ${item.value}`).join(' / '),
       sku: `${prefix}-${String(index + 1).padStart(3, '0')}`,
       price: this.basePrice(),
       costPrice: this.baseCostPrice(),
@@ -331,7 +350,6 @@ export class ProductEditorPage {
     this.variantDrafts.set(drafts);
     this.variantDraftError.set('');
   }
-
   protected updateDraftSku(index: number, sku: string): void { this.updateDraft(index, { sku }); }
   protected updateDraftPrice(index: number, value: string): void { this.updateDraft(index, { price: Number(value) }); }
   protected updateDraftCost(index: number, value: string): void { this.updateDraft(index, { costPrice: value === '' ? null : Number(value) }); }
