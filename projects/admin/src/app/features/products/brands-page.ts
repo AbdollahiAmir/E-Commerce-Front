@@ -37,7 +37,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             <label class="flex items-center gap-2 text-sm text-slate-700 md:col-span-2"><input type="checkbox" name="isActive" [(ngModel)]="isActive" class="size-4 accent-indigo-600"> برند فعال باشد</label>
             <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end md:col-span-2">
               <button type="button" (click)="cancelForm()" class="h-10 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-600">انصراف</button>
-              <button type="submit" [disabled]="saving() || !name.trim()" class="h-10 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره برند' }}</button>
+              <button *appHasPermission="'brands.manage'" type="submit" [disabled]="saving() || !name.trim()" class="h-10 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره برند' }}</button>
             </div>
           </form>
         </section>
