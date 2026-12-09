@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CartApiService } from '../../../../../admin/src/app/core/customer/cart-api.service';
+import { CartBadgeService } from '../../../../../admin/src/app/core/customer/cart-badge.service';
 import { CustomerApiService } from '../../../../../admin/src/app/core/customer/customer-api.service';
 import { CustomerAddress } from '../../../../../admin/src/app/core/customer/customer.models';
 import { CheckoutPreview, CustomerOrdersApiService } from '../../../../../admin/src/app/core/customer/customer-orders-api.service';
@@ -33,6 +34,7 @@ import { CustomerCart } from '../../../../../admin/src/app/core/customer/cart.mo
 })
 export class CheckoutPage {
   private readonly cartApi = inject(CartApiService);
+  private readonly cartBadge = inject(CartBadgeService);
   private readonly customerApi = inject(CustomerApiService);
   private readonly ordersApi = inject(CustomerOrdersApiService);
   private readonly router = inject(Router);
@@ -96,6 +98,7 @@ export class CheckoutPage {
     this.ordersApi.create({ ...(addressId ? { addressId } : {}), expectedTotal: preview.total, discountCode: preview.discountCode }).subscribe({
       next: (order) => {
         this.creating.set(false);
+        this.cartBadge.count.set(0);
         void this.router.navigate(['/account/orders', order.id]);
       },
       error: (error: unknown) => { this.creating.set(false); this.pageError.set(this.errorMessage(error, 'ثبت سفارش انجام نشد. مبلغ یا موجودی ممکن است تغییر کرده باشد؛ دوباره محاسبه کنید.')); this.preview.set(null); },
