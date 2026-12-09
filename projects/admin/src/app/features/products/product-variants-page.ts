@@ -76,7 +76,7 @@ type AttributeFormGroup = FormGroup<{
                           <button *appHasPermission="'products.delete'" type="button" (click)="deleteVariant(variant.id)" [disabled]="deletingVariantId() === variant.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{{ deletingVariantId() === variant.id ? 'در حال حذف...' : 'تأیید حذف' }}</button>
                           <button type="button" (click)="deleteId.set(null)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">لغو</button>
                         } @else if (product()?.type === 'Variable') {
-                          <button type="button" (click)="deleteId.set(variant.id)" [disabled]="deletingVariantId() !== null" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40">حذف</button>
+                          <button *appHasPermission="'products.delete'" type="button" (click)="deleteId.set(variant.id)" [disabled]="deletingVariantId() !== null" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40">حذف</button>
                         }
                       </div></td>
                     </tr>
