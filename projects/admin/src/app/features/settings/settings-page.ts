@@ -150,6 +150,7 @@ import {
                       </label>
                     }
                   </div>
+                  </div>
                 </details>
               }
               <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
