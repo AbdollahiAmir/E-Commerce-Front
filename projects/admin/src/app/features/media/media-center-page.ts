@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { AuthService } from '../../core/auth/auth.service';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { DownloadFilesCenterComponent } from './download-files-center.component';
 import { FileManagerComponent } from './file-manager.component';
@@ -14,7 +15,7 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
         <p class="mt-2 text-sm leading-7 text-slate-500">کتابخانه تصاویر و فایل‌های فروشگاه را مدیریت کنید.</p>
       </header>
       <nav class="flex flex-wrap gap-2 border-b border-slate-200" aria-label="بخش‌های مدیا سنتر">
-        <button type="button" (click)="activeTab.set('media')" [class.border-indigo-600]="activeTab() === 'media'" [class.text-indigo-700]="activeTab() === 'media'" class="border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-slate-500">کتابخانه رسانه</button>
+        <button *appHasPermission="['media.manage', 'products.create', 'products.edit', 'brands.manage', 'categories.manage', 'blog.write', 'settings.manage', 'seo.manage']" type="button" (click)="activeTab.set('media')" [class.border-indigo-600]="activeTab() === 'media'" [class.text-indigo-700]="activeTab() === 'media'" class="border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-slate-500">کتابخانه رسانه</button>
         <button *appHasPermission="['files.manage', 'products.create', 'products.edit']" type="button" (click)="activeTab.set('files')" [class.border-indigo-600]="activeTab() === 'files'" [class.text-indigo-700]="activeTab() === 'files'" class="border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-slate-500">فایل‌منیجر</button>
         <button *appHasPermission="'products.edit'" type="button" (click)="activeTab.set('downloads')" [class.border-indigo-600]="activeTab() === 'downloads'" [class.text-indigo-700]="activeTab() === 'downloads'" class="border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-slate-500">اتصال فایل به محصول</button>
       </nav>
@@ -29,5 +30,10 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
   `,
 })
 export class MediaCenterPage {
-  protected readonly activeTab = signal<'media' | 'files' | 'downloads'>('media');
+  private readonly auth = inject(AuthService);
+  protected readonly activeTab = signal<'media' | 'files' | 'downloads'>(
+    this.auth.hasPermission(['media.manage', 'products.create', 'products.edit', 'brands.manage', 'categories.manage', 'blog.write', 'settings.manage', 'seo.manage'])
+      ? 'media'
+      : this.auth.hasPermission(['files.manage', 'products.create', 'products.edit']) ? 'files' : 'downloads',
+  );
 }
