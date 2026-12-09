@@ -1120,7 +1120,7 @@ label:has(input:disabled) {
   position: relative;
   height: 2.5rem;
   width: 100%;
-  direction: ltr;
+  direction: rtl;
   isolation: isolate;
 }
 .price-range__track,
