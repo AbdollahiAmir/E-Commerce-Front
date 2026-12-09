@@ -19,7 +19,7 @@ import { MediaApiService } from '../../../../admin/src/app/core/media/media-api.
     @if (opened()) {
       <div class="fixed inset-0 z-[100] flex justify-end" dir="rtl">
         <button type="button" class="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]" aria-label="بستن سبد خرید" (click)="closeDrawer()"></button>
-        <aside role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" class="cart-drawer-panel relative z-10 flex h-full w-full max-w-md flex-col border-s border-slate-200 shadow-2xl">
+        <aside role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" class="cart-drawer-panel !bg-white relative z-10 flex h-full w-full max-w-md flex-col border-s border-slate-200 shadow-2xl">
           <header class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
             <div><h2 id="cart-drawer-title" class="font-bold text-slate-900">سبد خرید</h2><p class="mt-1 text-xs text-slate-500">{{ cartCount().toLocaleString('fa-IR') }} عدد کالا</p></div>
             <button type="button" (click)="closeDrawer()" aria-label="بستن" class="flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
