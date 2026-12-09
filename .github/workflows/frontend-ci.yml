@@ -35,5 +35,8 @@ jobs:
       - name: Run unit tests
         run: npm test -- --watch=false
 
-      - name: Build production bundle
-        run: npm run build
+      - name: Build admin production bundle
+        run: npm run build:admin
+
+      - name: Build storefront production bundle
+        run: npm run build:storefront
