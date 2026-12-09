@@ -36,7 +36,7 @@ import { AuthService } from '../../../../../admin/src/app/core/auth/auth.service
   styles: [`
     :host { display:block; min-width:0; }
     .account-page { min-width:0; color:var(--color-text); }
-    .account-page__heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.5rem .25rem 1.4rem; border-bottom:1px solid var(--color-border); }
+    .account-page__heading { box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:1.25rem; min-width:0; padding:1.25rem 1rem 1.4rem; margin:0 0 1.5rem; border-bottom:1px solid var(--color-border); }
     .account-page__eyebrow,.account-page__section-heading > div > p { margin:0 0 .4rem; color:var(--color-primary); font-size:.7rem; font-weight:700; line-height:1.7; }
     .account-page__heading h1 { margin:0; color:var(--color-heading); font-size:clamp(1.4rem,2.5vw,1.8rem); font-weight:800; line-height:1.5; }
     .account-page__heading > div > p:last-child { margin:.55rem 0 0; color:var(--color-text-muted); font-size:.82rem; line-height:1.9; }
@@ -65,7 +65,7 @@ import { AuthService } from '../../../../../admin/src/app/core/auth/auth.service
       .account-page__details dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
     @media(max-width:480px) {
-      .account-page__heading { align-items:flex-start; flex-direction:column; }
+      .account-page__heading { align-items:flex-start; flex-direction:column; padding:1rem .75rem 1.1rem; }
       .account-page__section-heading { grid-template-columns:minmax(0,1fr); align-items:start; }
       .account-page__section-heading a { justify-self:start; }
       .account-page__details { padding:1.1rem .85rem; }
