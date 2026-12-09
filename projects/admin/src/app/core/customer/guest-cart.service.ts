@@ -71,12 +71,21 @@ export class GuestCartService {
       if (!raw) return [];
       const parsed: unknown = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
-      return parsed.filter((item): item is GuestCartItem =>
-        !!item && Number.isInteger(item.variantId) && Number.isInteger(item.productId)
+      const validItems = parsed.filter((item): item is GuestCartItem =>
+        !!item && Number.isInteger(item.variantId) && item.variantId > 0
+        && Number.isInteger(item.productId) && item.productId > 0
         && typeof item.productSlug === 'string' && typeof item.productName === 'string'
+        && typeof item.sku === 'string'
+        && (item.variantTitle === null || typeof item.variantTitle === 'string')
+        && (item.imageMediaId === null || typeof item.imageMediaId === 'string')
+        && Number.isFinite(item.unitPrice) && item.unitPrice >= 0
         && Number.isInteger(item.quantity) && item.quantity > 0
         && Number.isInteger(item.maxQuantity) && item.maxQuantity > 0
-        && typeof item.unitPrice === 'number');
+        && typeof item.isDownloadable === 'boolean').slice(0, MAX_ITEMS);
+      return validItems.map(item => {
+        const maxQuantity = Math.max(1, Math.min(item.maxQuantity, MAX_QUANTITY, item.isDownloadable ? 1 : MAX_QUANTITY));
+        return { ...item, maxQuantity, quantity: Math.max(1, Math.min(item.quantity, maxQuantity)) };
+      });
     } catch {
       return [];
     }
