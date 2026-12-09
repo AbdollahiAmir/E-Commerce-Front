@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../../admin/src/app/core/auth/auth.service';
 import { CartApiService } from '../../../../../admin/src/app/core/customer/cart-api.service';
 import { CartBadgeService } from '../../../../../admin/src/app/core/customer/cart-badge.service';
@@ -71,6 +71,7 @@ import { MediaApiService } from '../../../../../admin/src/app/core/media/media-a
 })
 export class CartPage {
   private readonly api = inject(CartApiService);
+  private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
   private readonly guestCart = inject(GuestCartService);
   private readonly cartBadge = inject(CartBadgeService);
@@ -93,6 +94,14 @@ export class CartPage {
   protected readonly clearConfirm = signal(false);
 
   constructor() {
+    const skipped = Number(this.route.snapshot.queryParamMap.get('mergeSkipped') ?? 0);
+    const reduced = Number(this.route.snapshot.queryParamMap.get('mergeReduced') ?? 0);
+    if (skipped || reduced) {
+      const parts: string[] = [];
+      if (skipped > 0) parts.push(`${skipped.toLocaleString('fa-IR')} قلم به دلیل ناموجود بودن یا محدودیت منتقل نشد`);
+      if (reduced > 0) parts.push(`تعداد ${reduced.toLocaleString('fa-IR')} قلم با موجودی هماهنگ شد`);
+      this.mergeNotice.set(parts.join('؛ ') + '؛ لطفاً سبد به‌روزشده را بررسی کنید.');
+    }
     if (this.isGuest()) {
       this.isLoading.set(false);
       return;
