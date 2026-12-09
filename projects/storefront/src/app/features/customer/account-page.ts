@@ -18,10 +18,10 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       </header>
 
       <nav class="account-page__links" aria-label="بخش‌های حساب کاربری">
-        <a routerLink="/account/orders"><app-icon name="newspaper" size="20" /><span><strong>سفارش‌های من</strong><small>مشاهده و پیگیری سفارش‌ها</small></span><span class="account-page__arrow" aria-hidden="true">←</span></a>
-        <a routerLink="/account/downloads"><app-icon name="download" size="20" /><span><strong>دانلودهای من</strong><small>فایل محصولات خریداری‌شده</small></span><span class="account-page__arrow" aria-hidden="true">←</span></a>
-        <a routerLink="/account/addresses"><app-icon name="pin" size="20" /><span><strong>نشانی‌های من</strong><small>مدیریت نشانی‌های تحویل</small></span><span class="account-page__arrow" aria-hidden="true">←</span></a>
-        <a routerLink="/account/returns"><app-icon name="return" size="20" /><span><strong>مرجوعی‌های من</strong><small>پیگیری درخواست‌های مرجوعی</small></span><span class="account-page__arrow" aria-hidden="true">←</span></a>
+        <a routerLink="/account/orders"><app-icon name="newspaper" size="20" /><span><strong>سفارش‌های من</strong><small>مشاهده و پیگیری سفارش‌ها</small></span><app-icon class="account-page__arrow" name="arrow-left" size="16" /></a>
+        <a routerLink="/account/downloads"><app-icon name="download" size="20" /><span><strong>دانلودهای من</strong><small>فایل محصولات خریداری‌شده</small></span><app-icon class="account-page__arrow" name="arrow-left" size="16" /></a>
+        <a routerLink="/account/addresses"><app-icon name="pin" size="20" /><span><strong>نشانی‌های من</strong><small>مدیریت نشانی‌های تحویل</small></span><app-icon class="account-page__arrow" name="arrow-left" size="16" /></a>
+        <a routerLink="/account/returns"><app-icon name="return" size="20" /><span><strong>مرجوعی‌های من</strong><small>پیگیری درخواست‌های مرجوعی</small></span><app-icon class="account-page__arrow" name="arrow-left" size="16" /></a>
       </nav>
 
       <section class="account-page__details">
