@@ -3,6 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 export interface ReportRange { from: string; to: string; }
+export type PageViewType = 'product' | 'category' | 'brand' | 'blog';
+export interface PageViewPoint { date: string; views: number; }
+export interface PageViewTrend { from: string; to: string; total: number; points: PageViewPoint[]; }
+export interface PageViewItem { id: number; name: string; slug: string; views: number; }
 export interface ReportSummaryValues {
   sales: number; refunds: number; netSales: number; orders: number;
   averageOrderValue: number; itemsSold: number; discounts: number; shipping: number;
@@ -35,6 +39,12 @@ export class ReportsApiService {
   private readonly http = inject(HttpClient);
   private rangeParams(range: ReportRange): HttpParams {
     return new HttpParams().set('from', range.from).set('to', range.to);
+  }
+  getPageViewTrend(type: PageViewType, range: ReportRange): Observable<PageViewTrend> {
+    return this.http.get<PageViewTrend>('/api/admin/reports/views/trend', { params: this.rangeParams(range).set('type', type) });
+  }
+  getTopPageViews(type: PageViewType, range: ReportRange, limit = 10): Observable<PageViewItem[]> {
+    return this.http.get<PageViewItem[]>('/api/admin/reports/views/top', { params: this.rangeParams(range).set('type', type).set('limit', limit) });
   }
   getSummary(range: ReportRange): Observable<SummaryReport> {
     return this.http.get<SummaryReport>('/api/admin/reports/summary', { params: this.rangeParams(range) });
