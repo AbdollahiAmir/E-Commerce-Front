@@ -2,13 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
+import { IconComponent } from '../../shared/ui/icon.component';
 import { CatalogApiService } from '../../core/products/catalog-api.service';
 import { BrandDetails, BrandListItem, CreateBrandRequest, PagedBrands } from '../../core/products/catalog.models';
 
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 @Component({
   selector: 'app-brands-page',
-  imports: [FormsModule, MediaCenterComponent, HasPermissionDirective],
+  imports: [FormsModule, MediaCenterComponent, HasPermissionDirective, IconComponent],
   template: `
     <section class="space-y-6">
       <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -55,7 +56,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-5 py-4">برند</th><th class="px-4 py-4">نشانی</th><th class="px-4 py-4">تعداد محصولات</th><th class="px-4 py-4">وضعیت</th><th class="px-5 py-4">عملیات</th></tr></thead>
             <tbody class="divide-y divide-slate-100">@for (item of items(); track item.id) {
               <tr class="hover:bg-slate-50/70">
-                <td class="px-5 py-4"><div class="flex items-center gap-3">@if (item.logoMediaId) { <img [src]="api.imageUrl(item.logoMediaId)" [alt]="item.name" class="size-10 rounded-lg border border-slate-100 object-contain"> } @else { <div class="flex size-10 items-center justify-center rounded-lg bg-slate-100 text-slate-400">◇</div> }<span class="text-sm font-semibold text-slate-800">{{ item.name }}</span></div></td>
+                <td class="px-5 py-4"><div class="flex items-center gap-3">@if (item.logoMediaId) { <img [src]="api.imageUrl(item.logoMediaId)" [alt]="item.name" class="size-10 rounded-lg border border-slate-100 object-contain"> } @else { <div class="flex size-10 items-center justify-center border border-slate-200 text-slate-400"><app-icon name="image" size="19" /></div> }<span class="text-sm font-semibold text-slate-800">{{ item.name }}</span></div></td>
                 <td class="px-4 py-4 text-xs text-slate-500" dir="ltr">{{ item.slug }}</td><td class="px-4 py-4 text-sm text-slate-600">{{ item.productCount.toLocaleString('fa-IR') }}</td>
                 <td class="px-4 py-4"><button *appHasPermission="'brands.manage'" type="button" (click)="toggleActive(item)" [disabled]="busyId() !== null" [class]="item.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ item.isActive ? 'فعال' : 'غیرفعال' }}</button></td>
                 <td class="px-5 py-4"><div class="flex gap-2"><button *appHasPermission="'brands.manage'" type="button" (click)="edit(item)" [disabled]="busyId() !== null" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold disabled:opacity-40">ویرایش</button><button *appHasPermission="'brands.manage'" type="button" (click)="delete(item)" [disabled]="busyId() !== null" class="rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40">{{ deletingId() === item.id ? 'تأیید حذف؟' : 'حذف' }}</button>@if (deletingId() === item.id) { <button type="button" (click)="deletingId.set(null)" class="text-xs text-slate-500">لغو</button> }</div></td>
