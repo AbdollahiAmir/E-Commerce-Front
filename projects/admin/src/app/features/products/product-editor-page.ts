@@ -175,7 +175,7 @@ type VariantDraft = { label: string; sku: string; price: number; costPrice: numb
 
           <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <a routerLink="/admin/products" class="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-600 hover:bg-slate-50">انصراف</a>
-            <button type="submit" [disabled]="isSaving()" class="inline-flex h-12 items-center justify-center rounded-xl bg-indigo-600 px-8 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+            <button *appHasPermission="['products.create', 'products.edit']" type="submit" [disabled]="isSaving()" class="inline-flex h-12 items-center justify-center rounded-xl bg-indigo-600 px-8 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
               {{ isSaving() ? 'در حال ذخیره...' : (productId ? 'ذخیره تغییرات' : 'ایجاد محصول') }}
             </button>
           </div>
