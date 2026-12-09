@@ -62,7 +62,7 @@ import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../
         }
       </section>
 
-      <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+      <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6">
         <label class="text-xs font-semibold text-slate-600 lg:col-span-2">جست‌وجو
           <input formControlName="search" placeholder="نام محصول..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal">
         </label>
@@ -72,13 +72,20 @@ import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../
             @for (brand of brands(); track brand.id) { <option [value]="brand.slug">{{ brand.name }}</option> }
           </select>
         </label>
+        <label class="text-xs font-semibold text-slate-600">حداقل قیمت (تومان)
+          <input type="number" min="0" step="1" formControlName="minPrice" inputmode="numeric" placeholder="از" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal">
+        </label>
+        <label class="text-xs font-semibold text-slate-600">حداکثر قیمت (تومان)
+          <input type="number" min="0" step="1" formControlName="maxPrice" inputmode="numeric" placeholder="تا" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal">
+        </label>
         <label class="text-xs font-semibold text-slate-600">مرتب‌سازی
           <select formControlName="sort" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal">
             <option value="newest">جدیدترین</option><option value="oldest">قدیمی‌ترین</option><option value="price_asc">ارزان‌ترین</option><option value="price_desc">گران‌ترین</option><option value="name">نام محصول</option>
           </select>
         </label>
         <label class="flex items-center gap-2 self-end rounded-xl bg-slate-50 p-3 text-xs font-semibold text-slate-600"><input type="checkbox" formControlName="inStock" class="size-4 accent-indigo-600"> فقط موجودها</label>
-        <div class="flex gap-2 sm:col-span-2 lg:col-span-5">
+        @if (filterError()) { <p role="alert" class="text-xs text-rose-600 sm:col-span-2 lg:col-span-6">{{ filterError() }}</p> }
+        <div class="flex gap-2 sm:col-span-2 lg:col-span-6">
           <button type="submit" [disabled]="loading()" class="h-10 rounded-xl bg-indigo-600 px-5 text-xs font-bold text-white disabled:opacity-50">اعمال فیلتر</button>
           <button type="button" (click)="clearFilters()" [disabled]="loading()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold disabled:opacity-50">پاک‌کردن</button>
         </div>
@@ -113,6 +120,8 @@ export class StoreProductsPage {
     category: new FormControl('', { nonNullable: true }),
     brand: new FormControl('', { nonNullable: true }),
     sort: new FormControl('newest', { nonNullable: true }),
+    minPrice: new FormControl<number | null>(null),
+    maxPrice: new FormControl<number | null>(null),
     inStock: new FormControl(false, { nonNullable: true }),
   });
   protected readonly products = signal<StoreProductListItem[]>([]);
@@ -120,6 +129,7 @@ export class StoreProductsPage {
   protected readonly brands = signal<StoreBrand[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
+  protected readonly filterError = signal('');
   protected readonly page = signal(1);
   protected readonly totalPages = signal(1);
   protected readonly totalCount = signal(0);
@@ -163,8 +173,27 @@ export class StoreProductsPage {
     this.page.set(1);
     this.load();
   }
-  protected applyFilters(): void { this.page.set(1); this.load(); }
-  protected clearFilters(): void { this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', inStock: false }); this.categoryPath.set([]); this.page.set(1); this.load(); }
+  protected applyFilters(): void {
+    const { minPrice, maxPrice } = this.filters.getRawValue();
+    if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
+      this.filterError.set('حداقل قیمت نمی‌تواند بیشتر از حداکثر قیمت باشد.');
+      return;
+    }
+    if ((minPrice !== null && minPrice < 0) || (maxPrice !== null && maxPrice < 0)) {
+      this.filterError.set('قیمت نمی‌تواند منفی باشد.');
+      return;
+    }
+    this.filterError.set('');
+    this.page.set(1);
+    this.load();
+  }
+  protected clearFilters(): void {
+    this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', minPrice: null, maxPrice: null, inStock: false });
+    this.filterError.set('');
+    this.categoryPath.set([]);
+    this.page.set(1);
+    this.load();
+  }
   protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.loading()) return; this.page.set(page); this.load(); }
 
   private load(): void {
