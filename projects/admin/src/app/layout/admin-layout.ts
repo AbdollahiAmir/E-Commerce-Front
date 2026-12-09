@@ -38,7 +38,7 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
           @if (hasPermission('reports.view')) {
             <a routerLink="/admin/reports" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▥</span><span>گزارش‌ها</span></a>
           }
-          @if (hasPermission('products.view')) {
+          @if (hasPermission(['products.view', 'discounts.manage', 'blog.write', 'seo.manage'])) {
             <a routerLink="/admin/products" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▣</span><span>محصولات</span></a>
             <a routerLink="/admin/attributes" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">◇</span><span>ویژگی‌های محصولات</span></a>
           }
