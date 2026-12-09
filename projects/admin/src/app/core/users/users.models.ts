@@ -10,7 +10,6 @@ export interface UserRole {
   id: number;
   name: string;
   displayName: string;
-  level: number;
 }
 
 export interface UserListItem {
@@ -18,7 +17,6 @@ export interface UserListItem {
   fullName: string;
   phoneNumber: string;
   isActive: boolean;
-  level: number;
   canManage: boolean;
   roles: UserRole[];
   createdAt: string;
