@@ -33,6 +33,14 @@ export class StoreApiService {
     return this.http.get<StoreProduct>(`/api/store/products/${encodeURIComponent(slug)}`);
   }
 
+  getBrand(slug: string): Observable<StoreBrand> {
+    return this.http.get<StoreBrand>(`/api/store/brands/${encodeURIComponent(slug)}`);
+  }
+
+  getCategory(slug: string): Observable<StoreCategory> {
+    return this.http.get<StoreCategory>(`/api/store/categories/${encodeURIComponent(slug)}`);
+  }
+
   getCategories(): Observable<StoreCategory[]> {
     return this.http.get<StoreCategory[]>('/api/store/categories');
   }
