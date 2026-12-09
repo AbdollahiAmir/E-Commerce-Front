@@ -8,7 +8,7 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
   selector: 'app-admin-layout',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent],
   template: `
-    <div class="min-h-screen bg-slate-50 text-slate-800">
+    <div class="admin-shell min-h-screen">
       @if (isMobileMenuOpen()) {
         <button
           type="button"
@@ -19,7 +19,7 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
       }
 
       <aside
-        class="fixed inset-y-0 right-0 z-50 flex w-72 flex-col border-l border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0"
+        class="admin-sidebar fixed inset-y-0 right-0 z-50 flex w-72 flex-col transition-transform duration-200 lg:translate-x-0"
         [class.translate-x-full]="!isMobileMenuOpen()"
       >
         <div class="flex h-20 items-center gap-3 border-b border-slate-100 px-6">
@@ -101,7 +101,7 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
       </aside>
 
       <div class="min-h-screen lg:pr-72">
-        <header class="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-8">
+        <header class="admin-topbar sticky top-0 z-30 flex h-20 items-center justify-between px-4 backdrop-blur sm:px-8">
           <div class="flex items-center gap-3">
             <button type="button" class="flex size-10 items-center justify-center rounded-xl border border-slate-200 text-xl text-slate-600 lg:hidden" aria-label="باز کردن منو" [attr.aria-expanded]="isMobileMenuOpen()" (click)="toggleMobileMenu()">☰</button>
             <div><p class="text-sm font-bold text-slate-900 sm:text-base">پنل مدیریت</p><p class="mt-1 hidden text-xs text-slate-400 sm:block">نمای کلی وضعیت فروشگاه شما</p></div>
@@ -118,6 +118,9 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
     </div>
   `,
   styles: [`
+    .admin-shell { background: var(--color-background); color: var(--color-text); }
+    .admin-sidebar { border-inline-start: 1px solid var(--color-card-border); background: var(--color-card-background); color: var(--color-text); box-shadow: 4px 0 26px var(--color-shadow); }
+    .admin-topbar { border-bottom: 1px solid var(--color-card-border); background: color-mix(in srgb, var(--color-header-background) 94%, transparent); color: var(--color-header-text); }
     .admin-logout { border:0; border-radius:0; background:transparent; padding:.5rem .65rem; color:var(--color-danger,var(--color-primary)); font-size:.75rem; font-weight:700; transition:background .2s; cursor:pointer; }
     .admin-logout:hover { background:color-mix(in srgb, var(--color-danger,var(--color-primary)) 8%, transparent); }
   `],
