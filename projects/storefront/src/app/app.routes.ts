@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { customerGuard } from '../../../admin/src/app/core/auth/customer.guard';
 import { guestGuard } from '../../../admin/src/app/core/auth/guest.guard';
+import { adminAreaRoutes } from '../../../admin/src/app/app.routes';
 import { StorefrontLayout } from './layout/storefront-layout';
 
 export const storefrontRoutes: Routes = [
@@ -18,6 +19,10 @@ export const storefrontRoutes: Routes = [
     path: 'access-denied',
     loadComponent: () => import('../../../admin/src/app/features/auth/access-denied-page').then((m) => m.AccessDeniedPage),
   },
+
+  // Admin routes are evaluated before the empty-path storefront shell.
+  ...adminAreaRoutes,
+
   {
     path: '',
     component: StorefrontLayout,
