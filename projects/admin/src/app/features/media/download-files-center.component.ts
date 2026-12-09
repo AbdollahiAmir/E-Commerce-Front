@@ -4,9 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { ProductApiService, ProductFileItem } from '../../core/products/product-api.service';
 import { PagedResult, ProductListItem } from '../../core/products/product.models';
 
+import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 @Component({
   selector: 'app-download-files-center',
-  imports: [FormsModule],
+  imports: [FormsModule, HasPermissionDirective],
   template: `
     <section class="space-y-5">
       <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -85,11 +86,11 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
                   }
                   @if (deletingId() === file.id) {
                     <div class="flex items-center gap-2">
-                      <button type="button" (click)="deleteFile(file)" [disabled]="busy()" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-40">تأیید حذف</button>
+                      <button *appHasPermission="'products.edit'" type="button" (click)="deleteFile(file)" [disabled]="busy()" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-40">تأیید حذف</button>
                       <button type="button" (click)="deletingId.set(null)" [disabled]="busy()" class="text-xs text-slate-500">انصراف</button>
                     </div>
                   } @else {
-                    <button type="button" (click)="deletingId.set(file.id)" [disabled]="busy()" class="text-xs font-semibold text-rose-600 disabled:opacity-40">حذف</button>
+                    <button *appHasPermission="'products.edit'" type="button" (click)="deletingId.set(file.id)" [disabled]="busy()" class="text-xs font-semibold text-rose-600 disabled:opacity-40">حذف</button>
                   }
                 </div>
               }
