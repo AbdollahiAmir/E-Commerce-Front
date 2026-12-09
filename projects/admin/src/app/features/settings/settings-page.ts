@@ -234,7 +234,8 @@ export class SettingsPage {
       'orders.returnWindowDays': 'مهلت درخواست مرجوعی',
       'orders.paymentWindowMinutes': 'مهلت پرداخت سفارش',
       'orders.maxPendingOrdersPerUser': 'حداکثر سفارش‌های پرداخت‌نشده برای هر مشتری',
-      'media.unusedRetentionHours': 'مدت نگهداری فایل‌های استفاده‌نشده',
+      'media.unusedRetentionHours': 'مدت نگهداری رسانه‌های استفاده‌نشده',
+      'files.unusedRetentionHours': 'مدت نگهداری فایل‌های استفاده‌نشده',
       'blog.autoApproveComments': 'تأیید خودکار دیدگاه‌های بلاگ',
     };
     return titles[item.key] ?? item.displayName;
@@ -245,7 +246,8 @@ export class SettingsPage {
       'orders.returnWindowDays': 'مشتری تا چند روز پس از ثبت سفارش فرصت دارد درخواست مرجوعی ثبت کند.',
       'orders.paymentWindowMinutes': 'اگر پرداخت تا این زمان انجام نشود، سفارش در مسیر انقضا و لغو قرار می‌گیرد.',
       'orders.maxPendingOrdersPerUser': 'تعداد سفارش‌های پرداخت‌نشده‌ای که هر مشتری می‌تواند هم‌زمان داشته باشد.',
-      'media.unusedRetentionHours': 'فایل‌هایی که به هیچ بخشی از فروشگاه متصل نیستند، پس از این مدت پاک می‌شوند. صفر یعنی پاک‌سازی خودکار غیرفعال است.',
+      'media.unusedRetentionHours': 'رسانه‌هایی که به هیچ بخشی از فروشگاه متصل نیستند، پس از این مدت پاک می‌شوند. صفر یعنی پاک‌سازی خودکار غیرفعال است.',
+      'files.unusedRetentionHours': 'فایل‌هایی که به هیچ محصولی متصل نیستند، پس از این مدت پاک می‌شوند. صفر یعنی پاک‌سازی خودکار غیرفعال است.',
       'blog.autoApproveComments': 'با فعال‌کردن این گزینه، دیدگاه‌های جدید بلافاصله منتشر می‌شوند. با غیرفعال‌بودن آن، دیدگاه‌ها تا تأیید مدیر منتشر نخواهند شد.',
     };
     return descriptions[item.key] ?? '';
