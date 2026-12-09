@@ -64,13 +64,16 @@
           },
           "configurations": {
             "production": {
-              "buildTarget": "storefront:build:production"
+              "buildTarget": "application:build:production"
             },
             "development": {
-              "buildTarget": "storefront:build:development"
+              "buildTarget": "application:build:development"
             }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
         }
       }
     }
