@@ -10,6 +10,7 @@ import { ProductApiService } from '../../core/products/product-api.service';
 import { ProductLookupService } from '../../core/products/product-lookup.service';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { AuthService } from '../../core/auth/auth.service';
 
 type AttributeDraft = { attributeId: number; values: string; colorCodes: string };
 type VariantDraft = { label: string; sku: string; price: number; costPrice: number | null; stockQuantity: number; attributes: VariantAttributeInput[] };
@@ -54,7 +55,7 @@ type VariantDraft = { label: string; sku: string; price: number; costPrice: numb
                 <textarea formControlName="description"  rows="5" class="w-full rounded-xl border border-slate-200 p-4 text-sm leading-7 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" placeholder="توضیح کوتاهی درباره محصول..."></textarea>
               </label>
               @if (!productId && form.controls.type.value !== 'Variable') { <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">SKU <span class="text-rose-500">*</span></span><input formControlName="sku"  dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label><label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">قیمت فروش <span class="text-rose-500">*</span></span><input formControlName="price" type="number" step="any"   dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label><label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">قیمت تمام‌شده</span><input formControlName="costPrice" type="number" step="any"   dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label>@if (form.controls.type.value === 'Simple') { <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">موجودی اولیه</span><input formControlName="stockQuantity" type="number" step="any"  dir="ltr" class="h-12 w-full rounded-xl border border-slate-200 px-4 text-sm"></label> } }
-              @if (!productId && form.controls.type.value !== 'Variable') { <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 sm:col-span-2"><input formControlName="isActive" type="checkbox" class="size-4 accent-indigo-600"> محصول پس از ایجاد فعال باشد</label> }
+              @if (!productId && form.controls.type.value !== 'Variable') { <label *appHasPermission="'products.activate'" class="flex items-center gap-2 text-sm font-semibold text-slate-700 sm:col-span-2"><input formControlName="isActive" type="checkbox" class="size-4 accent-indigo-600"> محصول پس از ایجاد فعال باشد</label> }
               @if ((!productId && form.controls.type.value === 'Downloadable') || (productId && product?.type === 'Downloadable')) { <div class="sm:col-span-2 grid gap-4 sm:grid-cols-2 rounded-xl border border-violet-100 bg-violet-50 p-4"><label class="block text-sm font-semibold text-slate-700">حداکثر دفعات دانلود<input formControlName="downloadLimit" type="number" step="any"   placeholder="خالی = بدون محدودیت" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal" dir="ltr"></label><label class="block text-sm font-semibold text-slate-700">اعتبار دانلود (روز)<input formControlName="downloadExpiryDays" type="number" step="any"   placeholder="خالی = بدون انقضا" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 font-normal" dir="ltr"></label><p class="sm:col-span-2 text-xs leading-6 text-violet-800">مقدار صفر یا خالی به معنی بدون محدودیت است. پس از ایجاد محصول، فایل یا لینک دانلود را در صفحه جزئیات ثبت کنید.</p></div> }
               @if (form.controls.type.value !== 'Downloadable') {
               <label class="block sm:col-span-2">
@@ -188,6 +189,7 @@ type VariantDraft = { label: string; sku: string; price: number; costPrice: numb
 })
 export class ProductEditorPage {
   private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(ProductApiService);
@@ -223,7 +225,7 @@ export class ProductEditorPage {
     price: [0],
     costPrice: [null as number | null],
     stockQuantity: [0],
-    isActive: [true],
+    isActive: [this.auth.hasPermission('products.activate')],
     downloadLimit: [null as number | null],
     downloadExpiryDays: [null as number | null],
   });
