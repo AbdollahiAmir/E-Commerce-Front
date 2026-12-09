@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
@@ -106,6 +107,7 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
           </div>
           <div class="flex items-center gap-2 sm:gap-4">
             <span class="hidden text-sm text-slate-500 sm:inline">{{ currentUser()?.fullName ?? 'خوش آمدید!' }}</span>
+            <a [href]="storefrontAppUrl()" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">مشاهده فروشگاه</a>
             <app-theme-toggle />
             <div class="flex size-10 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">{{ currentUser()?.fullName?.charAt(0) ?? 'م' }}</div>
           </div>
@@ -116,12 +118,16 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
   `,
 })
 export class AdminLayout {
+  private readonly document = inject(DOCUMENT);
   private readonly auth = inject(AuthService);
   private readonly siteSettings = inject(SiteSettingsApiService);
   protected readonly publicSite = this.siteSettings.publicSite;
   private readonly router = inject(Router);
 
   protected readonly currentUser = this.auth.currentUser;
+  protected storefrontAppUrl(): string {
+    return this.document.querySelector('meta[name="storefront-app-url"]')?.getAttribute('content') || 'http://localhost:4201';
+  }
   protected readonly isMobileMenuOpen = signal(false);
 
   protected logoUrl(): string | null {
