@@ -40,8 +40,8 @@ import { AuthService } from '../../../../../admin/src/app/core/auth/auth.service
     .account-page__eyebrow,.account-page__section-heading > div > p { margin:0 0 .4rem; color:var(--color-primary); font-size:.7rem; font-weight:700; line-height:1.7; }
     .account-page__heading h1 { margin:0; color:var(--color-heading); font-size:clamp(1.4rem,2.5vw,1.8rem); font-weight:800; line-height:1.5; }
     .account-page__heading > div > p:last-child { margin:.55rem 0 0; color:var(--color-text-muted); font-size:.82rem; line-height:1.9; }
-    .account-page__logout { flex-shrink:0; border:1px solid var(--color-border); padding:.65rem 1rem; color:var(--color-primary); font-size:.75rem; font-weight:700; transition:background .2s; cursor:pointer; }
-    .account-page__logout:hover { background:var(--color-surface); }
+    .account-page__logout { flex-shrink:0; border:0; border-radius:0; background:transparent; padding:.5rem .65rem; color:var(--color-danger,var(--color-primary)); font-size:.75rem; font-weight:700; transition:background .2s; cursor:pointer; }
+    .account-page__logout:hover { background:color-mix(in srgb, var(--color-danger,var(--color-primary)) 8%, transparent); }
     .account-page__links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1.5rem; margin-top:1.5rem; border-top:1px solid var(--color-border); }
     .account-page__links a { display:flex; align-items:center; gap:1rem; min-width:0; padding:1.15rem .5rem; border-bottom:1px solid var(--color-border); color:var(--color-primary); transition:background .2s; }
     .account-page__links a:hover { background:var(--color-surface); }
