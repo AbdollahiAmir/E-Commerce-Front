@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { MediaApiService } from '../../core/media/media-api.service';
 import { MediaItem, PagedMedia } from '../../core/media/media.models';
+import { IconComponent } from '../ui/icon.component';
 
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 @Component({
   selector: 'app-media-center',
-  imports: [FormsModule, HasPermissionDirective],
+  imports: [FormsModule, HasPermissionDirective, IconComponent],
   template: `
     <div>
       @if (!pageMode) {
@@ -19,7 +20,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
               @for (id of selectedIds; track id) {
                 <div class="group relative">
                   <img [src]="api.fileUrl(id, true)" [alt]="label" class="size-20 rounded-xl border border-slate-200 bg-slate-50 object-contain p-1">
-                  <button type="button" (click)="removeSelected(id)" class="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-rose-600 text-xs font-bold text-white shadow" aria-label="حذف تصویر انتخاب‌شده">×</button>
+                  <button type="button" (click)="removeSelected(id)" class="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-rose-600 text-xs font-bold text-white shadow" aria-label="حذف تصویر انتخاب‌شده"><app-icon name="close" size="13" /></button>
                 </div>
               }
             </div>
@@ -75,7 +76,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                     <button type="button" (click)="choose(item)" [disabled]="pageMode" class="block w-full text-right disabled:cursor-default">
                       <div class="relative aspect-square bg-slate-100">
                         <img [src]="api.fileUrl(item.id, true)" [alt]="item.originalFileName" loading="lazy" class="size-full object-contain">
-                        @if (isSelected(item.id) && !pageMode) { <span class="absolute left-2 top-2 flex size-7 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white">✓</span> }
+                        @if (isSelected(item.id) && !pageMode) { <span class="absolute left-2 top-2 flex size-7 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white"><app-icon name="check" size="15" /></span> }
                         @if (item.isUsed) { <span class="absolute bottom-2 right-2 rounded-md bg-slate-900/75 px-2 py-1 text-[10px] font-semibold text-white">در حال استفاده</span> }
                       </div>
                     </button>
@@ -99,7 +100,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
               </div>
             } @else {
               <div class="rounded-xl border border-dashed border-slate-200 px-5 py-16 text-center">
-                <div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-2xl text-slate-400">▧</div>
+                <div class="mx-auto flex size-14 items-center justify-center border border-slate-200 text-slate-400"><app-icon name="image" size="25" /></div>
                 <h3 class="mt-4 font-bold text-slate-800">تصویری پیدا نشد</h3>
                 <p class="mt-2 text-xs text-slate-500">عبارت جست‌وجو را تغییر دهید یا تصویر جدیدی بارگذاری کنید.</p>
               </div>
