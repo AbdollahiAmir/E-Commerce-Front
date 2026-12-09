@@ -76,7 +76,7 @@ export class CartPage {
   private readonly guestCart = inject(GuestCartService);
   private readonly cartBadge = inject(CartBadgeService);
   private readonly mediaApi = inject(MediaApiService);
-  protected readonly isGuest = computed(() => !this.auth.isAuthenticated);
+  protected readonly isGuest = signal(!this.auth.isAuthenticated);
   protected readonly isCustomer = computed(() => {
     const roles = this.auth.currentUser()?.roles ?? [];
     return roles.length === 1 && roles[0] === 'Customer';
@@ -111,7 +111,11 @@ export class CartPage {
         if (user.roles.length === 1 && user.roles[0] === 'Customer') this.loadCart();
         else this.isLoading.set(false);
       },
-      error: () => this.isLoading.set(false),
+      error: () => {
+        this.isLoading.set(false);
+        if (!this.auth.isAuthenticated) this.isGuest.set(true);
+        else this.pageError.set('بررسی نشست کاربری انجام نشد. اتصال سرور را بررسی و دوباره تلاش کنید.');
+      },
     });
   }
 
