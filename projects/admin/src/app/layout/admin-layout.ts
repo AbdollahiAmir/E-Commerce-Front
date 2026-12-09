@@ -53,7 +53,7 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
           @if (hasPermission(['brands.manage', 'products.view', 'seo.manage'])) {
             <a routerLink="/admin/brands" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">◇</span><span>برندها</span></a>
           }
-          @if (hasPermission(['media.manage', 'products.create', 'products.edit', 'brands.manage', 'categories.manage', 'blog.write', 'settings.manage', 'seo.manage'])) {
+          @if (hasPermission(['media.manage', 'files.manage', 'products.create', 'products.edit', 'brands.manage', 'categories.manage', 'blog.write', 'settings.manage', 'seo.manage'])) {
             <a routerLink="/admin/media" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▧</span><span>مدیا سنتر</span></a>
           }
           @if (hasPermission('orders.view')) {
