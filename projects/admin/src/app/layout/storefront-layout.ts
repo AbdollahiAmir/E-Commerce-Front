@@ -18,6 +18,7 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
           </a>
           <nav class="hidden items-center gap-5 text-sm font-semibold text-slate-600 md:flex">
             <a routerLink="/" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="transition hover:text-indigo-700">خانه</a>
+            <a routerLink="/products" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">محصولات</a>
             <a routerLink="/blog" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">مجله</a>
             @if (isCustomer()) {
               <a routerLink="/cart" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">سبد خرید</a>
