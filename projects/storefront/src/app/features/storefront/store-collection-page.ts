@@ -14,6 +14,11 @@ type Collection = StoreBrand | StoreCategory;
   selector: 'app-store-collection-page',
   imports: [RouterLink, FormsModule],
   template: `
+    <style>
+    .price-range-thumb { pointer-events: none; }
+    .price-range-thumb::-webkit-slider-thumb { pointer-events: auto; appearance: none; width: 18px; height: 18px; border-radius: 9999px; border: 3px solid white; background: #4f46e5; box-shadow: 0 0 0 1px #4f46e5, 0 1px 4px rgb(15 23 42 / .25); cursor: grab; }
+    .price-range-thumb::-moz-range-thumb { pointer-events: auto; width: 12px; height: 12px; border-radius: 9999px; border: 3px solid white; background: #4f46e5; box-shadow: 0 0 0 1px #4f46e5, 0 1px 4px rgb(15 23 42 / .25); cursor: grab; }
+  </style>
     <section>
       <a routerLink="/products" class="text-xs font-semibold text-slate-500 hover:text-slate-800">بازگشت به محصولات</a>
       @if (loadingDetails()) {
@@ -42,12 +47,15 @@ type Collection = StoreBrand | StoreCategory;
         }
 
         <form (ngSubmit)="applyPriceFilter()" class="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
-          <label class="text-xs font-semibold text-slate-600">حداقل قیمت (تومان)
-            <input type="number" min="0" step="1" [ngModel]="minPrice()" (ngModelChange)="minPrice.set($event)" [ngModelOptions]="{standalone:true}" inputmode="numeric" placeholder="از" class="mt-2 h-10 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal">
-          </label>
-          <label class="text-xs font-semibold text-slate-600">حداکثر قیمت (تومان)
-            <input type="number" min="0" step="1" [ngModel]="maxPrice()" (ngModelChange)="maxPrice.set($event)" [ngModelOptions]="{standalone:true}" inputmode="numeric" placeholder="تا" class="mt-2 h-10 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal">
-          </label>
+          <div class="text-xs font-semibold text-slate-600 sm:col-span-2">
+            <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-slate-800">{{ (minPrice() ?? 0).toLocaleString('fa-IR') }} تا {{ (maxPrice() ?? 100000000).toLocaleString('fa-IR') }} تومان</span></div>
+            <div class="relative mt-3 h-10" dir="ltr">
+              <div class="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-slate-200"></div>
+              <input type="range" min="0" max="100000000" step="10000" [value]="minPrice() ?? 0" (input)="minPrice.set(+$any($event.target).value)" [max]="maxPrice() ?? 100000000" aria-label="حداقل قیمت" class="price-range-thumb absolute inset-x-0 top-1/2 z-20 h-8 w-full -translate-y-1/2 appearance-none bg-transparent">
+              <input type="range" min="0" max="100000000" step="10000" [value]="maxPrice() ?? 100000000" (input)="maxPrice.set(+$any($event.target).value)" [min]="minPrice() ?? 0" aria-label="حداکثر قیمت" class="price-range-thumb absolute inset-x-0 top-1/2 z-30 h-8 w-full -translate-y-1/2 appearance-none bg-transparent">
+            </div>
+            <div class="flex justify-between text-[10px] font-normal text-slate-400"><span>۰ تومان</span><span>100,000,000 تومان</span></div>
+          </div>
           <div class="flex items-end gap-2">
             <button type="submit" [disabled]="loadingProducts()" class="h-10 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-50">اعمال فیلتر قیمت</button>
             <button type="button" (click)="clearPriceFilter()" [disabled]="loadingProducts()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold disabled:opacity-50">پاک‌کردن</button>
