@@ -47,7 +47,7 @@ export const storefrontRoutes: Routes = [
           { path: 'security', loadComponent: () => import('../../../admin/src/app/features/customer/account-security-page').then((m) => m.AccountSecurityPage) },
         ],
       },
-      { path: 'cart', canActivate: [customerGuard], loadComponent: () => import('./features/customer/cart-page').then((m) => m.CartPage) },
+      { path: 'cart', loadComponent: () => import('./features/customer/cart-page').then((m) => m.CartPage) },
       { path: 'checkout', canActivate: [customerGuard], loadComponent: () => import('./features/customer/checkout-page').then((m) => m.CheckoutPage) },
       { path: 'payment/result', loadComponent: () => import('./features/customer/payment-result-page').then((m) => m.PaymentResultPage) },
     ],
