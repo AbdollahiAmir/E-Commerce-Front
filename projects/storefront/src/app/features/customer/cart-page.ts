@@ -7,10 +7,11 @@ import { CartBadgeService } from '../../../../../admin/src/app/core/customer/car
 import { CustomerCart, CustomerCartItem } from '../../../../../admin/src/app/core/customer/cart.models';
 import { GuestCartItem, GuestCartService } from '../../../../../admin/src/app/core/customer/guest-cart.service';
 import { MediaApiService } from '../../../../../admin/src/app/core/media/media-api.service';
+import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
 
 @Component({
   selector: 'app-customer-cart-page',
-  imports: [RouterLink],
+  imports: [RouterLink, IconComponent],
   template: `
     <section class="cart-page">
       <header class="cart-page__heading">
@@ -55,7 +56,7 @@ import { MediaApiService } from '../../../../../admin/src/app/core/media/media-a
             </aside>
           </div>
         } @else {
-          <div class="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] px-5 py-16 text-center"><div class="text-4xl text-[var(--color-text-muted)]">▢</div><h2 class="mt-4 font-bold text-[var(--color-heading)]">سبد خرید شما خالی است</h2><p class="mt-2 text-sm text-[var(--color-text-muted)]">محصولات موردنظرتان را به سبد اضافه کنید.</p><a routerLink="/products" class="mt-5 inline-flex rounded-[4px] bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white">مشاهده محصولات</a></div>
+          <div class="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] px-5 py-16 text-center"><div class="mx-auto flex size-14 items-center justify-center border border-[var(--color-border)] text-[var(--color-text-muted)]"><app-icon name="shopping-bag" size="26" /></div><h2 class="mt-4 font-bold text-[var(--color-heading)]">سبد خرید شما خالی است</h2><p class="mt-2 text-sm text-[var(--color-text-muted)]">محصولات موردنظرتان را به سبد اضافه کنید.</p><a routerLink="/products" class="mt-5 inline-flex rounded-[4px] bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white">مشاهده محصولات</a></div>
         }
       } @else if (!isCustomer()) {
         @if (pageError()) { <div role="alert" class="mb-4 rounded-[4px] bg-rose-50 p-4 text-sm text-rose-700">{{ pageError() }}</div> }
