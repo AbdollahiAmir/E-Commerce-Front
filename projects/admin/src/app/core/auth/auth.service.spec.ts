@@ -73,7 +73,7 @@ describe('AuthService', () => {
     service.currentUser.set({ ...user, permissions: ['products.view', 'orders.view'] });
 
     expect(service.hasPermission('products.view')).toBe(true);
-    expect(service.hasPermission(['products.edit', 'orders.view'])).toBeTrue();
+    expect(service.hasPermission(['products.edit', 'orders.view'])).toBe(true);
     expect(service.hasPermission('products.delete')).toBe(false);
   });
 
