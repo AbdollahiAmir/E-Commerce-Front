@@ -47,7 +47,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
               <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <h2 class="font-bold text-slate-900">فایل‌های قابل دانلود</h2>
                 <p class="mt-2 text-sm leading-7 text-slate-500">مدیریت فایل‌ها، بارگذاری و ثبت لینک دانلود این محصول از فایل منیجر انجام می‌شود.</p>
-                <a *appHasPermission="['media.manage', 'products.create', 'products.edit', 'brands.manage', 'categories.manage', 'blog.write', 'settings.manage', 'seo.manage']" routerLink="/admin/files" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl border border-slate-300 px-4 text-xs font-bold text-slate-700 hover:bg-slate-50">رفتن به فایل منیجر</a>
+                <a *appHasPermission="'products.edit'" routerLink="/admin/files" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl border border-slate-300 px-4 text-xs font-bold text-slate-700 hover:bg-slate-50">رفتن به فایل منیجر</a>
               </article>
             }
             <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -105,17 +105,17 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
               <h2 class="font-bold text-slate-900">مشخصات</h2>
               <dl class="mt-4 space-y-4 text-sm">
                 <div><dt class="text-xs text-slate-400">شناسه</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.id.toLocaleString('fa-IR') }}</dd></div>
-                <div><dt class="text-xs text-slate-400">برند</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.brandName || 'بدون برند' }}</dd></div>
+                @if (item.type !== 'Downloadable') { <div><dt class="text-xs text-slate-400">برند</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.brandName || 'بدون برند' }}</dd></div> }
                 <div><dt class="text-xs text-slate-400">نوع محصول</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.type === 'Downloadable' ? 'دانلودی' : item.type === 'Simple' ? 'ساده' : 'متغیر' }}</dd></div>
-                <div><dt class="text-xs text-slate-400">تعداد نوع محصول</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.variantCount.toLocaleString('fa-IR') }}</dd></div>
+                <div><dt class="text-xs text-slate-400">{{ item.type === 'Variable' ? 'تعداد تنوع‌ها' : 'نسخه' }}</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.type === 'Variable' ? item.variantCount.toLocaleString('fa-IR') : 'نسخه اصلی' }}</dd></div>
                 <div><dt class="text-xs text-slate-400">تاریخ ایجاد</dt><dd class="mt-1 font-semibold text-slate-700">{{ formatDate(item.createdAt) }}</dd></div>
                 <div><dt class="text-xs text-slate-400">آخرین ویرایش</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.updatedAt ? formatDate(item.updatedAt) : '—' }}</dd></div>
               </dl>
             </article>
             <article class="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
               <h3 class="text-sm font-bold text-indigo-900">{{ item.type === 'Variable' ? 'تنوع‌های محصول' : 'قیمت و موجودی' }}</h3>
-              <p class="mt-2 text-xs leading-7 text-indigo-800">{{ item.type === 'Variable' ? 'SKU، قیمت، موجودی، ویژگی‌ها و تصاویر هر تنوع را مدیریت کنید.' : 'قیمت فروش، قیمت تمام‌شده و اطلاعات نوع اصلی این محصول را مدیریت کنید.' }}</p>
-              <a [routerLink]="['/admin/products', item.id, 'variants']" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700">{{ item.type === 'Variable' ? 'مدیریت تنوع‌ها' : 'مدیریت قیمت و موجودی' }}</a>
+              <p class="mt-2 text-xs leading-7 text-indigo-800">{{ item.type === 'Variable' ? 'SKU، قیمت، موجودی، ویژگی‌ها و تصاویر هر تنوع را مدیریت کنید.' : item.type === 'Downloadable' ? 'SKU و قیمت نسخه اصلی را مدیریت کنید؛ این محصول موجودی فیزیکی ندارد.' : 'SKU، قیمت و موجودی نسخه اصلی این محصول را مدیریت کنید.' }}</p>
+              <a [routerLink]="['/admin/products', item.id, 'variants']" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700">{{ item.type === 'Variable' ? 'مدیریت تنوع‌ها' : item.type === 'Downloadable' ? 'مدیریت قیمت' : 'مدیریت قیمت و موجودی' }}</a>
             </article>
           </aside>
         </div>
