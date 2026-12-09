@@ -1,7 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BrandOption, CategoryTreeItem, PagedResult } from './product.models';
+import { BrandOption, PagedResult } from './product.models';
+import { CategoryTreeItem } from './catalog.models';
 
 @Injectable({ providedIn: 'root' })
 export class ProductLookupService {
