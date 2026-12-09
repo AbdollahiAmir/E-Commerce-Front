@@ -103,6 +103,7 @@ export class ReportsPage {
   private readonly auth = inject(AuthService);
   protected canViewSales(): boolean { return this.auth.hasPermission('orders.view'); }
   protected canViewProducts(): boolean { return this.auth.hasPermission('products.view'); }
+  protected canViewTopProducts(): boolean { return this.canViewSales() || this.canViewProducts(); }
   protected canViewCustomers(): boolean { return this.auth.hasPermission('users.view'); }
   protected canViewDiscounts(): boolean { return this.auth.hasPermission('discounts.view'); }
   protected canSeeProfit(): boolean { return this.auth.hasPermission('reports.profit'); }
@@ -162,12 +163,12 @@ export class ReportsPage {
       summary: canSales ? this.reports.getSummary(range).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })) : of(null),
       trend: canSales ? this.reports.getSalesTrend(range, this.interval()).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })) : of([]),
       breakdown: canSales ? this.reports.getSalesBreakdown(range, this.breakdownBy()).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })) : of([]),
-      products: canSales && canProducts ? this.reports.getTopProducts(range, productSort, 50).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })) : of([]),
+      products: (canSales || canProducts) ? this.reports.getTopProducts(range, productSort, 50).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })) : of([]),
       inventory: canProducts ? this.reports.getInventory(this.threshold() ?? undefined).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })) : of(null),
       customers: canCustomers ? this.reports.getCustomers(range).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })) : of(null),
       operations: canSales ? this.reports.getOperations(range).pipe(catchError((e: unknown) => { this.handleError(e); return of(null); })) : of(null),
       discounts: canDiscounts ? this.reports.getDiscounts(range).pipe(catchError((e: unknown) => { this.handleError(e); return of([]); })) : of([]),
-    })    }).subscribe(result => {
+    }).subscribe(result => {
       this.summary.set(result.summary);
       this.trend.set(result.trend);
       this.breakdown.set(result.breakdown);
