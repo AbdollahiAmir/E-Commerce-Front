@@ -1,6 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, of } from 'rxjs';
+import { CartApiService } from '../../../admin/src/app/core/customer/cart-api.service';
+import { CartBadgeService } from '../../../admin/src/app/core/customer/cart-badge.service';
+import { GuestCartService } from '../../../admin/src/app/core/customer/guest-cart.service';
 import { AuthService } from '../../../../admin/src/app/core/auth/auth.service';
 import { ThemeToggleComponent } from '../../../../admin/src/app/core/theme/theme-toggle.component';
 import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/site-settings-api.service';
@@ -20,16 +23,14 @@ import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/
             <a routerLink="/" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="transition hover:text-indigo-700">خانه</a>
             <a routerLink="/products" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">محصولات</a>
             <a routerLink="/blog" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">مجله</a>
-            @if (isCustomer()) {
-              <a routerLink="/cart" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">سبد خرید</a>
-              <a routerLink="/account/orders" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">سفارش‌های من</a>
-              <a routerLink="/account/downloads" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">دانلودهای من</a>
-              <a routerLink="/account/addresses" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">نشانی‌ها</a>
-              <a routerLink="/account/returns" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">مرجوعی‌ها</a>
-            }
+
           </nav>
           <div class="flex items-center gap-2">
             <app-theme-toggle />
+            <a routerLink="/cart" class="relative flex size-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50" aria-label="سبد خرید">
+              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+              @if (cartCount() > 0) { <span class="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold leading-5 text-white">{{ cartCount() > 99 ? '۹۹+' : cartCount().toLocaleString('fa-IR') }}</span> }
+            </a>
             @if (isCustomer()) {
               <a routerLink="/account" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">حساب من</a>
             } @else if (isStaff()) {
@@ -39,7 +40,7 @@ import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/
             }
           </div>
         </div>
-        <nav class="flex gap-5 overflow-x-auto border-t border-slate-100 px-4 py-2 text-xs font-semibold text-slate-600 md:hidden" aria-label="ناوبری فروشگاه"><a routerLink="/" class="shrink-0">خانه</a><a routerLink="/products" class="shrink-0">محصولات</a><a routerLink="/blog" class="shrink-0">مجله</a>@if (isCustomer()) { <a routerLink="/cart" class="shrink-0">سبد خرید</a><a routerLink="/account" class="shrink-0">حساب من</a> }</nav>
+        <nav class="flex gap-5 overflow-x-auto border-t border-slate-100 px-4 py-2 text-xs font-semibold text-slate-600 md:hidden" aria-label="ناوبری فروشگاه"><a routerLink="/" class="shrink-0">خانه</a><a routerLink="/products" class="shrink-0">محصولات</a><a routerLink="/blog" class="shrink-0">مجله</a></nav>
       </header>
       <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         <router-outlet />
@@ -50,6 +51,9 @@ import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/
 })
 export class StorefrontLayout {
   private readonly auth = inject(AuthService);
+  private readonly cartApi = inject(CartApiService);
+  private readonly cartBadge = inject(CartBadgeService);
+  private readonly guestCart = inject(GuestCartService);
   private readonly siteSettings = inject(SiteSettingsApiService);
   protected readonly publicSite = this.siteSettings.publicSite;
   protected logoUrl(): string | null {
@@ -57,6 +61,7 @@ export class StorefrontLayout {
     return id ? `${this.siteSettings.mediaFileUrl(id)}?thumbnail=true` : null;
   }
 
+  protected readonly cartCount = computed(() => this.auth.currentUser() ? this.isCustomer() ? this.cartBadge.count() : 0 : this.guestCart.quantityCount());
   protected readonly isCustomer = computed(() => {
     const roles = this.auth.currentUser()?.roles ?? [];
     return roles.length === 1 && roles[0] === 'Customer';
@@ -67,8 +72,12 @@ export class StorefrontLayout {
   });
 
   constructor() {
-    if (this.auth.isAuthenticated && !this.auth.currentUser()) {
-      this.auth.loadCurrentUser().pipe(catchError(() => { this.auth.clearSession(); return of(null); })).subscribe();
+    if (this.auth.isAuthenticated) {
+      this.auth.loadCurrentUser().pipe(catchError(() => { this.auth.clearSession(); return of(null); })).subscribe(user => {
+        if (user?.roles.length === 1 && user.roles[0] === 'Customer') {
+          this.cartApi.getCart().subscribe({ next: cart => this.cartBadge.update(cart), error: () => this.cartBadge.count.set(0) });
+        }
+      });
     }
   }
 }
