@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 /* Include storefront templates when Tailwind generates the shared stylesheet. */
+@source "./";
 @source "../../storefront/src";
 
 :root {
