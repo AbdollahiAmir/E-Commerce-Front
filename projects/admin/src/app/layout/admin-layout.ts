@@ -42,81 +42,97 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
           }
             <span class="text-lg">▥</span><span>گزارش‌ها</span>
           </a>
+          }
           @if (hasPermission('products.view')) {
           <a routerLink="/admin/products" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">▣</span><span>محصولات</span>
           </a>
+          }
           @if (hasPermission('products.view')) {
           <a routerLink="/admin/attributes" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">◇</span><span>ویژگی‌های محصولات</span>
           </a>
+          }
           @if (hasPermission(['categories.manage', 'products.view', 'seo.manage'])) {
           <a routerLink="/admin/categories" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">▤</span><span>دسته‌بندی‌ها</span>
           </a>
+          }
           @if (hasPermission(['brands.manage', 'products.view', 'seo.manage'])) {
           <a routerLink="/admin/brands" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">◇</span><span>برندها</span>
           </a>
+          }
           @if (hasPermission(['media.manage', 'products.create', 'products.edit', 'brands.manage', 'categories.manage', 'blog.write', 'settings.manage', 'seo.manage'])) {
           <a routerLink="/admin/media" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">▧</span><span>مدیا سنتر</span>
           </a>
+          }
           @if (hasPermission('orders.view')) {
           <a routerLink="/admin/orders" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">▧</span><span>سفارش‌ها</span>
           </a>
+          }
           @if (hasPermission('orders.view')) {
           <a routerLink="/admin/returns" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">↩</span><span>مرجوعی‌ها</span>
           </a>
+          }
           @if (hasPermission('discounts.view')) {
           <a routerLink="/admin/discounts" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">%</span><span>کدهای تخفیف</span>
           </a>
+          }
           @if (hasPermission(['blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'seo.manage'])) {
           <a routerLink="/admin/blog" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">▤</span><span>بلاگ</span>
           </a>
+          }
           @if (hasPermission(['blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'seo.manage'])) {
           <a routerLink="/admin/blog/categories" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">▥</span><span>دسته‌بندی و تگ بلاگ</span>
           </a>
+          }
           @if (hasPermission('blog.comments.moderate')) {
           <a routerLink="/admin/blog/comments" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">☷</span><span>دیدگاه‌ها</span>
           </a>
+          }
           @if (hasPermission(['seo.manage', 'products.view', 'brands.manage', 'categories.manage', 'blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'blog.categories.manage'])) {
           <a routerLink="/admin/seo" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">⌕</span><span>مدیریت SEO</span>
           </a>
+          }
           @if (hasPermission('shipping.manage')) {
           <a routerLink="/admin/shipping" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">⌖</span><span>تنظیمات ارسال</span>
           </a>
+          }
           @if (hasPermission('users.view')) {
           <a routerLink="/admin/users" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">♙</span><span>کاربران</span>
           </a>
+          }
           @if (hasPermission('users.manage')) {
           <a routerLink="/admin/roles" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
           }
             <span class="text-lg">♧</span><span>نقش‌ها و مجوزها</span>
           </a>
+          }
           @if (hasPermission('settings.manage')) {
             <a routerLink="/admin/settings" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()">
               <span class="text-lg">⚙</span><span>تنظیمات سایت</span>
