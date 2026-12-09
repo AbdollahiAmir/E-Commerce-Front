@@ -111,7 +111,7 @@ import { AuthService } from '../../core/auth/auth.service';
     .security-page__actions button { min-height:2.7rem; border:1px solid var(--color-primary); border-radius:0; background:var(--color-primary); padding:.55rem 1.1rem; color:var(--color-on-primary,#fff); font:inherit; font-size:.75rem; font-weight:700; cursor:pointer; transition:opacity .2s,background .2s; }
     .security-page__actions button:hover:not(:disabled) { opacity:.88; }
     .security-page__actions button:disabled { opacity:.5; cursor:not-allowed; }
-    .security-page__actions .security-page__danger-button { border-color:var(--color-border); background:transparent; color:var(--color-text); }
+    .security-page__actions .security-page__danger-button { border-color:var(--color-border); background:transparent; color:var(--color-primary); }
     .security-page__actions .security-page__danger-button:hover:not(:disabled) { background:var(--color-surface); opacity:1; }
     @media(max-width:640px) { .security-page__form { grid-template-columns:minmax(0,1fr); } }
     @media(max-width:520px) {
