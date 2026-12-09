@@ -95,7 +95,7 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
               <p class="mt-1 truncate text-xs text-slate-400">{{ userRoleLabel }}</p>
               <a routerLink="/admin/profile" class="mt-1 inline-flex text-xs font-semibold text-indigo-600 hover:text-indigo-700">حساب من</a>
             </div>
-            <button type="button" class="rounded-lg px-2 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50" (click)="logout()">خروج</button>
+            <button type="button" class="admin-logout" (click)="logout()">خروج</button>
           </div>
         </div>
       </aside>
@@ -117,6 +117,10 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
       </div>
     </div>
   `,
+  styles: [`
+    .admin-logout { border:1px solid var(--color-border); border-radius:0; padding:.5rem .65rem; color:var(--color-primary); font-size:.75rem; font-weight:700; transition:background .2s; cursor:pointer; }
+    .admin-logout:hover { background:var(--color-surface); }
+  `],
 })
 export class AdminLayout {
   private readonly auth = inject(AuthService);
