@@ -9,10 +9,11 @@ import { CartBadgeService } from '../../../../../admin/src/app/core/customer/car
 import { AuthService } from '../../../../../admin/src/app/core/auth/auth.service';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StoreProduct, StoreVariant } from '../../../../../admin/src/app/core/store/store.models';
+import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
 
 @Component({
   selector: 'app-store-product-detail-page',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   template: `
     @if (loading()) { <div class="grid animate-pulse gap-6 lg:grid-cols-2"><div class="aspect-square rounded-3xl bg-slate-100"></div><div class="space-y-4"><div class="h-8 w-2/3 rounded bg-slate-100"></div><div class="h-5 w-1/2 rounded bg-slate-100"></div><div class="h-32 rounded bg-slate-100"></div></div></div> }
     @else if (error()) { <div role="alert" class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm leading-7 text-rose-700">{{ error() }} <a routerLink="/products" class="font-bold underline">بازگشت به محصولات</a></div> }
@@ -23,7 +24,7 @@ import { StoreProduct, StoreVariant } from '../../../../../admin/src/app/core/st
           @if (gallery().length) {
             <img [src]="imageUrl(gallery()[selectedImage()])" [alt]="item.name" fetchpriority="high" decoding="async" class="aspect-square max-h-[620px] w-full rounded-3xl bg-slate-100 object-contain">
             @if (gallery().length > 1) { <div class="mt-3 grid grid-cols-5 gap-2">@for (image of gallery(); track image; let i = $index) { <button type="button" (click)="selectedImage.set(i)" [class.border-indigo-500]="selectedImage() === i" class="overflow-hidden rounded-xl border-2 border-transparent bg-slate-100"><img [src]="imageUrl(image, true)" [alt]="item.name" class="aspect-square w-full object-cover"></button> }</div> }
-          } @else { <div class="flex aspect-square items-center justify-center rounded-3xl bg-slate-100 text-5xl text-slate-300">▧</div> }
+          } @else { <div class="flex aspect-square items-center justify-center rounded-none bg-slate-100 text-slate-300"><app-icon name="image" size="32" /></div> }
         </section>
         <section>
           @if (item.brand) { <p class="text-sm font-semibold text-indigo-600">{{ item.brand.name }}</p> }
