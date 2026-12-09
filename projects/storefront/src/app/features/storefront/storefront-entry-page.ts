@@ -1,4 +1,5 @@
 import { DOCUMENT } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, Renderer2, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BlogApiService } from '../../../../../admin/src/app/core/blog/blog-api.service';
@@ -15,6 +16,12 @@ import { PublicSite } from '../../../../../admin/src/app/core/settings/site-sett
       @if (isLoading()) {
         <div class="rounded-3xl border border-slate-200 bg-white p-12 text-center"><p class="text-sm text-slate-500">در حال دریافت اطلاعات فروشگاه...</p></div>
       } @else {
+        @if (siteError()) {
+          <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+            {{ siteError() }}
+            <button type="button" (click)="loadPublicSite()" class="ms-3 font-bold underline">تلاش دوباره</button>
+          </div>
+        }
         <section class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-indigo-900 via-indigo-800 to-violet-700 p-7 text-white sm:p-12">
           <div class="relative z-10 max-w-2xl">
             @if (site()?.logoMediaId; as logoId) { <img [src]="mediaFileUrl(logoId)" [alt]="site()?.logoAlt ?? 'لوگوی فروشگاه'" class="mb-7 max-h-20 max-w-48 object-contain"> }
@@ -54,6 +61,7 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   protected readonly site = signal<PublicSite | null>(null);
   protected readonly latestPosts = signal<PublicBlogPostList[]>([]);
   protected readonly isLoading = signal(true);
+  protected readonly siteError = signal('');
   protected readonly blogLoading = signal(true);
   protected readonly skeletons = [1, 2, 3];
   private themeStylesheet: HTMLLinkElement | null = null;
@@ -65,24 +73,36 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
     this.renderer.setAttribute(this.themeStylesheet, 'href', '/api/site/theme.css');
     this.renderer.appendChild(this.document.head, this.themeStylesheet);
 
+    this.loadPublicSite();
+
+    this.blogApi.getPublished(1, 3, { sort: 'newest' }).subscribe({
+      next: (result) => { this.latestPosts.set(result.items); this.blogLoading.set(false); },
+      error: () => this.blogLoading.set(false),
+    });
+  }
+
+  protected loadPublicSite(): void {
+    this.isLoading.set(true);
+    this.siteError.set('');
     this.api.getPublicSite().subscribe({
       next: (site) => {
         this.site.set(site);
         this.isLoading.set(false);
         if (site.faviconMediaId) {
-          this.faviconLink = this.renderer.createElement('link') as HTMLLinkElement;
-          this.renderer.setAttribute(this.faviconLink, 'rel', 'icon');
-          this.renderer.setAttribute(this.faviconLink, 'type', 'image/png');
+          if (!this.faviconLink) {
+            this.faviconLink = this.renderer.createElement('link') as HTMLLinkElement;
+            this.renderer.setAttribute(this.faviconLink, 'rel', 'icon');
+            this.renderer.setAttribute(this.faviconLink, 'type', 'image/png');
+            this.renderer.appendChild(this.document.head, this.faviconLink);
+          }
           this.renderer.setAttribute(this.faviconLink, 'href', '/api/site/favicon.png?size=32');
-          this.renderer.appendChild(this.document.head, this.faviconLink);
         }
       },
-      error: () => this.isLoading.set(false),
-    });
-
-    this.blogApi.getPublished(1, 3, { sort: 'newest' }).subscribe({
-      next: (result) => { this.latestPosts.set(result.items); this.blogLoading.set(false); },
-      error: () => this.blogLoading.set(false),
+      error: (error: unknown) => {
+        this.isLoading.set(false);
+        const status = error instanceof HttpErrorResponse ? error.status : 0;
+        this.siteError.set(status ? `دریافت تنظیمات فروشگاه ناموفق بود (HTTP ${status}).` : 'ارتباط با API فروشگاه برقرار نشد؛ مطمئن شوید بک‌اند در حال اجراست.');
+      },
     });
   }
 
