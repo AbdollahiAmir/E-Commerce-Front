@@ -4,10 +4,11 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
+import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
 
 @Component({
   selector: 'app-store-products-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent],
   template: `
     <section>
       <header class="products-page-heading">
@@ -45,7 +46,7 @@ import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../
               <button type="button" (click)="selectCategory(category)" class="group w-36 shrink-0 snap-start overflow-hidden border border-[var(--color-border)] bg-[var(--color-card-background)] text-start transition hover:border-[var(--color-primary)] sm:w-44">
                 <div class="aspect-[4/3] overflow-hidden bg-[var(--color-surface)]">
                   @if (category.imageMediaId) { <img [src]="api.imageUrl(category.imageMediaId, true)" [alt]="category.imageAlt || category.name" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-300 group-hover:scale-105"> }
-                  @else { <div class="flex h-full w-full items-center justify-center bg-[var(--color-surface)] text-4xl text-[var(--color-text-muted)]" aria-hidden="true">▧</div> }
+                  @else { <div class="flex h-full w-full items-center justify-center bg-[var(--color-surface)] text-4xl text-[var(--color-text-muted)]" aria-hidden="true"><app-icon name="image" size="28" /></div> }
                 </div>
                 <div class="p-3">
                   <span class="block truncate text-sm font-bold text-[var(--color-heading)] group-hover:text-[var(--color-primary)]">{{ category.name }}</span>
