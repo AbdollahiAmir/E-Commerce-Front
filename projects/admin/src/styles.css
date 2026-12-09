@@ -726,7 +726,7 @@ main button:disabled {
   opacity: .58;
 }
 
-main :is([role="dialog"], [role="menu"], [role="listbox"]) {
+main :is([role="menu"], [role="listbox"]) {
   border: 1px solid var(--color-card-border);
   background-color: var(--color-card-background);
 }
