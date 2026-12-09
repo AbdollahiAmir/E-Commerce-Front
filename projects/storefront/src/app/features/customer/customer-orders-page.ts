@@ -49,6 +49,6 @@ export class CustomerOrdersPage {
   protected statusLabel(status: OrderStatus): string { return this.statuses.find((item) => item.value === status)?.label ?? status; }
   protected statusClass(status: OrderStatus): string { if (status === 'Delivered' || status === 'Paid') return 'bg-emerald-50 text-emerald-700'; if (status === 'Cancelled' || status === 'Expired') return 'bg-slate-100 text-slate-600'; if (status === 'PendingPayment') return 'bg-amber-50 text-amber-700'; if (status === 'Shipped') return 'bg-sky-50 text-sky-700'; return 'bg-indigo-50 text-indigo-700'; }
   protected formatMoney(value: number): string { return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(value); }
-  protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }).format(date); }
+  protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium', timeStyle: 'short' }).format(date); }
   private errorMessage(error: unknown): string { if (error instanceof HttpErrorResponse) { if (error.status === 403) return 'این بخش فقط برای حساب مشتری در دسترس است.'; const message = error.error?.detail ?? error.error?.message; if (typeof message === 'string') return message; if (error.status === 0) return 'ارتباط با API برقرار نشد.'; } return 'دریافت سفارش‌ها انجام نشد.'; }
 }
