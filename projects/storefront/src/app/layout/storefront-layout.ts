@@ -28,7 +28,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
 
           </nav>
           <div class="flex items-center gap-2">
-            <app-cart-drawer />
+            @if (showCart()) { <app-cart-drawer /> }
             <app-theme-toggle />
             <button type="button" class="flex size-10 items-center justify-center border border-slate-200 text-slate-700 transition hover:bg-slate-50 md:hidden" (click)="mobileMenuOpen.update(open => !open)" [attr.aria-expanded]="mobileMenuOpen()" aria-controls="storefront-mobile-menu" [attr.aria-label]="mobileMenuOpen() ? 'بستن منو' : 'باز کردن منو'">
               <app-icon [name]="mobileMenuOpen() ? 'close' : 'menu'" size="21" />
@@ -78,7 +78,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
           <div>
             <h2 class="text-sm font-bold text-slate-900">حساب و خرید</h2>
             <nav class="mt-3 grid gap-3 text-sm text-slate-600">
-              <a routerLink="/cart" class="hover:text-indigo-700">سبد خرید</a>
+              @if (showCart()) { <a routerLink="/cart" class="hover:text-indigo-700">سبد خرید</a> }
               @if (isCustomer()) { <a routerLink="/account" class="hover:text-indigo-700">حساب من</a> }
               @else if (isStaff()) { <a routerLink="/admin" class="hover:text-indigo-700">پنل مدیریت</a> }
               @else { <a routerLink="/login" class="hover:text-indigo-700">ورود / ثبت‌نام</a> }
@@ -116,6 +116,7 @@ export class StorefrontLayout {
     const roles = this.auth.currentUser()?.roles ?? [];
     return roles.length > 0 && !roles.every((role) => role === 'Customer');
   });
+  protected readonly showCart = computed(() => !this.auth.isAuthenticated || this.isCustomer());
 
   constructor() {
     if (this.auth.isAuthenticated) {
