@@ -1,59 +1,57 @@
 # Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.1.
+این مخزن یک Angular Application واحد دارد که دو ناحیه مستقل فروشگاه و پنل مدیریت را ارائه می‌کند.
 
-## Development server
+## پیش‌نیازها
 
-To start a local development server, run:
+- Node.js سازگار با نسخه Angular پروژه
+- npm
+- اجرای Backend روی `https://localhost:7269`
 
-```bash
-ng serve
-```
+## اجرای برنامه در حالت توسعه
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+از ریشه مخزن اجرا کنید:
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+برنامه روی آدرس زیر در دسترس است:
+
+- فروشگاه: `http://localhost:4200/`
+- پنل مدیریت: `http://localhost:4200/admin`
+
+درخواست‌های `/api` از طریق Proxy توسعه به Backend در `https://localhost:7269` ارسال می‌شوند.
+
+برای سازگاری با فرمان‌های قبلی، این دو دستور هم همان برنامه واحد را اجرا می‌کنند:
 
 ```bash
-ng generate --help
+npm run start:storefront
+npm run start:admin
 ```
 
-## Building
+فقط یکی از آن‌ها را اجرا کنید؛ هر دو از پورت 4200 استفاده می‌کنند و نباید هم‌زمان اجرا شوند.
 
-To build the project run:
+## ساخت نسخه Production
 
 ```bash
-ng build
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+خروجی در مسیر `dist/application` قرار می‌گیرد. فروشگاه و پنل در یک خروجی deploy می‌شوند و مسیرهای آن‌ها با Angular Router مدیریت می‌شود.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## آزمون‌ها
 
 ```bash
-ng test
+npm test
 ```
 
-## Running end-to-end tests
+## ساختار معماری
 
-For end-to-end (e2e) testing, run:
+- `projects/storefront/src`: نقطه ورود برنامه، Routing اصلی، Layout و Featureهای فروشگاه
+- `projects/admin/src/app`: Featureها، Layout، احراز هویت و قابلیت‌های پنل مدیریت
+- `projects/admin/src/styles.css`: استایل پایه و توکن‌های مشترک تم
+- `projects/storefront/proxy.conf.json`: Proxy توسعه API
 
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Routing پنل از طریق `/admin` به برنامه واحد اضافه شده است. سرویس‌های مشترک و احراز هویت فقط یک بار در DI Container برنامه ثبت می‌شوند؛ بارگذاری صفحات هر دو ناحیه همچنان با Lazy Loading انجام می‌شود.
