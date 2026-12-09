@@ -25,7 +25,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage) },
-      { path: 'reports', canActivate: [permissionGuard], data: { permission: 'reports.view' }, loadComponent: () => import('./features/reports/reports-page').then((m) => m.ReportsPage) },
+      { path: 'reports', canActivate: [permissionGuard], data: { permission: ['orders.view', 'products.view', 'users.view', 'discounts.view', 'seo.read'] }, loadComponent: () => import('./features/reports/reports-page').then((m) => m.ReportsPage) },
       { path: 'profile', loadComponent: () => import('./features/customer/account-security-page').then((m) => m.AccountSecurityPage) },
       { path: 'products', canActivate: [permissionGuard], data: { permission: ['products.view', 'discounts.manage', 'blog.write', 'seo.manage'] }, loadComponent: () => import('./features/products/products-page').then((m) => m.ProductsPage) },
       { path: 'attributes', canActivate: [permissionGuard], data: { permission: 'products.view' }, loadComponent: () => import('./features/products/attributes-page').then((m) => m.AttributesPage) },
