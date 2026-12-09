@@ -13,9 +13,9 @@ import {
   ProductQuery,
 } from './product.models';
 
-export interface ProductFileItem { id: number; title: string; fileName: string | null; size: number | null; externalUrl: string | null; createdAt: string; }
+export interface ProductFileItem { id: number; title: string; fileId: string | null; fileName: string | null; size: number | null; externalUrl: string | null; createdAt: string; }
 export interface AddProductLinkRequest { title: string; url: string; }
-export interface ProductFileSettings { maxUploadBytes: number; maxFilesPerProduct: number; allowedExtensions: string[]; }
+export interface AttachProductFileRequest { fileId: string; title?: string | null; }
 export interface UpdateProductFileRequest { title?: string; url?: string; }
 
 @Injectable({ providedIn: 'root' })
@@ -42,14 +42,25 @@ export class ProductApiService {
     return this.http.delete<void>(`/api/Products/${id}`);
   }
 
-  getFileSettings(): Observable<ProductFileSettings> { return this.http.get<ProductFileSettings>('/api/products/files/settings'); }
-  updateFile(productId: number, fileId: number, request: UpdateProductFileRequest): Observable<ProductFileItem> { return this.http.patch<ProductFileItem>(`/api/products/${productId}/files/${fileId}`, request); }
-  downloadFile(productId: number, fileId: number): Observable<Blob> { return this.http.get(`/api/products/${productId}/files/${fileId}/download`, { responseType: 'blob' }); }
+  getFiles(productId: number): Observable<ProductFileItem[]> {
+    return this.http.get<ProductFileItem[]>(`/api/products/${productId}/files`);
+  }
 
-  getFiles(productId: number): Observable<ProductFileItem[]> { return this.http.get<ProductFileItem[]>(`/api/products/${productId}/files`); }
-  uploadFile(productId: number, title: string, file: File): Observable<ProductFileItem> { const body = new FormData(); body.append('title', title); body.append('file', file, file.name); return this.http.post<ProductFileItem>(`/api/products/${productId}/files`, body); }
-  addFileLink(productId: number, request: AddProductLinkRequest): Observable<ProductFileItem> { return this.http.post<ProductFileItem>(`/api/products/${productId}/files/link`, request); }
-  deleteFile(productId: number, fileId: number): Observable<void> { return this.http.delete<void>(`/api/products/${productId}/files/${fileId}`); }
+  attachFile(productId: number, request: AttachProductFileRequest): Observable<ProductFileItem> {
+    return this.http.post<ProductFileItem>(`/api/products/${productId}/files`, request);
+  }
+
+  addFileLink(productId: number, request: AddProductLinkRequest): Observable<ProductFileItem> {
+    return this.http.post<ProductFileItem>(`/api/products/${productId}/files/link`, request);
+  }
+
+  updateFile(productId: number, fileId: number, request: UpdateProductFileRequest): Observable<ProductFileItem> {
+    return this.http.patch<ProductFileItem>(`/api/products/${productId}/files/${fileId}`, request);
+  }
+
+  deleteFile(productId: number, fileId: number): Observable<void> {
+    return this.http.delete<void>(`/api/products/${productId}/files/${fileId}`);
+  }
 
   getImages(productId: number): Observable<ProductImage[]> {
     return this.http.get<ProductImage[]>(`/api/products/${productId}/images`);
@@ -68,26 +79,11 @@ export class ProductApiService {
   }
 
   getPaged(query: ProductQuery): Observable<PagedResult<ProductListItem>> {
-    let params = new HttpParams()
-      .set('page', query.page)
-      .set('pageSize', query.pageSize);
-
-    if (query.search?.trim()) {
-      params = params.set('search', query.search.trim());
-    }
-
-    if (query.brandId !== undefined) {
-      params = params.set('brandId', query.brandId);
-    }
-
-    if (query.categoryId !== undefined) {
-      params = params.set('categoryId', query.categoryId);
-    }
-
-    if (query.isActive !== undefined) {
-      params = params.set('isActive', query.isActive);
-    }
-
+    let params = new HttpParams().set('page', query.page).set('pageSize', query.pageSize);
+    if (query.search?.trim()) params = params.set('search', query.search.trim());
+    if (query.brandId !== undefined) params = params.set('brandId', query.brandId);
+    if (query.categoryId !== undefined) params = params.set('categoryId', query.categoryId);
+    if (query.isActive !== undefined) params = params.set('isActive', query.isActive);
     return this.http.get<PagedResult<ProductListItem>>('/api/Products', { params });
   }
 }
