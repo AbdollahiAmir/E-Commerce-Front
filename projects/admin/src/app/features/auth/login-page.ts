@@ -75,7 +75,7 @@ import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
           </div>
 
           <p class="text-center text-sm text-slate-500">حساب ندارید؟
-            <a routerLink="/register" class="font-bold text-indigo-600 transition hover:text-indigo-700">ثبت‌نام کنید</a>
+            <a routerLink="/register" [queryParams]="returnQueryParams" class="font-bold text-indigo-600 transition hover:text-indigo-700">ثبت‌نام کنید</a>
           </p>
         </div>
       </section>
@@ -91,6 +91,7 @@ export class LoginPage {
   private readonly cartBadge = inject(CartBadgeService);
   private readonly siteSettings = inject(SiteSettingsApiService);
   protected readonly publicSite = this.siteSettings.publicSite;
+  protected readonly returnQueryParams = this.route.snapshot.queryParamMap.get('returnUrl') ? { returnUrl: this.route.snapshot.queryParamMap.get('returnUrl') } : {};
 
   protected logoUrl(): string | null {
     const id = this.publicSite()?.logoMediaId;
