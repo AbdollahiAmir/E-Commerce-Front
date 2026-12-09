@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ProductApiService, ProductFileItem } from '../../core/products/product-api.service';
+import { ProductApiService, ProductFileItem, ProductFileSettings } from '../../core/products/product-api.service';
 import { PagedResult, ProductListItem } from '../../core/products/product.models';
 
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
@@ -61,6 +61,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
 
       @if (selectedProduct(); as product) {
         <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          @if (fileSettings(); as limits) { <p class="mt-3 rounded-lg bg-slate-50 p-3 text-xs leading-6 text-slate-600">محدودیت‌های ثبت‌شده در سرور: حداکثر {{ limits.maxFilesPerProduct.toLocaleString('fa-IR') }} فایل برای هر محصول · حداکثر حجم هر فایل {{ formatSize(limits.maxUploadBytes) }} · پسوندهای مجاز: {{ limits.allowedExtensions.join('، ') }}</p> }
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p class="text-xs text-slate-500">مدیریت فایل‌های محصول</p>
@@ -83,6 +84,16 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                   </div>
                   @if (file.externalUrl) {
                     <a [href]="file.externalUrl" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-700">بازکردن لینک</a>
+                  } @else {
+                    <button *appHasPermission="'products.edit'" type="button" (click)="downloadFile(file)" [disabled]="busy()" class="text-xs font-semibold text-indigo-700 disabled:opacity-40">دریافت فایل</button>
+                  }
+                  <button *appHasPermission="'products.edit'" type="button" (click)="beginEdit(file)" [disabled]="busy()" class="text-xs font-semibold text-slate-700 disabled:opacity-40">ویرایش</button>
+                  @if (editingFileId() === file.id) {
+                    <form class="w-full space-y-2 rounded-lg bg-slate-50 p-3" (ngSubmit)="saveFileEdit(file)">
+                      <label class="block text-xs font-semibold text-slate-600">عنوان فایل<input [(ngModel)]="editTitle" [ngModelOptions]="{standalone:true}" class="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
+                      @if (file.externalUrl) { <label class="block text-xs font-semibold text-slate-600">نشانی لینک<input [(ngModel)]="editUrl" [ngModelOptions]="{standalone:true}" dir="ltr" class="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-left text-sm font-normal"></label> }
+                      <div class="flex gap-2"><button *appHasPermission="'products.edit'" type="submit" [disabled]="busy() || !editTitle.trim()" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-40">ذخیره</button><button type="button" (click)="editingFileId.set(null)" [disabled]="busy()" class="text-xs text-slate-500">انصراف</button></div>
+                    </form>
                   }
                   @if (deletingId() === file.id) {
                     <div class="flex items-center gap-2">
@@ -108,7 +119,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
               <label class="block text-xs font-semibold text-slate-600">عنوانی که مشتری می‌بیند
                 <input [(ngModel)]="uploadTitle" name="uploadTitle"  required class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-slate-400" placeholder="مثلاً راهنمای استفاده">
               </label>
-              <input #fileInput type="file" (change)="selectedFile.set($any($event.target).files?.[0] ?? null)" class="block w-full text-xs text-slate-600">
+              <input #fileInput type="file" [attr.accept]="fileSettings()?.allowedExtensions?.join(',') || null" (change)="selectedFile.set($any($event.target).files?.[0] ?? null)" class="block w-full text-xs text-slate-600">
               @if (selectedFile(); as chosen) { <p class="text-[11px] text-slate-500">{{ chosen.name }} · {{ formatSize(chosen.size) }}</p> }
               <button type="submit" [disabled]="busy() || !uploadTitle.trim() || !selectedFile()" class="rounded-lg bg-slate-800 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال انجام...' : 'بارگذاری فایل' }}</button>
             </form>
@@ -137,6 +148,10 @@ export class DownloadFilesCenterComponent {
   protected readonly products = signal<ProductListItem[]>([]);
   protected readonly selectedProduct = signal<ProductListItem | null>(null);
   protected readonly files = signal<ProductFileItem[]>([]);
+  protected readonly fileSettings = signal<ProductFileSettings | null>(null);
+  protected readonly editingFileId = signal<number | null>(null);
+  protected editTitle = '';
+  protected editUrl = '';
   protected readonly loadingProducts = signal(false);
   protected readonly loadingFiles = signal(false);
   protected readonly busy = signal(false);
@@ -152,7 +167,10 @@ export class DownloadFilesCenterComponent {
   protected linkUrl = '';
   private appliedSearch = '';
 
-  constructor() { this.loadProducts(); }
+  constructor() {
+    this.loadProducts();
+    this.api.getFileSettings().subscribe({ next: settings => this.fileSettings.set(settings), error: error => this.error.set(this.errorText(error, 'دریافت محدودیت‌های فایل از سرور انجام نشد.')) });
+  }
 
   protected searchProducts(): void {
     this.appliedSearch = this.searchText.trim();
@@ -172,6 +190,7 @@ export class DownloadFilesCenterComponent {
     this.error.set('');
     this.message.set('');
     this.deletingId.set(null);
+    this.editingFileId.set(null);
     this.loadFiles(product.id);
   }
 
@@ -213,6 +232,47 @@ export class DownloadFilesCenterComponent {
         this.loadFiles(product.id);
       },
       error: error => this.fail(error, 'ثبت لینک خارجی انجام نشد.'),
+    });
+  }
+
+  protected beginEdit(file: ProductFileItem): void {
+    this.editingFileId.set(file.id);
+    this.editTitle = file.title;
+    this.editUrl = file.externalUrl ?? '';
+  }
+
+  protected saveFileEdit(file: ProductFileItem): void {
+    const product = this.selectedProduct();
+    if (!product || !this.editTitle.trim() || this.busy()) return;
+    this.startBusy();
+    this.api.updateFile(product.id, file.id, {
+      title: this.editTitle.trim(),
+      ...(file.externalUrl ? { url: this.editUrl.trim() } : {}),
+    }).subscribe({
+      next: () => {
+        this.editingFileId.set(null);
+        this.finishBusy('اطلاعات فایل به‌روزرسانی شد.');
+        this.loadFiles(product.id);
+      },
+      error: error => this.fail(error, 'ویرایش فایل انجام نشد.'),
+    });
+  }
+
+  protected downloadFile(file: ProductFileItem): void {
+    const product = this.selectedProduct();
+    if (!product || file.externalUrl || this.busy()) return;
+    this.startBusy();
+    this.api.downloadFile(product.id, file.id).subscribe({
+      next: blob => {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = file.fileName || file.title;
+        anchor.click();
+        URL.revokeObjectURL(url);
+        this.finishBusy('دریافت فایل آغاز شد.');
+      },
+      error: error => this.fail(error, 'دریافت فایل انجام نشد.'),
     });
   }
 
