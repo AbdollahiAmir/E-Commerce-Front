@@ -15,6 +15,28 @@ import {
 @Component({
   selector: 'app-settings-page',
   imports: [FormsModule, MediaCenterComponent, HasPermissionDirective],
+  styles: [`
+    .settings-page { interpolate-size: allow-keywords; }
+    .settings-page details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition: block-size 280ms ease, content-visibility 280ms allow-discrete;
+    }
+    .settings-page details[open]::details-content { block-size: auto; }
+    .settings-page summary { list-style: none; }
+    .settings-page summary::-webkit-details-marker { display: none; }
+    .settings-page .settings-accordion__chevron {
+      display: inline-block;
+      transition: transform 220ms ease;
+    }
+    .settings-page details[open] > summary .settings-accordion__chevron {
+      transform: rotate(180deg);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .settings-page details::details-content,
+      .settings-page .settings-accordion__chevron { transition: none; }
+    }
+  `],
   template: `
     <section class="settings-page mx-auto max-w-7xl space-y-6">
       <header>
@@ -40,8 +62,8 @@ import {
       } @else if (activeTab() === 'general') {
         <div class="space-y-5">
           @for (group of settingGroups(); track group.name) {
-            <details class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>{{ group.name }}</span><span aria-hidden="true" class="text-slate-400">⌄</span></summary>
+            <details class="settings-accordion overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>{{ group.name }}</span><span aria-hidden="true" class="settings-accordion__chevron text-slate-400">⌄</span></summary>
               <div class="divide-y divide-slate-100">
                 @for (item of group.items; track item.key) {
                   <article class="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
@@ -146,8 +168,8 @@ import {
                 </div>
               </div>
               @for (group of colorGroups(); track group.name) {
-                <details class="mt-4 rounded-xl border border-slate-100 bg-slate-50">
-                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-slate-700"><span>{{ group.name }}</span><span aria-hidden="true" class="text-slate-400">⌄</span></summary>
+                <details class="settings-accordion settings-accordion--nested mt-4 rounded-xl border border-slate-100 bg-slate-50">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-slate-700"><span>{{ group.name }}</span><span aria-hidden="true" class="settings-accordion__chevron text-slate-400">⌄</span></summary>
                   <div class="p-4 pt-1">
                   <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     @for (color of group.colors; track color.key) {
