@@ -1,8 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { GuestCartService } from '../../core/customer/guest-cart.service';
+import { CartBadgeService } from '../../core/customer/cart-badge.service';
 import { SiteSettingsApiService } from '../../core/settings/site-settings-api.service';
 import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
 
@@ -97,7 +99,7 @@ import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
           </div>
 
           <p class="text-center text-sm text-slate-500">قبلاً حساب ساخته‌اید؟
-            <a routerLink="/login" class="font-bold text-indigo-600 transition hover:text-indigo-700">وارد شوید</a>
+            <a routerLink="/login" [queryParams]="returnQueryParams" class="font-bold text-indigo-600 transition hover:text-indigo-700">وارد شوید</a>
           </p>
         </div>
       </section>
@@ -108,8 +110,12 @@ export class RegisterPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly guestCart = inject(GuestCartService);
+  private readonly cartBadge = inject(CartBadgeService);
   private readonly siteSettings = inject(SiteSettingsApiService);
   protected readonly publicSite = this.siteSettings.publicSite;
+  protected readonly returnQueryParams = this.route.snapshot.queryParamMap.get('returnUrl') ? { returnUrl: this.route.snapshot.queryParamMap.get('returnUrl') } : {};
 
   protected logoUrl(): string | null {
     const id = this.publicSite()?.logoMediaId;
@@ -126,6 +132,11 @@ export class RegisterPage {
     confirmPassword: ['', [Validators.required]],
   }, { validators: (group) => group.get('password')?.value === group.get('confirmPassword')?.value ? null : { passwordMismatch: true } });
 
+  private safeReturnUrl(value: string | null): string {
+    if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/login') || value.startsWith('/register')) return '/';
+    return value;
+  }
+
   protected submit(): void {
     if (this.form.invalid || this.isSubmitting()) {
       this.form.markAllAsTouched();
@@ -140,7 +151,24 @@ export class RegisterPage {
         next: (user) => {
           this.isSubmitting.set(false);
           if (user.roles.length === 1 && user.roles[0] === 'Customer') {
-            void this.router.navigateByUrl('/');
+            const destination = this.safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+            const mergeRequest = this.guestCart.merge();
+            if (!mergeRequest) {
+              void this.router.navigateByUrl(destination);
+              return;
+            }
+            this.isSubmitting.set(true);
+            mergeRequest.subscribe({
+              next: result => {
+                this.cartBadge.update(result.cart);
+                this.isSubmitting.set(false);
+                void this.router.navigateByUrl(destination, { state: { cartMergeSkipped: result.skippedVariantIds.length, cartMergeReduced: result.reducedVariantIds.length } });
+              },
+              error: () => {
+                this.isSubmitting.set(false);
+                void this.router.navigateByUrl('/cart?mergePending=true');
+              },
+            });
           } else {
             this.auth.clearSession();
             this.errorMessage.set('ثبت‌نام مشتری در دسترس نیست.');
