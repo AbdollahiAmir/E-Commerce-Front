@@ -39,6 +39,7 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
             }
           </div>
         </div>
+        <nav class="flex gap-5 overflow-x-auto border-t border-slate-100 px-4 py-2 text-xs font-semibold text-slate-600 md:hidden" aria-label="ناوبری فروشگاه"><a routerLink="/" class="shrink-0">خانه</a><a routerLink="/products" class="shrink-0">محصولات</a><a routerLink="/blog" class="shrink-0">مجله</a>@if (isCustomer()) { <a routerLink="/cart" class="shrink-0">سبد خرید</a><a routerLink="/account" class="shrink-0">حساب من</a> }</nav>
       </header>
       <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         <router-outlet />
