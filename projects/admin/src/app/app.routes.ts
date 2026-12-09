@@ -31,7 +31,7 @@ export const routes: Routes = [
       { path: 'products', canActivate: [permissionGuard], data: { permission: ['products.view', 'discounts.manage', 'blog.write', 'seo.manage'] }, loadComponent: () => import('./features/products/products-page').then((m) => m.ProductsPage) },
       { path: 'attributes', canActivate: [permissionGuard], data: { permission: 'products.view' }, loadComponent: () => import('./features/products/attributes-page').then((m) => m.AttributesPage) },
       { path: 'brands', canActivate: [permissionGuard], data: { permission: ['brands.manage', 'products.view', 'seo.manage'] }, loadComponent: () => import('./features/products/brands-page').then((m) => m.BrandsPage) },
-      { path: 'media', canActivate: [permissionGuard], data: { permission: ['media.manage', 'products.create', 'products.edit', 'brands.manage', 'categories.manage', 'blog.write', 'settings.manage', 'seo.manage'] }, loadComponent: () => import('./features/media/media-center-page').then((m) => m.MediaCenterPage) },
+      { path: 'media', canActivate: [permissionGuard], data: { permission: ['media.manage', 'files.manage', 'products.create', 'products.edit', 'brands.manage', 'categories.manage', 'blog.write', 'settings.manage', 'seo.manage'] }, loadComponent: () => import('./features/media/media-center-page').then((m) => m.MediaCenterPage) },
       { path: 'categories', canActivate: [permissionGuard], data: { permission: ['categories.manage', 'products.view', 'seo.manage'] }, loadComponent: () => import('./features/products/categories-page').then((m) => m.CategoriesPage) },
       { path: 'products/new', canActivate: [permissionGuard], data: { permission: 'products.create' }, loadComponent: () => import('./features/products/product-editor-page').then((m) => m.ProductEditorPage) },
       { path: 'products/:id/edit', canActivate: [permissionGuard], data: { permission: 'products.edit' }, loadComponent: () => import('./features/products/product-editor-page').then((m) => m.ProductEditorPage) },
@@ -53,5 +53,4 @@ export const routes: Routes = [
   { path: '**', redirectTo: '/admin' },
 ];
 
-// The unified application imports only the protected admin route tree.
 export const adminAreaRoutes: Routes = routes.filter((route) => route.path === 'admin');
