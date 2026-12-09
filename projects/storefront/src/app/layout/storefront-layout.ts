@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, of } from 'rxjs';
@@ -33,7 +34,7 @@ import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/
             @if (isCustomer()) {
               <a routerLink="/account" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">حساب من</a>
             } @else if (isStaff()) {
-              <a routerLink="/admin" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">پنل مدیریت</a>
+              <a [href]="adminAppUrl()" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">پنل مدیریت</a>
             } @else {
               <a routerLink="/login" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700">ورود / ثبت‌نام</a>
             }
@@ -49,9 +50,13 @@ import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/
   `,
 })
 export class StorefrontLayout {
+  private readonly document = inject(DOCUMENT);
   private readonly auth = inject(AuthService);
   private readonly siteSettings = inject(SiteSettingsApiService);
   protected readonly publicSite = this.siteSettings.publicSite;
+  protected adminAppUrl(): string {
+    return this.document.querySelector('meta[name="admin-app-url"]')?.getAttribute('content') || 'http://localhost:4200';
+  }
   protected logoUrl(): string | null {
     const id = this.publicSite()?.logoMediaId;
     return id ? `${this.siteSettings.mediaFileUrl(id)}?thumbnail=true` : null;
