@@ -7,6 +7,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
+import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
 
 type Collection = StoreBrand | StoreCategory;
 
@@ -69,7 +70,7 @@ type Collection = StoreBrand | StoreCategory;
             @for (product of products(); track product.id) {
               <a [routerLink]="['/products', product.slug]" class="overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-400">
                 @if (product.imageMediaId) { <img [src]="api.imageUrl(product.imageMediaId, true)" [alt]="product.imageAlt || product.name" loading="lazy" decoding="async" class="aspect-square w-full bg-slate-50 object-cover"> }
-                @else { <div class="flex aspect-square items-center justify-center bg-slate-50 text-4xl text-slate-300">▧</div> }
+                @else { <div class="flex aspect-square items-center justify-center bg-slate-50 text-slate-300"><app-icon name="image" size="28" /></div> }
                 <div class="p-4">
                   <h3 class="line-clamp-2 min-h-12 text-sm font-semibold leading-6 text-slate-800">{{ product.name }}</h3>
                   <div class="mt-3 flex items-center justify-between gap-2"><span class="text-sm font-bold text-slate-900">{{ priceRange(product) }}</span><span class="text-[11px]" [class.text-emerald-700]="product.inStock" [class.text-slate-500]="!product.inStock">{{ product.inStock ? 'موجود' : 'ناموجود' }}</span></div>
