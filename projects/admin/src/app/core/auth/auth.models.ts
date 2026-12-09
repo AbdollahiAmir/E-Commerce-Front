@@ -31,5 +31,7 @@ export interface CurrentUser {
   fullName: string;
   phoneNumber: string;
   roles: string[];
+  level: number;
+  permissions: string[];
   createdAt: string;
 }
