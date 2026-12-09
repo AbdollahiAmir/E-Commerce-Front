@@ -128,7 +128,7 @@ export class DashboardPage {
   protected readonly loading = signal(true);
   protected readonly hasReportAccess = signal(this.auth.hasPermission('orders.view'));
   protected canSeeProfit(): boolean { return this.auth.hasPermission('reports.profit'); }
-  protected canViewProducts(): boolean { return this.auth.hasPermission('products.view'); }
+  protected canViewProducts(): boolean { return this.auth.hasPermission('products.view') || this.auth.hasPermission('orders.view'); }
   protected readonly loadError = signal('');
   protected readonly lastUpdated = signal('');
   protected readonly summary = signal<SummaryReport | null>(null);
@@ -169,7 +169,7 @@ export class DashboardPage {
     forkJoin({
       summary: this.reports.getSummary(range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })),
       trend: this.reports.getSalesTrend(range, interval).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })),
-      products: this.auth.hasPermission('products.view') ? this.reports.getTopProducts(range, 'revenue', 6).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
+      products: (this.auth.hasPermission('products.view') || this.auth.hasPermission('orders.view')) ? this.reports.getTopProducts(range, 'revenue', 6).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
     }).subscribe((result) => {
       this.summary.set(result.summary);
       this.salesTrend.set(result.trend);
