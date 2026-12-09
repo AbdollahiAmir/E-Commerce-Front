@@ -131,10 +131,10 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
 
       <section class="home-editorial">
         <div class="home-editorial__copy">
-          <p class="home-section-kicker">مجله فروشگاه</p>
+          <p class="home-section-kicker">مقالات فروشگاه</p>
           <h2>قبل از خرید،<br>بیشتر بدانید.</h2>
           <p>راهنماها و مطالب کاربردی را بخوانید تا با اطلاعات کامل‌تری انتخاب کنید.</p>
-          <a routerLink="/blog" class="home-button home-button--outline">رفتن به مجله <span aria-hidden="true">←</span></a>
+          <a routerLink="/blog" class="home-button home-button--outline">رفتن به مقالات <span aria-hidden="true">←</span></a>
         </div>
         <div class="home-editorial__posts">
           @if (blogLoading()) {
