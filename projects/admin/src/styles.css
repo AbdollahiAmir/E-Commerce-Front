@@ -1591,3 +1591,72 @@ app-admin-layout main img {
   background: var(--color-card-background);
 }
 .media-center-picker__grid article p { overflow-wrap: anywhere; }
+
+
+/* Complex admin forms: consistent field states, grouped sections and native controls. */
+app-admin-layout main fieldset {
+  min-width: 0;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--app-radius-card);
+  background: var(--color-card-background);
+}
+app-admin-layout main legend {
+  padding-inline: .4rem;
+  color: var(--color-heading);
+  font-weight: 700;
+}
+app-admin-layout main input.ng-invalid.ng-touched,
+app-admin-layout main textarea.ng-invalid.ng-touched,
+app-admin-layout main select.ng-invalid.ng-touched,
+app-admin-layout main [aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+app-admin-layout main input.ng-invalid.ng-touched:focus,
+app-admin-layout main textarea.ng-invalid.ng-touched:focus,
+app-admin-layout main select.ng-invalid.ng-touched:focus {
+  box-shadow: 0 0 0 3px var(--color-error-background);
+}
+app-admin-layout main input[type="color"] {
+  width: 100%;
+  min-height: 40px;
+  padding: .25rem;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--app-radius-control);
+  background: var(--color-input-background);
+  cursor: pointer;
+}
+app-admin-layout main input[type="checkbox"],
+app-admin-layout main input[type="radio"] {
+  width: 1rem;
+  min-width: 1rem;
+  min-height: 1rem;
+  padding: 0;
+  border-radius: 3px;
+}
+app-admin-layout main form :is(button, input, select, textarea):focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+app-admin-layout main form :is(button, input, select, textarea):disabled {
+  opacity: .68;
+}
+app-admin-layout main form [role="alert"] {
+  border: 1px solid var(--color-error);
+  background: var(--color-error-background);
+  color: var(--color-error);
+}
+app-admin-layout main form [class*="border-t"] {
+  border-color: var(--color-card-border);
+}
+
+@media (max-width: 767px) {
+  app-admin-layout main form {
+    min-width: 0;
+  }
+  app-admin-layout main form > section {
+    min-width: 0;
+  }
+  app-admin-layout main form :is(input, select, textarea) {
+    min-width: 0;
+  }
+}
