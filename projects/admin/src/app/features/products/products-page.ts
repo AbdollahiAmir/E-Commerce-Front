@@ -222,7 +222,7 @@ export class ProductsPage {
 
   protected visibleCategories(): CategoryTreeItem[] {
     const path = this.categoryPath();
-    return path.length ? path[path.length - 1].children ?? [] : this.rootCategories();
+    return (path.length ? path[path.length - 1].children ?? [] : this.rootCategories()).filter((category) => category.isActive);
   }
 
   protected totalPages(): number {
@@ -235,6 +235,8 @@ export class ProductsPage {
   }
 
   protected refresh(): void {
+    this.categoryPath.set([]);
+    this.currentPage.set(1);
     this.loadCategories();
     this.loadProducts();
   }
