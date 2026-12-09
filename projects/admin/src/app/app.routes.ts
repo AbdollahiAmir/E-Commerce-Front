@@ -43,7 +43,7 @@ export const routes: Routes = [
       {
         path: 'products',
         canActivate: [permissionGuard],
-        data: { permission: 'products.view' },
+        data: { permission: ['products.view', 'discounts.manage', 'blog.write', 'seo.manage'] },
         loadComponent: () => import('./features/products/products-page').then((m) => m.ProductsPage),
       },
       {
