@@ -1145,7 +1145,7 @@ app-admin-layout > div.min-h-screen {
   }
 
   app-admin-layout > div.min-h-screen {
-    padding-inline-end: 298px !important;
+    padding-inline-start: 298px !important;
     padding-inline-start: 24px;
   }
 
