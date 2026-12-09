@@ -22,12 +22,6 @@
   "files": [],
   "references": [
     {
-      "path": "./projects/admin/tsconfig.app.json"
-    },
-    {
-      "path": "./projects/admin/tsconfig.spec.json"
-    },
-    {
       "path": "./projects/storefront/tsconfig.app.json"
     }
   ]
