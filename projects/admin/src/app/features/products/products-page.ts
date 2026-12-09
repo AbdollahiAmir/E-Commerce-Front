@@ -4,9 +4,6 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ProductApiService } from '../../core/products/product-api.service';
 import { PagedResult, ProductListItem } from '../../core/products/product.models';
-import { CategoryTreeItem } from '../../core/products/catalog.models';
-import { CatalogApiService } from '../../core/products/catalog-api.service';
-import { ProductLookupService } from '../../core/products/product-lookup.service';
 import { VariantApiService } from '../../core/products/variant-api.service';
 import { VariantListItem } from '../../core/products/variant.models';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
@@ -23,75 +20,10 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
           <p class="mt-2 text-sm leading-7 text-slate-500">دسته‌بندی موردنظر را انتخاب کنید یا همه محصولات فروشگاه را ببینید.</p>
           <a *appHasPermission="'products.create'" routerLink="/admin/products/new" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white transition hover:bg-indigo-700">افزودن محصول</a>
         </div>
-        <button type="button" class="inline-flex h-10 items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 sm:self-auto" (click)="refresh()" [disabled]="isLoading() || isCategoriesLoading()">
+        <button type="button" class="inline-flex h-10 items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 sm:self-auto" (click)="refresh()" [disabled]="isLoading()">
           <span aria-hidden="true">↻</span> تازه‌سازی
         </button>
       </div>
-
-      <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" aria-label="دسته‌بندی محصولات">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-bold text-slate-900">{{ categoryPath().length ? 'زیر‌دسته‌ها' : 'دسته‌بندی‌های اصلی' }}</h2>
-            <p class="mt-1 text-xs leading-6 text-slate-500">{{ categoryPath().length ? 'برای ورود به زیر‌دسته، آن را انتخاب کنید.' : 'برای محدود کردن فهرست، یکی از دسته‌بندی‌ها را انتخاب کنید.' }}</p>
-          </div>
-          @if (categoryPath().length) {
-            <button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50" (click)="goToParentCategory()">بازگشت</button>
-          }
-        </div>
-
-        @if (categoryError()) {
-          <div class="mt-4 rounded-xl bg-rose-50 p-4 text-sm leading-7 text-rose-700" role="alert">
-            {{ categoryError() }}
-            <button type="button" class="ms-2 font-bold underline" (click)="loadCategories()">تلاش دوباره</button>
-          </div>
-        } @else if (isCategoriesLoading()) {
-          <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" aria-label="در حال دریافت دسته‌بندی‌ها">
-            @for (item of loadingRows; track item) {
-              <div class="h-24 animate-pulse rounded-xl bg-slate-100"></div>
-            }
-          </div>
-        } @else {
-          @if (categoryPath().length) {
-            <nav class="mt-4 flex flex-wrap items-center gap-2 text-xs" aria-label="مسیر دسته‌بندی">
-              <button type="button" class="font-semibold text-indigo-700 hover:underline" (click)="goToRoot()">همه دسته‌ها</button>
-              @for (item of categoryPath(); track item.id; let i = $index) {
-                <span class="text-slate-300">/</span>
-                @if (i === categoryPath().length - 1) {
-                  <span class="font-semibold text-slate-700">{{ item.name }}</span>
-                } @else {
-                  <button type="button" class="text-indigo-700 hover:underline" (click)="goToPath(i)">{{ item.name }}</button>
-                }
-              }
-            </nav>
-          }
-          @if (visibleCategories().length) {
-            <div #categoryCarousel class="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3" aria-label="کاروسل دسته‌بندی‌ها">
-              @for (category of visibleCategories(); track category.id) {
-                <button type="button" (click)="selectCategory(category)" class="group w-36 shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white text-start transition hover:-translate-y-1 hover:border-indigo-300 hover:shadow-md sm:w-44">
-                  <div class="aspect-[4/3] overflow-hidden bg-slate-100">
-                    @if (category.imageMediaId) { <img [src]="catalogApi.imageUrl(category.imageMediaId)" [alt]="category.name" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-300 group-hover:scale-105"> }
-                    @else { <div class="flex h-full w-full items-center justify-center text-4xl text-slate-300" aria-hidden="true">▧</div> }
-                  </div>
-                  <div class="p-3">
-                    <span class="block truncate text-sm font-bold text-slate-800 group-hover:text-indigo-700">{{ category.name }}</span>
-                    <span class="mt-1 block text-xs text-slate-500">{{ category.children.length ? category.children.length.toLocaleString('fa-IR') + ' زیر‌دسته' : 'مشاهده محصولات' }}</span>
-                  </div>
-                </button>
-              }
-            </div>
-            @if (visibleCategories().length > 1) {
-              <div class="mt-2 flex justify-end gap-2">
-                <button type="button" (click)="scrollCategories(categoryCarousel, -1)" class="flex size-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="دسته‌های قبلی">‹</button>
-                <button type="button" (click)="scrollCategories(categoryCarousel, 1)" class="flex size-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="دسته‌های بعدی">›</button>
-              </div>
-            }
-          } @else if (categoryPath().length) {
-            <p class="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">این دسته‌بندی زیر‌دسته‌ای ندارد؛ محصولات آن در فهرست پایین نمایش داده می‌شوند.</p>
-          } @else {
-            <p class="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">دسته‌بندی فعالی برای نمایش وجود ندارد. فهرست همه محصولات در ادامه قابل مشاهده است.</p>
-          }
-        }
-      </section>
 
       <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" aria-label="فیلتر محصولات">
         <form class="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_220px_auto]" (ngSubmit)="applyFilters()">
@@ -111,20 +43,12 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             <button type="submit" class="h-11 w-full rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white transition hover:bg-indigo-700 md:w-auto">اعمال فیلتر</button>
           </div>
         </form>
-        @if (categoryPath().length) {
-          <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-            <span class="text-xs text-slate-500">فیلتر دسته‌بندی:</span>
-            <span class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700">{{ categoryPath()[categoryPath().length - 1].name }}</span>
-            <button type="button" class="text-xs font-semibold text-slate-500 underline hover:text-slate-800" (click)="goToRoot()">حذف فیلتر دسته‌بندی</button>
-          </div>
-        }
       </section>
 
       <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
           <div>
             <h2 class="font-bold text-slate-900">فهرست محصولات</h2>
-            @if (categoryPath().length) { <p class="mt-1 text-xs text-slate-500">محصولات دسته «{{ categoryPath()[categoryPath().length - 1].name }}»</p> }
           </div>
           <p class="text-xs text-slate-500">
             @if (result(); as data) { {{ data.totalCount.toLocaleString('fa-IR') }} محصول } @else { در حال دریافت اطلاعات... }
@@ -198,8 +122,8 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
           <div class="px-5 py-16 text-center">
             <div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-2xl text-slate-500">▣</div>
             <h3 class="mt-4 font-bold text-slate-900">محصولی پیدا نشد</h3>
-            <p class="mt-2 text-sm text-slate-500">{{ categoryPath().length ? 'در این دسته‌بندی محصولی با فیلترهای فعلی پیدا نشد.' : 'عبارت جست‌وجو یا فیلتر وضعیت را تغییر دهید.' }}</p>
-            <div class="mt-4 flex flex-wrap justify-center gap-3"><button type="button" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700" (click)="clearFilters()">پاک‌کردن فیلترها</button>@if (categoryPath().length) { <button type="button" class="text-sm font-semibold text-slate-600 hover:text-slate-900" (click)="goToRoot()">نمایش همه محصولات</button> }</div>
+            <p class="mt-2 text-sm text-slate-500">عبارت جست‌وجو یا فیلتر وضعیت را تغییر دهید.</p>
+            <div class="mt-4 flex flex-wrap justify-center gap-3"><button type="button" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700" (click)="clearFilters()">پاک‌کردن فیلترها</button></div>
           </div>
         }
       </section>
@@ -208,8 +132,6 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
 })
 export class ProductsPage {
   private readonly productApi = inject(ProductApiService);
-  private readonly productLookup = inject(ProductLookupService);
-  protected readonly catalogApi = inject(CatalogApiService);
   private readonly variantApi = inject(VariantApiService);
   private requestNumber = 0;
 
@@ -227,80 +149,16 @@ export class ProductsPage {
   protected readonly busyProductId = signal<number | null>(null);
   protected readonly deletingProductId = signal<number | null>(null);
   protected readonly deleteConfirmId = signal<number | null>(null);
-  protected readonly rootCategories = signal<CategoryTreeItem[]>([]);
-  protected readonly categoryPath = signal<CategoryTreeItem[]>([]);
-  protected readonly isCategoriesLoading = signal(true);
-  protected readonly categoryError = signal('');
-
-  protected scrollCategories(element: HTMLElement, direction: number): void {
-    element.scrollBy({ left: direction * Math.max(element.clientWidth * 0.75, 220), behavior: 'smooth' });
-  }
-
-  protected visibleCategories(): CategoryTreeItem[] {
-    const path = this.categoryPath();
-    return (path.length ? path[path.length - 1].children ?? [] : this.rootCategories()).filter((category) => category.isActive);
-  }
-
   protected totalPages(): number {
     return Math.max(this.result()?.totalPages ?? 1, 1);
   }
 
   constructor() {
-    this.loadCategories();
     this.loadProducts();
   }
 
   protected refresh(): void {
-    this.categoryPath.set([]);
     this.currentPage.set(1);
-    this.loadCategories();
-    this.loadProducts();
-  }
-
-  protected loadCategories(): void {
-    this.isCategoriesLoading.set(true);
-    this.categoryError.set('');
-    this.productLookup.getCategoryTree().subscribe({
-      next: (categories) => {
-        this.rootCategories.set(categories.filter((category) => category.isActive));
-        this.categoryPath.set([]);
-        this.isCategoriesLoading.set(false);
-      },
-      error: (error: unknown) => {
-        this.isCategoriesLoading.set(false);
-        this.categoryError.set(this.getErrorMessage(error));
-      },
-    });
-  }
-
-  protected selectCategory(category: CategoryTreeItem): void {
-    if (!category.isActive) return;
-    this.categoryPath.update((path) => [...path, category]);
-    this.currentPage.set(1);
-    this.expandedProductId.set(null);
-    this.loadProducts();
-  }
-
-  protected goToRoot(): void {
-    if (!this.categoryPath().length) return;
-    this.categoryPath.set([]);
-    this.currentPage.set(1);
-    this.expandedProductId.set(null);
-    this.loadProducts();
-  }
-
-  protected goToParentCategory(): void {
-    if (!this.categoryPath().length) return;
-    this.categoryPath.update((path) => path.slice(0, -1));
-    this.currentPage.set(1);
-    this.expandedProductId.set(null);
-    this.loadProducts();
-  }
-
-  protected goToPath(index: number): void {
-    this.categoryPath.update((path) => path.slice(0, index + 1));
-    this.currentPage.set(1);
-    this.expandedProductId.set(null);
     this.loadProducts();
   }
 
@@ -325,12 +183,10 @@ export class ProductsPage {
   protected loadProducts(): void {
     const requestNumber = ++this.requestNumber;
     const status = this.statusControl.value;
-    const selectedCategory = this.categoryPath().at(-1);
     const query = {
       page: this.currentPage(),
       pageSize: 20,
       search: this.searchControl.value.trim(),
-      ...(selectedCategory ? { categoryId: selectedCategory.id } : {}),
       ...(status === 'active' ? { isActive: true } : {}),
       ...(status === 'inactive' ? { isActive: false } : {}),
     };
