@@ -15,7 +15,7 @@ import { StoreProduct, StoreVariant } from '../../../../../admin/src/app/core/st
     @if (loading()) { <div class="grid animate-pulse gap-6 lg:grid-cols-2"><div class="aspect-square rounded-3xl bg-slate-100"></div><div class="space-y-4"><div class="h-8 w-2/3 rounded bg-slate-100"></div><div class="h-5 w-1/2 rounded bg-slate-100"></div><div class="h-32 rounded bg-slate-100"></div></div></div> }
     @else if (error()) { <div role="alert" class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm leading-7 text-rose-700">{{ error() }} <a routerLink="/products" class="font-bold underline">بازگشت به محصولات</a></div> }
     @else if (product(); as item) {
-      <div class="mb-5 text-xs text-slate-500"><a routerLink="/products" class="font-semibold text-indigo-600">محصولات</a>@if (item.brand) { <span> / </span><span>{{ item.brand.name }}</span> }</div>
+      <div class="mb-5 text-xs text-slate-500"><a routerLink="/products" class="font-semibold text-indigo-600">محصولات</a>@if (item.brand) { <span> / </span><a [routerLink]="['/brands', item.brand.slug]" class="font-semibold text-slate-700 hover:underline">{{ item.brand.name }}</a> }</div>
       <article class="grid gap-7 lg:grid-cols-2">
         <section>
           @if (gallery().length) {
@@ -28,7 +28,7 @@ import { StoreProduct, StoreVariant } from '../../../../../admin/src/app/core/st
           <h1 class="mt-2 text-2xl leading-relaxed font-bold text-slate-900 sm:text-3xl">{{ item.name }}</h1>
           <p class="mt-4 text-2xl font-black text-slate-900">{{ selectedVariant()?.price?.toLocaleString('fa-IR') ?? item.minPrice.toLocaleString('fa-IR') }} تومان</p>
           <p class="mt-3 text-sm text-slate-500">{{ item.inStock ? 'موجود برای خرید' : 'در حال حاضر ناموجود' }}</p>
-          @if (item.categories.length) { <div class="mt-4 flex flex-wrap gap-2">@for (category of item.categories; track category.id) { <span class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">{{ category.name }}</span> }</div> }
+          @if (item.categories.length) { <div class="mt-4 flex flex-wrap gap-2">@for (category of item.categories; track category.id) { <a [routerLink]="['/categories', category.slug]" class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 hover:bg-slate-200">{{ category.name }}</a> }</div> }
           @if (item.variants.length > 1) {
             <label class="mt-6 block text-sm font-semibold text-slate-700">انتخاب نوع محصول
               <select [value]="selectedVariant()?.id ?? ''" (change)="selectVariant($any($event.target).value)" class="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm">
