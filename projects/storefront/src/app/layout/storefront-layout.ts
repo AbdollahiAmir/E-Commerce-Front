@@ -48,7 +48,7 @@ import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/
           </div>
         </div>
         @if (mobileMenuOpen()) {
-          <nav id="storefront-mobile-menu" class="border-t border-slate-200 bg-white px-4 py-3 shadow-lg md:hidden" aria-label="ناوبری فروشگاه">
+          <nav id="storefront-mobile-menu" class="absolute inset-x-0 top-full z-50 border-t border-slate-200 bg-white px-4 py-3 shadow-lg md:hidden" aria-label="ناوبری فروشگاه">
             <div class="mx-auto grid max-w-7xl gap-1 text-sm font-semibold text-slate-700">
               <a routerLink="/" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="px-3 py-3 hover:bg-slate-50">خانه</a>
               <a routerLink="/products" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" class="px-3 py-3 hover:bg-slate-50">محصولات</a>
