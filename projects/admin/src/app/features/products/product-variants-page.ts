@@ -25,13 +25,15 @@ type AttributeFormGroup = FormGroup<{
   colorCode: FormControl<string>;
 }>;
 
+import { IconComponent } from '../../shared/ui/icon.component';
+
 @Component({
   selector: 'app-product-variants-page',
-  imports: [ReactiveFormsModule, RouterLink, MediaCenterComponent, HasPermissionDirective],
+  imports: [IconComponent, ReactiveFormsModule, RouterLink, MediaCenterComponent, HasPermissionDirective],
   template: `
     <section class="mx-auto max-w-6xl">
       <div class="mb-6">
-        <a [routerLink]="['/admin/products', productId]" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">← بازگشت به محصول</a>
+        <a [routerLink]="['/admin/products', productId]" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700"><app-icon name="arrow-left" size="15" /> بازگشت به محصول</a>
         <div class="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p class="text-sm font-semibold text-indigo-600">مدیریت کاتالوگ</p>
