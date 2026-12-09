@@ -57,7 +57,7 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
             <div class="home-hero__placeholder" aria-hidden="true">
               <span class="home-placeholder-shape home-placeholder-shape--one"></span>
               <span class="home-placeholder-shape home-placeholder-shape--two"></span>
-              <span class="home-placeholder-mark">S</span>
+              <span class="home-placeholder-mark"></span>
             </div>
           }
           <span class="home-visual-caption">محصولات متنوع، انتخاب آگاهانه</span>
@@ -202,7 +202,7 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
     .home-hero__placeholder { position: relative; display: grid; width: min(100%, 350px); aspect-ratio: 1; place-items: center; overflow: hidden; border: 1px solid var(--color-border); background: var(--color-card-background); }
     .home-placeholder-shape { position: absolute; width: 65%; aspect-ratio: 1; border: 1px solid var(--color-border); transform: rotate(35deg); }
     .home-placeholder-shape--two { width: 45%; transform: rotate(55deg); }
-    .home-placeholder-mark { color: var(--color-primary); font-size: 5rem; font-weight: 800; opacity: .8; }
+    .home-placeholder-mark { width: 78px; height: 96px; border: 1px solid var(--color-primary); border-top-width: 5px; opacity: .45; }
     .home-section { margin-top: clamp(3.25rem, 6vw, 5rem); }
     .home-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.35rem; }
     .home-section-kicker { margin-bottom: .25rem; font-size: .7rem; }
@@ -294,7 +294,7 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   protected readonly blogLoading = signal(true);
   protected readonly skeletons = [1, 2, 3, 4];
   protected readonly blogSkeletons = [1, 2, 3];
-  protected readonly heroProduct = () => this.products()[0] ?? null;
+  protected readonly heroProduct = () => this.products()[4] ?? null;
   private faviconLink: HTMLLinkElement | null = null;
 
   ngOnInit(): void {
