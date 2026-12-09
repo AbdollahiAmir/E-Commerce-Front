@@ -118,14 +118,32 @@ import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../
     </section>
   `,
   styles: [`
-    :host { display: block; }
-    .products-page-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin: 0 0 1.5rem; padding: 0 0 1.15rem; border-bottom: 1px solid var(--color-border); }
-    .products-page-heading__eyebrow { margin: 0 0 .25rem; color: var(--color-primary); font-size: .7rem; font-weight: 700; }
-    .products-page-heading h1 { margin: 0; color: var(--color-heading); font-size: clamp(1.35rem, 2.5vw, 1.75rem); font-weight: 800; line-height: 1.6; }
-    .products-page-heading > div > p:last-child { margin: .25rem 0 0; color: var(--color-text-muted); font-size: .8rem; line-height: 1.9; }
-    .products-page-heading__count { flex-shrink: 0; padding-bottom: .2rem; color: var(--color-text-muted); font-size: .72rem; }
-    @media (max-width: 520px) { .products-page-heading { align-items: start; } .products-page-heading__count { padding-top: 1.6rem; } }
-  `],
+    :host { display: block; min-width: 0; }
+    .products-page-heading, .blog-page-heading {
+      box-sizing: border-box; display: flex; align-items: center; justify-content: space-between;
+      gap: 1.25rem; min-width: 0; margin: 0 0 1.5rem; padding: .75rem .25rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .products-page-heading > div, .blog-page-heading > div { min-width: 0; }
+    .products-page-heading__eyebrow, .blog-page-heading__eyebrow {
+      margin: 0 0 .35rem; color: var(--color-primary); font-size: .7rem; font-weight: 700; line-height: 1.7;
+    }
+    .products-page-heading h1, .blog-page-heading h1 {
+      margin: 0; color: var(--color-heading); font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+      font-weight: 800; line-height: 1.55;
+    }
+    .products-page-heading > div > p:last-child, .blog-page-heading > div > p:last-child {
+      margin: .45rem 0 0; color: var(--color-text-muted); font-size: .82rem; line-height: 1.9;
+    }
+    .products-page-heading__count, .blog-page-heading__count {
+      flex: 0 0 auto; align-self: center; color: var(--color-text-muted); font-size: .72rem;
+      white-space: nowrap; padding: .35rem 0;
+    }
+    @media (max-width: 520px) {
+      .products-page-heading, .blog-page-heading { align-items: flex-start; gap: .75rem; padding: .5rem 0 1rem; }
+      .products-page-heading__count, .blog-page-heading__count { align-self: flex-start; padding-top: .3rem; }
+      .products-page-heading > div > p:last-child, .blog-page-heading > div > p:last-child { max-width: 34rem; }
+    }`],
 })
 export class StoreProductsPage {
   private readonly api = inject(StoreApiService);
