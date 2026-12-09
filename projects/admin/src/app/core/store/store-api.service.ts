@@ -29,6 +29,18 @@ export class StoreApiService {
     return this.http.get<StorePagedResult<StoreProductListItem>>('/api/store/products', { params });
   }
 
+  trackProductView(slug: string): Observable<void> {
+    return this.http.post<void>(`/api/store/products/${encodeURIComponent(slug)}/view`, {});
+  }
+
+  trackCategoryView(slug: string): Observable<void> {
+    return this.http.post<void>(`/api/store/categories/${encodeURIComponent(slug)}/view`, {});
+  }
+
+  trackBrandView(slug: string): Observable<void> {
+    return this.http.post<void>(`/api/store/brands/${encodeURIComponent(slug)}/view`, {});
+  }
+
   getProduct(slug: string): Observable<StoreProduct> {
     return this.http.get<StoreProduct>(`/api/store/products/${encodeURIComponent(slug)}`);
   }
