@@ -144,12 +144,6 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
     .admin-dashboard span { min-width: 0; }
     .admin-dashboard button,
     .admin-dashboard a { border-radius: var(--app-radius-control, 6px); }
-    .admin-dashboard [class*="bg-indigo-600"] { background: var(--color-primary); }
-    .admin-dashboard [class*="bg-emerald-600"] { background: var(--color-success); }
-    .admin-dashboard [class*="text-indigo-"] { color: var(--color-link); }
-    .admin-dashboard [class*="text-slate-"] { color: var(--color-text-muted); }
-    .admin-dashboard [class*="border-slate-"] { border-color: var(--color-border); }
-    .admin-dashboard [class*="bg-slate-"] { background-color: var(--color-surface); }
     .admin-dashboard [class*="rounded-2xl"],
     .admin-dashboard [class*="rounded-xl"] { border-radius: var(--app-radius-card, 10px); }
     .admin-dashboard [class*="rounded-full"] { border-radius: 9999px; }
