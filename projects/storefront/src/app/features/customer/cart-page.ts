@@ -52,6 +52,7 @@ import { MediaApiService } from '../../../../../admin/src/app/core/media/media-a
           <div class="rounded-2xl border border-slate-200 bg-white px-5 py-16 text-center"><div class="text-4xl text-slate-300">▢</div><h2 class="mt-4 font-bold text-slate-900">سبد خرید شما خالی است</h2><p class="mt-2 text-sm text-slate-500">محصولات موردنظرتان را به سبد اضافه کنید.</p><a routerLink="/products" class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white">مشاهده محصولات</a></div>
         }
       } @else if (!isCustomer()) {
+        @if (pageError()) { <div role="alert" class="mb-4 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{{ pageError() }}</div> }
         <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm leading-7 text-amber-800">سبد خرید برای حساب مشتری در دسترس است. لطفاً با حساب مشتری وارد شوید.</div>
       } @else {
         @if (pageError()) { <div role="alert" class="mb-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{{ pageError() }}</div> }
