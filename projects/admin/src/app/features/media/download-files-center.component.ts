@@ -113,7 +113,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
               <button type="submit" [disabled]="busy() || !uploadTitle.trim() || !selectedFile()" class="rounded-lg bg-slate-800 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال انجام...' : 'بارگذاری فایل' }}</button>
             </form>
 
-            <form class="space-y-3" (ngSubmit)="addExternalLink()">
+            <form *appHasPermission="'products.edit'" class="space-y-3" (ngSubmit)="addExternalLink()">
               <h4 class="text-sm font-bold text-slate-800">ثبت لینک فایل خارجی</h4>
               <label class="block text-xs font-semibold text-slate-600">عنوانی که مشتری می‌بیند
                 <input [(ngModel)]="linkTitle" name="linkTitle"  required class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-slate-400" placeholder="مثلاً فایل راهنما">
