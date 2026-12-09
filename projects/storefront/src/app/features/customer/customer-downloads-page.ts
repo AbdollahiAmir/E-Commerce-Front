@@ -2,10 +2,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CustomerDownloadsApiService, PurchasedDownload, PurchasedFile } from '../../../../../admin/src/app/core/customer/customer-downloads-api.service';
+import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
 
 @Component({
   selector: 'app-customer-downloads-page',
-  imports: [RouterLink],
+  imports: [RouterLink, IconComponent],
   template: `
     <section class="account-page">
       <div class="mb-6"><p class="text-sm font-semibold text-[var(--color-primary)]">حساب مشتری</p><h1 class="mt-2 text-2xl font-bold text-[var(--color-heading)]">دانلودهای من</h1><p class="mt-2 text-sm text-[var(--color-text-muted)]">فایل محصولات دانلودی خریداری‌شده را از این بخش دریافت کنید.</p></div>
@@ -22,7 +23,7 @@ import { CustomerDownloadsApiService, PurchasedDownload, PurchasedFile } from '.
               @if (purchase.expiresAt) { <p class="mt-3 text-xs text-[var(--color-text-muted)]">اعتبار تا: {{ formatDate(purchase.expiresAt) }}</p> }
               <div class="mt-4 divide-y divide-slate-100">
                 @for (file of purchase.files; track file.fileId) {
-                  <div class="flex flex-wrap items-center gap-3 py-3"><span class="flex size-10 items-center justify-center rounded-[4px] bg-violet-50 text-lg text-violet-700">↓</span><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-[var(--color-heading)]">{{ file.title }}</p><p class="mt-1 text-[11px] text-[var(--color-text-muted)]">{{ file.size ? formatBytes(file.size) : 'حجم نامشخص' }} · {{ file.remainingDownloads === null ? 'بدون محدودیت دفعات' : 'باقی‌مانده: ' + file.remainingDownloads.toLocaleString('fa-IR') }}</p></div><button type="button" (click)="download(purchase, file)" [disabled]="purchase.isExpired || file.remainingDownloads === 0 || busyKey() !== null" class="rounded-[4px] bg-[var(--color-primary)] px-4 py-2.5 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">{{ busyKey() === key(purchase,file) ? 'در حال آماده‌سازی...' : 'دریافت فایل' }}</button></div>
+                  <div class="flex flex-wrap items-center gap-3 py-3"><span class="flex size-10 items-center justify-center border border-[var(--color-border)] text-[var(--color-primary)]"><app-icon name="download" size="19" /></span><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-[var(--color-heading)]">{{ file.title }}</p><p class="mt-1 text-[11px] text-[var(--color-text-muted)]">{{ file.size ? formatBytes(file.size) : 'حجم نامشخص' }} · {{ file.remainingDownloads === null ? 'بدون محدودیت دفعات' : 'باقی‌مانده: ' + file.remainingDownloads.toLocaleString('fa-IR') }}</p></div><button type="button" (click)="download(purchase, file)" [disabled]="purchase.isExpired || file.remainingDownloads === 0 || busyKey() !== null" class="rounded-[4px] bg-[var(--color-primary)] px-4 py-2.5 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">{{ busyKey() === key(purchase,file) ? 'در حال آماده‌سازی...' : 'دریافت فایل' }}</button></div>
                 }
                 @if (!purchase.files.length) { <p class="py-4 text-sm text-[var(--color-text-muted)]">در حال حاضر فایلی برای این خرید ثبت نشده است.</p> }
               </div>
@@ -30,7 +31,7 @@ import { CustomerDownloadsApiService, PurchasedDownload, PurchasedFile } from '.
           }
         </div>
       } @else {
-        <div class="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] px-5 py-14 text-center"><div class="text-4xl text-slate-300">↓</div><h2 class="mt-4 font-bold text-[var(--color-heading)]">هنوز دانلودی ندارید</h2><p class="mt-2 text-sm text-[var(--color-text-muted)]">پس از خرید و پرداخت یک محصول دانلودی، فایل‌های آن اینجا نمایش داده می‌شوند.</p><a routerLink="/account/orders" class="mt-5 inline-flex rounded-[4px] border border-[var(--color-border)] px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)]">مشاهده سفارش‌ها</a></div>
+        <div class="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] px-5 py-14 text-center"><div class="mx-auto flex size-14 items-center justify-center border border-[var(--color-border)] text-[var(--color-text-muted)]"><app-icon name="download" size="26" /></div><h2 class="mt-4 font-bold text-[var(--color-heading)]">هنوز دانلودی ندارید</h2><p class="mt-2 text-sm text-[var(--color-text-muted)]">پس از خرید و پرداخت یک محصول دانلودی، فایل‌های آن اینجا نمایش داده می‌شوند.</p><a routerLink="/account/orders" class="mt-5 inline-flex rounded-[4px] border border-[var(--color-border)] px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)]">مشاهده سفارش‌ها</a></div>
       }
     </section>
   `,
