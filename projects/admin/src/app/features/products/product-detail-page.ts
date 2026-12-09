@@ -7,14 +7,16 @@ import { ProductDetails, ProductImage } from '../../core/products/product.models
 import { SeoApiService } from '../../core/seo/seo-api.service';
 
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { IconComponent } from '../../shared/ui/icon.component';
+
 @Component({
   selector: 'app-product-detail',
-  imports: [RouterLink, MediaCenterComponent, HasPermissionDirective],
+  imports: [IconComponent, RouterLink, MediaCenterComponent, HasPermissionDirective],
   template: `
     <section class="mx-auto max-w-5xl">
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <a routerLink="/admin/products" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">← بازگشت به محصولات</a>
+          <a routerLink="/admin/products" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700"><app-icon name="arrow-left" size="15" /> بازگشت به محصولات</a>
           <p class="mt-5 text-sm font-semibold text-indigo-600">جزئیات محصول</p>
           <h1 class="mt-2 text-2xl font-bold text-slate-900">{{ product()?.name ?? 'محصول' }}</h1>
           <p class="mt-2 text-sm text-slate-500">اطلاعات ثبت‌شده و وضعیت فعلی محصول</p>
