@@ -25,6 +25,8 @@ export const storefrontRoutes: Routes = [
       { path: '', loadComponent: () => import('./features/storefront/storefront-entry-page').then((m) => m.StorefrontEntryPage) },
       { path: 'products', loadComponent: () => import('./features/storefront/store-products-page').then((m) => m.StoreProductsPage) },
       { path: 'products/:slug', loadComponent: () => import('./features/storefront/store-product-detail-page').then((m) => m.StoreProductDetailPage) },
+      { path: 'brands/:slug', data: { collectionType: 'brand' }, loadComponent: () => import('./features/storefront/store-collection-page').then((m) => m.StoreCollectionPage) },
+      { path: 'categories/:slug', data: { collectionType: 'category' }, loadComponent: () => import('./features/storefront/store-collection-page').then((m) => m.StoreCollectionPage) },
       { path: 'blog', loadComponent: () => import('./features/storefront/blog-index-page').then((m) => m.BlogIndexPage) },
       { path: 'blog/:slug', loadComponent: () => import('./features/storefront/blog-detail-page').then((m) => m.BlogDetailPage) },
       {
