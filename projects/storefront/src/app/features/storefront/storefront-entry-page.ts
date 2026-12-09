@@ -64,33 +64,6 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
         </div>
       </section>
 
-      @if (categories().length) {
-        <section class="home-section home-categories" aria-labelledby="home-categories-title">
-          <div class="home-section-heading">
-            <div>
-              <p class="home-section-kicker">دسته‌بندی‌ها</p>
-              <h2 id="home-categories-title">از کجا شروع کنیم؟</h2>
-            </div>
-            <a routerLink="/products" class="home-text-link">مشاهده همه محصولات <span aria-hidden="true">←</span></a>
-          </div>
-          <div class="home-category-grid">
-            @for (category of categories().slice(0, 6); track category.id) {
-              <a [routerLink]="['/categories', category.slug]" class="home-category">
-                <span class="home-category__image">
-                  @if (category.imageMediaId) {
-                    <img [src]="categoryImageUrl(category.imageMediaId)" [alt]="category.imageAlt || category.name" loading="lazy" decoding="async">
-                  } @else {
-                    <span aria-hidden="true">▧</span>
-                  }
-                </span>
-                <span class="home-category__name">{{ category.name }}</span>
-                <span class="home-category__count">{{ category.productCount.toLocaleString('fa-IR') }} محصول</span>
-              </a>
-            }
-          </div>
-        </section>
-      }
-
       <section class="home-section" aria-labelledby="home-products-title">
         <div class="home-section-heading">
           <div>
@@ -127,6 +100,34 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
           <div class="home-empty-state">در حال حاضر محصولی برای نمایش وجود ندارد.</div>
         }
       </section>
+
+
+      @if (categories().length) {
+        <section class="home-section home-categories" aria-labelledby="home-categories-title">
+          <div class="home-section-heading">
+            <div>
+              <p class="home-section-kicker">دسته‌بندی‌ها</p>
+              <h2 id="home-categories-title">از کجا شروع کنیم؟</h2>
+            </div>
+            <a routerLink="/products" class="home-text-link">مشاهده همه محصولات <span aria-hidden="true">←</span></a>
+          </div>
+          <div class="home-category-grid">
+            @for (category of categories().slice(0, 6); track category.id) {
+              <a [routerLink]="['/categories', category.slug]" class="home-category">
+                <span class="home-category__image">
+                  @if (category.imageMediaId) {
+                    <img [src]="categoryImageUrl(category.imageMediaId)" [alt]="category.imageAlt || category.name" loading="lazy" decoding="async">
+                  } @else {
+                    <span aria-hidden="true">▧</span>
+                  }
+                </span>
+                <span class="home-category__name">{{ category.name }}</span>
+                <span class="home-category__count">{{ category.productCount.toLocaleString('fa-IR') }} محصول</span>
+              </a>
+            }
+          </div>
+        </section>
+      }
 
       <section class="home-editorial">
         <div class="home-editorial__copy">
@@ -288,7 +289,6 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   protected readonly latestPosts = signal<PublicBlogPostList[]>([]);
   protected readonly products = signal<StoreProductListItem[]>([]);
   protected readonly categories = signal<StoreCategory[]>([]);
-  protected readonly isLoading = signal(true);
   protected readonly siteError = signal('');
   protected readonly productsLoading = signal(true);
   protected readonly blogLoading = signal(true);
@@ -317,12 +317,10 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   }
 
   protected loadPublicSite(): void {
-    this.isLoading.set(true);
     this.siteError.set('');
     this.api.getPublicSite().subscribe({
       next: site => {
         this.site.set(site);
-        this.isLoading.set(false);
         if (site.faviconMediaId) {
           if (!this.faviconLink) {
             this.faviconLink = this.renderer.createElement('link') as HTMLLinkElement;
@@ -334,7 +332,6 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
         }
       },
       error: (error: unknown) => {
-        this.isLoading.set(false);
         const status = error instanceof HttpErrorResponse ? error.status : 0;
         this.siteError.set(status ? `دریافت تنظیمات فروشگاه ناموفق بود (HTTP ${status}).` : 'ارتباط با API فروشگاه برقرار نشد؛ مطمئن شوید بک‌اند در حال اجراست.');
       },
