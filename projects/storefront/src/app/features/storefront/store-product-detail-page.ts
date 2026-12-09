@@ -99,6 +99,7 @@ export class StoreProductDetailPage {
     this.api.getProduct(slug).subscribe({
       next: item => {
         this.product.set(item);
+        this.api.trackProductView(slug).subscribe({ error: () => undefined });
         this.selectedVariant.set(item.variants[0] ?? null);
         this.selectedImage.set(0);
         this.loading.set(false);
