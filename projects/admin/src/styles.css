@@ -332,51 +332,51 @@ select {
 }
 
 /* Page rhythm and headings */
-main {
+app-admin-layout main {
   min-width: 0;
 }
 
-main h1 {
+app-admin-layout main h1 {
   font-size: clamp(1.35rem, 2vw, 1.75rem);
   line-height: 1.45;
   letter-spacing: -0.025em;
 }
 
-main h2 {
+app-admin-layout main h2 {
   font-size: 1.08rem;
   line-height: 1.55;
 }
 
-main h3 {
+app-admin-layout main h3 {
   font-size: .96rem;
   line-height: 1.55;
 }
 
-main p {
+app-admin-layout main p {
   line-height: 1.8;
 }
 
 /* Ekka-style white panels and cards */
-main [class~="rounded-2xl"][class~="border"],
-main [class~="rounded-xl"][class~="border"] {
+app-admin-layout main [class~="rounded-2xl"][class~="border"],
+app-admin-layout main [class~="rounded-xl"][class~="border"] {
   border-radius: var(--app-radius-card);
   border-color: var(--color-card-border);
 }
 
-main [class~="rounded-2xl"][class~="bg-white"],
-main [class~="rounded-xl"][class~="bg-white"] {
+app-admin-layout main [class~="rounded-2xl"][class~="bg-white"],
+app-admin-layout main [class~="rounded-xl"][class~="bg-white"] {
   background-color: var(--color-card-background);
   box-shadow: var(--app-shadow-card);
 }
 
-main [class~="shadow-sm"],
-main [class~="shadow-md"],
-main [class~="shadow-xl"] {
+app-admin-layout main [class~="shadow-sm"],
+app-admin-layout main [class~="shadow-md"],
+app-admin-layout main [class~="shadow-xl"] {
   --tw-shadow: var(--app-shadow-card);
   --tw-shadow-colored: 0 2px 18px 0 var(--color-shadow);
 }
 
-main [class~="divide-y"] > :not([hidden]) ~ :not([hidden]) {
+app-admin-layout main [class~="divide-y"] > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--color-card-border);
 }
 
@@ -422,29 +422,29 @@ a[class*="rounded-lg"] {
   border-radius: var(--app-radius-control);
 }
 
-main button[class*="bg-indigo-600"],
-main button[class*="bg-indigo-700"],
-main a[class*="bg-indigo-600"],
-main a[class*="bg-indigo-700"] {
+app-admin-layout main button[class*="bg-indigo-600"],
+app-admin-layout main button[class*="bg-indigo-700"],
+app-admin-layout main a[class*="bg-indigo-600"],
+app-admin-layout main a[class*="bg-indigo-700"] {
   box-shadow: 0 3px 10px var(--color-shadow);
   font-weight: 700;
 }
 
-main button:disabled,
-main a[aria-disabled="true"] {
+app-admin-layout main button:disabled,
+app-admin-layout main a[aria-disabled="true"] {
   cursor: not-allowed;
   box-shadow: none;
 }
 
 /* Data tables */
-main table {
+app-admin-layout main table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   font-size: .84rem;
 }
 
-main table thead th {
+app-admin-layout main table thead th {
   padding: 13px 14px;
   background: var(--color-surface);
   color: var(--color-text-muted);
@@ -453,21 +453,21 @@ main table thead th {
   border-bottom: 1px solid var(--color-card-border);
 }
 
-main table tbody td {
+app-admin-layout main table tbody td {
   padding: 13px 14px;
   border-bottom: 1px solid var(--color-card-border);
   vertical-align: middle;
 }
 
-main table tbody tr:last-child td {
+app-admin-layout main table tbody tr:last-child td {
   border-bottom: 0;
 }
 
-main table tbody tr {
+app-admin-layout main table tbody tr {
   transition: background-color 140ms ease;
 }
 
-main table tbody tr:hover {
+app-admin-layout main table tbody tr:hover {
   background-color: var(--color-surface-alt);
 }
 
@@ -495,7 +495,7 @@ app-admin-layout > div > header {
   box-shadow: 0 2px 14px var(--color-shadow);
 }
 
-app-admin-layout main {
+app-admin-layout app-admin-layout main {
   padding-top: 28px;
   padding-bottom: 40px;
 }
