@@ -381,9 +381,9 @@ app-admin-layout main [class~="divide-y"] > :not([hidden]) ~ :not([hidden]) {
 }
 
 /* Inputs, selects and textareas */
-input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
-textarea,
-select {
+app-admin-layout main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+app-admin-layout main textarea,
+app-admin-layout main select {
   min-height: var(--app-control-height);
   border-radius: var(--app-radius-control);
   border-color: var(--color-input-border);
@@ -392,20 +392,20 @@ select {
   box-shadow: none;
 }
 
-textarea {
+app-admin-layout main textarea {
   min-height: 88px;
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus,
-textarea:focus,
-select:focus {
+app-admin-layout main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus,
+app-admin-layout main textarea:focus,
+app-admin-layout main select:focus {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px var(--color-focus-ring);
   outline: 0;
 }
 
-input[type="checkbox"],
-input[type="radio"] {
+app-admin-layout main input[type="checkbox"],
+app-admin-layout main input[type="radio"] {
   accent-color: var(--color-primary);
 }
 
@@ -415,10 +415,10 @@ textarea::placeholder {
 }
 
 /* Buttons: compact, softly rounded, and palette-aware */
-button[class*="rounded-xl"],
-button[class*="rounded-lg"],
-a[class*="rounded-xl"],
-a[class*="rounded-lg"] {
+app-admin-layout main button[class*="rounded-xl"],
+app-admin-layout main button[class*="rounded-lg"],
+app-admin-layout main a[class*="rounded-xl"],
+app-admin-layout main a[class*="rounded-lg"] {
   border-radius: var(--app-radius-control);
 }
 
@@ -495,7 +495,7 @@ app-admin-layout > div > header {
   box-shadow: 0 2px 14px var(--color-shadow);
 }
 
-app-admin-layout app-admin-layout main {
+app-admin-layout main {
   padding-top: 28px;
   padding-bottom: 40px;
 }
