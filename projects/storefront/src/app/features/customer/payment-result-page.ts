@@ -3,14 +3,16 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 type PaymentResult = 'paid' | 'failed' | 'pending' | 'refund_required' | 'unknown';
 
+import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
+
 @Component({
   selector: 'app-payment-result-page',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   template: `
     <section class="mx-auto flex min-h-[55vh] max-w-2xl items-center justify-center">
       <article class="w-full rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-9">
         @if (result() === 'paid') {
-          <div class="mx-auto flex size-16 items-center justify-center rounded-full bg-emerald-50 text-3xl text-emerald-700">✓</div>
+          <div class="mx-auto flex size-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><app-icon name="check" size="30" /></div>
           <h1 class="mt-5 text-2xl font-bold text-slate-900">پرداخت با موفقیت انجام شد</h1>
           <p class="mt-3 text-sm leading-7 text-slate-500">درگاه پرداخت، نتیجه موفق را به فروشگاه اعلام کرده است. برای مشاهده وضعیت نهایی سفارش، جزئیات آن را بررسی کنید.</p>
         } @else if (result() === 'failed') {
