@@ -10,7 +10,7 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
   selector: 'app-dashboard-page',
   imports: [RouterLink, HasPermissionDirective],
   template: `
-    <div class="space-y-7">
+    <div class="admin-dashboard space-y-7">
       <section class="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 text-slate-900 shadow-sm sm:p-9">
         <div class="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div class="max-w-2xl">
@@ -118,6 +118,48 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
       </section>
     </div>
   `,
+
+  styles: [`
+    :host { display: block; color: var(--color-text); }
+    .admin-dashboard { min-width: 0; }
+    .admin-dashboard > section:first-child {
+      border-color: var(--color-card-border);
+      border-radius: var(--app-radius-card, 10px);
+      background: var(--color-card-background);
+      color: var(--color-text);
+      box-shadow: 0 2px 12px var(--color-shadow);
+    }
+    .admin-dashboard article {
+      min-width: 0;
+      border-color: var(--color-card-border);
+      border-radius: var(--app-radius-card, 10px);
+      background: var(--color-card-background);
+      color: var(--color-text);
+      box-shadow: 0 1px 5px var(--color-shadow);
+    }
+    .admin-dashboard h1,
+    .admin-dashboard h2,
+    .admin-dashboard h3 { color: var(--color-heading); }
+    .admin-dashboard p,
+    .admin-dashboard span { min-width: 0; }
+    .admin-dashboard button,
+    .admin-dashboard a { border-radius: var(--app-radius-control, 6px); }
+    .admin-dashboard [class*="bg-indigo-600"] { background: var(--color-primary); }
+    .admin-dashboard [class*="bg-emerald-600"] { background: var(--color-success); }
+    .admin-dashboard [class*="text-indigo-"] { color: var(--color-link); }
+    .admin-dashboard [class*="text-slate-"] { color: var(--color-text-muted); }
+    .admin-dashboard [class*="border-slate-"] { border-color: var(--color-border); }
+    .admin-dashboard [class*="bg-slate-"] { background-color: var(--color-surface); }
+    .admin-dashboard [class*="rounded-2xl"],
+    .admin-dashboard [class*="rounded-xl"] { border-radius: var(--app-radius-card, 10px); }
+    .admin-dashboard [class*="rounded-full"] { border-radius: 9999px; }
+    @media (max-width: 640px) {
+      .admin-dashboard { gap: 1.25rem; }
+      .admin-dashboard > section:first-child { padding: 1.1rem; }
+      .admin-dashboard article { padding: 1rem; }
+      .admin-dashboard [class*="text-2xl"] { font-size: 1.25rem; }
+    }
+  `],
 })
 export class DashboardPage {
   private readonly auth = inject(AuthService);
