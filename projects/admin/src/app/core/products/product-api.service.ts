@@ -15,6 +15,8 @@ import {
 
 export interface ProductFileItem { id: number; title: string; fileName: string | null; size: number | null; externalUrl: string | null; createdAt: string; }
 export interface AddProductLinkRequest { title: string; url: string; }
+export interface ProductFileSettings { maxUploadBytes: number; maxFilesPerProduct: number; allowedExtensions: string[]; }
+export interface UpdateProductFileRequest { title?: string; url?: string; }
 
 @Injectable({ providedIn: 'root' })
 export class ProductApiService {
@@ -39,6 +41,10 @@ export class ProductApiService {
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`/api/Products/${id}`);
   }
+
+  getFileSettings(): Observable<ProductFileSettings> { return this.http.get<ProductFileSettings>('/api/products/files/settings'); }
+  updateFile(productId: number, fileId: number, request: UpdateProductFileRequest): Observable<ProductFileItem> { return this.http.patch<ProductFileItem>(`/api/products/${productId}/files/${fileId}`, request); }
+  downloadFile(productId: number, fileId: number): Observable<Blob> { return this.http.get(`/api/products/${productId}/files/${fileId}/download`, { responseType: 'blob' }); }
 
   getFiles(productId: number): Observable<ProductFileItem[]> { return this.http.get<ProductFileItem[]>(`/api/products/${productId}/files`); }
   uploadFile(productId: number, title: string, file: File): Observable<ProductFileItem> { const body = new FormData(); body.append('title', title); body.append('file', file, file.name); return this.http.post<ProductFileItem>(`/api/products/${productId}/files`, body); }
