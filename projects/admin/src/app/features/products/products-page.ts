@@ -112,7 +112,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                 @for (product of result()?.items ?? []; track product.id) {
                   <tr class="transition hover:bg-slate-50/70">
                     <td class="px-5 py-4">
-                      <a [routerLink]="['/admin/products', product.id]" class="text-sm font-semibold text-indigo-700 hover:text-indigo-800">{{ product.name }}</a>
+                      <a *appHasPermission="'products.view'" [routerLink]="['/admin/products', product.id]" class="text-sm font-semibold text-indigo-700 hover:text-indigo-800">{{ product.name }}</a>
                       <p class="mt-1 text-xs text-slate-400" dir="ltr">{{ product.slug }}</p>
                       <p class="mt-1 text-[11px] text-slate-400">شناسه: {{ product.id.toLocaleString('fa-IR') }}</p>
                     </td>
@@ -152,7 +152,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
               <article class="rounded-xl border border-slate-100 p-4">
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0">
-                    <h3 class="font-semibold text-slate-800"><a [routerLink]="['/admin/products', product.id]" class="hover:text-indigo-700">{{ product.name }}</a></h3>
+                    <h3 class="font-semibold text-slate-800"><a *appHasPermission="'products.view'" [routerLink]="['/admin/products', product.id]" class="hover:text-indigo-700">{{ product.name }}</a></h3>
                     <p class="mt-1 truncate text-xs text-slate-400" dir="ltr">{{ product.slug }}</p>
                   </div>
                   <button *appHasPermission="'products.activate'" type="button" (click)="toggleActive(product)" [disabled]="busyProductId() === product.id" [class]="product.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ busyProductId() === product.id ? '...' : (product.isActive ? 'فعال' : 'غیرفعال') }}</button>
