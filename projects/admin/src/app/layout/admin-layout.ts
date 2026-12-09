@@ -118,8 +118,8 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
     </div>
   `,
   styles: [`
-    .admin-logout { border:1px solid var(--color-border); border-radius:0; padding:.5rem .65rem; color:var(--color-primary); font-size:.75rem; font-weight:700; transition:background .2s; cursor:pointer; }
-    .admin-logout:hover { background:var(--color-surface); }
+    .admin-logout { border:0; border-radius:0; background:transparent; padding:.5rem .65rem; color:var(--color-danger,var(--color-primary)); font-size:.75rem; font-weight:700; transition:background .2s; cursor:pointer; }
+    .admin-logout:hover { background:color-mix(in srgb, var(--color-danger,var(--color-primary)) 8%, transparent); }
   `],
 })
 export class AdminLayout {
