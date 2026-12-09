@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, OnDestroy, OnInit, Renderer2, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { AuthService } from '../../../../admin/src/app/core/auth/auth.service';
@@ -48,7 +49,10 @@ import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/
     </div>
   `,
 })
-export class StorefrontLayout {
+export class StorefrontLayout implements OnInit, OnDestroy {
+  private readonly document = inject(DOCUMENT);
+  private readonly renderer = inject(Renderer2);
+  private themeStylesheet: HTMLLinkElement | null = null;
   private readonly auth = inject(AuthService);
   private readonly siteSettings = inject(SiteSettingsApiService);
   protected readonly publicSite = this.siteSettings.publicSite;
@@ -65,6 +69,17 @@ export class StorefrontLayout {
     const roles = this.auth.currentUser()?.roles ?? [];
     return roles.length > 0 && !roles.every((role) => role === 'Customer');
   });
+
+  ngOnInit(): void {
+    this.themeStylesheet = this.renderer.createElement('link') as HTMLLinkElement;
+    this.renderer.setAttribute(this.themeStylesheet, 'rel', 'stylesheet');
+    this.renderer.setAttribute(this.themeStylesheet, 'href', '/api/site/theme.css');
+    this.renderer.appendChild(this.document.head, this.themeStylesheet);
+  }
+
+  ngOnDestroy(): void {
+    if (this.themeStylesheet) this.renderer.removeChild(this.document.head, this.themeStylesheet);
+  }
 
   constructor() {
     if (this.auth.isAuthenticated && !this.auth.currentUser()) {
