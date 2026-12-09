@@ -97,7 +97,10 @@ import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/
     </div>
   `,
 })
-export class StorefrontLayout {\n  protected readonly mobileMenuOpen = signal(false);\n\n  protected closeMobileMenu(): void { this.mobileMenuOpen.set(false); }
+export class StorefrontLayout {
+  protected readonly mobileMenuOpen = signal(false);
+
+  protected closeMobileMenu(): void { this.mobileMenuOpen.set(false); }
   private readonly auth = inject(AuthService);
   private readonly cartApi = inject(CartApiService);
   private readonly cartBadge = inject(CartBadgeService);
