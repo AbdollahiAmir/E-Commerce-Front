@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FileApiService } from '../../core/files/file-api.service';
 import { ManagedFile } from '../../core/files/file.models';
-import { ProductApiService, ProductFileItem, AddProductLinkRequest } from '../../core/products/product-api.service';
+import { ProductApiService, ProductFileItem } from '../../core/products/product-api.service';
 import { PagedResult, ProductListItem } from '../../core/products/product.models';
 
 @Component({
