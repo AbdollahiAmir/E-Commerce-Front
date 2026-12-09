@@ -7,10 +7,11 @@ import { GuestCartService } from '../../../../admin/src/app/core/customer/guest-
 import { AuthService } from '../../../../admin/src/app/core/auth/auth.service';
 import { ThemeToggleComponent } from '../../../../admin/src/app/core/theme/theme-toggle.component';
 import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/site-settings-api.service';
+import { CartDrawerComponent } from './cart-drawer.component';
 
 @Component({
   selector: 'app-storefront-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent, CartDrawerComponent],
   template: `
     <div class="min-h-screen bg-slate-50 text-slate-900" dir="rtl">
       <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
@@ -26,20 +27,17 @@ import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/
 
           </nav>
           <div class="flex items-center gap-2">
-            <a routerLink="/cart" class="relative flex size-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50" aria-label="سبد خرید">
-              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
-              @if (cartCount() > 0) { <span class="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold leading-5 text-white">{{ cartCount() > 99 ? '۹۹+' : cartCount().toLocaleString('fa-IR') }}</span> }
-            </a>
+            <app-cart-drawer />
             <app-theme-toggle />
             <button type="button" class="flex size-10 items-center justify-center border border-slate-200 text-slate-700 transition hover:bg-slate-50 md:hidden" (click)="mobileMenuOpen.update(open => !open)" [attr.aria-expanded]="mobileMenuOpen()" aria-controls="storefront-mobile-menu" [attr.aria-label]="mobileMenuOpen() ? 'بستن منو' : 'باز کردن منو'">
-              @if (mobileMenuOpen()) {
-                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-              } @else {
-                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-              }
+              <svg viewBox="0 0 24 24" class="size-5 transition-transform duration-300 ease-out" [class.rotate-90]="mobileMenuOpen()" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 7h16" class="origin-center transition-all duration-300 ease-in-out" [class.translate-y-1.5]="mobileMenuOpen()" [class.rotate-45]="mobileMenuOpen()"/>
+                <path d="M4 12h16" class="transition-all duration-200 ease-in-out" [class.scale-x-0]="mobileMenuOpen()" [class.opacity-0]="mobileMenuOpen()"/>
+                <path d="M4 17h16" class="origin-center transition-all duration-300 ease-in-out" [class.-translate-y-1.5]="mobileMenuOpen()" [class.-rotate-45]="mobileMenuOpen()"/>
+              </svg>
             </button>
             @if (isCustomer()) {
-              <a routerLink="/account" class="hidden rounded-xl border sm:inline-flex border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">حساب من</a>
+              <a routerLink="/account" aria-label="حساب کاربری" title="حساب کاربری" class="hidden size-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 sm:inline-flex"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></a>
             } @else if (isStaff()) {
               <a routerLink="/admin" class="hidden rounded-xl border sm:inline-flex border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">پنل مدیریت</a>
             } @else {
