@@ -1,8 +1,9 @@
-import { DOCUMENT, HttpErrorResponse } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 
@@ -134,9 +135,9 @@ export class StoreCollectionPage implements OnDestroy {
     this.collection.set(null);
     this.products.set([]);
     this.page.set(1);
-    const request = this.isBrand ? this.api.getBrand(slug) : this.api.getCategory(slug);
+    const request: Observable<Collection> = this.isBrand ? this.api.getBrand(slug) : this.api.getCategory(slug);
     this.subscription.add(request.subscribe({
-      next: item => {
+      next: (item: Collection) => {
         this.collection.set(item);
         this.loadingDetails.set(false);
         this.title.setTitle(item.metaTitle || item.name);
