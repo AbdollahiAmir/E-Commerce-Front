@@ -9,13 +9,14 @@ import { VariantApiService } from '../../core/products/variant-api.service';
 import { ProductApiService } from '../../core/products/product-api.service';
 import { ProductLookupService } from '../../core/products/product-lookup.service';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
+import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 
 type AttributeDraft = { attributeId: number; values: string; colorCodes: string };
 type VariantDraft = { label: string; sku: string; price: number; costPrice: number | null; stockQuantity: number; attributes: VariantAttributeInput[] };
 
 @Component({
   selector: 'app-product-editor',
-  imports: [ReactiveFormsModule, RouterLink, MediaCenterComponent],
+  imports: [ReactiveFormsModule, RouterLink, MediaCenterComponent, HasPermissionDirective],
   template: `
     <section class="mx-auto max-w-4xl">
       <div class="mb-6">
