@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Include storefront templates when Tailwind generates the shared stylesheet. */
+@source "../../storefront/src";
+
 :root {
   color-scheme: light;
   font-family: Tahoma, Arial, sans-serif;
