@@ -8,10 +8,11 @@ import { AuthService } from '../../../../admin/src/app/core/auth/auth.service';
 import { ThemeToggleComponent } from '../../../../admin/src/app/core/theme/theme-toggle.component';
 import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/site-settings-api.service';
 import { CartDrawerComponent } from './cart-drawer.component';
+import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.component';
 
 @Component({
   selector: 'app-storefront-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent, CartDrawerComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent, CartDrawerComponent, IconComponent],
   template: `
     <div class="min-h-screen bg-slate-50 text-slate-900" dir="rtl">
       <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
