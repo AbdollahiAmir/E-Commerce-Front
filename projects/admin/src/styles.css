@@ -1428,13 +1428,6 @@ app-admin-layout main a[class*="bg-indigo-700"]:hover {
   border-color: var(--color-primary-hover);
 }
 
-app-admin-layout main a:not([class*="bg-"]) {
-  color: var(--color-link);
-}
-
-app-admin-layout main a:not([class*="bg-"]):hover {
-  color: var(--color-link-hover);
-}
 
 /* Tables and data lists */
 app-admin-layout main table {
