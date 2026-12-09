@@ -18,10 +18,10 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       </header>
 
       <nav class="account-page__links" aria-label="بخش‌های حساب کاربری">
-        <a routerLink="/account/orders"><app-icon name="file" size="20" /><span><strong>سفارش‌های من</strong><small>مشاهده و پیگیری سفارش‌ها</small></span><app-icon class="account-page__arrow" name="arrow-left" size="16" /></a>
-        <a routerLink="/account/downloads"><app-icon name="download" size="20" /><span><strong>دانلودهای من</strong><small>فایل محصولات خریداری‌شده</small></span><app-icon class="account-page__arrow" name="arrow-left" size="16" /></a>
-        <a routerLink="/account/addresses"><app-icon name="pin" size="20" /><span><strong>نشانی‌های من</strong><small>مدیریت نشانی‌های تحویل</small></span><app-icon class="account-page__arrow" name="arrow-left" size="16" /></a>
-        <a routerLink="/account/returns"><app-icon name="return" size="20" /><span><strong>مرجوعی‌های من</strong><small>پیگیری درخواست‌های مرجوعی</small></span><app-icon class="account-page__arrow" name="arrow-left" size="16" /></a>
+        <a routerLink="/account/orders"><app-icon name="file" size="20" class="flex size-10 shrink-0 items-center justify-center border border-[var(--color-border)] text-[var(--color-primary)]" /><span><strong>سفارش‌های من</strong><small>مشاهده و پیگیری سفارش‌ها</small></span><app-icon class="account-page__arrow" name="arrow-left" size="16" /></a>
+        <a routerLink="/account/downloads"><app-icon name="download" size="20" class="flex size-10 shrink-0 items-center justify-center border border-[var(--color-border)] text-[var(--color-primary)]" /><span><strong>دانلودهای من</strong><small>فایل محصولات خریداری‌شده</small></span><app-icon class="account-page__arrow" name="arrow-left" size="16" /></a>
+        <a routerLink="/account/addresses"><app-icon name="pin" size="20" class="flex size-10 shrink-0 items-center justify-center border border-[var(--color-border)] text-[var(--color-primary)]" /><span><strong>نشانی‌های من</strong><small>مدیریت نشانی‌های تحویل</small></span><app-icon class="account-page__arrow" name="arrow-left" size="16" /></a>
+        <a routerLink="/account/returns"><app-icon name="return" size="20" class="flex size-10 shrink-0 items-center justify-center border border-[var(--color-border)] text-[var(--color-primary)]" /><span><strong>مرجوعی‌های من</strong><small>پیگیری درخواست‌های مرجوعی</small></span><app-icon class="account-page__arrow" name="arrow-left" size="16" /></a>
       </nav>
 
       <section class="account-page__details">
@@ -46,7 +46,6 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     .account-page__links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1.5rem; margin-top:1.5rem; border-top:1px solid var(--color-border); }
     .account-page__links a { display:flex; align-items:center; gap:1rem; min-width:0; padding:1.15rem .5rem; border-bottom:1px solid var(--color-border); color:var(--color-primary); transition:background .2s; }
     .account-page__links a:hover { background:var(--color-surface); }
-    .account-page__links a > app-icon { display:grid; place-items:center; width:2.5rem; height:2.5rem; flex:0 0 auto; border:1px solid var(--color-border); color:var(--color-primary); }
     .account-page__links a > span:first-child { display:grid; place-items:center; width:2.5rem; height:2.5rem; flex:0 0 auto; border:1px solid var(--color-border); color:var(--color-primary); font-size:1.25rem; }
     .account-page__links a > span:nth-child(2) { display:grid; gap:.25rem; min-width:0; }
     .account-page__links strong { color:var(--color-heading); font-size:.85rem; }
