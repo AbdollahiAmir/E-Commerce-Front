@@ -30,7 +30,7 @@ import { MediaApiService } from '../../../../admin/src/app/core/media/media-api.
           } @else if (error()) {
             <div class="m-5 rounded-xl bg-rose-50 p-4 text-sm leading-6 text-rose-700">{{ error() }}</div>
           } @else if (!isCustomer() && !isGuest()) {
-            <div class="flex flex-1 items-center justify-center p-6 text-center text-sm leading-7 text-slate-500">سبد خرید برای حساب مشتری در دسترس است.</div>
+            <div class="flex flex-1 items-center justify-center p-6 text-center text-sm leading-7 text-slate-500" style="background-color: var(--color-card-background, Canvas) !important;">سبد خرید برای حساب مشتری در دسترس است.</div>
           } @else if (isGuest() ? !guestItems().length : !cart()?.items.length) {
             <div class="flex flex-1 flex-col items-center justify-center px-6 text-center">
               <svg viewBox="0 0 48 48" class="size-14 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 16h32l-2.5 26h-27L8 16Z"/><path d="M17 17v-5a7 7 0 0 1 14 0v5"/></svg>
