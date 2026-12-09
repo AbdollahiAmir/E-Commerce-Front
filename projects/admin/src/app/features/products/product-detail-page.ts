@@ -95,7 +95,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
               } @else { <div class="mt-5 rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">هنوز تصویری برای این محصول ثبت نشده است.</div> }
               @if (!imagesLoading() && !imagesBusy()) {
                 <div class="mt-5 border-t border-slate-100 pt-5">
-                  <app-media-center label="افزودن تصویر به گالری محصول" [multiple]="true" (selectedIdsChange)="attachImages($event)" />
+                  <app-media-center *appHasPermission="'products.edit'" label="افزودن تصویر به گالری محصول" [multiple]="true" (selectedIdsChange)="attachImages($event)" />
                 </div>
               }
             </article>
