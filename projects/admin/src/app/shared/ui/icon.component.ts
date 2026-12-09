@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, numberAttribute } from '@angular/core';
 
 @Component({
   selector: 'app-icon',
@@ -50,6 +50,6 @@ import { Component, input } from '@angular/core';
 })
 export class IconComponent {
   readonly name = input.required<string>();
-  readonly size = input(20);
-  readonly strokeWidth = input(1.8);
+  readonly size = input(20, { transform: numberAttribute });
+  readonly strokeWidth = input(1.8, { transform: numberAttribute });
 }
