@@ -3,6 +3,7 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'app-icon',
   standalone: true,
+  styles: [':host { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; line-height: 0; }'],
   template: `
     <svg
       [attr.width]="size()"
