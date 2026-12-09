@@ -1278,7 +1278,7 @@ main table select {
 
 /* Keep the cart drawer fully opaque even if the configured surface token is missing. */
 .cart-drawer-panel {
-  background-color: var(--color-card-background, #ffffff) !important;
+  background-color: var(--color-card-background) !important;
   opacity: 1;
   isolation: isolate;
 }
