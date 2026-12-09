@@ -35,40 +35,52 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
           <a routerLink="/admin" routerLinkActive="bg-indigo-50 text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▦</span><span>داشبورد</span></a>
 
           <p class="mb-3 mt-8 px-3 text-xs font-semibold text-slate-400">مدیریت فروشگاه</p>
-          @if (hasPermission(['orders.view', 'products.view', 'users.view', 'discounts.view'])) {
-            <a routerLink="/admin/reports" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▥</span><span>گزارش‌ها</span></a>
+          @if (hasPermission(['orders.view', 'products.view', 'users.view', 'discounts.view']) || hasPermission(['seo.manage', 'products.view', 'brands.manage', 'categories.manage', 'blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'blog.categories.manage'])) {
+            <details class="admin-nav-group">
+              <summary><span class="flex items-center gap-3"><span class="text-lg">▥</span><span>گزارش‌ها</span></span><span class="admin-nav-group__indicator text-slate-400" aria-hidden="true"></span></summary>
+              <div class="admin-nav-group__items">
+                @if (hasPermission(['orders.view', 'products.view', 'users.view', 'discounts.view'])) { <a routerLink="/admin/reports" routerLinkActive="active" (click)="closeMobileMenu()">نمای کلی گزارش‌ها</a> }
+                @if (hasPermission(['seo.manage', 'products.view', 'brands.manage', 'categories.manage', 'blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'blog.categories.manage'])) { <a routerLink="/admin/reports/views" routerLinkActive="active" (click)="closeMobileMenu()">آمار بازدید صفحات</a> }
+              </div>
+            </details>
           }
-          @if (hasPermission(['seo.manage', 'products.view', 'brands.manage', 'categories.manage', 'blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'blog.categories.manage'])) {
-            <a routerLink="/admin/reports/views" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span>◷</span><span>آمار بازدید صفحات</span></a>
-          }
-          @if (hasPermission(['products.view', 'discounts.manage', 'blog.write', 'seo.manage'])) {
-            <a routerLink="/admin/products" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▣</span><span>محصولات</span></a>
-          }
-          @if (hasPermission('products.view')) {
-            <a routerLink="/admin/attributes" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">◇</span><span>ویژگی‌های محصولات</span></a>
-          }
-          @if (hasPermission(['categories.manage', 'products.view', 'seo.manage'])) {
-            <a routerLink="/admin/categories" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▤</span><span>دسته‌بندی‌ها</span></a>
-          }
-          @if (hasPermission(['brands.manage', 'products.view', 'seo.manage'])) {
-            <a routerLink="/admin/brands" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">◇</span><span>برندها</span></a>
+          @if (hasPermission(['products.view', 'discounts.manage', 'blog.write', 'seo.manage']) || hasPermission('products.view') || hasPermission(['categories.manage', 'products.view', 'seo.manage']) || hasPermission(['brands.manage', 'products.view', 'seo.manage'])) {
+            <details class="admin-nav-group">
+              <summary><span class="flex items-center gap-3"><span class="text-lg">▣</span><span>مدیریت محصولات</span></span><span class="admin-nav-group__indicator text-slate-400" aria-hidden="true"></span></summary>
+              <div class="admin-nav-group__items">
+                @if (hasPermission(['products.view', 'discounts.manage', 'blog.write', 'seo.manage'])) { <a routerLink="/admin/products" routerLinkActive="active" (click)="closeMobileMenu()">محصولات</a> }
+                @if (hasPermission('products.view')) { <a routerLink="/admin/attributes" routerLinkActive="active" (click)="closeMobileMenu()">ویژگی‌های محصولات</a> }
+                @if (hasPermission(['categories.manage', 'products.view', 'seo.manage'])) { <a routerLink="/admin/categories" routerLinkActive="active" (click)="closeMobileMenu()">دسته‌بندی‌ها</a> }
+                @if (hasPermission(['brands.manage', 'products.view', 'seo.manage'])) { <a routerLink="/admin/brands" routerLinkActive="active" (click)="closeMobileMenu()">برندها</a> }
+              </div>
+            </details>
           }
           @if (hasPermission(['media.manage', 'files.manage', 'products.create', 'products.edit', 'brands.manage', 'categories.manage', 'blog.write', 'settings.manage', 'seo.manage'])) {
             <a routerLink="/admin/media" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▧</span><span>مدیا سنتر</span></a>
           }
           @if (hasPermission('orders.view')) {
-            <a routerLink="/admin/orders" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▧</span><span>سفارش‌ها</span></a>
-            <a routerLink="/admin/returns" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">↩</span><span>مرجوعی‌ها</span></a>
+            <details class="admin-nav-group">
+              <summary><span class="flex items-center gap-3"><span class="text-lg">▧</span><span>سفارش‌ها</span></span><span class="admin-nav-group__indicator text-slate-400" aria-hidden="true"></span></summary>
+              <div class="admin-nav-group__items">
+                <a routerLink="/admin/orders" routerLinkActive="active" (click)="closeMobileMenu()">همه سفارش‌ها</a>
+                <a routerLink="/admin/returns" routerLinkActive="active" (click)="closeMobileMenu()">مرجوعی‌ها</a>
+              </div>
+            </details>
           }
           @if (hasPermission('discounts.view')) {
             <a routerLink="/admin/discounts" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">%</span><span>کدهای تخفیف</span></a>
           }
-          @if (hasPermission(['blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'seo.manage'])) {
-            <a routerLink="/admin/blog" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▤</span><span>بلاگ</span></a>
-            <a routerLink="/admin/blog/categories" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▥</span><span>دسته‌بندی و تگ بلاگ</span></a>
-          }
-          @if (hasPermission('blog.comments.moderate')) {
-            <a routerLink="/admin/blog/comments" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">☷</span><span>دیدگاه‌ها</span></a>
+          @if (hasPermission(['blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'seo.manage']) || hasPermission('blog.comments.moderate')) {
+            <details class="admin-nav-group">
+              <summary><span class="flex items-center gap-3"><span class="text-lg">▤</span><span>بلاگ</span></span><span class="admin-nav-group__indicator text-slate-400" aria-hidden="true"></span></summary>
+              <div class="admin-nav-group__items">
+                @if (hasPermission(['blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'seo.manage'])) {
+                  <a routerLink="/admin/blog" routerLinkActive="active" (click)="closeMobileMenu()">مقالات</a>
+                  <a routerLink="/admin/blog/categories" routerLinkActive="active" (click)="closeMobileMenu()">دسته‌بندی و تگ‌ها</a>
+                }
+                @if (hasPermission('blog.comments.moderate')) { <a routerLink="/admin/blog/comments" routerLinkActive="active" (click)="closeMobileMenu()">دیدگاه‌ها</a> }
+              </div>
+            </details>
           }
           @if (hasPermission(['seo.manage', 'products.view', 'brands.manage', 'categories.manage', 'blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'blog.categories.manage'])) {
             <a routerLink="/admin/seo" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">⌕</span><span>مدیریت SEO</span></a>
@@ -76,11 +88,14 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
           @if (hasPermission('shipping.manage')) {
             <a routerLink="/admin/shipping" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">⌖</span><span>تنظیمات ارسال</span></a>
           }
-          @if (hasPermission('users.view')) {
-            <a routerLink="/admin/users" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">♙</span><span>کاربران</span></a>
-          }
-          @if (hasPermission('users.manage')) {
-            <a routerLink="/admin/roles" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">♧</span><span>نقش‌ها و مجوزها</span></a>
+          @if (hasPermission('users.view') || hasPermission('users.manage')) {
+            <details class="admin-nav-group">
+              <summary><span class="flex items-center gap-3"><span class="text-lg">♙</span><span>کاربران و دسترسی‌ها</span></span><span class="admin-nav-group__indicator text-slate-400" aria-hidden="true"></span></summary>
+              <div class="admin-nav-group__items">
+                @if (hasPermission('users.view')) { <a routerLink="/admin/users" routerLinkActive="active" (click)="closeMobileMenu()">کاربران</a> }
+                @if (hasPermission('users.manage')) { <a routerLink="/admin/roles" routerLinkActive="active" (click)="closeMobileMenu()">نقش‌ها و مجوزها</a> }
+              </div>
+            </details>
           }
           @if (hasPermission('settings.manage')) {
             <a routerLink="/admin/settings" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">⚙</span><span>تنظیمات سایت</span></a>
@@ -123,6 +138,17 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
     .admin-topbar { border-bottom: 1px solid var(--color-card-border); background: color-mix(in srgb, var(--color-header-background) 94%, transparent); color: var(--color-header-text); }
     .admin-logout { border:0; border-radius:0; background:transparent; padding:.5rem .65rem; color:var(--color-danger,var(--color-primary)); font-size:.75rem; font-weight:700; transition:background .2s; cursor:pointer; }
     .admin-logout:hover { background:color-mix(in srgb, var(--color-danger,var(--color-primary)) 8%, transparent); }
+    .admin-nav-group { border-radius: .8rem; }
+    .admin-nav-group > summary { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.75rem .75rem; border-radius:.75rem; color:var(--color-text); font-size:.875rem; font-weight:650; cursor:pointer; list-style:none; transition:background .18s ease,color .18s ease; }
+    .admin-nav-group > summary::-webkit-details-marker { display:none; }
+    .admin-nav-group > summary:hover { background:var(--color-surface-hover,var(--color-surface-alt)); }
+    .admin-nav-group__indicator::before { content:'+'; display:inline-block; min-width:1rem; text-align:center; font-size:1.15rem; font-weight:500; line-height:1; }
+    .admin-nav-group[open] > summary .admin-nav-group__indicator::before { content:'−'; }
+    .admin-nav-group__items { margin:.2rem 0 .5rem; padding-inline-start:.65rem; border-inline-start:1px solid var(--color-card-border); margin-inline-start:.9rem; display:grid; gap:.2rem; }
+    .admin-nav-group__items a { display:flex; align-items:center; gap:.65rem; border-radius:.65rem; padding:.62rem .7rem; color:var(--color-text-muted); font-size:.8rem; font-weight:600; transition:background .18s ease,color .18s ease; }
+    .admin-nav-group__items a:hover { background:var(--color-surface-hover,var(--color-surface-alt)); color:var(--color-text); }
+    .admin-nav-group__items a[aria-current='page'] { background:var(--color-selected-background,var(--color-surface-alt)); color:var(--color-primary); }
+    @media (prefers-reduced-motion: reduce) { .admin-nav-group > summary, .admin-nav-group__items a { transition:none; } }
   `],
 })
 export class AdminLayout {
