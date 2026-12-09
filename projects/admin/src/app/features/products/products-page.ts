@@ -34,15 +34,9 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             <h2 class="font-bold text-slate-900">{{ categoryPath().length ? 'زیر‌دسته‌ها' : 'دسته‌بندی‌های اصلی' }}</h2>
             <p class="mt-1 text-xs leading-6 text-slate-500">{{ categoryPath().length ? 'برای ورود به زیر‌دسته، آن را انتخاب کنید.' : 'برای محدود کردن فهرست، یکی از دسته‌بندی‌ها را انتخاب کنید.' }}</p>
           </div>
-          <div class="flex items-center gap-2">
-            @if (visibleCategories().length > 1) {
-              <button type="button" (click)="scrollCategories(categoryCarousel, -1)" class="flex size-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="دسته‌های قبلی">‹</button>
-              <button type="button" (click)="scrollCategories(categoryCarousel, 1)" class="flex size-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="دسته‌های بعدی">›</button>
-            }
-            @if (categoryPath().length) {
-              <button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50" (click)="goToParentCategory()">بازگشت</button>
-            }
-          </div>
+          @if (categoryPath().length) {
+            <button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50" (click)="goToParentCategory()">بازگشت</button>
+          }
         </div>
 
         @if (categoryError()) {
@@ -85,6 +79,12 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                 </button>
               }
             </div>
+            @if (visibleCategories().length > 1) {
+              <div class="mt-2 flex justify-end gap-2">
+                <button type="button" (click)="scrollCategories(categoryCarousel, -1)" class="flex size-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="دسته‌های قبلی">‹</button>
+                <button type="button" (click)="scrollCategories(categoryCarousel, 1)" class="flex size-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="دسته‌های بعدی">›</button>
+              </div>
+            }
           } @else if (categoryPath().length) {
             <p class="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">این دسته‌بندی زیر‌دسته‌ای ندارد؛ محصولات آن در فهرست پایین نمایش داده می‌شوند.</p>
           } @else {
