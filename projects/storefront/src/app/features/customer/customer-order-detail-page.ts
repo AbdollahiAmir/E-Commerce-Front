@@ -9,7 +9,7 @@ import { OrderDetails, OrderItem, OrderStatus } from '../../../../../admin/src/a
   selector: 'app-customer-order-detail-page',
   imports: [RouterLink],
   template: `
-    <section><a routerLink="/account/orders" class="text-sm font-semibold text-[var(--color-primary)]">← بازگشت به سفارش‌ها</a>
+    <section class="account-page"><a routerLink="/account/orders" class="text-sm font-semibold text-[var(--color-primary)]">← بازگشت به سفارش‌ها</a>
       @if (isLoading()) { <p class="mt-5 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] p-8 text-sm text-[var(--color-text-muted)]">در حال دریافت سفارش...</p> }
       @else if (pageError()) { <p role="alert" class="mt-5 rounded-[4px] bg-rose-50 p-4 text-sm text-rose-700">{{ pageError() }}</p> }
       @else if (order(); as item) {
