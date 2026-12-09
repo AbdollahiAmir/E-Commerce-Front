@@ -1145,8 +1145,9 @@ app-admin-layout > div.min-h-screen {
   }
 
   app-admin-layout > div.min-h-screen {
+    /* RTL: reserve the right rail for the sidebar and keep a small left gutter. */
     padding-inline-start: 298px !important;
-    padding-inline-start: 24px;
+    padding-inline-end: 24px !important;
   }
 
   app-admin-layout > div > header {
@@ -1359,5 +1360,70 @@ app-admin-layout [role="dialog"] > section {
 
   app-admin-layout main table {
     font-size: 12px;
+  }
+}
+
+
+/* Reference-led refinements: restrained surfaces, clear hierarchy and compact rhythm. */
+app-admin-layout main {
+  min-width: 0;
+}
+
+app-admin-layout main > * {
+  min-width: 0;
+}
+
+app-admin-layout main :is(article, section)[class*="shadow-"] {
+  box-shadow: none;
+}
+
+app-admin-layout main :is(button, a)[class*="transition"]:not(:disabled) {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+app-admin-layout main [class*="rounded-[2rem]"] {
+  border-radius: 16px;
+}
+
+app-dashboard-page > div > section:first-child {
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+app-dashboard-page > div > section:first-child h1 {
+  font-weight: 700;
+}
+
+app-dashboard-page > div > section:first-child > div:last-child {
+  border-color: var(--color-card-border);
+}
+
+app-dashboard-page article {
+  box-shadow: none;
+}
+
+app-admin-layout main table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Keep wide data grids usable without squeezing columns on smaller screens. */
+app-admin-layout main .overflow-x-auto {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+}
+
+@media (min-width: 1024px) {
+  app-admin-layout > div.min-h-screen {
+    box-sizing: border-box;
+  }
+
+  app-admin-layout main {
+    width: 100%;
+  }
+}
+
+@media (max-width: 1023px) {
+  app-admin-layout main {
+    min-height: calc(100vh - 92px);
   }
 }
