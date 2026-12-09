@@ -164,7 +164,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                   </div>
                   <div>
                     <p class="text-slate-400">تعداد نوع</p>
-                    <button type="button" (click)="toggleVariants(product.id)" class="mt-1 font-semibold text-indigo-700">{{ product.variantCount.toLocaleString('fa-IR') }} مورد {{ expandedProductId() === product.id ? '−' : '+' }}</button>
+                    <button *appHasPermission="'products.view'" type="button" (click)="toggleVariants(product.id)" class="mt-1 font-semibold text-indigo-700">{{ product.variantCount.toLocaleString('fa-IR') }} مورد {{ expandedProductId() === product.id ? '−' : '+' }}</button>
                   </div>
                   <div class="col-span-2">
                     <p class="text-slate-400">تاریخ ایجاد</p>
