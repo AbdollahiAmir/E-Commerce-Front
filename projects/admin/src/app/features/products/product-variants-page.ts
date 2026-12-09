@@ -8,6 +8,7 @@ import { ProductDetails } from '../../core/products/product.models';
 import { VariantApiService } from '../../core/products/variant-api.service';
 import { SeoApiService } from '../../core/seo/seo-api.service';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
+import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import {
   CreateVariantRequest,
   EditVariantRequest,
@@ -26,7 +27,7 @@ type AttributeFormGroup = FormGroup<{
 
 @Component({
   selector: 'app-product-variants-page',
-  imports: [ReactiveFormsModule, RouterLink, MediaCenterComponent],
+  imports: [ReactiveFormsModule, RouterLink, MediaCenterComponent, HasPermissionDirective],
   template: `
     <section class="mx-auto max-w-6xl">
       <div class="mb-6">
@@ -37,7 +38,7 @@ type AttributeFormGroup = FormGroup<{
             <h1 class="mt-2 text-2xl font-bold text-slate-900">نوع‌های محصول</h1>
             <p class="mt-2 text-sm text-slate-500">{{ product()?.name ?? 'در حال دریافت محصول...' }}</p>
           </div>
-          @if (product()?.type === 'Variable') { <button type="button" (click)="startCreate()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">افزودن نوع محصول</button> }
+          @if (product()?.type === 'Variable') { <button *appHasPermission="'products.create'" type="button" (click)="startCreate()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">افزودن نوع محصول</button> }
         </div>
       </div>
 
@@ -66,13 +67,13 @@ type AttributeFormGroup = FormGroup<{
                       <td class="px-4 py-4 text-sm text-slate-600">{{ formatMoney(variant.price) }}</td>
                       <td class="px-4 py-4 text-sm text-slate-600">{{ variant.costPrice == null ? '—' : formatMoney(variant.costPrice) }}</td>
                       <td class="px-4 py-4 text-sm text-slate-600">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</td>
-                      <td class="px-4 py-4"><button type="button" (click)="toggleVariantActive(variant)" [disabled]="busyVariantId() === variant.id" [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></td>
+                      <td class="px-4 py-4"><button *appHasPermission="'products.activate'" type="button" (click)="toggleVariantActive(variant)" [disabled]="busyVariantId() === variant.id" [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></td>
                       <td class="px-5 py-4"><div class="flex flex-wrap gap-2">
-                        <button type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">ویرایش</button>
-                        @if (product()?.type !== 'Downloadable') { <button type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">اصلاح موجودی</button> }
-                        <button type="button" (click)="openImages(variant)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">تصاویر</button>
+                        <button *appHasPermission="'products.edit'" type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">ویرایش</button>
+                        @if (product()?.type !== 'Downloadable') { <button *appHasPermission="'products.edit'" type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">اصلاح موجودی</button> }
+                        <button *appHasPermission="'products.edit'" type="button" (click)="openImages(variant)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">تصاویر</button>
                         @if (product()?.type === 'Variable' && deleteId() === variant.id) {
-                          <button type="button" (click)="deleteVariant(variant.id)" [disabled]="deletingVariantId() === variant.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{{ deletingVariantId() === variant.id ? 'در حال حذف...' : 'تأیید حذف' }}</button>
+                          <button *appHasPermission="'products.delete'" type="button" (click)="deleteVariant(variant.id)" [disabled]="deletingVariantId() === variant.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{{ deletingVariantId() === variant.id ? 'در حال حذف...' : 'تأیید حذف' }}</button>
                           <button type="button" (click)="deleteId.set(null)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">لغو</button>
                         } @else if (product()?.type === 'Variable') {
                           <button type="button" (click)="deleteId.set(variant.id)" [disabled]="deletingVariantId() !== null" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40">حذف</button>
@@ -86,20 +87,20 @@ type AttributeFormGroup = FormGroup<{
             <div class="space-y-3 p-4 md:hidden">
               @for (variant of variants(); track variant.id) {
                 <article class="rounded-xl border border-slate-100 p-4">
-                  <div class="flex items-center justify-between gap-3"><strong class="text-sm" dir="ltr">{{ variant.sku }}</strong><button type="button" (click)="toggleVariantActive(variant)" [disabled]="busyVariantId() === variant.id" [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1 text-xs disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></div>
+                  <div class="flex items-center justify-between gap-3"><strong class="text-sm" dir="ltr">{{ variant.sku }}</strong><button *appHasPermission="'products.activate'" type="button" (click)="toggleVariantActive(variant)" [disabled]="busyVariantId() === variant.id" [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1 text-xs disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></div>
                   <div class="mt-3 grid grid-cols-2 gap-3 text-xs"><div><p class="text-slate-400">قیمت</p><p class="mt-1 font-semibold">{{ formatMoney(variant.price) }}</p></div><div><p class="text-slate-400">موجودی</p><p class="mt-1 font-semibold">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div></div>
                   <div class="mt-4 flex flex-wrap gap-2">
-                    <button type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">ویرایش</button>
-                    <button type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">اصلاح موجودی</button>
-                    <button type="button" (click)="openImages(variant)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs text-indigo-700">تصاویر</button>
-                    @if (product()?.type === 'Variable' && deleteId() === variant.id) { <button type="button" (click)="deleteVariant(variant.id)" [disabled]="deletingVariantId() === variant.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs text-white disabled:opacity-50">{{ deletingVariantId() === variant.id ? 'در حال حذف...' : 'تأیید حذف' }}</button> }
+                    <button *appHasPermission="'products.edit'" type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">ویرایش</button>
+                    <button *appHasPermission="'products.edit'" type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">اصلاح موجودی</button>
+                    <button *appHasPermission="'products.edit'" type="button" (click)="openImages(variant)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs text-indigo-700">تصاویر</button>
+                    @if (product()?.type === 'Variable' && deleteId() === variant.id) { <button *appHasPermission="'products.delete'" type="button" (click)="deleteVariant(variant.id)" [disabled]="deletingVariantId() === variant.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs text-white disabled:opacity-50">{{ deletingVariantId() === variant.id ? 'در حال حذف...' : 'تأیید حذف' }}</button> }
                     @else if (product()?.type === 'Variable') { <button type="button" (click)="deleteId.set(variant.id)" [disabled]="deletingVariantId() !== null" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600 disabled:opacity-40">حذف</button> }
                   </div>
                 </article>
               }
             </div>
           } @else {
-            <div class="px-5 py-16 text-center"><h3 class="font-bold text-slate-900">هنوز نوعی ثبت نشده است</h3><p class="mt-2 text-sm text-slate-500">برای تعریف قیمت، موجودی و ویژگی‌هایی مثل رنگ یا اندازه، اولین نوع را اضافه کنید.</p>@if (product()?.type === 'Variable') { <button type="button" (click)="startCreate()" class="mt-5 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white">افزودن اولین نوع</button> }</div>
+            <div class="px-5 py-16 text-center"><h3 class="font-bold text-slate-900">هنوز نوعی ثبت نشده است</h3><p class="mt-2 text-sm text-slate-500">برای تعریف قیمت، موجودی و ویژگی‌هایی مثل رنگ یا اندازه، اولین نوع را اضافه کنید.</p>@if (product()?.type === 'Variable') { <button *appHasPermission="'products.create'" type="button" (click)="startCreate()" class="mt-5 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white">افزودن اولین نوع</button> }</div>
           }
         </section>
       }
@@ -117,17 +118,17 @@ type AttributeFormGroup = FormGroup<{
                 <p class="mt-2 text-[11px] text-slate-400">انتخاب تصویر اصلی در صورت خالی بودن گالری به‌صورت خودکار انجام می‌شود.</p>
               </div>
             }
-            @if (images().length) { <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">@for (image of images(); track image.id) { <article class="overflow-hidden rounded-xl border border-slate-200"><img [src]="'/api/Media/' + image.mediaId + '/file?thumbnail=true'" [alt]="image.altText || selectedVariant.sku" class="aspect-square w-full bg-slate-100 object-cover"><div class="space-y-2 p-3">@if (image.isMain) { <span class="inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">تصویر اصلی</span> } @else if (image.inherited) { <span class="inline-flex rounded-full bg-slate-100 px-2 py-1 text-[11px] text-slate-600">از محصول اصلی</span> } @else { <button type="button" (click)="setMainImage(image)" [disabled]="imageBusy()" class="text-xs font-semibold text-indigo-700">انتخاب به‌عنوان تصویر اصلی</button> } @if (!image.inherited) {
+            @if (images().length) { <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">@for (image of images(); track image.id) { <article class="overflow-hidden rounded-xl border border-slate-200"><img [src]="'/api/Media/' + image.mediaId + '/file?thumbnail=true'" [alt]="image.altText || selectedVariant.sku" class="aspect-square w-full bg-slate-100 object-cover"><div class="space-y-2 p-3">@if (image.isMain) { <span class="inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">تصویر اصلی</span> } @else if (image.inherited) { <span class="inline-flex rounded-full bg-slate-100 px-2 py-1 text-[11px] text-slate-600">از محصول اصلی</span> } @else { <button *appHasPermission="'products.edit'" type="button" (click)="setMainImage(image)" [disabled]="imageBusy()" class="text-xs font-semibold text-indigo-700">انتخاب به‌عنوان تصویر اصلی</button> } @if (!image.inherited) {
                           @if (editingAltImageId() === image.id) {
                             <label class="mt-2 block text-[11px] font-semibold text-slate-600">متن جایگزین تصویر (Alt)
                               <input [value]="altTextDraft()" (input)="altTextDraft.set($any($event.target).value)"  [disabled]="imageBusy()" class="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs">
                             </label>
-                            <div class="mt-2 flex flex-wrap gap-2"><button type="button" (click)="saveVariantImageAlt(image)" [disabled]="imageBusy()" class="rounded-lg bg-indigo-600 px-3 py-2 text-[11px] font-bold text-white">ذخیره Alt</button><button type="button" (click)="editingAltImageId.set(null)" [disabled]="imageBusy()" class="rounded-lg border border-slate-200 px-3 py-2 text-[11px]">انصراف</button></div>
+                            <div class="mt-2 flex flex-wrap gap-2"><button *appHasPermission="'products.edit'" type="button" (click)="saveVariantImageAlt(image)" [disabled]="imageBusy()" class="rounded-lg bg-indigo-600 px-3 py-2 text-[11px] font-bold text-white">ذخیره Alt</button><button type="button" (click)="editingAltImageId.set(null)" [disabled]="imageBusy()" class="rounded-lg border border-slate-200 px-3 py-2 text-[11px]">انصراف</button></div>
                           } @else {
                             <p class="mt-2 line-clamp-2 text-[10px] text-slate-500">{{ image.altText || 'متن جایگزین ثبت نشده است.' }}</p>
-                            <button type="button" (click)="editVariantImageAlt(image)" [disabled]="imageBusy()" class="block text-xs font-semibold text-indigo-700">ویرایش متن جایگزین</button>
+                            <button *appHasPermission="'products.edit'" type="button" (click)="editVariantImageAlt(image)" [disabled]="imageBusy()" class="block text-xs font-semibold text-indigo-700">ویرایش متن جایگزین</button>
                           }
-                          <button type="button" (click)="removeImage(image)" [disabled]="imageBusy()" class="mt-2 block text-xs font-semibold text-rose-600">حذف تصویر</button>
+                          <button *appHasPermission="'products.edit'" type="button" (click)="removeImage(image)" [disabled]="imageBusy()" class="mt-2 block text-xs font-semibold text-rose-600">حذف تصویر</button>
                         }</div></article> }</div> } @else { <div class="py-10 text-center text-sm text-slate-500">هنوز تصویری برای این نوع محصول ثبت نشده است.</div> }
           </section>
         </div>
@@ -140,7 +141,7 @@ type AttributeFormGroup = FormGroup<{
             <label class="mt-5 block text-sm font-semibold text-slate-700">مقدار تغییر (مثبت برای افزایش، منفی برای کاهش)
               <input type="number" step="any" [value]="stockDelta()" (input)="stockDelta.set(Number($any($event.target).value))" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left" dir="ltr">
             </label>
-            <div class="mt-5 flex justify-end gap-2"><button type="button" (click)="stockVariant.set(null)" class="rounded-xl border border-slate-200 px-4 py-2 text-sm">انصراف</button><button type="button" (click)="saveStock()" [disabled]="!stockDelta() || stockBusy()" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">ثبت تغییر</button></div>
+            <div class="mt-5 flex justify-end gap-2"><button type="button" (click)="stockVariant.set(null)" class="rounded-xl border border-slate-200 px-4 py-2 text-sm">انصراف</button><button *appHasPermission="'products.edit'" type="button" (click)="saveStock()" [disabled]="!stockDelta() || stockBusy()" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">ثبت تغییر</button></div>
           </section>
         </div>
       }
@@ -173,20 +174,20 @@ type AttributeFormGroup = FormGroup<{
                 </section>
               }
               @if (product()?.type === 'Variable') { <section class="rounded-xl border border-slate-200 p-4">
-                <div class="flex items-center justify-between gap-3"><div><h3 class="font-bold text-slate-900">ویژگی‌ها</h3><p class="mt-1 text-xs text-slate-500">مثلاً رنگ، اندازه یا ظرفیت؛ ترکیب ویژگی‌ها باید یکتا باشد.</p></div><button type="button" (click)="addAttributeRow()"  class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 disabled:opacity-40">افزودن ویژگی</button></div>
+                <div class="flex items-center justify-between gap-3"><div><h3 class="font-bold text-slate-900">ویژگی‌ها</h3><p class="mt-1 text-xs text-slate-500">مثلاً رنگ، اندازه یا ظرفیت؛ ترکیب ویژگی‌ها باید یکتا باشد.</p></div><button *appHasPermission="'products.edit'" type="button" (click)="addAttributeRow()"  class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 disabled:opacity-40">افزودن ویژگی</button></div>
                 <div formArrayName="attributes" class="mt-4 space-y-3">
                   @for (row of attributeRows.controls; track $index; let i = $index) {
                     <div [formGroupName]="i" class="grid gap-2 rounded-xl bg-slate-50 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
                       <select formControlName="attributeId" (change)="onAttributeChanged(i)" class="h-10 min-w-0 rounded-lg border border-slate-200 bg-white px-2 text-sm"><option value="">انتخاب ویژگی</option>@for (attribute of attributes(); track attribute.id) { <option [value]="attribute.id" [disabled]="!attribute.isActive">{{ attribute.name }}{{ attribute.isActive ? '' : ' (غیرفعال)' }}</option> }</select>
                       <input formControlName="value"  placeholder="مقدار؛ مثلاً مشکی" class="h-10 min-w-0 rounded-lg border border-slate-200 px-3 text-sm">
                       @if (isColorRow(i)) { <input formControlName="colorCode" type="color" class="h-10 w-full rounded-lg border border-slate-200 bg-white p-1"> } @else { <div class="flex items-center text-xs text-slate-400">مقدار ویژگی</div> }
-                      <button type="button" (click)="removeAttributeRow(i)" class="rounded-lg px-2 text-xs text-rose-600">حذف</button>
+                      <button *appHasPermission="'products.edit'" type="button" (click)="removeAttributeRow(i)" class="rounded-lg px-2 text-xs text-rose-600">حذف</button>
                     </div>
                   }
                 </div>
                 @if (!attributes().length) { <p class="mt-3 text-xs leading-6 text-amber-700">فهرست ویژگی‌ها خالی است. ابتدا از بخش ویژگی‌های محصولات، ویژگی‌هایی مثل رنگ یا اندازه تعریف کنید.</p> }
               </section> }
-              <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row"><button type="button" (click)="closeEditor()" class="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold">انصراف</button><button type="submit" [disabled]="saving()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره نوع محصول' }}</button></div>
+              <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row"><button type="button" (click)="closeEditor()" class="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold">انصراف</button><button *appHasPermission="'products.edit'" type="submit" [disabled]="saving()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره نوع محصول' }}</button></div>
             </form>
           </section>
         </div>
