@@ -9,60 +9,78 @@ import { ReturnDetails, ReturnListItem, ReturnStatus } from '../../../../../admi
   selector: 'app-customer-returns-page',
   imports: [ReactiveFormsModule, RouterLink],
   template: `
-    <section>
-      <div class="mb-6"><p class="text-sm font-semibold text-indigo-600">حساب مشتری</p><h1 class="mt-2 text-2xl font-bold text-slate-900">مرجوعی‌های من</h1><p class="mt-2 text-sm text-slate-500">وضعیت درخواست‌های مرجوعی و بازگشت وجه را پیگیری کنید.</p></div>
-      @if (pageError()) { <p role="alert" class="mb-4 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{{ pageError() }}</p> }
-      <form [formGroup]="filterForm" (ngSubmit)="applyFilter()" class="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-        <label class="block min-w-48 flex-1 text-xs font-semibold text-slate-500">وضعیت درخواست
-          <select formControlName="status" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal">
+    <section class="account-page">
+      <div class="mb-6"><p class="text-sm font-semibold text-[var(--color-primary)]">حساب مشتری</p><h1 class="mt-2 text-2xl font-bold text-[var(--color-heading)]">مرجوعی‌های من</h1><p class="mt-2 text-sm text-[var(--color-text-muted)]">وضعیت درخواست‌های مرجوعی و بازگشت وجه را پیگیری کنید.</p></div>
+      @if (pageError()) { <p role="alert" class="mb-4 rounded-[4px] bg-rose-50 p-4 text-sm text-rose-700">{{ pageError() }}</p> }
+      <form [formGroup]="filterForm" (ngSubmit)="applyFilter()" class="mb-5 flex flex-wrap items-end gap-3 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] p-4">
+        <label class="block min-w-48 flex-1 text-xs font-semibold text-[var(--color-text-muted)]">وضعیت درخواست
+          <select formControlName="status" class="mt-2 h-10 w-full rounded-[4px] border border-[var(--color-border)] px-3 text-sm font-normal">
             <option value="all">همه</option>
             @for (item of statuses; track item.value) { <option [value]="item.value">{{ item.label }}</option> }
           </select>
         </label>
-        <button type="submit" [disabled]="isLoading()" class="h-10 rounded-lg bg-indigo-600 px-5 text-xs font-bold text-white disabled:opacity-40">فیلتر</button>
-        <a routerLink="/account/orders" class="h-10 rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600">مشاهده سفارش‌ها</a>
+        <button type="submit" [disabled]="isLoading()" class="h-10 rounded-[4px] bg-[var(--color-primary)] px-5 text-xs font-bold text-white disabled:opacity-40">فیلتر</button>
+        <a routerLink="/account/orders" class="h-10 rounded-[4px] border border-[var(--color-border)] px-4 py-2.5 text-xs font-semibold text-[var(--color-text)]">مشاهده سفارش‌ها</a>
       </form>
-      @if (isLoading()) { <p class="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">در حال دریافت درخواست‌ها...</p> }
+      @if (isLoading()) { <p class="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] p-8 text-sm text-[var(--color-text-muted)]">در حال دریافت درخواست‌ها...</p> }
       @else if (returns().length) {
         <div class="space-y-3">
           @for (item of returns(); track item.id) {
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <article class="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] p-5 shadow-none">
               <div class="flex flex-wrap items-start justify-between gap-3">
-                <div><p class="font-bold text-slate-900">درخواست #{{ item.id }}</p><p class="mt-1 text-xs text-slate-500">سفارش #{{ item.orderId }} · {{ item.itemCount }} قلم · {{ formatDate(item.createdAt) }}</p></div>
+                <div><p class="font-bold text-[var(--color-heading)]">درخواست #{{ item.id }}</p><p class="mt-1 text-xs text-[var(--color-text-muted)]">سفارش #{{ item.orderId }} · {{ item.itemCount }} قلم · {{ formatDate(item.createdAt) }}</p></div>
                 <span [class]="statusClass(item.status)" class="rounded-full px-3 py-1 text-xs font-semibold">{{ statusLabel(item.status) }}</span>
               </div>
-              <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                <span class="text-xs text-slate-500">مبلغ بازگشت: {{ item.refundAmount === null ? 'در انتظار بررسی' : formatMoney(item.refundAmount) }}</span>
-                <button type="button" (click)="openReturn(item)" [disabled]="detailLoadingId() !== null" class="rounded-lg border border-indigo-200 px-4 py-2 text-xs font-semibold text-indigo-700 disabled:opacity-40">{{ detailLoadingId() === item.id ? 'در حال دریافت...' : 'جزئیات' }}</button>
+              <div class="mt-4 flex items-center justify-between border-t border-[var(--color-border)] pt-3">
+                <span class="text-xs text-[var(--color-text-muted)]">مبلغ بازگشت: {{ item.refundAmount === null ? 'در انتظار بررسی' : formatMoney(item.refundAmount) }}</span>
+                <button type="button" (click)="openReturn(item)" [disabled]="detailLoadingId() !== null" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs font-semibold text-[var(--color-primary)] disabled:opacity-40">{{ detailLoadingId() === item.id ? 'در حال دریافت...' : 'جزئیات' }}</button>
               </div>
             </article>
           }
         </div>
-        <div class="mt-5 flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
-          <span class="text-xs text-slate-500">صفحه {{ currentPage() }} از {{ totalPages() }}</span>
-          <div class="flex gap-2"><button type="button" (click)="changePage(currentPage()-1)" [disabled]="currentPage()<=1 || isLoading()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(currentPage()+1)" [disabled]="currentPage()>=totalPages() || isLoading()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40">بعدی</button></div>
+        <div class="mt-5 flex items-center justify-between rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] px-4 py-3">
+          <span class="text-xs text-[var(--color-text-muted)]">صفحه {{ currentPage() }} از {{ totalPages() }}</span>
+          <div class="flex gap-2"><button type="button" (click)="changePage(currentPage()-1)" [disabled]="currentPage()<=1 || isLoading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(currentPage()+1)" [disabled]="currentPage()>=totalPages() || isLoading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs disabled:opacity-40">بعدی</button></div>
         </div>
       } @else {
-        <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center"><h2 class="font-bold text-slate-900">درخواست مرجوعی ندارید</h2><p class="mt-2 text-sm text-slate-500">اگر سفارشی تحویل گرفته‌اید و در مهلت مجاز هستید، از جزئیات سفارش درخواست ثبت کنید.</p></div>
+        <div class="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] p-12 text-center"><h2 class="font-bold text-[var(--color-heading)]">درخواست مرجوعی ندارید</h2><p class="mt-2 text-sm text-[var(--color-text-muted)]">اگر سفارشی تحویل گرفته‌اید و در مهلت مجاز هستید، از جزئیات سفارش درخواست ثبت کنید.</p></div>
       }
       @if (selectedReturn(); as item) {
         <div class="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-label="جزئیات درخواست مرجوعی">
-          <section class="my-6 w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
-            <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">درخواست #{{ item.id }}</h2><p class="mt-1 text-xs text-slate-500">سفارش #{{ item.orderId }}</p></div><div class="flex items-center gap-2"><span [class]="statusClass(item.status)" class="rounded-full px-3 py-1 text-xs font-semibold">{{ statusLabel(item.status) }}</span><button type="button" (click)="selectedReturn.set(null)" [disabled]="busyId() === item.id" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">بستن</button></div></div>
-            @if (detailError()) { <p role="alert" class="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{{ detailError() }}</p> }
-            <div class="mt-4 rounded-xl bg-slate-50 p-4"><p class="text-xs font-semibold text-slate-500">دلیل مرجوعی</p><p class="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-700">{{ item.reason }}</p>@if (item.adminNote) { <p class="mt-3 border-t border-slate-200 pt-3 text-xs leading-6 text-slate-500">یادداشت پشتیبانی: {{ item.adminNote }}</p> }</div>
+          <section class="my-6 w-full max-w-2xl rounded-[4px] bg-[var(--color-card-background)] p-6 shadow-xl">
+            <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-[var(--color-heading)]">درخواست #{{ item.id }}</h2><p class="mt-1 text-xs text-[var(--color-text-muted)]">سفارش #{{ item.orderId }}</p></div><div class="flex items-center gap-2"><span [class]="statusClass(item.status)" class="rounded-full px-3 py-1 text-xs font-semibold">{{ statusLabel(item.status) }}</span><button type="button" (click)="selectedReturn.set(null)" [disabled]="busyId() === item.id" class="rounded-[4px] border border-[var(--color-border)] px-3 py-2 text-sm">بستن</button></div></div>
+            @if (detailError()) { <p role="alert" class="mt-3 rounded-[4px] bg-rose-50 p-3 text-xs text-rose-700">{{ detailError() }}</p> }
+            <div class="mt-4 rounded-[4px] bg-slate-50 p-4"><p class="text-xs font-semibold text-[var(--color-text-muted)]">دلیل مرجوعی</p><p class="mt-2 whitespace-pre-wrap text-sm leading-7 text-[var(--color-text)]">{{ item.reason }}</p>@if (item.adminNote) { <p class="mt-3 border-t border-[var(--color-border)] pt-3 text-xs leading-6 text-[var(--color-text-muted)]">یادداشت پشتیبانی: {{ item.adminNote }}</p> }</div>
             <div class="mt-4 divide-y divide-slate-100">
               @for (line of item.items; track line.orderItemId) {
-                <div class="flex items-center justify-between gap-3 py-3"><div><p class="text-sm font-semibold text-slate-800">{{ line.productName }}</p><p class="mt-1 text-[11px] text-slate-400" dir="ltr">{{ line.sku }}{{ line.variantTitle ? ' · ' + line.variantTitle : '' }}</p></div><div class="text-left text-xs"><p class="font-semibold">{{ line.quantity }} عدد</p><p class="mt-1 text-slate-400">{{ formatMoney(line.netValue) }}</p></div></div>
+                <div class="flex items-center justify-between gap-3 py-3"><div><p class="text-sm font-semibold text-[var(--color-heading)]">{{ line.productName }}</p><p class="mt-1 text-[11px] text-[var(--color-text-muted)]" dir="ltr">{{ line.sku }}{{ line.variantTitle ? ' · ' + line.variantTitle : '' }}</p></div><div class="text-left text-xs"><p class="font-semibold">{{ line.quantity }} عدد</p><p class="mt-1 text-[var(--color-text-muted)]">{{ formatMoney(line.netValue) }}</p></div></div>
               }
             </div>
-            <div class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-sm"><div><p class="text-xs text-slate-400">مبلغ اقلام</p><p class="mt-1 font-semibold">{{ formatMoney(item.itemsValue) }}</p></div><div><p class="text-xs text-slate-400">مبلغ بازپرداخت</p><p class="mt-1 font-semibold">{{ item.refundAmount === null ? 'در انتظار بررسی' : formatMoney(item.refundAmount) }}</p></div></div>
-            @if (item.status === 'Requested') { <button type="button" (click)="cancelReturn(item)" [disabled]="busyId() !== null" class="mt-4 rounded-lg border border-rose-200 px-4 py-2.5 text-xs font-semibold text-rose-600 disabled:opacity-40">{{ busyId() === item.id ? 'در حال لغو...' : 'لغو درخواست مرجوعی' }}</button> }
+            <div class="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--color-border)] pt-4 text-sm"><div><p class="text-xs text-[var(--color-text-muted)]">مبلغ اقلام</p><p class="mt-1 font-semibold">{{ formatMoney(item.itemsValue) }}</p></div><div><p class="text-xs text-[var(--color-text-muted)]">مبلغ بازپرداخت</p><p class="mt-1 font-semibold">{{ item.refundAmount === null ? 'در انتظار بررسی' : formatMoney(item.refundAmount) }}</p></div></div>
+            @if (item.status === 'Requested') { <button type="button" (click)="cancelReturn(item)" [disabled]="busyId() !== null" class="mt-4 rounded-[4px] border border-rose-200 px-4 py-2.5 text-xs font-semibold text-rose-600 disabled:opacity-40">{{ busyId() === item.id ? 'در حال لغو...' : 'لغو درخواست مرجوعی' }}</button> }
           </section>
         </div>
       }
     </section>
   `,
+  styles: [`
+    :host { display:block; min-width:0; }
+    .account-page { color:var(--color-text); }
+    .account-page > div:first-child { margin-bottom:1.5rem !important; padding:.5rem .25rem 1.2rem; border-bottom:1px solid var(--color-border); }
+    .account-page > div:first-child > p:first-child { color:var(--color-primary) !important; font-size:.7rem !important; font-weight:700; }
+    .account-page h1 { margin-top:.25rem !important; color:var(--color-heading) !important; font-size:clamp(1.35rem,2.4vw,1.7rem) !important; font-weight:800; line-height:1.6; }
+    .account-page > div:first-child > p:last-child { color:var(--color-text-muted) !important; font-size:.8rem; line-height:1.9; }
+    .account-page [class*="rounded-2xl"], .account-page [class*="rounded-xl"], .account-page [class*="rounded-lg"] { border-radius:4px !important; box-shadow:none !important; }
+    .account-page [class*="bg-white"] { background:var(--color-card-background) !important; }
+    .account-page [class*="border-slate-200"], .account-page [class*="border-slate-100"] { border-color:var(--color-border) !important; }
+    .account-page [class*="text-slate-900"], .account-page [class*="text-slate-800"] { color:var(--color-heading) !important; }
+    .account-page [class*="text-slate-700"], .account-page [class*="text-slate-600"] { color:var(--color-text) !important; }
+    .account-page [class*="text-slate-500"], .account-page [class*="text-slate-400"] { color:var(--color-text-muted) !important; }
+    .account-page [class*="bg-indigo-600"] { background:var(--color-primary) !important; color:var(--color-on-primary) !important; }
+    .account-page [class*="text-indigo-600"], .account-page [class*="text-indigo-700"] { color:var(--color-primary) !important; }
+    .account-page [class*="border-indigo-"] { border-color:var(--color-border) !important; }
+    .account-page input, .account-page select, .account-page textarea { border-radius:4px !important; border-color:var(--color-border) !important; background:var(--color-card-background); color:var(--color-text); }
+`],
 })
 export class CustomerReturnsPage {
   private readonly api = inject(CustomerReturnsApiService);
@@ -115,7 +133,7 @@ export class CustomerReturnsPage {
   }
 
   protected statusLabel(status: ReturnStatus): string { return this.statuses.find((item) => item.value === status)?.label ?? status; }
-  protected statusClass(status: ReturnStatus): string { if (status === 'Refunded') return 'bg-emerald-50 text-emerald-700'; if (status === 'Rejected' || status === 'Cancelled') return 'bg-slate-100 text-slate-600'; if (status === 'Requested') return 'bg-amber-50 text-amber-700'; return 'bg-indigo-50 text-indigo-700'; }
+  protected statusClass(status: ReturnStatus): string { if (status === 'Refunded') return 'bg-emerald-50 text-emerald-700'; if (status === 'Rejected' || status === 'Cancelled') return 'bg-slate-100 text-[var(--color-text)]'; if (status === 'Requested') return 'bg-amber-50 text-amber-700'; return 'bg-indigo-50 text-[var(--color-primary)]'; }
   protected formatMoney(value: number): string { return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(value); }
   protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium', timeStyle: 'short' }).format(date); }
 
