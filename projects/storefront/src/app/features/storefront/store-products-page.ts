@@ -9,11 +9,6 @@ import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../
   selector: 'app-store-products-page',
   imports: [ReactiveFormsModule, RouterLink],
   template: `
-    <style>
-    .price-range-thumb { pointer-events: none; }
-    .price-range-thumb::-webkit-slider-thumb { pointer-events: auto; appearance: none; width: 18px; height: 18px; border-radius: 9999px; border: 3px solid white; background: #4f46e5; box-shadow: 0 0 0 1px #4f46e5, 0 1px 4px rgb(15 23 42 / .25); cursor: grab; }
-    .price-range-thumb::-moz-range-thumb { pointer-events: auto; width: 12px; height: 12px; border-radius: 9999px; border: 3px solid white; background: #4f46e5; box-shadow: 0 0 0 1px #4f46e5, 0 1px 4px rgb(15 23 42 / .25); cursor: grab; }
-  </style>
     <section>
       <header class="mb-7">
         <p class="text-sm font-semibold text-indigo-600">فروشگاه</p>
@@ -79,10 +74,11 @@ import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../
         </label>
         <div class="text-xs font-semibold text-slate-600 lg:col-span-2">
           <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-slate-800">{{ (filters.controls.minPrice.value ?? 0).toLocaleString('fa-IR') }} تا {{ (filters.controls.maxPrice.value ?? 100000000).toLocaleString('fa-IR') }} تومان</span></div>
-          <div class="relative mt-3 h-10" dir="ltr">
-            <div class="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-slate-200"></div>
-            <input type="range" min="0" max="100000000" step="10000" formControlName="minPrice" [max]="filters.controls.maxPrice.value ?? 100000000" aria-label="حداقل قیمت" class="price-range-thumb absolute inset-x-0 top-1/2 z-20 h-8 w-full -translate-y-1/2 appearance-none bg-transparent">
-            <input type="range" min="0" max="100000000" step="10000" formControlName="maxPrice" [min]="filters.controls.minPrice.value ?? 0" aria-label="حداکثر قیمت" class="price-range-thumb absolute inset-x-0 top-1/2 z-30 h-8 w-full -translate-y-1/2 appearance-none bg-transparent">
+          <div class="price-range mt-3">
+            <div class="price-range__track"></div>
+            <div class="price-range__selected" [style.left.%]="minPricePercent()" [style.width.%]="maxPricePercent() - minPricePercent()"></div>
+            <input type="range" min="0" max="100000000" step="10000" formControlName="minPrice" [max]="filters.controls.maxPrice.value" aria-label="حداقل قیمت" class="price-range__input">
+            <input type="range" min="0" max="100000000" step="10000" formControlName="maxPrice" [min]="filters.controls.minPrice.value" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
           </div>
           <div class="flex justify-between text-[10px] font-normal text-slate-400"><span>۰ تومان</span><span>100,000,000 تومان</span></div>
         </div>
@@ -181,6 +177,9 @@ export class StoreProductsPage {
     this.page.set(1);
     this.load();
   }
+  protected minPricePercent(): number { return this.filters.controls.minPrice.value / 100000000 * 100; }
+  protected maxPricePercent(): number { return this.filters.controls.maxPrice.value / 100000000 * 100; }
+
   protected applyFilters(): void {
     const { minPrice, maxPrice } = this.filters.getRawValue();
     if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
