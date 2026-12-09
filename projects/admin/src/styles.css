@@ -1144,7 +1144,7 @@ app-admin-layout > div.min-h-screen {
     box-shadow: none;
   }
 
-  app-admin-layout > div.min-h-screen.lg\\:pr-72 {
+  app-admin-layout > div.min-h-screen {
     padding-inline-end: 298px !important;
     padding-inline-start: 24px;
   }
@@ -1327,7 +1327,7 @@ app-admin-layout [role="dialog"] > section {
 
 /* Small screens: the content is the primary surface; navigation remains a drawer. */
 @media (max-width: 1023px) {
-  app-admin-layout > div.min-h-screen.lg\\:pr-72 {
+  app-admin-layout > div.min-h-screen {
     padding-inline: 0;
   }
 
