@@ -31,7 +31,7 @@ import { StoreProduct, StoreVariant } from '../../core/store/store.models';
           @if (item.variants.length > 1) {
             <label class="mt-6 block text-sm font-semibold text-slate-700">انتخاب نوع محصول
               <select [value]="selectedVariant()?.id ?? ''" (change)="selectVariant($any($event.target).value)" class="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm">
-                @for (variant of item.variants; track variant.id) { <option [value]="variant.id">{{ variant.attributes.map(a => a.name + ': ' + a.value).join(' · ') || variant.sku }} — {{ variant.price.toLocaleString('fa-IR') }} تومان</option> }
+                @for (variant of item.variants; track variant.id) { <option [value]="variant.id">{{ variantLabel(variant) }} — {{ variant.price.toLocaleString('fa-IR') }} تومان</option> }
               </select>
             </label>
           }
@@ -103,6 +103,10 @@ export class StoreProductDetailPage {
         this.error.set(error instanceof HttpErrorResponse && error.status === 404 ? 'این محصول در دسترس نیست.' : 'دریافت اطلاعات محصول انجام نشد.');
       },
     });
+  }
+
+  protected variantLabel(variant: StoreVariant): string {
+    return variant.attributes.map(attribute => `${attribute.name}: ${attribute.value}`).join(' · ') || variant.sku;
   }
 
   protected selectVariant(value: string): void {
