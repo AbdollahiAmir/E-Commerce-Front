@@ -25,16 +25,20 @@ import {
     .settings-page details[open]::details-content { block-size: auto; }
     .settings-page summary { list-style: none; }
     .settings-page summary::-webkit-details-marker { display: none; }
-    .settings-page .settings-accordion__chevron {
+    .settings-page .settings-accordion__indicator::before {
+      content: '+';
       display: inline-block;
-      transition: transform 220ms ease;
+      min-width: 1rem;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 500;
+      line-height: 1;
     }
-    .settings-page details[open] > summary .settings-accordion__chevron {
-      transform: rotate(180deg);
+    .settings-page details[open] > summary .settings-accordion__indicator::before {
+      content: '−';
     }
     @media (prefers-reduced-motion: reduce) {
-      .settings-page details::details-content,
-      .settings-page .settings-accordion__chevron { transition: none; }
+      .settings-page details::details-content { transition: none; }
     }
   `],
   template: `
@@ -63,7 +67,7 @@ import {
         <div class="space-y-5">
           @for (group of settingGroups(); track group.name) {
             <details class="settings-accordion overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>{{ group.name }}</span><span aria-hidden="true" class="settings-accordion__chevron text-slate-400">⌄</span></summary>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>{{ group.name }}</span><span aria-hidden="true" class="settings-accordion__indicator text-slate-400"></span></summary>
               <div class="divide-y divide-slate-100">
                 @for (item of group.items; track item.key) {
                   <article class="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
@@ -91,7 +95,7 @@ import {
           }
           @if (appearance(); as site) {
             <details class="settings-accordion overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>اطلاعات هویتی و نماد اعتماد</span><span aria-hidden="true" class="settings-accordion__chevron text-slate-400">⌄</span></summary>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>اطلاعات هویتی و نماد اعتماد</span><span aria-hidden="true" class="settings-accordion__indicator text-slate-400"></span></summary>
               <div class="settings-accordion__content">
                 <div class="p-5 sm:p-7">
               <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
@@ -129,7 +133,7 @@ import {
         @if (appearance(); as site) {
           <div class="space-y-6">
             <details open class="settings-accordion overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>هویت بصری</span><span aria-hidden="true" class="settings-accordion__chevron text-slate-400">⌄</span></summary>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>هویت بصری</span><span aria-hidden="true" class="settings-accordion__indicator text-slate-400"></span></summary>
               <div class="settings-accordion__content"><div class="space-y-5 p-5 sm:p-7">
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
               <div>
@@ -158,7 +162,7 @@ import {
             </details>
 
             <details open class="settings-accordion overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>پالت‌های رنگی سایت</span><span aria-hidden="true" class="settings-accordion__chevron text-slate-400">⌄</span></summary>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>پالت‌های رنگی سایت</span><span aria-hidden="true" class="settings-accordion__indicator text-slate-400"></span></summary>
               <div class="settings-accordion__content"><section class="p-5 sm:p-7">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div><h2 class="font-bold text-slate-900">پالت رنگ سایت</h2><p class="mt-1 text-xs leading-6 text-slate-500">کد رنگ را با فرمت HEX وارد کنید؛ مانند #3366FF.</p></div>
@@ -169,7 +173,7 @@ import {
               </div>
               @for (group of colorGroups(); track group.name) {
                 <details class="settings-accordion settings-accordion--nested mt-4 rounded-xl border border-slate-100 bg-slate-50">
-                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-slate-700"><span>{{ group.name }}</span><span aria-hidden="true" class="settings-accordion__chevron text-slate-400">⌄</span></summary>
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-slate-700"><span>{{ group.name }}</span><span aria-hidden="true" class="settings-accordion__indicator text-slate-400"></span></summary>
                   <div class="p-4 pt-1">
                   <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     @for (color of group.colors; track color.key) {
