@@ -64,15 +64,9 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   protected readonly siteError = signal('');
   protected readonly blogLoading = signal(true);
   protected readonly skeletons = [1, 2, 3];
-  private themeStylesheet: HTMLLinkElement | null = null;
   private faviconLink: HTMLLinkElement | null = null;
 
   ngOnInit(): void {
-    this.themeStylesheet = this.renderer.createElement('link') as HTMLLinkElement;
-    this.renderer.setAttribute(this.themeStylesheet, 'rel', 'stylesheet');
-    this.renderer.setAttribute(this.themeStylesheet, 'href', '/api/site/theme.css');
-    this.renderer.appendChild(this.document.head, this.themeStylesheet);
-
     this.loadPublicSite();
 
     this.blogApi.getPublished(1, 3, { sort: 'newest' }).subscribe({
@@ -107,7 +101,6 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.themeStylesheet) this.renderer.removeChild(this.document.head, this.themeStylesheet);
     if (this.faviconLink) this.renderer.removeChild(this.document.head, this.faviconLink);
   }
 
