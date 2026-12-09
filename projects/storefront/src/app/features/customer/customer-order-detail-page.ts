@@ -27,6 +27,7 @@ import { OrderDetails, OrderItem, OrderStatus } from '../../../../../admin/src/a
     :host { display:block; min-width:0; }
     .account-page { color:var(--color-text); }
     .account-page > div:first-child { margin-bottom:1.5rem !important; padding:.5rem .25rem 1.2rem; border-bottom:1px solid var(--color-border); }
+    .account-page > div:nth-child(2) { margin-bottom:1.5rem; padding:.5rem .25rem 1.2rem; border-bottom:1px solid var(--color-border); }
     .account-page > div:first-child > p:first-child { color:var(--color-primary) !important; font-size:.7rem !important; font-weight:700; }
     .account-page h1 { margin-top:.25rem !important; color:var(--color-heading) !important; font-size:clamp(1.35rem,2.4vw,1.7rem) !important; font-weight:800; line-height:1.6; }
     .account-page > div:first-child > p:last-child { color:var(--color-text-muted) !important; font-size:.8rem; line-height:1.9; }
