@@ -8,74 +8,117 @@ import { AuthService } from '../../core/auth/auth.service';
   selector: 'app-account-security-page',
   imports: [ReactiveFormsModule],
   template: `
-    <section class="mx-auto max-w-3xl space-y-6">
-      <header>
-        <h1 class="text-2xl font-bold text-slate-900">اطلاعات و امنیت حساب</h1>
-        <p class="mt-2 text-sm text-slate-500">اطلاعات شخصی و رمز عبور خود را مدیریت کنید.</p>
+    <section class="security-page">
+      <header class="security-page__heading">
+        <div>
+          <p class="security-page__eyebrow">حساب کاربری</p>
+          <h1>اطلاعات و امنیت حساب</h1>
+          <p>اطلاعات شخصی و رمز عبور خود را مدیریت کنید.</p>
+        </div>
       </header>
 
-      <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-        <h2 class="text-lg font-bold text-slate-900">اطلاعات شخصی</h2>
-        <form class="mt-5 space-y-4" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
-          <div>
-            <label for="fullName" class="mb-2 block text-sm font-semibold text-slate-700">نام و نام خانوادگی</label>
-            <input id="fullName" formControlName="fullName" 
-              class="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
+      <section class="security-page__section">
+        <div class="security-page__section-heading">
+          <h2>اطلاعات شخصی</h2>
+          <p>مشخصات حساب خود را به‌روز نگه دارید.</p>
+        </div>
+        <form class="security-page__form" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+          <div class="security-page__field">
+            <label for="fullName">نام و نام خانوادگی</label>
+            <input id="fullName" formControlName="fullName" autocomplete="name" />
             @if (profileForm.controls.fullName.touched && profileForm.controls.fullName.invalid) {
-              <p class="mt-2 text-xs text-rose-600">نام باید بین ۲ تا ۱۰۰ کاراکتر باشد.</p>
+              <p class="security-page__field-error">نام باید بین ۲ تا ۱۰۰ کاراکتر باشد.</p>
             }
           </div>
-          <div>
-            <label class="mb-2 block text-sm font-semibold text-slate-700">شماره موبایل</label>
-            <input [value]="auth.currentUser()?.phoneNumber ?? ''" readonly dir="ltr"
-              class="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-left text-sm text-slate-500" />
+          <div class="security-page__field">
+            <label for="phoneNumber">شماره موبایل</label>
+            <input id="phoneNumber" [value]="auth.currentUser()?.phoneNumber ?? ''" readonly dir="ltr" />
           </div>
           @if (profileMessage()) {
-            <p role="status" class="text-sm" [class.text-emerald-600]="profileSuccess()" [class.text-rose-600]="!profileSuccess()">{{ profileMessage() }}</p>
+            <p role="status" class="security-page__message" [class.is-success]="profileSuccess()" [class.is-error]="!profileSuccess()">{{ profileMessage() }}</p>
           }
-          <button type="submit" [disabled]="profileForm.invalid || isSavingProfile()"
-            class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:opacity-50">
-            {{ isSavingProfile() ? 'در حال ذخیره...' : 'ذخیره تغییرات' }}
-          </button>
+          <div class="security-page__actions">
+            <button type="submit" [disabled]="profileForm.invalid || isSavingProfile()">
+              {{ isSavingProfile() ? 'در حال ذخیره...' : 'ذخیره تغییرات' }}
+            </button>
+          </div>
         </form>
       </section>
 
-      <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
-        <h2 class="text-lg font-bold text-slate-900">تغییر رمز عبور</h2>
-        <form class="mt-5 space-y-4" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
-          <div>
-            <label for="currentPassword" class="mb-2 block text-sm font-semibold text-slate-700">رمز عبور فعلی</label>
-            <input id="currentPassword" type="password" autocomplete="current-password" formControlName="currentPassword"
-              class="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
+      <section class="security-page__section">
+        <div class="security-page__section-heading">
+          <h2>تغییر رمز عبور</h2>
+          <p>برای امنیت بیشتر، از رمز عبور قوی استفاده کنید.</p>
+        </div>
+        <form class="security-page__form" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+          <div class="security-page__field">
+            <label for="currentPassword">رمز عبور فعلی</label>
+            <input id="currentPassword" type="password" autocomplete="current-password" formControlName="currentPassword" />
           </div>
-          <div>
-            <label for="newPassword" class="mb-2 block text-sm font-semibold text-slate-700">رمز عبور جدید</label>
-            <input id="newPassword" type="password" autocomplete="new-password" formControlName="newPassword" 
-              class="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10" />
+          <div class="security-page__field">
+            <label for="newPassword">رمز عبور جدید</label>
+            <input id="newPassword" type="password" autocomplete="new-password" formControlName="newPassword" />
           </div>
           @if (passwordMessage()) {
-            <p role="status" class="text-sm" [class.text-emerald-600]="passwordSuccess()" [class.text-rose-600]="!passwordSuccess()">{{ passwordMessage() }}</p>
+            <p role="status" class="security-page__message" [class.is-success]="passwordSuccess()" [class.is-error]="!passwordSuccess()">{{ passwordMessage() }}</p>
           }
-          <button type="submit" [disabled]="passwordForm.invalid || isChangingPassword()"
-            class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:opacity-50">
-            {{ isChangingPassword() ? 'در حال تغییر...' : 'تغییر رمز عبور' }}
-          </button>
+          <div class="security-page__actions">
+            <button type="submit" [disabled]="passwordForm.invalid || isChangingPassword()">
+              {{ isChangingPassword() ? 'در حال تغییر...' : 'تغییر رمز عبور' }}
+            </button>
+          </div>
         </form>
       </section>
 
-      <section class="rounded-2xl border border-rose-200 bg-white p-5 sm:p-7">
-        <h2 class="text-lg font-bold text-slate-900">خروج از همه دستگاه‌ها</h2>
-        <p class="mt-2 text-sm leading-6 text-slate-500">تمام نشست‌های فعال حساب شما بسته می‌شوند.</p>
+      <section class="security-page__section security-page__section--sessions">
+        <div class="security-page__section-heading">
+          <h2>نشست‌های فعال</h2>
+          <p>با این کار، از حساب خود در تمام دستگاه‌های دیگر خارج می‌شوید.</p>
+        </div>
         @if (logoutMessage()) {
-          <p role="alert" class="mt-3 text-sm text-rose-600">{{ logoutMessage() }}</p>
+          <p role="alert" class="security-page__message is-error">{{ logoutMessage() }}</p>
         }
-        <button type="button" [disabled]="isLoggingOutAll()" (click)="logoutAll()"
-          class="mt-4 h-11 rounded-xl border border-rose-200 px-5 text-sm font-bold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50">
-          {{ isLoggingOutAll() ? 'در حال خروج...' : 'خروج از همه دستگاه‌ها' }}
-        </button>
+        <div class="security-page__actions">
+          <button type="button" class="security-page__danger-button" [disabled]="isLoggingOutAll()" (click)="logoutAll()">
+            {{ isLoggingOutAll() ? 'در حال خروج...' : 'خروج از همه دستگاه‌ها' }}
+          </button>
+        </div>
       </section>
     </section>
   `,
+  styles: [`
+    :host { display:block; min-width:0; }
+    .security-page { min-width:0; color:var(--color-text); }
+    .security-page__heading { box-sizing:border-box; display:grid; grid-template-columns:minmax(0,1fr); gap:1.25rem; margin:0 0 1.5rem; padding:1.25rem 1rem 1.4rem; border-bottom:1px solid var(--color-border); }
+    .security-page__eyebrow { margin:0 0 .4rem; color:var(--color-primary); font-size:.7rem; font-weight:700; line-height:1.7; }
+    .security-page__heading h1 { margin:0; color:var(--color-heading); font-size:clamp(1.4rem,2.5vw,1.8rem); font-weight:800; line-height:1.5; }
+    .security-page__heading > div > p:last-child { margin:.55rem 0 0; color:var(--color-text-muted); font-size:.82rem; line-height:1.9; }
+    .security-page__section { min-width:0; margin-top:1.5rem; padding:1.35rem 1.25rem 1.5rem; border:1px solid var(--color-border); background:var(--color-card-background); }
+    .security-page__section-heading { padding-bottom:1rem; border-bottom:1px solid var(--color-border); }
+    .security-page__section-heading h2 { margin:0; color:var(--color-heading); font-size:1rem; font-weight:800; line-height:1.7; }
+    .security-page__section-heading p { margin:.35rem 0 0; color:var(--color-text-muted); font-size:.75rem; line-height:1.8; }
+    .security-page__form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.1rem 1rem; margin-top:1.25rem; }
+    .security-page__field { display:grid; align-content:start; gap:.5rem; min-width:0; }
+    .security-page__field label { color:var(--color-heading); font-size:.75rem; font-weight:700; }
+    .security-page__field input { box-sizing:border-box; width:100%; min-width:0; height:2.9rem; border:1px solid var(--color-border); border-radius:0; background:var(--color-surface); padding:0 .85rem; color:var(--color-text); font:inherit; font-size:.82rem; outline:none; }
+    .security-page__field input[readonly] { color:var(--color-text-muted); cursor:default; }
+    .security-page__field input:focus { border-color:var(--color-primary); }
+    .security-page__field-error { margin:0; color:var(--color-danger,var(--color-primary)); font-size:.7rem; line-height:1.7; }
+    .security-page__message { grid-column:1/-1; margin:0; font-size:.75rem; line-height:1.8; }
+    .security-page__message.is-success { color:var(--color-success,var(--color-primary)); }
+    .security-page__message.is-error { color:var(--color-danger,var(--color-text)); }
+    .security-page__actions { grid-column:1/-1; display:flex; justify-content:flex-start; }
+    .security-page__actions button { min-height:2.7rem; border:1px solid var(--color-primary); border-radius:0; background:var(--color-primary); padding:.55rem 1.1rem; color:var(--color-on-primary,#fff); font:inherit; font-size:.75rem; font-weight:700; cursor:pointer; transition:opacity .2s,background .2s; }
+    .security-page__actions button:hover:not(:disabled) { opacity:.88; }
+    .security-page__actions button:disabled { opacity:.5; cursor:not-allowed; }
+    .security-page__actions .security-page__danger-button { border-color:var(--color-border); background:transparent; color:var(--color-text); }
+    .security-page__actions .security-page__danger-button:hover:not(:disabled) { background:var(--color-surface); opacity:1; }
+    @media(max-width:640px) { .security-page__form { grid-template-columns:minmax(0,1fr); } }
+    @media(max-width:520px) {
+      .security-page__heading { padding:1rem .75rem 1.1rem; }
+      .security-page__section { padding:1.1rem .85rem; }
+    }
+  `],
 })
 export class AccountSecurityPage {
   protected readonly auth = inject(AuthService);
