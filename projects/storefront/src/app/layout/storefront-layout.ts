@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, of } from 'rxjs';
-import { CartApiService } from '../../../admin/src/app/core/customer/cart-api.service';
+import { CartApiService } from '../../../../admin/src/app/core/customer/cart-api.service';
 import { CartBadgeService } from '../../../admin/src/app/core/customer/cart-badge.service';
 import { GuestCartService } from '../../../admin/src/app/core/customer/guest-cart.service';
 import { AuthService } from '../../../../admin/src/app/core/auth/auth.service';
