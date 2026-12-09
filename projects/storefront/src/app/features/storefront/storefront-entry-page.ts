@@ -9,10 +9,11 @@ import { SiteSettingsApiService } from '../../../../../admin/src/app/core/settin
 import { PublicSite } from '../../../../../admin/src/app/core/settings/site-settings.models';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
+import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
 
 @Component({
   selector: 'app-storefront-entry',
-  imports: [RouterLink],
+  imports: [RouterLink, IconComponent],
   template: `
     <section class="home-shell" aria-label="صفحه اصلی فروشگاه">
       @if (siteError()) {
@@ -28,7 +29,7 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
           <h1>انتخابی دقیق،<br><span>خریدی آسان.</span></h1>
           <p class="home-hero__description">محصولات فروشگاه را بررسی کنید، جزئیات را مقایسه کنید و انتخابی متناسب با نیازتان داشته باشید.</p>
           <div class="home-hero__actions">
-            <a routerLink="/products" class="home-button home-button--primary">مشاهده محصولات <span aria-hidden="true">←</span></a>
+            <a routerLink="/products" class="home-button home-button--primary">مشاهده محصولات <app-icon name="arrow-left" size="16" /></a>
             <a routerLink="/blog" class="home-button home-button--quiet">راهنمای خرید</a>
           </div>
           <div class="home-hero__meta">
@@ -51,7 +52,7 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
                 <strong>{{ product.name }}</strong>
                 <span class="home-featured-product__price">{{ priceRange(product) }}</span>
               </div>
-              <span class="home-featured-product__arrow" aria-hidden="true">↗</span>
+              <app-icon class="home-featured-product__arrow" name="arrow-up-right" size="18" />
             </a>
           } @else {
             <div class="home-hero__placeholder" aria-hidden="true">
@@ -84,7 +85,7 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
                   @if (product.imageMediaId) {
                     <img [src]="productImageUrl(product.imageMediaId)" [alt]="product.imageAlt || product.name" loading="lazy" decoding="async">
                   } @else {
-                    <span class="home-image-placeholder" aria-hidden="true">▧</span>
+                    <span class="home-image-placeholder" aria-hidden="true"><app-icon name="image" size="28" /></span>
                   }
                 </span>
                 @if (product.brandName) { <span class="home-product-card__brand">{{ product.brandName }}</span> }
@@ -118,7 +119,7 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
                   @if (category.imageMediaId) {
                     <img [src]="categoryImageUrl(category.imageMediaId)" [alt]="category.imageAlt || category.name" loading="lazy" decoding="async">
                   } @else {
-                    <span aria-hidden="true">▧</span>
+                    <app-icon name="image" size="28" />
                   }
                 </span>
                 <span class="home-category__name">{{ category.name }}</span>
@@ -145,14 +146,14 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
                 @if (post.coverMediaId) {
                   <img [src]="coverUrl(post.coverMediaId)" [alt]="post.coverAlt || post.title" loading="lazy" decoding="async">
                 } @else {
-                  <span class="home-post__placeholder" aria-hidden="true">▤</span>
+                  <span class="home-post__placeholder" aria-hidden="true"><app-icon name="newspaper" size="28" /></span>
                 }
                 <span class="home-post__content">
                   @if (post.categoryName) { <span class="home-post__category">{{ post.categoryName }}</span> }
                   <strong>{{ post.title }}</strong>
                   <span class="home-post__summary">{{ post.summary }}</span>
                 </span>
-                <span class="home-post__arrow" aria-hidden="true">↗</span>
+                <app-icon class="home-post__arrow" name="arrow-up-right" size="18" />
               </a>
             }
           } @else {
