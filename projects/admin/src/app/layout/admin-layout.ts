@@ -35,9 +35,11 @@ import { SiteSettingsApiService } from '../core/settings/site-settings-api.servi
           <a routerLink="/admin" routerLinkActive="bg-indigo-50 text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▦</span><span>داشبورد</span></a>
 
           <p class="mb-3 mt-8 px-3 text-xs font-semibold text-slate-400">مدیریت فروشگاه</p>
-          @if (hasPermission(['orders.view', 'products.view', 'users.view', 'discounts.view', 'seo.manage', 'blog.categories.manage', 'blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all'])) {
+          @if (hasPermission(['orders.view', 'products.view', 'users.view', 'discounts.view'])) {
             <a routerLink="/admin/reports" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▥</span><span>گزارش‌ها</span></a>
-            @if (hasPermission(['seo.manage', 'products.view', 'brands.manage', 'categories.manage', 'blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'blog.categories.manage'])) { <a routerLink="/admin/reports/views" routerLinkActive="bg-indigo-50 text-indigo-700" class="ms-5 flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span>◷</span><span>آمار بازدید صفحات</span></a> }
+          }
+          @if (hasPermission(['seo.manage', 'products.view', 'brands.manage', 'categories.manage', 'blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'blog.categories.manage'])) {
+            <a routerLink="/admin/reports/views" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span>◷</span><span>آمار بازدید صفحات</span></a>
           }
           @if (hasPermission(['products.view', 'discounts.manage', 'blog.write', 'seo.manage'])) {
             <a routerLink="/admin/products" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><span class="text-lg">▣</span><span>محصولات</span></a>
