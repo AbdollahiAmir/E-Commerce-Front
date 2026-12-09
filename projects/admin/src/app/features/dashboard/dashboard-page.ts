@@ -1,12 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
+import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct } from '../../core/reports/reports-api.service';
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink],
+  imports: [RouterLink, HasPermissionDirective],
   template: `
     <div class="space-y-7">
       <section class="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 text-slate-900 shadow-sm sm:p-9">
@@ -16,12 +18,14 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
             <h1 class="mt-3 text-2xl font-black leading-relaxed sm:text-3xl">داشبورد مدیریتی</h1>
             <p class="mt-2 text-sm leading-8 text-slate-600">نمای سریع عملکرد فروشگاه، روند فروش و محصولاتی که بیشترین درآمد را ایجاد کرده‌اند.</p>
           </div>
+          @if (hasReportAccess()) {
           <div class="flex flex-wrap items-center gap-2">
             @for (option of periods; track option.days) {
               <button type="button" (click)="setPeriod(option.days)" [class]="selectedDays() === option.days ? 'rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm' : 'rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100'">{{ option.label }}</button>
             }
             <button type="button" (click)="load()" [disabled]="loading()" class="flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-slate-100 disabled:opacity-50" title="به‌روزرسانی گزارش‌ها" aria-label="به‌روزرسانی گزارش‌ها">↻</button>
           </div>
+          }
         </div>
         <div class="relative mt-7 flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-200 pt-4 text-xs text-slate-500">
           <span>بازه گزارش: {{ rangeLabel() }}</span><span>آخرین دریافت: {{ lastUpdated() || '—' }}</span>
@@ -86,7 +90,7 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
 
           <section class="grid gap-5">
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">محصولات پرفروش</h2><p class="mt-1 text-xs text-slate-500">مرتب‌شده بر اساس درآمد فروش در بازه انتخابی</p></div><a routerLink="/admin/products" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">همه محصولات ←</a></div>
+              <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">محصولات پرفروش</h2><p class="mt-1 text-xs text-slate-500">مرتب‌شده بر اساس درآمد فروش در بازه انتخابی</p></div><a *appHasPermission="'products.view'" routerLink="/admin/products" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">همه محصولات ←</a></div>
               <div class="mt-5 space-y-4">
                 @for (item of topProducts(); track item.productId; let i = $index) {
                   <div class="flex items-center gap-3"><span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-xs font-bold text-slate-500">{{ number(i + 1) }}</span><div class="min-w-0 flex-1"><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><span class="truncate text-sm font-semibold text-slate-700">{{ item.productName }}</span><span class="text-xs font-bold tabular-nums text-slate-700">{{ money(item.revenue) }}</span></div><div class="h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-indigo-600" [style.width.%]="bar(item.revenue, maxProductRevenue())"></div></div><p class="mt-1 text-[11px] text-slate-400">{{ number(item.quantity) }} عدد فروخته‌شده</p></div></div>
@@ -106,22 +110,23 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
         <div class="mb-4"><h2 id="modules-title" class="text-lg font-bold text-slate-900">دسترسی سریع به بخش‌ها</h2><p class="mt-1 text-sm text-slate-500">مدیریت روزمره فروشگاه</p></div>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           <a routerLink="/admin/products" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-indigo-600">▣</span><h3 class="mt-3 text-sm font-bold text-slate-800">محصولات</h3></a>
-          <a routerLink="/admin/orders" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-sky-700">▤</span><h3 class="mt-3 text-sm font-bold text-slate-800">سفارش‌ها</h3></a>
-          <a routerLink="/admin/returns" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-amber-700">↩</span><h3 class="mt-3 text-sm font-bold text-slate-800">مرجوعی‌ها</h3></a>
-          <a routerLink="/admin/discounts" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-indigo-600">％</span><h3 class="mt-3 text-sm font-bold text-slate-800">تخفیف‌ها</h3></a>
-          <a routerLink="/admin/users" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-indigo-600">♙</span><h3 class="mt-3 text-sm font-bold text-slate-800">کاربران</h3></a>
+          <a *appHasPermission="'orders.view'" routerLink="/admin/orders" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-sky-700">▤</span><h3 class="mt-3 text-sm font-bold text-slate-800">سفارش‌ها</h3></a>
+          <a *appHasPermission="'orders.view'" routerLink="/admin/returns" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-amber-700">↩</span><h3 class="mt-3 text-sm font-bold text-slate-800">مرجوعی‌ها</h3></a>
+          <a *appHasPermission="'discounts.view'" routerLink="/admin/discounts" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-indigo-600">％</span><h3 class="mt-3 text-sm font-bold text-slate-800">تخفیف‌ها</h3></a>
+          <a *appHasPermission="'users.view'" routerLink="/admin/users" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-indigo-600">♙</span><h3 class="mt-3 text-sm font-bold text-slate-800">کاربران</h3></a>
         </div>
       </section>
     </div>
   `,
 })
 export class DashboardPage {
+  private readonly auth = inject(AuthService);
   private readonly reports = inject(ReportsApiService);
   protected readonly Math = Math;
   protected readonly periods = [{ days: 7, label: '۷ روز' }, { days: 30, label: '۳۰ روز' }, { days: 90, label: '۹۰ روز' }, { days: 365, label: 'یک سال' }];
   protected readonly selectedDays = signal(30);
   protected readonly loading = signal(true);
-  protected readonly hasReportAccess = signal(true);
+  protected readonly hasReportAccess = signal(this.auth.hasPermission('reports.view'));
   protected readonly loadError = signal('');
   protected readonly lastUpdated = signal('');
   protected readonly summary = signal<SummaryReport | null>(null);
@@ -131,15 +136,23 @@ export class DashboardPage {
   protected readonly maxSales = signal(1);
   protected readonly maxProductRevenue = signal(1);
 
-  constructor() { this.load(); }
+  constructor() {
+    if (this.hasReportAccess()) this.load();
+    else this.loading.set(false);
+  }
 
   protected setPeriod(days: number): void {
-    if (this.selectedDays() === days) return;
+    if (!this.hasReportAccess() || this.selectedDays() === days) return;
     this.selectedDays.set(days);
     this.load();
   }
 
   protected load(): void {
+    if (!this.auth.hasPermission('reports.view')) {
+      this.hasReportAccess.set(false);
+      this.loading.set(false);
+      return;
+    }
     const now = new Date();
     const today = this.tehranDateParts(now);
     const to = new Date(Date.UTC(today.year, today.month - 1, today.day, 12));
