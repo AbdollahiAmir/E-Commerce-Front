@@ -1,0 +1,155 @@
+import { DOCUMENT } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, Renderer2, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Title, Meta } from '@angular/platform-browser';
+import { CartApiService } from '../../../../../admin/src/app/core/customer/cart-api.service';
+import { AuthService } from '../../../../../admin/src/app/core/auth/auth.service';
+import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
+import { StoreProduct, StoreVariant } from '../../../../../admin/src/app/core/store/store.models';
+
+@Component({
+  selector: 'app-store-product-detail-page',
+  imports: [RouterLink],
+  template: `
+    @if (loading()) { <div class="grid animate-pulse gap-6 lg:grid-cols-2"><div class="aspect-square rounded-3xl bg-slate-100"></div><div class="space-y-4"><div class="h-8 w-2/3 rounded bg-slate-100"></div><div class="h-5 w-1/2 rounded bg-slate-100"></div><div class="h-32 rounded bg-slate-100"></div></div></div> }
+    @else if (error()) { <div role="alert" class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm leading-7 text-rose-700">{{ error() }} <a routerLink="/products" class="font-bold underline">بازگشت به محصولات</a></div> }
+    @else if (product(); as item) {
+      <div class="mb-5 text-xs text-slate-500"><a routerLink="/products" class="font-semibold text-indigo-600">محصولات</a>@if (item.brand) { <span> / </span><span>{{ item.brand.name }}</span> }</div>
+      <article class="grid gap-7 lg:grid-cols-2">
+        <section>
+          @if (gallery().length) {
+            <img [src]="imageUrl(gallery()[selectedImage()])" [alt]="item.name" fetchpriority="high" decoding="async" class="aspect-square max-h-[620px] w-full rounded-3xl bg-slate-100 object-contain">
+            @if (gallery().length > 1) { <div class="mt-3 grid grid-cols-5 gap-2">@for (image of gallery(); track image; let i = $index) { <button type="button" (click)="selectedImage.set(i)" [class.border-indigo-500]="selectedImage() === i" class="overflow-hidden rounded-xl border-2 border-transparent bg-slate-100"><img [src]="imageUrl(image, true)" [alt]="item.name" class="aspect-square w-full object-cover"></button> }</div> }
+          } @else { <div class="flex aspect-square items-center justify-center rounded-3xl bg-slate-100 text-5xl text-slate-300">▧</div> }
+        </section>
+        <section>
+          @if (item.brand) { <p class="text-sm font-semibold text-indigo-600">{{ item.brand.name }}</p> }
+          <h1 class="mt-2 text-2xl leading-relaxed font-bold text-slate-900 sm:text-3xl">{{ item.name }}</h1>
+          <p class="mt-4 text-2xl font-black text-slate-900">{{ selectedVariant()?.price?.toLocaleString('fa-IR') ?? item.minPrice.toLocaleString('fa-IR') }} تومان</p>
+          <p class="mt-3 text-sm text-slate-500">{{ item.inStock ? 'موجود برای خرید' : 'در حال حاضر ناموجود' }}</p>
+          @if (item.categories.length) { <div class="mt-4 flex flex-wrap gap-2">@for (category of item.categories; track category.id) { <span class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">{{ category.name }}</span> }</div> }
+          @if (item.variants.length > 1) {
+            <label class="mt-6 block text-sm font-semibold text-slate-700">انتخاب نوع محصول
+              <select [value]="selectedVariant()?.id ?? ''" (change)="selectVariant($any($event.target).value)" class="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm">
+                @for (variant of item.variants; track variant.id) { <option [value]="variant.id">{{ variantLabel(variant) }} — {{ variant.price.toLocaleString('fa-IR') }} تومان</option> }
+              </select>
+            </label>
+          }
+          @if (selectedVariant()?.attributes?.length) { <div class="mt-4 flex flex-wrap gap-2">@for (attribute of selectedVariant()!.attributes; track attribute.code) { <span class="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600">{{ attribute.name }}: {{ attribute.value }}</span> }</div> }
+          @if (selectedVariant()?.description) { <p class="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-7 text-slate-600">{{ selectedVariant()?.description }}</p> }
+          @if (cartMessage()) { <p class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{{ cartMessage() }}</p> }
+          @if (cartError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ cartError() }}</p> }
+          <div class="mt-6">
+            @if (!item.inStock || !selectedVariant()?.inStock) { <button type="button" disabled class="h-12 w-full cursor-not-allowed rounded-xl bg-slate-200 text-sm font-bold text-slate-500">ناموجود</button> }
+            @else if (isCustomer()) { <button type="button" (click)="addToCart()" [disabled]="adding()" class="h-12 w-full rounded-xl bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{{ adding() ? 'در حال افزودن...' : 'افزودن به سبد خرید' }}</button> }
+            @else { <a routerLink="/login" class="flex h-12 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700">ورود برای خرید</a> }
+            <a routerLink="/cart" class="mt-3 flex h-11 items-center justify-center rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">مشاهده سبد خرید</a>
+          </div>
+        </section>
+      </article>
+      @if (item.description) { <section class="mt-10 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7"><h2 class="text-lg font-bold text-slate-900">توضیحات محصول</h2><div class="mt-4 whitespace-pre-line text-sm leading-8 text-slate-600">{{ item.description }}</div></section> }
+    }
+  `,
+})
+export class StoreProductDetailPage {
+  private readonly route = inject(ActivatedRoute);
+  private readonly api = inject(StoreApiService);
+  private readonly cartApi = inject(CartApiService);
+  private readonly auth = inject(AuthService);
+  private readonly title = inject(Title);
+  private readonly meta = inject(Meta);
+  private readonly document = inject(DOCUMENT);
+  private readonly renderer = inject(Renderer2);
+  protected readonly currentUser = this.auth.currentUser;
+  protected readonly isAuthenticated = computed(() => this.auth.isAuthenticated);
+  protected readonly product = signal<StoreProduct | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly error = signal('');
+  protected readonly selectedVariant = signal<StoreVariant | null>(null);
+  protected readonly selectedImage = signal(0);
+  protected readonly adding = signal(false);
+  protected readonly cartMessage = signal('');
+  protected readonly cartError = signal('');
+  protected readonly gallery = computed(() => {
+    const item = this.product();
+    const variant = this.selectedVariant();
+    const images = variant && !variant.useProductImages && variant.images.length ? variant.images : item?.images ?? [];
+    return images.map(image => image.mediaId);
+  });
+  protected readonly isCustomer = computed(() => {
+    const roles = this.auth.currentUser()?.roles ?? [];
+    return roles.length === 1 && roles[0] === 'Customer';
+  });
+
+  constructor() {
+    this.route.paramMap.subscribe(params => {
+      const slug = params.get('slug');
+      if (slug) this.load(slug);
+    });
+  }
+
+  private load(slug: string): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.api.getProduct(slug).subscribe({
+      next: item => {
+        this.product.set(item);
+        this.selectedVariant.set(item.variants[0] ?? null);
+        this.selectedImage.set(0);
+        this.loading.set(false);
+        this.title.setTitle(item.metaTitle || item.name);
+        if (item.metaDescription) this.meta.updateTag({ name: 'description', content: item.metaDescription });
+        this.meta.updateTag({ name: 'robots', content: item.noIndex ? 'noindex, nofollow' : 'index, follow' });
+        this.updateCanonical(item.canonicalUrl);
+      },
+      error: (error: unknown) => {
+        this.loading.set(false);
+        this.error.set(error instanceof HttpErrorResponse && error.status === 404 ? 'این محصول در دسترس نیست.' : 'دریافت اطلاعات محصول انجام نشد.');
+      },
+    });
+  }
+
+  private updateCanonical(url: string | null): void {
+    let link = this.document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!url) {
+      link?.remove();
+      return;
+    }
+    if (!link) {
+      link = this.renderer.createElement('link') as HTMLLinkElement;
+      this.renderer.setAttribute(link, 'rel', 'canonical');
+      this.renderer.appendChild(this.document.head, link);
+    }
+    this.renderer.setAttribute(link, 'href', url);
+  }
+
+  protected variantLabel(variant: StoreVariant): string {
+    return variant.attributes.map(attribute => `${attribute.name}: ${attribute.value}`).join(' · ') || variant.sku;
+  }
+
+  protected selectVariant(value: string): void {
+    const selected = this.product()?.variants.find(variant => variant.id === Number(value)) ?? null;
+    this.selectedVariant.set(selected);
+    this.selectedImage.set(0);
+    this.cartMessage.set('');
+    this.cartError.set('');
+  }
+
+  protected addToCart(): void {
+    const variant = this.selectedVariant();
+    if (!variant || this.adding() || !this.isCustomer()) return;
+    this.adding.set(true);
+    this.cartMessage.set('');
+    this.cartError.set('');
+    this.cartApi.setItem(variant.id, { quantity: 1 }).subscribe({
+      next: () => { this.adding.set(false); this.cartMessage.set('محصول به سبد خرید اضافه شد.'); },
+      error: (error: unknown) => {
+        this.adding.set(false);
+        this.cartError.set(error instanceof HttpErrorResponse ? error.error?.detail ?? 'افزودن محصول به سبد خرید انجام نشد.' : 'افزودن محصول به سبد خرید انجام نشد.');
+      },
+    });
+  }
+
+  protected imageUrl(id: string, thumbnail = false): string { return this.api.imageUrl(id, thumbnail); }
+}
