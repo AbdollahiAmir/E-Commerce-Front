@@ -59,7 +59,7 @@ export interface ProductCreateRequest {
   stockQuantity?: number;
   downloadLimit?: number | null;
   downloadExpiryDays?: number | null;
-  isActive: false;
+  isActive: boolean;
 }
 
 export interface ProductEditRequest {
