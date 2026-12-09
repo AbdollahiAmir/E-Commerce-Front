@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AttributeApiService } from '../../core/products/attribute-api.service';
+import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import {
   AttributeDetails,
   AttributeListItem,
@@ -11,7 +12,7 @@ import {
 
 @Component({
   selector: 'app-attributes-page',
-  imports: [FormsModule],
+  imports: [FormsModule, HasPermissionDirective],
   template: `
     <section class="space-y-6">
       <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -20,7 +21,7 @@ import {
           <h1 class="mt-2 text-2xl font-bold text-slate-900">ویژگی‌های محصولات</h1>
           <p class="mt-2 max-w-2xl text-sm leading-7 text-slate-500">ویژگی‌هایی مثل رنگ، سایز و ظرفیت را تعریف کنید تا هنگام ساخت تنوع‌های محصول از آن‌ها استفاده شود.</p>
         </div>
-        <button type="button" (click)="toggleCreateForm()" class="inline-flex h-11 items-center justify-center rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white transition hover:bg-indigo-700">
+        <button *appHasPermission="'products.create'" type="button" (click)="toggleCreateForm()" class="inline-flex h-11 items-center justify-center rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white transition hover:bg-indigo-700">
           {{ showCreateForm() ? 'بستن فرم' : 'افزودن ویژگی' }}
         </button>
       </header>
@@ -124,13 +125,13 @@ import {
                     <td class="px-4 py-4 text-xs text-slate-500" dir="ltr">{{ item.code }}</td>
                     <td class="px-4 py-4 text-xs text-slate-600">{{ item.isColor ? 'رنگ' : 'متنی' }}</td>
                     <td class="px-4 py-4 text-sm text-slate-600">{{ item.usageCount.toLocaleString('fa-IR') }}</td>
-                    <td class="px-4 py-4"><button type="button" (click)="toggleActive(item)" [disabled]="isRowBusy(item.id)" [class]="item.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ isRowBusy(item.id) ? '...' : (item.isActive ? 'فعال' : 'غیرفعال') }}</button></td>
+                    <td class="px-4 py-4"><button *appHasPermission="'products.activate'" type="button" (click)="toggleActive(item)" [disabled]="isRowBusy(item.id)" [class]="item.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ isRowBusy(item.id) ? '...' : (item.isActive ? 'فعال' : 'غیرفعال') }}</button></td>
                     <td class="px-5 py-4">
                       <div class="flex items-center gap-2">
-                        <button type="button" (click)="beginEdit(item)" [disabled]="isRowBusy(item.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-white disabled:opacity-50">ویرایش</button>
-                        <button type="button" (click)="toggleActive(item)" [disabled]="isRowBusy(item.id)" [class]="item.isActive ? 'text-amber-700 hover:bg-amber-50' : 'text-emerald-700 hover:bg-emerald-50'" class="rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50">{{ isRowBusy(item.id) ? '...' : (item.isActive ? 'غیرفعال‌سازی' : 'فعال‌سازی') }}</button>
+                        <button *appHasPermission="'products.edit'" type="button" (click)="beginEdit(item)" [disabled]="isRowBusy(item.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-white disabled:opacity-50">ویرایش</button>
+                        <button *appHasPermission="'products.activate'" type="button" (click)="toggleActive(item)" [disabled]="isRowBusy(item.id)" [class]="item.isActive ? 'text-amber-700 hover:bg-amber-50' : 'text-emerald-700 hover:bg-emerald-50'" class="rounded-lg px-3 py-2 text-xs font-semibold disabled:opacity-50">{{ isRowBusy(item.id) ? '...' : (item.isActive ? 'غیرفعال‌سازی' : 'فعال‌سازی') }}</button>
                         @if (item.usageCount === 0) {
-                          <button type="button" (click)="requestDelete(item)" [disabled]="isRowBusy(item.id)" class="rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50">{{ pendingDeleteId() === item.id ? 'تأیید حذف؟' : 'حذف' }}</button>
+                          <button *appHasPermission="'products.delete'" type="button" (click)="requestDelete(item)" [disabled]="isRowBusy(item.id)" class="rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50">{{ pendingDeleteId() === item.id ? 'تأیید حذف؟' : 'حذف' }}</button>
                           @if (pendingDeleteId() === item.id) { <button type="button" (click)="cancelDelete()" class="text-xs text-slate-500">لغو</button> }
                         } @else {
                           <span class="text-[11px] text-slate-400">در حال استفاده؛ حذف‌ناپذیر</span>
@@ -148,16 +149,16 @@ import {
               <article class="rounded-xl border border-slate-100 p-4">
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0"><h3 class="font-semibold text-slate-800">{{ item.name }}</h3><p class="mt-1 text-xs text-slate-400" dir="ltr">{{ item.code }}</p></div>
-                  <button type="button" (click)="toggleActive(item)" [disabled]="isRowBusy(item.id)" [class]="item.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="shrink-0 rounded-full px-3 py-1 text-xs disabled:opacity-50">{{ isRowBusy(item.id) ? '...' : (item.isActive ? 'فعال' : 'غیرفعال') }}</button>
+                  <button *appHasPermission="'products.activate'" type="button" (click)="toggleActive(item)" [disabled]="isRowBusy(item.id)" [class]="item.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="shrink-0 rounded-full px-3 py-1 text-xs disabled:opacity-50">{{ isRowBusy(item.id) ? '...' : (item.isActive ? 'فعال' : 'غیرفعال') }}</button>
                 </div>
                 <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                   <span>{{ item.isColor ? 'ویژگی رنگی' : 'ویژگی متنی' }}</span><span>·</span><span>{{ item.usageCount.toLocaleString('fa-IR') }} تنوع</span>
                 </div>
                 <div class="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-                  <button type="button" (click)="beginEdit(item)" [disabled]="isRowBusy(item.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">ویرایش</button>
+                  <button *appHasPermission="'products.edit'" type="button" (click)="beginEdit(item)" [disabled]="isRowBusy(item.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">ویرایش</button>
                   
                   @if (item.usageCount === 0) {
-                    <button type="button" (click)="requestDelete(item)" [disabled]="isRowBusy(item.id)" class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{{ pendingDeleteId() === item.id ? 'تأیید حذف؟' : 'حذف' }}</button>
+                    <button *appHasPermission="'products.delete'" type="button" (click)="requestDelete(item)" [disabled]="isRowBusy(item.id)" class="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{{ pendingDeleteId() === item.id ? 'تأیید حذف؟' : 'حذف' }}</button>
                     @if (pendingDeleteId() === item.id) { <button type="button" (click)="cancelDelete()" class="px-2 text-xs text-slate-500">لغو</button> }
                   }
                 </div>
