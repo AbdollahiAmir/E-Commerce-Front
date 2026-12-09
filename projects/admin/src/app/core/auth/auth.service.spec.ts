@@ -19,7 +19,7 @@ const user: CurrentUser = {
   fullName: 'کاربر آزمایشی',
   phoneNumber: '09120000000',
   roles: ['Customer'],
-  level: 0,
+  isAdmin: false,
   permissions: [],
   createdAt: '2026-01-01T00:00:00Z',
 };
