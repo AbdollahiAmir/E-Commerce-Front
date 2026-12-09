@@ -1,8 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { GuestCartService } from '../../core/customer/guest-cart.service';
+import { CartBadgeService } from '../../core/customer/cart-badge.service';
 import { SiteSettingsApiService } from '../../core/settings/site-settings-api.service';
 import { ThemeToggleComponent } from '../../core/theme/theme-toggle.component';
 
@@ -84,6 +86,9 @@ export class LoginPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly guestCart = inject(GuestCartService);
+  private readonly cartBadge = inject(CartBadgeService);
   private readonly siteSettings = inject(SiteSettingsApiService);
   protected readonly publicSite = this.siteSettings.publicSite;
 
@@ -118,7 +123,33 @@ export class LoginPage {
             this.errorMessage.set('این حساب دسترسی فعالی ندارد.');
             return;
           }
-          void this.router.navigateByUrl(user.roles.every((role) => role === 'Customer') ? '/' : '/admin');
+          if (user.roles.every((role) => role === 'Customer')) {
+            const destination = this.safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+            const mergeRequest = this.guestCart.merge();
+            if (!mergeRequest) {
+              void this.router.navigateByUrl(destination);
+              return;
+            }
+            this.isSubmitting.set(true);
+            mergeRequest.subscribe({
+              next: (result) => {
+                this.cartBadge.update(result.cart);
+                this.isSubmitting.set(false);
+                void this.router.navigateByUrl(destination, {
+                  state: {
+                    cartMergeSkipped: result.skippedVariantIds.length,
+                    cartMergeReduced: result.reducedVariantIds.length,
+                  },
+                });
+              },
+              error: () => {
+                this.isSubmitting.set(false);
+                void this.router.navigateByUrl('/cart?mergePending=true');
+              },
+            });
+            return;
+          }
+          void this.router.navigateByUrl('/admin');
         },
         error: (error: unknown) => {
           this.auth.clearSession();
@@ -127,6 +158,12 @@ export class LoginPage {
       }),
       error: (error: unknown) => this.showError(error),
     });
+  }
+
+  private safeReturnUrl(value: string | null): string {
+    if (!value || !value.startsWith('/') || value.startsWith('//')
+      || value.startsWith('/login') || value.startsWith('/register')) return '/';
+    return value;
   }
 
   private showError(error: unknown): void {
