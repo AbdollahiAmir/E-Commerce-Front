@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CustomerCart, SetCartItemRequest } from './cart.models';
+import { CustomerCart, MergeCartItemRequest, MergeCartResult, SetCartItemRequest } from './cart.models';
 
 @Injectable({ providedIn: 'root' })
 export class CartApiService {
@@ -21,5 +21,9 @@ export class CartApiService {
 
   clear(): Observable<void> {
     return this.http.delete<void>('/api/cart');
+  }
+
+  merge(items: MergeCartItemRequest[]): Observable<MergeCartResult> {
+    return this.http.post<MergeCartResult>('/api/cart/merge', { items });
   }
 }
