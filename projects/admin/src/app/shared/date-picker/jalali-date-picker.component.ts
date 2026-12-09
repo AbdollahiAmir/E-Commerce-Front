@@ -6,21 +6,21 @@ interface CalendarDay { key: string; iso: string; day: string; inMonth: boolean;
   selector: 'app-jalali-date-picker',
   standalone: true,
   template: `
-    <div class="relative">
+    <div class="jalali-date-picker relative" (keydown.escape)="open.set(false)">
       <div class="flex items-center gap-2">
         <input [value]="displayValue()" readonly (click)="open.set(!open())" [attr.aria-expanded]="open()" aria-haspopup="dialog"
           [placeholder]="showTime ? 'انتخاب تاریخ و ساعت' : 'انتخاب تاریخ'"
-          class="h-11 min-w-0 flex-1 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100">
+          class="jalali-date-picker__field h-11 min-w-0 flex-1 cursor-pointer rounded-xl border border-slate-200 px-3 text-sm outline-none transition">
         @if (showTime) {
           <input type="time" [value]="timeValue()" (change)="changeTime($any($event.target).value)"
-            aria-label="ساعت" class="h-11 w-28 rounded-xl border border-slate-200 bg-white px-2 text-sm text-slate-700" dir="ltr">
+            aria-label="ساعت" class="jalali-date-picker__time h-11 w-28 rounded-xl border px-2 text-sm" dir="ltr">
         }
-        <button type="button" (click)="open.set(!open())" class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50" aria-label="باز کردن تقویم">▦</button>
+        <button type="button" (click)="open.set(!open())" class="jalali-date-picker__trigger flex size-11 shrink-0 items-center justify-center rounded-lg border text-sm transition" aria-label="باز کردن تقویم">▦</button>
       </div>
       @if (open()) {
-        <div class="absolute right-0 z-50 mt-2 w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl" role="dialog" aria-label="تقویم جلالی">
+        <div class="jalali-date-picker__popover absolute right-0 z-[120] mt-2 w-[min(19rem,calc(100vw-2rem))] rounded-lg border p-3 shadow-xl" role="dialog" aria-label="تقویم جلالی">
           <div class="mb-3 flex items-center justify-between">
-            <button type="button" (click)="moveMonth(-1)" class="flex size-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="ماه قبل">›</button>
+            <button type="button" (click)="moveMonth(-1)" class="jalali-date-picker__nav flex size-8 items-center justify-center rounded border text-sm transition" aria-label="ماه قبل">›</button>
             <div class="text-sm font-bold text-slate-800">{{ monthTitle() }}</div>
             <button type="button" (click)="moveMonth(1)" class="flex size-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="ماه بعد">‹</button>
           </div>
@@ -30,13 +30,13 @@ interface CalendarDay { key: string; iso: string; day: string; inMonth: boolean;
           <div class="grid grid-cols-7 gap-1">
             @for (day of calendarDays(); track day.key) {
               <button type="button" [disabled]="!day.inMonth" (click)="selectDate(day.iso)"
-                [class]="day.selected ? 'rounded-lg bg-indigo-600 py-2 text-xs font-bold text-white' : day.inMonth ? 'rounded-lg py-2 text-xs text-slate-700 hover:bg-slate-100' : 'rounded-lg py-2 text-xs text-slate-300'"
+                [class]="day.selected ? 'jalali-date-picker__day jalali-date-picker__day--selected rounded py-2 text-xs font-bold' : day.inMonth ? 'jalali-date-picker__day rounded py-2 text-xs' : 'jalali-date-picker__day rounded py-2 text-xs'"
                 [attr.aria-pressed]="day.selected">{{ day.day }}</button>
             }
           </div>
-          <div class="mt-3 flex justify-between border-t border-slate-100 pt-3">
-            <button type="button" (click)="selectToday()" class="text-xs font-semibold text-indigo-600">امروز</button>
-            <button type="button" (click)="clear()" class="text-xs font-semibold text-slate-500">پاک‌کردن</button>
+          <div class="jalali-date-picker__footer mt-3 flex justify-between border-t pt-3">
+            <button type="button" (click)="selectToday()" class="jalali-date-picker__today text-xs font-semibold">امروز</button>
+            <button type="button" (click)="clear()" class="jalali-date-picker__clear text-xs font-semibold">پاک‌کردن</button>
           </div>
         </div>
       }
