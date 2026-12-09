@@ -1505,3 +1505,84 @@ app-admin-layout main img {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Component-level polish shared by admin dialogs and storefront drawers. */
+[role="dialog"] {
+  color: var(--color-text);
+  overscroll-behavior: contain;
+}
+
+[role="dialog"] > section,
+[role="dialog"] > div > section {
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 767px) {
+  [role="dialog"] > section,
+  [role="dialog"] > div > section {
+    max-height: calc(100dvh - 1.25rem);
+  }
+}
+
+/* Jalali calendar uses the active site palette in both light and dark mode. */
+.jalali-date-picker { color: var(--color-text); }
+.jalali-date-picker__field,
+.jalali-date-picker__time,
+.jalali-date-picker__trigger,
+.jalali-date-picker__nav,
+.jalali-date-picker__popover {
+  border-color: var(--color-input-border);
+  background: var(--color-input-background);
+  color: var(--color-input-text);
+}
+.jalali-date-picker__field:focus-visible,
+.jalali-date-picker__time:focus-visible,
+.jalali-date-picker__trigger:focus-visible,
+.jalali-date-picker__nav:focus-visible {
+  outline: 0;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+.jalali-date-picker__trigger:hover,
+.jalali-date-picker__nav:hover,
+.jalali-date-picker__day:not(:disabled):hover {
+  background: var(--color-surface-alt);
+}
+.jalali-date-picker__popover {
+  background: var(--color-card-background);
+  border-color: var(--color-card-border);
+  color: var(--color-text);
+  box-shadow: var(--app-shadow-popover);
+}
+.jalali-date-picker__day { color: var(--color-text); }
+.jalali-date-picker__day--selected,
+.jalali-date-picker__day--selected:hover {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.jalali-date-picker__day:disabled { color: var(--color-text-muted); opacity: .45; cursor: default; }
+.jalali-date-picker__footer { border-color: var(--color-card-border); }
+.jalali-date-picker__today { color: var(--color-link); }
+.jalali-date-picker__clear { color: var(--color-text-muted); }
+
+/* Media picker modal, toolbar and asset cards. */
+.media-center-picker__overlay { background: var(--color-overlay); }
+.media-center-picker__panel {
+  background: var(--color-card-background);
+  border: 1px solid var(--color-card-border);
+  color: var(--color-text);
+  border-radius: var(--app-radius-card);
+}
+.media-center-picker__toolbar {
+  background: var(--color-surface);
+  border-color: var(--color-card-border);
+}
+.media-center-picker__grid article {
+  min-width: 0;
+  border-color: var(--color-card-border);
+  background: var(--color-card-background);
+}
+.media-center-picker__grid article p { overflow-wrap: anywhere; }
