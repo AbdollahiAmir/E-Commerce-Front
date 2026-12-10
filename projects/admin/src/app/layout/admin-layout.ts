@@ -71,12 +71,14 @@ import { IconComponent } from '../shared/ui/icon.component';
           @if (hasPermission('discounts.view')) {
             <a routerLink="/admin/discounts" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="tag" size="19" /><span>کدهای تخفیف</span></a>
           }
-          @if (hasPermission(['blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'seo.manage']) || hasPermission('blog.comments.moderate')) {
+          @if (hasPermission(['blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'seo.manage', 'blog.categories.manage']) || hasPermission('blog.comments.moderate')) {
             <details class="admin-nav-group">
               <summary><span class="flex items-center gap-3"><app-icon name="newspaper" size="19" /><span>بلاگ</span></span><span class="admin-nav-group__indicator text-slate-400" aria-hidden="true"></span></summary>
               <div class="admin-nav-group__items">
                 @if (hasPermission(['blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'seo.manage'])) {
                   <a routerLink="/admin/blog" routerLinkActive="active" (click)="closeMobileMenu()">مقالات</a>
+                }
+                @if (hasPermission(['blog.categories.manage', 'blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'seo.manage'])) {
                   <a routerLink="/admin/blog/categories" routerLinkActive="active" (click)="closeMobileMenu()">دسته‌بندی و تگ‌ها</a>
                 }
                 @if (hasPermission('blog.comments.moderate')) { <a routerLink="/admin/blog/comments" routerLinkActive="active" (click)="closeMobileMenu()">دیدگاه‌ها</a> }
