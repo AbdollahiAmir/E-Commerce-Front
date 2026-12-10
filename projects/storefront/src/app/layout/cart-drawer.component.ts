@@ -12,6 +12,15 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
 @Component({
   selector: 'app-cart-drawer',
   imports: [RouterLink, IconComponent],
+  styles: [`
+    .cart-drawer-panel {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--color-card-background, var(--color-background, #fff));
+    }
+  `],
   template: `
     <button #triggerButton type="button" (click)="openDrawer()" class="relative flex size-10 items-center justify-center rounded-none border border-[var(--color-border)] text-[var(--color-text)] transition hover:bg-[var(--color-surface)]" aria-label="باز کردن سبد خرید">
       <app-icon name="shopping-bag" size="20" />
@@ -19,28 +28,28 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     </button>
 
     @if (opened()) {
-      <div class="fixed inset-0 z-[100] flex justify-end" dir="rtl">
+      <div class="fixed inset-0 z-[100] flex items-stretch justify-end overflow-hidden" dir="rtl">
         <button type="button" class="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]" aria-label="بستن سبد خرید" (click)="closeDrawer()"></button>
-        <aside #drawerPanel role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="cart-drawer-title" class="cart-drawer-panel relative z-10 flex h-full w-full max-w-md flex-col border-s border-[var(--color-border)] bg-[var(--color-card-background)] shadow-2xl">
-          <header class="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-4">
+        <aside #drawerPanel role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="cart-drawer-title" class="cart-drawer-panel relative z-10 flex h-dvh min-h-0 w-full max-w-md shrink-0 flex-col overflow-hidden border-s border-[var(--color-border)] shadow-2xl">
+          <header class="flex shrink-0 items-center justify-between border-b border-[var(--color-border)] px-5 py-4">
             <div><h2 id="cart-drawer-title" class="font-bold text-[var(--color-heading)]">سبد خرید</h2><p class="mt-1 text-xs text-[var(--color-text-muted)]">{{ cartCount().toLocaleString('fa-IR') }} عدد کالا</p></div>
             <button type="button" (click)="closeDrawer()" data-autofocus aria-label="بستن" class="flex size-9 items-center justify-center rounded-none border border-[var(--color-border)] text-[var(--color-text)] transition hover:bg-[var(--color-surface)]"><app-icon name="close" size="19" /></button>
           </header>
 
           @if (loading()) {
-            <div class="flex flex-1 items-center justify-center text-sm text-[var(--color-text-muted)]">در حال دریافت سبد خرید...</div>
+            <div class="flex min-h-0 flex-1 items-center justify-center bg-[var(--color-card-background)] px-5 text-sm text-[var(--color-text-muted)]">در حال دریافت سبد خرید...</div>
           } @else if (error()) {
-            <div class="m-5 border border-[var(--color-border)] p-4 text-sm leading-6 text-[var(--color-text)]" role="alert"><p>{{ error() }}</p><button type="button" (click)="retryLoad()" [disabled]="loading()" class="mt-3 inline-flex min-h-9 items-center border border-[var(--color-border)] px-3 text-xs font-bold text-[var(--color-heading)] hover:bg-[var(--color-surface)] disabled:opacity-50">تلاش دوباره</button></div>
+            <div class="m-5 shrink-0 border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 text-sm leading-6 text-[var(--color-text)]" role="alert"><p>{{ error() }}</p><button type="button" (click)="retryLoad()" [disabled]="loading()" class="mt-3 inline-flex min-h-9 items-center border border-[var(--color-border)] px-3 text-xs font-bold text-[var(--color-heading)] hover:bg-[var(--color-surface)] disabled:opacity-50">تلاش دوباره</button></div>
           } @else if (!isCustomer() && !isGuest()) {
-            <div class="flex flex-1 items-center justify-center p-6 text-center text-sm leading-7 text-[var(--color-text-muted)]">سبد خرید برای حساب مشتری در دسترس است.</div>
+            <div class="flex min-h-0 flex-1 items-center justify-center bg-[var(--color-card-background)] p-6 text-center text-sm leading-7 text-[var(--color-text-muted)]">سبد خرید برای حساب مشتری در دسترس است.</div>
           } @else if (isGuest() ? !guestItems().length : !cart()?.items.length) {
-            <div class="flex min-h-0 flex-1 flex-col items-center justify-center p-8 text-center">
+            <div class="flex min-h-0 flex-1 flex-col items-center justify-center bg-[var(--color-card-background)] p-8 text-center">
               <app-icon name="shopping-bag" size="48" strokeWidth="1.35" />
               <p class="mt-4 font-bold text-[var(--color-heading)]">سبد خرید خالی است</p><p class="mt-2 text-sm text-[var(--color-text-muted)]">هنوز محصولی به سبد خرید اضافه نکرده‌اید.</p>
               <a routerLink="/products" (click)="closeDrawer()" class="mt-5 rounded-none bg-[var(--color-primary)] px-5 py-3 text-sm font-bold text-white">مشاهده محصولات</a>
             </div>
           } @else {
-            <div class="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
+            <div class="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-[var(--color-card-background)] p-4">
               @if (isGuest()) {
                 @for (item of guestItems(); track item.variantId) {
                   <article class="flex gap-3 border-b border-[var(--color-border)] pb-3">
@@ -86,7 +95,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
                 }
               }
             </div>
-            <footer class="border-t border-[var(--color-border)] bg-[var(--color-card-background)] p-5">
+            <footer class="shrink-0 border-t border-[var(--color-border)] bg-[var(--color-card-background)] p-5">
               <div class="flex items-center justify-between text-sm"><span class="text-[var(--color-text-muted)]">جمع سبد خرید</span><strong class="text-base text-[var(--color-heading)]">{{ money(isGuest() ? guestTotal() : cart()!.itemsTotal) }}</strong></div>
               <p class="mt-2 text-[11px] leading-5 text-[var(--color-text-muted)]">هزینه ارسال و مبلغ نهایی در مرحله ثبت سفارش محاسبه می‌شود.</p>
               <a routerLink="/cart" (click)="closeDrawer()" class="mt-4 flex h-11 items-center justify-center rounded-none border border-[var(--color-border)] text-sm font-bold text-[var(--color-text)] hover:bg-[var(--color-surface)]">مشاهده سبد خرید</a>
