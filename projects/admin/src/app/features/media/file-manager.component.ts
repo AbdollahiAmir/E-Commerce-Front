@@ -18,6 +18,11 @@ import { FileManagerSettings, ManagedFile, ManagedFileDetails } from '../../core
         <button type="button" (click)="reload()" [disabled]="loading() || busy()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-600 disabled:opacity-50">تازه‌سازی</button>
       </header>
 
+      <div class="relative space-y-6" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onFileDrop($event)">
+        @if (dragActive()) {
+          <div class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-xl border-2 border-dashed border-indigo-500 bg-indigo-50/80 text-sm font-bold text-indigo-700">فایل را برای انتخاب جهت بارگذاری رها کنید</div>
+        }
+
       @if (error()) { <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-6 text-rose-700">{{ error() }}</div> }
       @if (message()) { <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-700">{{ message() }}</div> }
 
@@ -36,9 +41,7 @@ import { FileManagerSettings, ManagedFile, ManagedFileDetails } from '../../core
             <div
               class="media-file-dropzone flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 px-5 py-4 text-center transition"
               [class.media-file-dropzone--active]="dragActive()"
-              (dragover)="onDragOver($event)"
-              (dragleave)="onDragLeave($event)"
-              (drop)="onFileDrop($event)">
+              >
               <span class="text-xs font-semibold text-slate-700">فایل را اینجا رها کنید</span>
               <span class="text-[11px] text-slate-500">یا از دستگاه انتخاب کنید · هر بار یک فایل</span>
               <label class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700">
@@ -127,6 +130,7 @@ import { FileManagerSettings, ManagedFile, ManagedFileDetails } from '../../core
           </div>
         </section>
       }
+      </div>
     </section>
   `,
 })
@@ -171,6 +175,9 @@ export class FileManagerComponent {
 
   protected onDragLeave(event: DragEvent): void {
     event.preventDefault();
+    const current = event.currentTarget as HTMLElement | null;
+    const next = event.relatedTarget as Node | null;
+    if (current && next && current.contains(next)) return;
     this.dragActive.set(false);
   }
 
