@@ -44,7 +44,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                 <p class="text-xs leading-6 text-slate-500">{{ pageMode ? 'همه تصاویر بارگذاری‌شده فروشگاه در یک محل' : (multiple ? 'یک یا چند تصویر را انتخاب کنید.' : 'یک تصویر را برای این فیلد انتخاب کنید.') }}</p>
               </div>
               @if (!pageMode) {
-                <button type="button" (click)="closePicker()" [disabled]="uploading()" class="flex size-10 shrink-0 items-center justify-center self-start rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-800 disabled:opacity-40 sm:self-center" aria-label="بستن مدیا سنتر" title="بستن"><app-icon name="x" size="18" /></button>
+                <button type="button" (click)="closePicker()" [disabled]="uploading()" class="flex size-10 shrink-0 items-center justify-center self-start rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-800 disabled:opacity-40 sm:self-center" aria-label="بستن مدیا سنتر" title="بستن"><app-icon name="close" size="18" /></button>
               }
             </header>
 
