@@ -59,7 +59,63 @@ export interface EditThemePaletteRequest {
   rowVersion: string;
 }
 
+export interface SocialLink {
+  platform: string;
+  url: string;
+}
+
+export interface SocialPlatform {
+  key: string;
+  displayName: string;
+}
+
+export interface StoreProfile {
+  name: string;
+  shortName: string | null;
+  tagline: string | null;
+  shortDescription: string | null;
+  domain: string | null;
+  baseUrl: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  responseHours: string | null;
+  socialLinks: SocialLink[];
+  availablePlatforms: SocialPlatform[];
+  updatedAt: string | null;
+  rowVersion: string;
+}
+
+export interface PublicStoreProfile {
+  name: string;
+  shortName: string | null;
+  tagline: string | null;
+  shortDescription: string | null;
+  domain: string | null;
+  baseUrl: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  responseHours: string | null;
+  socialLinks: SocialLink[];
+}
+
+export interface EditStoreProfileRequest {
+  name: string;
+  shortName: string | null;
+  tagline: string | null;
+  shortDescription: string | null;
+  domain: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  responseHours: string | null;
+  socialLinks: SocialLink[];
+  rowVersion: string;
+}
+
 export interface PublicSite {
+  profile: PublicStoreProfile;
   logoMediaId: string | null;
   logoAlt: string | null;
   faviconMediaId: string | null;
