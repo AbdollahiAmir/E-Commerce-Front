@@ -14,11 +14,21 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
   imports: [RouterLink, IconComponent],
   styles: [`
     .cart-drawer-panel {
+      position: fixed;
+      inset-block: 0;
+      left: 0;
+      right: auto;
+      z-index: 101;
+      display: flex;
+      width: min(28rem, 100vw);
       height: 100vh;
       height: 100dvh;
-      min-height: 100vh;
-      min-height: 100dvh;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
       background-color: var(--color-card-background, var(--color-background, #fff));
+      color: var(--color-text, #172033);
+      box-shadow: 0 20px 60px rgb(15 23 42 / 20%);
     }
   `],
   template: `
@@ -28,9 +38,9 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     </button>
 
     @if (opened()) {
-      <div class="fixed inset-0 z-[100] flex items-stretch justify-end overflow-hidden" dir="rtl">
-        <button type="button" class="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]" aria-label="بستن سبد خرید" (click)="closeDrawer()"></button>
-        <aside #drawerPanel role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="cart-drawer-title" class="cart-drawer-panel relative z-10 flex h-dvh min-h-0 w-full max-w-md shrink-0 flex-col overflow-hidden border-s border-[var(--color-border)] shadow-2xl">
+      <div class="fixed inset-0 z-[100] overflow-hidden" dir="rtl">
+        <button type="button" class="absolute inset-0 z-[100] bg-slate-950/40 backdrop-blur-[2px]" aria-label="بستن سبد خرید" (click)="closeDrawer()"></button>
+        <aside #drawerPanel role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="cart-drawer-title" class="cart-drawer-panel border-s border-[var(--color-border)]">
           <header class="flex shrink-0 items-center justify-between border-b border-[var(--color-border)] px-5 py-4">
             <div><h2 id="cart-drawer-title" class="font-bold text-[var(--color-heading)]">سبد خرید</h2><p class="mt-1 text-xs text-[var(--color-text-muted)]">{{ cartCount().toLocaleString('fa-IR') }} عدد کالا</p></div>
             <button type="button" (click)="closeDrawer()" data-autofocus aria-label="بستن" class="flex size-9 items-center justify-center rounded-none border border-[var(--color-border)] text-[var(--color-text)] transition hover:bg-[var(--color-surface)]"><app-icon name="close" size="19" /></button>
