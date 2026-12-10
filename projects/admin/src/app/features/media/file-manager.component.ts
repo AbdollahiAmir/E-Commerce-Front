@@ -9,7 +9,7 @@ import { FileManagerSettings, ManagedFile, ManagedFileDetails } from '../../core
   selector: 'app-file-manager',
   imports: [FormsModule],
   template: `
-    <section class="space-y-5">
+    <section class="space-y-6">
       <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <h2 class="text-xl font-bold text-slate-900">فایل‌منیجر</h2>
@@ -22,8 +22,8 @@ import { FileManagerSettings, ManagedFile, ManagedFileDetails } from '../../core
       @if (message()) { <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm leading-6 text-emerald-700">{{ message() }}</div> }
 
       @if (canUpload()) {
-        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div class="mb-4">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div class="mb-5">
             <h3 class="font-bold text-slate-900">بارگذاری فایل جدید</h3>
             @if (settings(); as limits) {
               <p class="mt-1 text-xs leading-6 text-slate-500">حداکثر حجم: {{ formatSize(limits.maxUploadBytes) }} · پسوندهای مجاز: {{ limits.allowedExtensions.join('، ') }}</p>
@@ -33,16 +33,26 @@ import { FileManagerSettings, ManagedFile, ManagedFileDetails } from '../../core
             <label class="block text-xs font-semibold text-slate-600">عنوان فایل (اختیاری)
               <input [(ngModel)]="uploadTitle" name="uploadTitle" maxlength="200" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" placeholder="در صورت خالی‌بودن از نام فایل استفاده می‌شود">
             </label>
-            <label class="block text-xs font-semibold text-slate-600">انتخاب فایل
-              <input #fileInput type="file" [attr.accept]="settings()?.allowedExtensions?.join(',') || null" (change)="selectedFile.set($any($event.target).files?.[0] ?? null)" class="mt-2 block h-11 w-full rounded-xl border border-slate-200 px-2 py-2 text-xs font-normal text-slate-600">
-            </label>
+            <div
+              class="media-file-dropzone flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 px-4 py-3 text-center transition sm:col-span-2"
+              [class.media-file-dropzone--active]="dragActive()"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)"
+              (drop)="onFileDrop($event)">
+              <span class="text-xs font-semibold text-slate-700">فایل را اینجا رها کنید</span>
+              <span class="text-[11px] text-slate-500">یا از دستگاه انتخاب کنید · هر بار یک فایل</span>
+              <label class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700">
+                انتخاب فایل
+                <input #fileInput type="file" [attr.accept]="settings()?.allowedExtensions?.join(',') || null" (change)="selectedFile.set($any($event.target).files?.[0] ?? null)" class="hidden">
+              </label>
+            </div>
             <button type="submit" [disabled]="busy() || !selectedFile()" class="h-11 self-end rounded-xl bg-slate-900 px-5 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال انجام...' : 'بارگذاری فایل' }}</button>
           </form>
           @if (selectedFile(); as chosen) { <p class="mt-2 text-xs text-slate-500">{{ chosen.name }} · {{ formatSize(chosen.size) }}</p> }
         </section>
       }
 
-      <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_180px_auto]">
           <label class="block text-xs font-semibold text-slate-600">جست‌وجوی فایل
             <input [(ngModel)]="searchText" [ngModelOptions]="{standalone:true}" (keydown.enter)="$event.preventDefault(); search()" type="search" placeholder="عنوان یا نام فایل..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal">
@@ -93,7 +103,7 @@ import { FileManagerSettings, ManagedFile, ManagedFileDetails } from '../../core
       </section>
 
       @if (selected(); as detail) {
-        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div><p class="text-xs text-slate-500">جزئیات فایل</p><h3 class="mt-1 text-lg font-bold text-slate-900">{{ detail.title }}</h3><p class="mt-1 break-all text-xs text-slate-500">{{ detail.originalFileName }}</p></div>
             <button type="button" (click)="selected.set(null)" class="text-xs font-semibold text-slate-500">بستن</button>
@@ -127,6 +137,7 @@ export class FileManagerComponent {
   protected readonly settings = signal<FileManagerSettings | null>(null);
   protected readonly selected = signal<ManagedFileDetails | null>(null);
   protected readonly selectedFile = signal<File | null>(null);
+  protected readonly dragActive = signal(false);
   protected readonly extensions = signal<string[]>([]);
   protected readonly loading = signal(false);
   protected readonly busy = signal(false);
@@ -152,6 +163,29 @@ export class FileManagerComponent {
 
   protected canUpload(): boolean { return this.auth.hasPermission(['files.manage', 'products.create', 'products.edit']); }
   protected canManage(): boolean { return this.auth.hasPermission('files.manage'); }
+
+  protected onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    if (!this.busy()) this.dragActive.set(true);
+  }
+
+  protected onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.dragActive.set(false);
+  }
+
+  protected onFileDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragActive.set(false);
+    if (this.busy() || !this.canUpload()) return;
+    const files = Array.from(event.dataTransfer?.files ?? []);
+    if (!files.length) return;
+    this.selectedFile.set(files[0]);
+    this.message.set(files.length > 1
+      ? 'فقط اولین فایل انتخاب شد؛ فایل‌های دیگر را جداگانه رها کنید.'
+      : 'فایل برای بارگذاری انتخاب شد.');
+    this.error.set('');
+  }
 
   protected search(): void { this.appliedSearch = this.searchText.trim(); this.page.set(1); this.load(); }
   protected changePage(value: number): void { if (value < 1 || value > this.totalPages()) return; this.page.set(value); this.load(); }
