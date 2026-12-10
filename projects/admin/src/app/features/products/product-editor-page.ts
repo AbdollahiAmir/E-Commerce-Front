@@ -15,6 +15,7 @@ import { AuthService } from '../../core/auth/auth.service';
 type AttributeValueDraft = { value: string; colorCode: string };
 type AttributeDraft = { attributeId: number; values: AttributeValueDraft[] };
 type VariantDraft = { label: string; sku: string; price: number; costPrice: number | null; stockQuantity: number; attributes: VariantAttributeInput[] };
+type CategoryOption = CategoryTreeItem & { depth: number };
 
 import { IconComponent } from '../../shared/ui/icon.component';
 
@@ -161,12 +162,13 @@ import { IconComponent } from '../../shared/ui/icon.component';
               <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{{ selectedCategoryIds().length.toLocaleString('fa-IR') }} انتخاب‌شده</span>
             </div>
             @if (categories().length) {
-              <div class="mt-5 grid gap-2 sm:grid-cols-2">
+              <div class="mt-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
                 @for (category of categories(); track category.id) {
-                  <label class="flex items-center gap-3 rounded-xl border border-slate-100 p-3 text-sm text-slate-700 hover:bg-slate-50">
-                    <input type="checkbox" [checked]="selectedCategoryIds().includes(category.id)" [disabled]="!category.isActive && !selectedCategoryIds().includes(category.id)" (change)="toggleCategory(category.id, $any($event.target).checked)" class="size-4 accent-indigo-600">
-                    <span>{{ category.name }}</span>
-                    @if (!category.isActive) { <span class="ms-auto text-[11px] text-slate-400">غیرفعال</span> }
+                  <label class="flex min-h-12 items-center gap-3 border-b border-slate-100 px-3 py-2.5 text-sm text-slate-700 last:border-b-0 hover:bg-slate-50" [style.paddingInlineStart.px]="12 + category.depth * 24">
+                    <input type="checkbox" [checked]="selectedCategoryIds().includes(category.id)" [disabled]="!category.isActive && !selectedCategoryIds().includes(category.id)" (change)="toggleCategory(category.id, $any($event.target).checked)" class="size-4 shrink-0 accent-indigo-600">
+                    @if (category.depth > 0) { <span aria-hidden="true" class="shrink-0 text-slate-300">└</span> }
+                    <span class="min-w-0 flex-1">{{ category.name }}</span>
+                    @if (!category.isActive) { <span class="shrink-0 text-[11px] text-slate-400">غیرفعال</span> }
                   </label>
                 }
               </div>
@@ -227,7 +229,7 @@ export class ProductEditorPage {
   protected readonly basePrice = signal(0);
   protected readonly baseCostPrice = signal<number | null>(null);
   protected readonly baseStockQuantity = signal(0);
-  protected readonly categories = signal<CategoryTreeItem[]>([]);
+  protected readonly categories = signal<CategoryOption[]>([]);
   protected readonly selectedCategoryIds = signal<number[]>([]);
   protected readonly selectedImageIds = signal<string[]>([]);
   protected product: ProductDetails | null = null;
@@ -489,15 +491,15 @@ export class ProductEditorPage {
     });
   }
 
-  private flattenCategories(tree: CategoryTreeItem[]): CategoryTreeItem[] {
-    const result: CategoryTreeItem[] = [];
-    const visit = (items: CategoryTreeItem[]) => {
+  private flattenCategories(tree: CategoryTreeItem[]): CategoryOption[] {
+    const result: CategoryOption[] = [];
+    const visit = (items: CategoryTreeItem[], depth: number) => {
       for (const item of items) {
-        result.push(item);
-        visit(item.children ?? []);
+        result.push({ ...item, depth });
+        visit(item.children ?? [], depth + 1);
       }
     };
-    visit(tree);
+    visit(tree, 0);
     return result;
   }
 
