@@ -18,8 +18,8 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
       <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a routerLink="/" class="flex min-h-10 max-w-40 shrink-0 items-center gap-2 font-bold text-slate-900" aria-label="صفحه اصلی">
-            @if (logoUrl()) { <img [src]="logoUrl()" [alt]="publicSite()?.logoAlt || 'لوگوی سایت'" class="max-h-10 max-w-40 object-contain"> }
-            @else { <span>فروشگاه</span> }
+            @if (logoUrl()) { <img [src]="logoUrl()" [alt]="publicSite()?.logoAlt || publicSite()?.profile?.shortName || publicSite()?.profile?.name || 'لوگوی سایت'" class="max-h-10 max-w-40 object-contain"> }
+            @else { <span>{{ publicSite()?.profile?.shortName || publicSite()?.profile?.name || 'فروشگاه' }}</span> }
           </a>
           <nav class="hidden items-center gap-5 text-sm font-semibold text-slate-600 md:flex">
             <a routerLink="/" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="transition hover:text-indigo-700">خانه</a>
@@ -59,13 +59,13 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
         <router-outlet />
       </main>
       <footer class="mt-16 border-t border-slate-200 bg-white">
-        <div class="mx-auto grid max-w-7xl gap-9 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr] md:py-12">
+        <div class="mx-auto grid max-w-7xl gap-9 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.2fr] md:py-12">
           <div class="max-w-sm">
             <a routerLink="/" aria-label="صفحه اصلی" class="inline-flex min-h-10 items-center">
-              @if (logoUrl()) { <img [src]="logoUrl()" [alt]="publicSite()?.logoAlt || 'لوگوی فروشگاه'" class="max-h-10 max-w-40 object-contain"> }
-              @else { <span class="text-base font-extrabold text-slate-900">فروشگاه</span> }
+              @if (logoUrl()) { <img [src]="logoUrl()" [alt]="publicSite()?.logoAlt || publicSite()?.profile?.shortName || publicSite()?.profile?.name || 'لوگوی فروشگاه'" class="max-h-10 max-w-40 object-contain"> }
+              @else { <span class="text-base font-extrabold text-slate-900">{{ publicSite()?.profile?.shortName || publicSite()?.profile?.name || 'فروشگاه' }}</span> }
             </a>
-            <p class="mt-3 text-sm leading-7 text-slate-500">برای یک انتخاب بهتر، محصولات را بررسی و با آگاهی بیشتری خرید کنید.</p>
+            <p class="mt-3 text-sm leading-7 text-slate-500">{{ publicSite()?.profile?.shortDescription || publicSite()?.profile?.tagline || 'برای یک انتخاب بهتر، محصولات را بررسی و با آگاهی بیشتری خرید کنید.' }}</p>
           </div>
           <div>
             <h2 class="text-sm font-bold text-slate-900">دسترسی سریع</h2>
@@ -83,6 +83,26 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
               @else if (isStaff()) { <a routerLink="/admin" class="hover:text-indigo-700">پنل مدیریت</a> }
               @else { <a routerLink="/login" class="hover:text-indigo-700">ورود / ثبت‌نام</a> }
             </nav>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">ارتباط با ما</h2>
+            @if (publicSite()?.profile; as profile) {
+              <div class="mt-3 grid gap-3 text-sm text-slate-600">
+                @if (profile.phone) { <a [href]="'tel:' + profile.phone" class="w-fit hover:text-indigo-700" dir="ltr">{{ profile.phone }}</a> }
+                @if (profile.email) { <a [href]="'mailto:' + profile.email" class="w-fit hover:text-indigo-700" dir="ltr">{{ profile.email }}</a> }
+                @if (profile.address) { <p class="leading-7">{{ profile.address }}</p> }
+                @if (profile.responseHours) { <p class="text-xs leading-6 text-slate-500">ساعات پاسخ‌گویی: {{ profile.responseHours }}</p> }
+                @if (profile.socialLinks.length) {
+                  <nav class="flex flex-wrap gap-x-4 gap-y-2 border-t border-slate-100 pt-3" aria-label="شبکه‌های اجتماعی">
+                    @for (link of profile.socialLinks; track link.platform) {
+                      <a [href]="link.url" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold hover:text-indigo-700">{{ socialPlatformLabel(link.platform) }}</a>
+                    }
+                  </nav>
+                }
+              </div>
+            } @else {
+              <p class="mt-3 text-sm text-slate-500">اطلاعات تماس ثبت نشده است.</p>
+            }
           </div>
         </div>
         <div class="border-t border-slate-200">
@@ -102,6 +122,22 @@ export class StorefrontLayout {
   private readonly guestCart = inject(GuestCartService);
   private readonly siteSettings = inject(SiteSettingsApiService);
   protected readonly publicSite = this.siteSettings.publicSite;
+  protected socialPlatformLabel(platform: string): string {
+    const labels: Record<string, string> = {
+      instagram: 'اینستاگرام',
+      telegram: 'تلگرام',
+      whatsapp: 'واتس‌اپ',
+      eitaa: 'ایتا',
+      bale: 'بله',
+      rubika: 'روبیکا',
+      aparat: 'آپارات',
+      linkedin: 'لینکدین',
+      x: 'ایکس',
+      youtube: 'یوتیوب',
+    };
+    return labels[platform] ?? platform;
+  }
+
   protected logoUrl(): string | null {
     const id = this.publicSite()?.logoMediaId;
     return id ? `${this.siteSettings.mediaFileUrl(id)}?thumbnail=true` : null;
