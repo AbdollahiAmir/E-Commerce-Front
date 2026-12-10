@@ -37,14 +37,14 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
       @if (pageMode || isOpen()) {
         <div [class]="pageMode ? 'w-full' : 'media-center-picker__overlay fixed inset-0 z-[100] overflow-y-auto p-2 sm:p-5'" [attr.role]="pageMode ? null : 'dialog'" [attr.aria-modal]="pageMode ? null : 'true'" [attr.aria-label]="pageMode ? null : 'انتخاب از مدیا سنتر'">
           <section [class]="pageMode ? 'mx-auto w-full max-w-7xl space-y-6' : 'media-center-picker__panel mx-auto my-2 max-w-6xl space-y-6 rounded-xl p-5 shadow-2xl sm:my-4 sm:p-7'">
-            <header class="flex flex-col justify-between gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
-              <div>
-                <p class="text-xs font-semibold text-indigo-600">مدیریت فایل‌های تصویری</p>
-                <h2 class="mt-1 text-xl font-bold text-slate-900">{{ pageMode ? 'مدیا سنتر' : 'انتخاب تصویر از مدیا سنتر' }}</h2>
-                <p class="mt-1 text-xs leading-6 text-slate-500">{{ pageMode ? 'همه تصاویر بارگذاری‌شده فروشگاه در یک محل' : (multiple ? 'یک یا چند تصویر را انتخاب کنید.' : 'یک تصویر را برای این فیلد انتخاب کنید.') }}</p>
+            <header class="flex flex-col justify-between gap-5 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:gap-6">
+              <div class="flex min-w-0 flex-col gap-2">
+                <p class="text-xs font-semibold leading-5 text-indigo-600">مدیریت فایل‌های تصویری</p>
+                <h2 class="text-xl font-bold leading-8 text-slate-900">{{ pageMode ? 'مدیا سنتر' : 'انتخاب تصویر از مدیا سنتر' }}</h2>
+                <p class="text-xs leading-6 text-slate-500">{{ pageMode ? 'همه تصاویر بارگذاری‌شده فروشگاه در یک محل' : (multiple ? 'یک یا چند تصویر را انتخاب کنید.' : 'یک تصویر را برای این فیلد انتخاب کنید.') }}</p>
               </div>
               @if (!pageMode) {
-                <button type="button" (click)="closePicker()" [disabled]="uploading()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40">بستن</button>
+                <button type="button" (click)="closePicker()" [disabled]="uploading()" class="h-10 shrink-0 self-start rounded-lg border border-slate-200 px-5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 sm:self-center">بستن</button>
               }
             </header>
 
