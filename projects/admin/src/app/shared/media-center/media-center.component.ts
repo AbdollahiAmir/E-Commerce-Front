@@ -36,7 +36,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
 
       @if (pageMode || isOpen()) {
         <div [class]="pageMode ? 'w-full' : 'media-center-picker__overlay fixed inset-0 z-[100] overflow-y-auto p-2 sm:p-5'" [attr.role]="pageMode ? null : 'dialog'" [attr.aria-modal]="pageMode ? null : 'true'" [attr.aria-label]="pageMode ? null : 'انتخاب از مدیا سنتر'">
-          <section [class]="pageMode ? 'mx-auto w-full max-w-7xl space-y-6' : 'media-center-picker__panel mx-auto my-2 max-w-6xl space-y-5 rounded-xl p-4 shadow-2xl sm:my-4 sm:p-6'">
+          <section [class]="pageMode ? 'mx-auto w-full max-w-7xl space-y-6' : 'media-center-picker__panel mx-auto my-2 max-w-6xl space-y-5 rounded-xl px-5 py-4 shadow-2xl sm:my-4 sm:px-6 sm:py-6'">
             <header class="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:gap-4">
               <div class="flex min-w-0 flex-col gap-1">
                 <p class="text-xs font-semibold leading-5 text-indigo-600">مدیریت فایل‌های تصویری</p>
@@ -51,13 +51,13 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             @if (error()) { <div role="alert" class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-6 text-rose-700">{{ error() }}</div> }
             @if (success()) { <div role="status" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs leading-6 text-emerald-700">{{ success() }}</div> }
 
-            <div class="media-center-picker__toolbar flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="media-center-picker__toolbar flex flex-col gap-3 rounded-lg border px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div class="flex min-w-0 flex-1 gap-2">
-                <input name="search" [(ngModel)]="query" [ngModelOptions]="{ standalone: true }" (keydown.enter)="$event.preventDefault(); search()" type="search" placeholder="جست‌وجو بر اساس نام فایل..." class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-500">
-                <button type="button" (click)="search()" [disabled]="loading() || uploading()" class="h-10 shrink-0 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 disabled:opacity-40">جست‌وجو</button>
+                <input name="search" [(ngModel)]="query" [ngModelOptions]="{ standalone: true }" (keydown.enter)="$event.preventDefault(); search()" type="search" placeholder="جست‌وجو بر اساس نام فایل..." class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-4 text-xs outline-none focus:border-indigo-500">
+                <button type="button" (click)="search()" [disabled]="loading() || uploading()" class="h-10 shrink-0 rounded-lg border border-slate-200 bg-white px-5 text-xs font-semibold text-slate-600 disabled:opacity-40">جست‌وجو</button>
               </div>
               <div
-                class="media-center-picker__dropzone flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-3 text-center transition sm:min-w-56"
+                class="media-center-picker__dropzone flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-5 py-3 text-center transition sm:min-w-56"
                 [class.media-center-picker__dropzone--active]="dragActive()"
                 [class.opacity-60]="uploading()"
                 (dragover)="onDragOver($event)"
@@ -65,7 +65,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                 (drop)="onDrop($event)">
                 <span class="text-xs font-semibold">فایل تصویری را اینجا رها کنید</span>
                 <span class="text-[11px] text-slate-500">یا از دستگاه انتخاب کنید</span>
-                <label class="inline-flex h-8 cursor-pointer items-center justify-center rounded-md bg-indigo-600 px-3 text-xs font-bold text-white hover:bg-indigo-700">
+                <label class="inline-flex h-8 cursor-pointer items-center justify-center rounded-md bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700">
                   {{ uploading() ? 'در حال بارگذاری...' : 'انتخاب تصویر' }}
                   <input type="file" accept="image/*" [multiple]="multiple || pageMode" [disabled]="uploading()" (change)="uploadFiles($event)" class="hidden">
                 </label>
@@ -90,7 +90,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                         @if (item.isUsed) { <span class="absolute bottom-2 right-2 rounded-md bg-slate-900/75 px-2 py-1 text-[10px] font-semibold text-white">در حال استفاده</span> }
                       </div>
                     </button>
-                    <div class="space-y-1.5 p-3">
+                    <div class="space-y-1.5 px-4 py-3">
                       <p class="truncate text-xs font-semibold text-slate-700" [title]="item.originalFileName">{{ item.originalFileName }}</p>
                       <p class="text-[10px] text-slate-400">{{ formatSize(item.size) }} · {{ item.width ?? '؟' }}×{{ item.height ?? '؟' }}</p>
                       <div class="flex items-center justify-between gap-2">
@@ -109,7 +109,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                 }
               </div>
             } @else {
-              <div class="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center sm:py-10">
+              <div class="rounded-xl border border-dashed border-slate-200 px-6 py-8 text-center sm:py-10">
                 <div class="mx-auto flex size-12 items-center justify-center border border-slate-200 text-slate-400"><app-icon name="image" size="25" /></div>
                 <h3 class="mt-3 font-bold text-slate-800">تصویری پیدا نشد</h3>
                 <p class="mt-1 text-xs text-slate-500">عبارت جست‌وجو را تغییر دهید یا تصویر جدیدی بارگذاری کنید.</p>
@@ -119,13 +119,13 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             <footer class="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row">
               <span class="text-xs text-slate-500">صفحه {{ page().toLocaleString('fa-IR') }} از {{ pages().toLocaleString('fa-IR') }}</span>
               <div class="flex w-full gap-2 sm:w-auto">
-                <button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" class="h-9 flex-1 rounded-lg border border-slate-200 px-4 text-xs font-semibold disabled:opacity-40 sm:flex-none">قبلی</button>
+                <button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" class="h-9 flex-1 rounded-lg border border-slate-200 px-5 text-xs font-semibold disabled:opacity-40 sm:flex-none">قبلی</button>
                 <button type="button" (click)="changePage(page()+1)" [disabled]="page() >= pages() || loading()" class="h-10 flex-1 rounded-lg border border-slate-200 px-5 text-xs font-semibold disabled:opacity-40 sm:flex-none">بعدی</button>
               </div>
               @if (!pageMode) {
                 <div class="flex w-full gap-2 sm:w-auto">
                   <button type="button" (click)="closePicker()" [disabled]="uploading()" class="h-9 flex-1 rounded-lg border border-slate-200 px-4 text-xs font-semibold text-slate-600 disabled:opacity-40 sm:flex-none">انصراف</button>
-                  <button type="button" (click)="confirmSelection()" [disabled]="selected().length === 0 || uploading()" class="h-9 flex-1 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40 sm:flex-none">تأیید انتخاب ({{ selected().length }})</button>
+                  <button type="button" (click)="confirmSelection()" [disabled]="selected().length === 0 || uploading()" class="h-9 flex-1 rounded-lg bg-indigo-600 px-5 text-xs font-bold text-white disabled:opacity-40 sm:flex-none">تأیید انتخاب ({{ selected().length }})</button>
                 </div>
               }
             </footer>
