@@ -105,6 +105,16 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
             }
           </div>
         </div>
+        @if (publicSite()?.enamad; as enamad) {
+          <div class="border-t border-slate-200">
+            <div class="mx-auto flex max-w-7xl flex-col items-center gap-3 px-4 py-6 sm:px-6">
+              <span class="text-xs font-semibold text-slate-500">نماد اعتماد الکترونیکی</span>
+              <a [href]="enamad.linkUrl" target="_blank" rel="noopener" referrerpolicy="origin" aria-label="مشاهده شناسنامه و اعتبار نماد اعتماد الکترونیکی">
+                <img [src]="enamad.imageUrl" alt="نماد اعتماد الکترونیکی" referrerpolicy="origin" loading="lazy" decoding="async" class="h-auto w-24 object-contain">
+              </a>
+            </div>
+          </div>
+        }
         <div class="border-t border-slate-200">
           <div class="mx-auto max-w-7xl px-4 py-4 text-xs text-slate-500 sm:px-6">تمام حقوق این فروشگاه محفوظ است.</div>
         </div>
