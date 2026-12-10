@@ -12,7 +12,17 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
     <section>
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="text-sm font-semibold text-indigo-600">خدمات پس از فروش</p><h1 class="mt-2 text-2xl font-bold text-slate-900">درخواست‌های مرجوعی</h1><p class="mt-2 text-sm leading-7 text-slate-500">درخواست‌ها را بررسی کنید، کالای مرجوعی را دریافت و بازگشت وجه را ثبت کنید.</p></div><button type="button" (click)="loadReturns()" [disabled]="isLoading()" class="h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 disabled:opacity-50">تازه‌سازی</button></div>
       @if (pageError()) { <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ pageError() }}</div> }
-      <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 sm:grid-cols-[1fr_1fr_220px_auto]"><label class="block text-xs font-semibold text-slate-500">شماره سفارش<input formControlName="orderId" type="number" step="any"  placeholder="شماره سفارش" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label><label class="block text-xs font-semibold text-slate-500">شناسه کاربر<input formControlName="userId" type="number" step="any"  placeholder="شناسه مشتری" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label><label class="block text-xs font-semibold text-slate-500">وضعیت درخواست<select formControlName="status" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه وضعیت‌ها</option>@for (item of statusOptions; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></label><div class="flex items-end gap-2"><button type="submit" [disabled]="isLoading()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50">فیلتر</button><button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="h-11 rounded-xl border border-slate-200 px-4 text-sm font-semibold disabled:opacity-50">پاک‌کردن</button></div></form></section>
+      <section class="mb-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-100 px-5 py-4"><h2 class="text-sm font-bold text-slate-800">فیلتر درخواست‌های مرجوعی</h2><p class="mt-1 text-xs text-slate-400">جست‌وجو بر اساس شماره سفارش، شناسه کاربر یا وضعیت درخواست</p></div>
+        <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="p-5">
+          <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
+            <label class="block min-w-0 text-xs font-semibold text-slate-600">شماره سفارش<input formControlName="orderId" type="number" min="1" step="1" inputmode="numeric" placeholder="شماره سفارش" class="mt-2 h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
+            <label class="block min-w-0 text-xs font-semibold text-slate-600">شناسه کاربر<input formControlName="userId" type="number" min="1" step="1" inputmode="numeric" placeholder="شناسه مشتری" class="mt-2 h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
+            <label class="block min-w-0 text-xs font-semibold text-slate-600">وضعیت درخواست<select formControlName="status" class="mt-2 h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه وضعیت‌ها</option>@for (item of statusOptions; track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></label>
+          </div>
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4"><p class="text-xs text-slate-400">فیلترها را می‌توانید با هم ترکیب کنید.</p><div class="flex w-full gap-2 sm:w-auto"><button type="submit" [disabled]="isLoading()" class="h-10 flex-1 rounded-lg bg-indigo-600 px-6 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none">اعمال فیلترها</button><button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="h-10 rounded-lg border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">پاک‌کردن</button></div></div>
+        </form>
+      </section>
 
       <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-900">فهرست مرجوعی‌ها</h2><span class="text-xs text-slate-500">{{ totalCount().toLocaleString('fa-IR') }} درخواست</span></div>
         @if (isLoading()) { <div class="p-6 text-sm text-slate-500">در حال دریافت درخواست‌ها...</div> }
@@ -32,14 +42,25 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
           <section class="mt-5 rounded-xl border border-slate-200 p-4"><h3 class="font-bold text-slate-800">دلیل مرجوعی</h3><p class="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-600">{{ item.reason }}</p>@if (item.adminNote) { <div class="mt-3 rounded-lg bg-amber-50 p-3"><p class="text-xs font-semibold text-amber-800">یادداشت مدیر</p><p class="mt-1 text-sm leading-6 text-amber-900">{{ item.adminNote }}</p></div> }</section>
           <section class="mt-5 overflow-hidden rounded-xl border border-slate-200"><div class="border-b border-slate-100 px-4 py-3"><h3 class="font-bold text-slate-800">اقلام درخواست</h3><p class="mt-1 text-xs text-slate-500">در مرحله دریافت، مشخص کنید کدام اقلام قابل بازگشت به موجودی هستند.</p></div><div class="divide-y divide-slate-100">@for (line of item.items; track line.orderItemId) { <label *appHasPermission="'orders.manage'" class="flex items-center gap-3 px-4 py-3"><input type="checkbox" [checked]="selectedRestockIds().includes(line.orderItemId)" [disabled]="item.status !== 'Approved' || line.restocked || actionBusy() !== null" (change)="toggleRestock(line.orderItemId, $any($event.target).checked)" class="size-4 accent-indigo-600"><span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">{{ line.productName }}</span><span class="mt-1 block text-[11px] text-slate-400" dir="ltr">{{ line.sku }}{{ line.variantTitle ? ' · ' + line.variantTitle : '' }}</span></span><span class="text-left text-xs"><span class="block font-semibold text-slate-700">{{ line.quantity }} عدد</span><span class="mt-1 block text-slate-400">{{ formatMoney(line.netValue) }}</span>@if (line.restocked) { <span class="mt-1 block text-emerald-700">به موجودی برگشته</span> }</span></label> }</div></section>
 
+          @if (item.reviewedAt || item.receivedAt || item.refundedAt || item.closedAt) {
+            <section class="mt-5 rounded-xl border border-slate-200 p-4">
+              <h3 class="font-bold text-slate-800">سوابق رسیدگی</h3>
+              <ol class="mt-3 grid gap-3 sm:grid-cols-2">
+                @if (item.reviewedAt) { <li class="rounded-lg bg-slate-50 p-3"><p class="text-xs font-semibold text-slate-700">بررسی درخواست</p><p class="mt-1 text-xs text-slate-500">{{ item.reviewedByName || 'مدیر' }} · {{ formatDate(item.reviewedAt) }}</p></li> }
+                @if (item.receivedAt) { <li class="rounded-lg bg-slate-50 p-3"><p class="text-xs font-semibold text-slate-700">دریافت کالا</p><p class="mt-1 text-xs text-slate-500">{{ item.receivedByName || 'مدیر' }} · {{ formatDate(item.receivedAt) }}</p></li> }
+                @if (item.refundedAt) { <li class="rounded-lg bg-slate-50 p-3"><p class="text-xs font-semibold text-slate-700">ثبت بازگشت وجه</p><p class="mt-1 text-xs text-slate-500">{{ item.refundedByName || 'مدیر' }} · {{ formatDate(item.refundedAt) }}</p><p class="mt-1 text-xs text-slate-500">شماره پیگیری: {{ item.refundReference || '—' }}</p></li> }
+                @if (item.closedAt) { <li class="rounded-lg bg-slate-50 p-3"><p class="text-xs font-semibold text-slate-700">بستن درخواست</p><p class="mt-1 text-xs text-slate-500">{{ item.closedByName || 'مدیر' }} · {{ formatDate(item.closedAt) }}</p></li> }
+              </ol>
+            </section>
+          }
           <section class="mt-5 rounded-xl border border-slate-200 p-4"><h3 class="font-bold text-slate-800">اقدامات مدیریتی</h3>
             @if (item.status === 'Requested') {
               <label *appHasPermission="'orders.manage'" class="mt-3 block text-xs font-semibold text-slate-600">یادداشت بررسی (اختیاری)<textarea [value]="actionNote()" (input)="actionNote.set($any($event.target).value)"  rows="2" class="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm font-normal"></textarea></label>
-              <div class="mt-3 flex flex-wrap gap-2"><button *appHasPermission="'orders.manage'" type="button" (click)="approve()" [disabled]="actionBusy() !== null" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ actionBusy() === 'approve' ? 'در حال تأیید...' : 'تأیید درخواست' }}</button><button *appHasPermission="'orders.manage'" type="button" (click)="reject()" [disabled]="actionBusy() !== null" class="rounded-lg bg-rose-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ actionBusy() === 'reject' ? 'در حال رد...' : 'رد درخواست' }}</button></div>
+              <div class="mt-3 flex flex-wrap gap-2"><button *appHasPermission="'orders.manage'" type="button" (click)="approve()" [disabled]="actionBusy() !== null" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ actionBusy() === 'approve' ? 'در حال تأیید...' : 'تأیید درخواست' }}</button><button *appHasPermission="'orders.manage'" type="button" (click)="reject()" [disabled]="actionBusy() !== null || !isActionNoteValid()" class="rounded-lg bg-rose-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ actionBusy() === 'reject' ? 'در حال رد...' : 'رد درخواست' }}</button></div>
             } @else if (item.status === 'Approved') {
-              <p class="mt-2 text-xs leading-6 text-slate-500">پس از بررسی کالاهای دریافتی، اقلام سالم و قابل فروش را برای بازگشت به موجودی انتخاب کنید.</p><div class="mt-3 flex flex-wrap gap-2"><button *appHasPermission="'orders.manage'" type="button" (click)="receive()" [disabled]="actionBusy() !== null" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ actionBusy() === 'receive' ? 'در حال ثبت دریافت...' : 'ثبت دریافت کالا' }}</button><button *appHasPermission="'orders.manage'" type="button" (click)="closeReturn()" [disabled]="actionBusy() !== null" class="rounded-lg border border-rose-200 px-4 py-2.5 text-xs font-semibold text-rose-700 disabled:opacity-40">بستن درخواست</button></div><label *appHasPermission="'orders.manage'" class="mt-3 block text-xs font-semibold text-slate-600">دلیل بستن درخواست (در صورت انصراف)<textarea [value]="actionNote()" (input)="actionNote.set($any($event.target).value)"  rows="2" class="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm font-normal"></textarea></label>
+              <p class="mt-2 text-xs leading-6 text-slate-500">پس از بررسی کالاهای دریافتی، اقلام سالم و قابل فروش را برای بازگشت به موجودی انتخاب کنید.</p><div class="mt-3 flex flex-wrap gap-2"><button *appHasPermission="'orders.manage'" type="button" (click)="receive()" [disabled]="actionBusy() !== null" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ actionBusy() === 'receive' ? 'در حال ثبت دریافت...' : 'ثبت دریافت کالا' }}</button><button *appHasPermission="'orders.manage'" type="button" (click)="closeReturn()" [disabled]="actionBusy() !== null || !isActionNoteValid()" class="rounded-lg border border-rose-200 px-4 py-2.5 text-xs font-semibold text-rose-700 disabled:opacity-40">بستن درخواست</button></div><label *appHasPermission="'orders.manage'" class="mt-3 block text-xs font-semibold text-slate-600">دلیل بستن درخواست (در صورت انصراف)<textarea [value]="actionNote()" (input)="actionNote.set($any($event.target).value)"  rows="2" class="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm font-normal"></textarea></label>
             } @else if (item.status === 'Received') {
-              <p class="mt-2 text-xs leading-6 text-slate-500">مبلغ بازگشت وجه و شماره پیگیری را وارد کنید.</p><div *appHasPermission="'orders.manage'" class="mt-3 grid gap-3 sm:grid-cols-2"><label class="block text-xs font-semibold text-slate-600">مبلغ بازگشت وجه<input [value]="refundAmount()" (input)="refundAmount.set($any($event.target).value)" type="number" step="any"   class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label><label class="block text-xs font-semibold text-slate-600">شماره پیگیری بازگشت وجه<input [value]="refundReference()" (input)="refundReference.set($any($event.target).value)"  class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label></div><button *appHasPermission="'orders.manage'" type="button" (click)="refund()" [disabled]="actionBusy() !== null" class="mt-3 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ actionBusy() === 'refund' ? 'در حال ثبت بازگشت...' : 'ثبت بازگشت وجه' }}</button>
+              <p class="mt-2 text-xs leading-6 text-slate-500">مبلغ بازگشت وجه و شماره پیگیری را وارد کنید.</p><div *appHasPermission="'orders.manage'" class="mt-3 grid gap-3 sm:grid-cols-2"><label class="block text-xs font-semibold text-slate-600">مبلغ بازگشت وجه<input [value]="refundAmount()" (input)="refundAmount.set($any($event.target).value)" type="number" min="0.01" [max]="item.maxRefundAmount ?? undefined" step="0.01" inputmode="decimal" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label><label class="block text-xs font-semibold text-slate-600">شماره پیگیری بازگشت وجه<input [value]="refundReference()" (input)="refundReference.set($any($event.target).value)" maxlength="100" placeholder="حداکثر ۱۰۰ نویسه" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal" dir="ltr"></label></div><button *appHasPermission="'orders.manage'" type="button" (click)="refund()" [disabled]="actionBusy() !== null || !isRefundValid(item.maxRefundAmount)" class="mt-3 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{{ actionBusy() === 'refund' ? 'در حال ثبت بازگشت...' : 'ثبت بازگشت وجه' }}</button>
             } @else {
               <p class="mt-2 text-sm text-slate-500">این درخواست در وضعیت نهایی قرار دارد و اقدام دیگری برای آن در دسترس نیست.</p>
             }
@@ -141,14 +162,14 @@ export class ReturnsPage {
   protected reject(): void {
     const item = this.selectedReturn();
     const note = this.actionNote().trim();
-    if (!item || this.actionBusy() !== null) return;
+    if (!item || this.actionBusy() !== null || !this.isActionNoteValid()) return;
     this.runAction('reject', this.api.reject(item.id, { note, rowVersion: item.rowVersion }));
   }
 
   protected closeReturn(): void {
     const item = this.selectedReturn();
     const note = this.actionNote().trim();
-    if (!item || this.actionBusy() !== null) return;
+    if (!item || this.actionBusy() !== null || !this.isActionNoteValid()) return;
     this.runAction('close', this.api.close(item.id, { note, rowVersion: item.rowVersion }));
   }
 
@@ -160,7 +181,7 @@ export class ReturnsPage {
 
   protected refund(): void {
     const item = this.selectedReturn();
-    if (!item || this.actionBusy() !== null) return;
+    if (!item || this.actionBusy() !== null || !this.isRefundValid(item.maxRefundAmount)) return;
     this.runAction('refund', this.api.refund(item.id, { amount: Number(this.refundAmount()), reference: this.refundReference().trim(), rowVersion: item.rowVersion }));
   }
 
@@ -188,6 +209,18 @@ export class ReturnsPage {
     if (this.actionBusy() !== null) return;
     this.selectedReturn.set(null);
     this.detailError.set('');
+  }
+
+  protected isActionNoteValid(): boolean {
+    const note = this.actionNote().trim();
+    return note.length > 0 && note.length <= 500;
+  }
+
+  protected isRefundValid(maxAmount: number | null): boolean {
+    const amount = Number(this.refundAmount());
+    const reference = this.refundReference().trim();
+    return this.refundAmount().trim().length > 0 && Number.isFinite(amount) && amount > 0
+      && maxAmount !== null && amount <= maxAmount && reference.length > 0 && reference.length <= 100;
   }
 
   protected statusLabel(status: ReturnStatus): string { return this.statusOptions.find((item) => item.value === status)?.label ?? status; }
