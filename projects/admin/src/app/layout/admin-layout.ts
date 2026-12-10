@@ -63,7 +63,7 @@ import { IconComponent } from '../shared/ui/icon.component';
             <details class="admin-nav-group">
               <summary><span class="flex items-center gap-3"><app-icon name="shopping-bag" size="19" /><span>سفارشات</span></span><span class="admin-nav-group__indicator text-slate-400" aria-hidden="true"></span></summary>
               <div class="admin-nav-group__items">
-                <a routerLink="/admin/orders" routerLinkActive="active" (click)="closeMobileMenu()">همه سفارش‌ها</a>
+                <a routerLink="/admin/orders" routerLinkActive="active" (click)="closeMobileMenu()">همه سفارشات</a>
                 <a routerLink="/admin/returns" routerLinkActive="active" (click)="closeMobileMenu()">مرجوعی‌ها</a>
               </div>
             </details>
