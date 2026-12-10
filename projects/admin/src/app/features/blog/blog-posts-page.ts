@@ -122,6 +122,7 @@ export class BlogPostsPage {
     this.form.reset({ title: '', slug: '', summary: '', content: '', coverAlt: '', categoryId: '', tagNames: '', metaTitle: '', metaDescription: '' });
     this.coverMediaId.set(null);
     this.form.controls.coverAlt.setValidators([Validators.maxLength(200)]);
+    this.form.controls.coverAlt.updateValueAndValidity();
     this.publishAt.set('');
     this.editorError.set('');
     this.showEditor.set(true);
