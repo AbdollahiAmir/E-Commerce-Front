@@ -29,7 +29,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
       }
 
       <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 md:grid-cols-[minmax(0,1fr)_200px_auto]">
+        <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 md:grid-cols-[minmax(0,1fr)_160px_190px_auto]">
           <label class="block text-xs font-semibold text-slate-500">جست‌وجوی نام یا شماره موبایل
             <input formControlName="search" type="search"  placeholder="نام یا شماره موبایل..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-normal outline-none focus:border-indigo-500 focus:bg-white">
           </label>
@@ -38,6 +38,14 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
               <option value="all">همه</option><option value="active">فعال</option><option value="inactive">غیرفعال</option>
             </select>
           </label>
+          @if (filterRoles().length) {
+            <label class="block text-xs font-semibold text-slate-500">نقش کاربر
+              <select formControlName="roleId" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal">
+                <option value="">همه نقش‌ها</option>
+                @for (role of filterRoles(); track role.id) { <option [value]="role.id">{{ role.displayName }}</option> }
+              </select>
+            </label>
+          }
           <div class="flex items-end"><button type="submit" [disabled]="isLoading()" class="h-11 w-full rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50 md:w-auto">اعمال فیلتر</button></div>
         </form>
       </section>
@@ -113,6 +121,7 @@ export class UsersPage {
   protected readonly filterForm = new FormGroup({
     search: new FormControl('', { nonNullable: true }),
     status: new FormControl('all', { nonNullable: true }),
+    roleId: new FormControl('', { nonNullable: true }),
   });
   protected readonly editorForm = new FormGroup({
     fullName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -121,6 +130,7 @@ export class UsersPage {
   protected readonly users = signal<UserListItem[]>([]);
   protected readonly canManageUsers = signal(false);
   protected readonly availableRoles = signal<RoleListItem[]>([]);
+  protected readonly filterRoles = signal<RoleListItem[]>([]);
   protected readonly selectedRoleIds = signal<number[]>([]);
   protected readonly isLoading = signal(true);
   protected readonly pageError = signal('');
@@ -138,6 +148,7 @@ export class UsersPage {
   constructor() {
     this.loadUsers();
     if (!this.auth.hasPermission('users.manage')) return;
+    this.rolesApi.getAll().subscribe({ next: (roles) => this.filterRoles.set(roles), error: () => this.filterRoles.set([]) });
     this.rolesApi.getPermissions().subscribe({
       next: (permissions) => this.canManageUsers.set(permissions.some((permission) => permission.key === 'users.manage' && permission.canGrant)),
       error: (error: unknown) => this.permissionsError.set(this.errorMessage(error, 'دریافت مجوزهای مدیریت کاربران انجام نشد.')),
@@ -145,7 +156,7 @@ export class UsersPage {
   }
 
   protected applyFilters(): void { this.currentPage.set(1); this.loadUsers(); }
-  protected clearFilters(): void { this.filterForm.reset({ search: '', status: 'all' }); this.currentPage.set(1); this.loadUsers(); }
+  protected clearFilters(): void { this.filterForm.reset({ search: '', status: 'all', roleId: '' }); this.currentPage.set(1); this.loadUsers(); }
 
   protected changePage(page: number): void {
     if (page < 1 || page > this.totalPages() || this.isLoading()) return;
@@ -155,7 +166,7 @@ export class UsersPage {
 
   protected loadUsers(): void {
     const requestId = ++this.requestNumber;
-    const { search, status } = this.filterForm.getRawValue();
+    const { search, status, roleId } = this.filterForm.getRawValue();
     this.isLoading.set(true);
     this.pageError.set('');
     this.api.getPaged({
@@ -164,6 +175,7 @@ export class UsersPage {
       search: search.trim(),
       ...(status === 'active' ? { isActive: true } : {}),
       ...(status === 'inactive' ? { isActive: false } : {}),
+      ...(roleId ? { roleId: Number(roleId) } : {}),
     }).subscribe({
       next: (result) => {
         if (requestId !== this.requestNumber) return;
