@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin, of, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
@@ -10,7 +11,7 @@ import { RoleListItem, UserDetails, UserListItem } from '../../core/users/users.
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 @Component({
   selector: 'app-users-page',
-  imports: [ReactiveFormsModule, HasPermissionDirective],
+  imports: [ReactiveFormsModule, HasPermissionDirective, RouterLink],
   template: `
     <section>
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -61,7 +62,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                     <td class="px-4 py-4"><div class="flex max-w-sm flex-wrap gap-1.5">@for (role of user.roles; track role.id) { <span class="rounded-lg bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-700">{{ role.displayName }}</span> } @if (!user.roles.length) { <span class="text-xs text-slate-400">بدون نقش</span> }</div></td>
                     <td class="px-4 py-4"><button *appHasPermission="'users.manage'" type="button" (click)="toggleUserActive(user)" [disabled]="!canManageUsers() || !user.canManage || statusBusyId() === user.id" [class]="user.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 hover:bg-rose-100'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50">{{ statusBusyId() === user.id ? '...' : (user.isActive ? 'فعال' : 'غیرفعال') }}</button></td>
                     <td class="px-4 py-4 text-sm text-slate-500">{{ formatDate(user.createdAt) }}</td>
-                    <td class="px-5 py-4"><button *appHasPermission="'users.manage'" type="button" (click)="openEditor(user)" [disabled]="!canManageUsers() || !user.canManage || editorLoadingId() === user.id" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">{{ editorLoadingId() === user.id ? 'در حال دریافت...' : canManageUsers() && user.canManage ? 'مدیریت حساب و نقش‌ها' : 'فقط مشاهده' }}</button></td>
+                    <td class="px-5 py-4"><button *appHasPermission="'users.manage'" type="button" (click)="openEditor(user)" [disabled]="!canManageUsers() || !user.canManage || editorLoadingId() === user.id" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">{{ editorLoadingId() === user.id ? 'در حال دریافت...' : canManageUsers() && user.canManage ? 'مدیریت حساب و نقش‌ها' : 'فقط مشاهده' }}</button><a *appHasPermission="'security.view'" [routerLink]="['/admin/security']" [queryParams]="{ userId: user.id }" class="mt-2 block w-full rounded-lg border border-indigo-200 px-3 py-2.5 text-center text-xs font-semibold text-indigo-700">مشاهده سوابق امنیتی</a><a *appHasPermission="'security.view'" [routerLink]="['/admin/security']" [queryParams]="{ userId: user.id }" class="mr-2 inline-block rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700">سوابق امنیتی</a></td>
                   </tr>
                 }
               </tbody>
