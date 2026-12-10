@@ -14,8 +14,7 @@ export const permissionGuard: CanActivateFn = (route) => {
 
   return auth.loadCurrentUser().pipe(
     map((user) => {
-      const requested = typeof required === 'string' ? [required] : required;
-      return requested.some((permission) => user.permissions?.includes(permission))
+      return auth.hasPermission(required)
         ? true
         : router.createUrlTree(['/access-denied']);
     }),
