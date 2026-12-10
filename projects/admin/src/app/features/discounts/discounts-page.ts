@@ -71,7 +71,7 @@ import {
       }
 
       @if (usageDiscount(); as item) {
-        <div class="fixed inset-0 z-[85] overflow-y-auto bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-label="سوابق مصرف کد تخفیف"><section class="mx-auto my-8 max-w-2xl rounded-2xl bg-white p-5 shadow-xl"><div class="flex items-start justify-between"><div><h2 class="text-lg font-bold text-slate-900">سوابق مصرف {{ item.code }}</h2><p class="mt-1 text-xs text-slate-500">سفارش‌هایی که این کد روی آن‌ها اعمال شده است.</p></div><button type="button" (click)="usageDiscount.set(null)" [disabled]="usageLoading()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm disabled:opacity-40">بستن</button></div>@if (usageLoading()) { <p class="py-8 text-sm text-slate-500">در حال دریافت سوابق...</p> } @else if (usageItems().length) { <div class="mt-4 divide-y divide-slate-100">@for (usage of usageItems(); track usage.orderId) { <div class="flex items-center justify-between gap-3 py-3"><div><p class="text-sm font-semibold text-slate-800">سفارش #{{ usage.orderId }}</p><p class="mt-1 text-xs text-slate-400">کاربر {{ usage.userId }} · {{ formatDate(usage.createdAt) }}</p></div><div class="text-left text-xs"><p class="font-semibold">{{ formatMoney(usage.discountAmount) }} تخفیف</p><p class="mt-1 text-slate-400">مبلغ سفارش {{ formatMoney(usage.total) }}</p></div></div> }</div> } @else { <p class="py-8 text-center text-sm text-slate-500">سابقه مصرفی وجود ندارد.</p> }</section></div>
+        <div class="fixed inset-0 z-[85] overflow-y-auto bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-label="سوابق مصرف کد تخفیف"><section class="mx-auto my-8 max-w-2xl rounded-2xl bg-white p-5 shadow-xl"><div class="flex items-start justify-between"><div><h2 class="text-lg font-bold text-slate-900">سوابق مصرف {{ item.code }}</h2><p class="mt-1 text-xs text-slate-500">سفارش‌هایی که این کد روی آن‌ها اعمال شده است.</p></div><button type="button" (click)="usageDiscount.set(null)" [disabled]="usageLoading()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm disabled:opacity-40">بستن</button></div>@if (usageLoading()) { <p class="py-8 text-sm text-slate-500">در حال دریافت سوابق...</p> } @else if (usageError()) { <div class="py-6 text-center"><p role="alert" class="text-sm text-rose-700">{{ usageError() }}</p><button type="button" (click)="loadUsagePage()" class="mt-3 rounded-lg border border-slate-200 px-4 py-2 text-xs">تلاش دوباره</button></div> } @else if (usageItems().length) { <div class="mt-4 divide-y divide-slate-100">@for (usage of usageItems(); track usage.orderId) { <div class="flex items-center justify-between gap-3 py-3"><div><p class="text-sm font-semibold text-slate-800">سفارش #{{ usage.orderId }}</p><p class="mt-1 text-xs text-slate-400">کاربر {{ usage.userId }} · {{ formatDate(usage.createdAt) }}</p><p class="mt-1 text-[11px] text-slate-500">{{ usageStatusLabel(usage.status) }}</p></div><div class="text-left text-xs"><p class="font-semibold">{{ formatMoney(usage.discountAmount) }} تخفیف</p><p class="mt-1 text-slate-400">مبلغ سفارش {{ formatMoney(usage.total) }}</p></div></div> }</div><div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3"><span class="text-[11px] text-slate-500">{{ usageTotalCount() }} مورد · صفحه {{ usagePage() }} از {{ usageTotalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changeUsagePage(usagePage()-1)" [disabled]="usagePage() <= 1 || usageLoading()" class="rounded-lg border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">قبلی</button><button type="button" (click)="changeUsagePage(usagePage()+1)" [disabled]="usagePage() >= usageTotalPages() || usageLoading()" class="rounded-lg border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">بعدی</button></div></div> } @else { <p class="py-8 text-center text-sm text-slate-500">سابقه مصرفی وجود ندارد.</p> }</section></div>
       }
     </section>
   `,
@@ -132,6 +132,10 @@ export class DiscountsPage {
   protected readonly usageDiscount = signal<DiscountListItem | null>(null);
   protected readonly usageItems = signal<DiscountUsage[]>([]);
   protected readonly usageLoading = signal(false);
+  protected readonly usageError = signal('');
+  protected readonly usagePage = signal(1);
+  protected readonly usageTotalPages = signal(1);
+  protected readonly usageTotalCount = signal(0);
 
   constructor() { this.loadDiscounts(); }
 
@@ -345,12 +349,30 @@ export class DiscountsPage {
   protected openUsages(item: DiscountListItem): void {
     if (this.usageLoading()) return;
     this.usageDiscount.set(item);
+    this.usagePage.set(1);
     this.usageItems.set([]);
+    this.loadUsagePage(item.id);
+  }
+
+  protected loadUsagePage(discountId = this.usageDiscount()?.id): void {
+    if (!discountId || this.usageLoading()) return;
     this.usageLoading.set(true);
-    this.api.getUsages(item.id).subscribe({
-      next: (result) => { this.usageItems.set(result.items); this.usageLoading.set(false); },
-      error: (error: unknown) => { this.usageLoading.set(false); this.pageError.set(this.errorMessage(error, 'دریافت سوابق مصرف انجام نشد.')); this.usageDiscount.set(null); },
+    this.usageError.set('');
+    this.api.getUsages(discountId, this.usagePage(), 20).subscribe({
+      next: (result) => { this.usageItems.set(result.items); this.usageTotalPages.set(Math.max(1, result.totalPages)); this.usageTotalCount.set(result.totalCount); this.usageLoading.set(false); },
+      error: (error: unknown) => { this.usageLoading.set(false); this.usageError.set(this.errorMessage(error, 'دریافت سوابق مصرف انجام نشد.')); },
     });
+  }
+
+  protected changeUsagePage(page: number): void {
+    if (page < 1 || page > this.usageTotalPages() || this.usageLoading()) return;
+    this.usagePage.set(page);
+    this.loadUsagePage();
+  }
+
+  protected usageStatusLabel(status: string): string {
+    const labels: Record<string, string> = { PendingPayment: 'در انتظار پرداخت', Paid: 'پرداخت‌شده', Processing: 'در حال پردازش', Shipped: 'ارسال‌شده', Delivered: 'تحویل‌شده', Cancelled: 'لغوشده', Expired: 'منقضی‌شده' };
+    return labels[status] ?? status;
   }
 
   protected typeLabel(type: DiscountType): string { return type === 'Percentage' ? 'درصدی' : 'مبلغ ثابت'; }
