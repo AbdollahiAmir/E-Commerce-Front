@@ -37,6 +37,7 @@ export const routes: Routes = [
       { path: 'products/:id/edit', canActivate: [permissionGuard], data: { permission: 'products.edit' }, loadComponent: () => import('./features/products/product-editor-page').then((m) => m.ProductEditorPage) },
       { path: 'products/:id/variants', canActivate: [permissionGuard], data: { permission: 'products.view' }, loadComponent: () => import('./features/products/product-variants-page').then((m) => m.ProductVariantsPage) },
       { path: 'products/:id', canActivate: [permissionGuard], data: { permission: 'products.view' }, loadComponent: () => import('./features/products/product-detail-page').then((m) => m.ProductDetailPage) },
+      { path: 'security', canActivate: [permissionGuard], data: { permission: 'security.view' }, loadComponent: () => import('./features/users/security-page').then((m) => m.UserSecurityPage) },
       { path: 'users', canActivate: [permissionGuard], data: { permission: 'users.view' }, loadComponent: () => import('./features/users/users-page').then((m) => m.UsersPage) },
       { path: 'roles', canActivate: [permissionGuard], data: { permission: 'users.manage' }, loadComponent: () => import('./features/users/roles-page').then((m) => m.RolesPage) },
       { path: 'orders', canActivate: [permissionGuard], data: { permission: 'orders.view' }, loadComponent: () => import('./features/orders/orders-page').then((m) => m.OrdersPage) },
