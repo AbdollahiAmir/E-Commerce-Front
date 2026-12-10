@@ -9,7 +9,7 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
   selector: 'app-media-center-page',
   imports: [MediaCenterComponent, FileManagerComponent, DownloadFilesCenterComponent, HasPermissionDirective],
   template: `
-    <section class="mx-auto max-w-7xl space-y-6">
+    <section class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6">
       <header>
         <h1 class="text-2xl font-bold text-slate-900">مدیا سنتر</h1>
         <p class="mt-2 text-sm leading-7 text-slate-500">کتابخانه تصاویر و فایل‌های فروشگاه را مدیریت کنید.</p>
