@@ -416,6 +416,7 @@ export class SettingsPage {
     this.api.editProfile(request).subscribe({
       next: (updated) => {
         this.setProfile(updated);
+        this.api.getPublicSite().subscribe({ error: () => undefined });
         this.savingProfile.set(false);
         this.successMessage.set('مشخصات فروشگاه ذخیره شد.');
       },
