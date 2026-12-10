@@ -4,11 +4,13 @@ import { Observable, tap } from 'rxjs';
 import { signal } from '@angular/core';
 import {
   EditSettingRequest,
+  EditStoreProfileRequest,
   EditSiteAppearanceRequest,
   EditThemePaletteRequest,
   PublicSite,
   SettingItem,
   SiteAppearance,
+  StoreProfile,
 } from './site-settings.models';
 
 @Injectable({ providedIn: 'root' })
@@ -43,6 +45,14 @@ export class SiteSettingsApiService {
 
   editSetting(key: string, request: EditSettingRequest): Observable<SettingItem> {
     return this.http.put<SettingItem>(`/api/admin/settings/${encodeURIComponent(key)}`, request);
+  }
+
+  getProfile(): Observable<StoreProfile> {
+    return this.http.get<StoreProfile>('/api/admin/site/profile');
+  }
+
+  editProfile(request: EditStoreProfileRequest): Observable<StoreProfile> {
+    return this.http.put<StoreProfile>('/api/admin/site/profile', request);
   }
 
   getAppearance(): Observable<SiteAppearance> {
