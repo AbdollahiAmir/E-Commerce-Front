@@ -34,7 +34,7 @@ import { FileManagerSettings, ManagedFile, ManagedFileDetails } from '../../core
               <input [(ngModel)]="uploadTitle" name="uploadTitle" maxlength="200" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal" placeholder="در صورت خالی‌بودن از نام فایل استفاده می‌شود">
             </label>
             <div
-              class="media-file-dropzone flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 px-4 py-3 text-center transition sm:col-span-2"
+              class="media-file-dropzone flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 px-4 py-3 text-center transition"
               [class.media-file-dropzone--active]="dragActive()"
               (dragover)="onDragOver($event)"
               (dragleave)="onDragLeave($event)"
