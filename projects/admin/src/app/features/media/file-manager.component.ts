@@ -22,7 +22,7 @@ import { FileManagerSettings, ManagedFile, ManagedFileDetails } from '../../core
       @if (message()) { <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-700">{{ message() }}</div> }
 
       @if (canUpload()) {
-        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+        <section class="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm sm:px-6 sm:py-6">
           <div class="mb-5">
             <h3 class="font-bold text-slate-900">بارگذاری فایل جدید</h3>
             @if (settings(); as limits) {
@@ -52,7 +52,7 @@ import { FileManagerSettings, ManagedFile, ManagedFileDetails } from '../../core
         </section>
       }
 
-      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+      <section class="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm sm:px-6 sm:py-6">
         <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_180px_auto]">
           <label class="block text-xs font-semibold text-slate-600">جست‌وجوی فایل
             <input [(ngModel)]="searchText" [ngModelOptions]="{standalone:true}" (keydown.enter)="$event.preventDefault(); search()" type="search" placeholder="عنوان یا نام فایل..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-4 text-sm font-normal">
@@ -103,7 +103,7 @@ import { FileManagerSettings, ManagedFile, ManagedFileDetails } from '../../core
       </section>
 
       @if (selected(); as detail) {
-        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+        <section class="rounded-2xl border border-slate-200 bg-white px-5 py-5 shadow-sm sm:px-6 sm:py-6">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div><p class="text-xs text-slate-500">جزئیات فایل</p><h3 class="mt-1 text-lg font-bold text-slate-900">{{ detail.title }}</h3><p class="mt-1 break-all text-xs text-slate-500">{{ detail.originalFileName }}</p></div>
             <button type="button" (click)="selected.set(null)" class="text-xs font-semibold text-slate-500">بستن</button>
