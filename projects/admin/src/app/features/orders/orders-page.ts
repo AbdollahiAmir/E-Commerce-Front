@@ -18,29 +18,57 @@ import {
   template: `
     <section>
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div><p class="text-sm font-semibold text-indigo-600">عملیات فروشگاه</p><h1 class="mt-2 text-2xl font-bold text-slate-900">سفارش‌ها</h1><p class="mt-2 text-sm leading-7 text-slate-500">وضعیت سفارش، اطلاعات ارسال و وضعیت بازگشت وجه را پیگیری کنید.</p></div>
+        <div><p class="text-sm font-semibold text-indigo-600">عملیات فروشگاه</p><h1 class="mt-2 text-2xl font-bold text-slate-900">سفارشات</h1><p class="mt-2 text-sm leading-7 text-slate-500">وضعیت سفارشات، اطلاعات ارسال و وضعیت بازگشت وجه را پیگیری کنید.</p></div>
         <button type="button" (click)="loadOrders()" [disabled]="isLoading()" class="h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 disabled:opacity-50">تازه‌سازی</button>
       </div>
 
       @if (pageError()) { <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ pageError() }}</div> }
 
-      <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-8">
-          <label class="block text-xs font-semibold text-slate-500">شماره سفارش<input formControlName="orderId" type="number" step="any"  placeholder="مثلاً 125" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
-          <label class="block text-xs font-semibold text-slate-500">شماره موبایل گیرنده<input formControlName="receiverPhone" type="tel"  placeholder="09..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
-          <label class="block text-xs font-semibold text-slate-500">کد رهگیری<input formControlName="trackingCode"  placeholder="کد رهگیری..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
-          <label class="block text-xs font-semibold text-slate-500">وضعیت سفارش<select formControlName="status" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه وضعیت‌ها</option>@for (status of statusOptions; track status.value) { <option [value]="status.value">{{ status.label }}</option> }</select></label>
-          <label class="block text-xs font-semibold text-slate-500">شناسه کاربر<input formControlName="userId" type="number" step="any"  placeholder="شناسه مشتری" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr"></label>
-          <label class="block text-xs font-semibold text-slate-500">از تاریخ<app-jalali-date-picker class="mt-2 block" [value]="filterForm.controls.fromDate.value" (valueChange)="filterForm.controls.fromDate.setValue($event)" /></label>
-          <label class="block text-xs font-semibold text-slate-500">تا تاریخ<app-jalali-date-picker class="mt-2 block" [value]="filterForm.controls.toDate.value" (valueChange)="filterForm.controls.toDate.setValue($event)" /></label>
-          <label class="block text-xs font-semibold text-slate-500">بازگشت وجه<select formControlName="refund" class="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه</option><option value="yes">نیازمند بازگشت</option><option value="no">بدون بازگشت معوق</option></select></label>
-          <div class="flex gap-2 sm:col-span-2 xl:col-span-5"><button type="submit" [disabled]="isLoading()" class="h-10 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50">اعمال فیلتر</button><button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="h-10 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-600 disabled:opacity-50">پاک‌کردن</button></div>
+      <section class="orders-filter mb-5 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+          <div><h2 class="text-sm font-bold text-slate-800">فیلتر سفارشات</h2><p class="mt-1 text-xs text-slate-400">برای محدودکردن فهرست، یک یا چند فیلتر را انتخاب کنید.</p></div>
+          <span class="text-xs text-slate-400">بازه تاریخ بر اساس تقویم جلالی</span>
+        </div>
+        <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="p-5">
+          <div class="grid gap-x-4 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
+            <label class="block min-w-0 text-xs font-semibold text-slate-600">شماره سفارش
+              <input formControlName="orderId" type="number" min="1" step="1" placeholder="مثلاً ۱۲۵" class="orders-filter__control mt-2 h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr">
+            </label>
+            <label class="block min-w-0 text-xs font-semibold text-slate-600">شماره موبایل گیرنده
+              <input formControlName="receiverPhone" type="tel" inputmode="tel" placeholder="09..." class="orders-filter__control mt-2 h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr">
+            </label>
+            <label class="block min-w-0 text-xs font-semibold text-slate-600">کد رهگیری
+              <input formControlName="trackingCode" placeholder="کد رهگیری" class="orders-filter__control mt-2 h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr">
+            </label>
+            <label class="block min-w-0 text-xs font-semibold text-slate-600">وضعیت سفارش
+              <select formControlName="status" class="orders-filter__control mt-2 h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه وضعیت‌ها</option>@for (status of statusOptions; track status.value) { <option [value]="status.value">{{ status.label }}</option> }</select>
+            </label>
+            <label class="block min-w-0 text-xs font-semibold text-slate-600">شناسه کاربر
+              <input formControlName="userId" type="number" min="1" step="1" placeholder="شناسه مشتری" class="orders-filter__control mt-2 h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-normal" dir="ltr">
+            </label>
+            <label class="block min-w-0 text-xs font-semibold text-slate-600">از تاریخ
+              <app-jalali-date-picker class="orders-filter__date mt-2 block w-full" [value]="filterForm.controls.fromDate.value" (valueChange)="filterForm.controls.fromDate.setValue($event)" />
+            </label>
+            <label class="block min-w-0 text-xs font-semibold text-slate-600">تا تاریخ
+              <app-jalali-date-picker class="orders-filter__date mt-2 block w-full" [value]="filterForm.controls.toDate.value" (valueChange)="filterForm.controls.toDate.setValue($event)" />
+            </label>
+            <label class="block min-w-0 text-xs font-semibold text-slate-600">بازگشت وجه
+              <select formControlName="refund" class="orders-filter__control mt-2 h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-normal"><option value="all">همه</option><option value="yes">نیازمند بازگشت</option><option value="no">بدون بازگشت معوق</option></select>
+            </label>
+          </div>
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+            <p class="text-xs text-slate-400">می‌توانید فیلترها را با هم ترکیب کنید.</p>
+            <div class="flex w-full gap-2 sm:w-auto">
+              <button type="submit" [disabled]="isLoading()" class="h-10 flex-1 rounded-lg bg-indigo-600 px-6 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none">اعمال فیلترها</button>
+              <button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="h-10 rounded-lg border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">پاک‌کردن</button>
+            </div>
+          </div>
         </form>
       </section>
 
       <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-900">فهرست سفارش‌ها</h2><span class="text-xs text-slate-500">{{ totalCount().toLocaleString('fa-IR') }} سفارش</span></div>
-        @if (isLoading()) { <div class="space-y-3 p-5" aria-live="polite"><p class="text-sm text-slate-500">در حال دریافت سفارش‌ها...</p>@for (n of loadingRows; track n) { <div class="h-12 animate-pulse rounded-xl bg-slate-100"></div> }</div> }
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h2 class="font-bold text-slate-900">فهرست سفارشات</h2><span class="text-xs text-slate-500">{{ totalCount().toLocaleString('fa-IR') }} سفارش</span></div>
+        @if (isLoading()) { <div class="space-y-3 p-5" aria-live="polite"><p class="text-sm text-slate-500">در حال دریافت سفارشات...</p>@for (n of loadingRows; track n) { <div class="h-12 animate-pulse rounded-xl bg-slate-100"></div> }</div> }
         @else if (pageError()) { <div class="px-5 py-12 text-center"><button type="button" (click)="loadOrders()" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white">تلاش دوباره</button></div> }
         @else if (orders().length) {
           <div class="hidden overflow-x-auto md:block"><table class="w-full min-w-[800px] text-right"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-5 py-4">سفارش</th><th class="px-4 py-4">گیرنده</th><th class="px-4 py-4">تعداد اقلام</th><th class="px-4 py-4">مبلغ کل</th><th class="px-4 py-4">وضعیت</th><th class="px-4 py-4">تاریخ</th><th class="px-5 py-4">جزئیات</th></tr></thead><tbody class="divide-y divide-slate-100">
@@ -163,7 +191,7 @@ export class OrdersPage {
       error: (error: unknown) => {
         if (requestId !== this.requestNumber) return;
         this.isLoading.set(false);
-        this.pageError.set(this.errorMessage(error, 'دریافت سفارش‌ها انجام نشد.'));
+        this.pageError.set(this.errorMessage(error, 'دریافت سفارشات انجام نشد.'));
       },
     });
   }
