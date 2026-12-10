@@ -10,7 +10,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
   selector: 'app-download-files-center',
   imports: [FormsModule],
   template: `
-    <section class="space-y-5">
+    <section class="space-y-6">
       <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div><h2 class="text-xl font-bold text-slate-900">اتصال فایل به محصول دانلودی</h2><p class="mt-2 text-sm leading-7 text-slate-500">فایل‌ها را از کتابخانه مرکزی انتخاب و به محصول دانلودی متصل کنید؛ فایل جدید را ابتدا در تب فایل‌منیجر بارگذاری کنید.</p></div>
         <button type="button" (click)="reload()" [disabled]="loadingProducts() || loadingFiles() || busy()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-600 disabled:opacity-50">تازه‌سازی</button>
@@ -18,7 +18,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
       @if (error()) { <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm leading-6 text-rose-700">{{ error() }}</div> }
       @if (message()) { <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm leading-6 text-emerald-700">{{ message() }}</div> }
 
-      <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div class="mb-4 flex flex-col gap-3 sm:flex-row">
           <label class="min-w-0 flex-1 text-xs font-semibold text-slate-600">جست‌وجوی محصول
             <input [(ngModel)]="searchText" [ngModelOptions]="{standalone:true}" (keydown.enter)="$event.preventDefault(); searchProducts()" type="search" placeholder="نام محصول..." class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal">
@@ -43,7 +43,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
       </section>
 
       @if (selectedProduct(); as product) {
-        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-xs text-slate-500">فایل‌های متصل به</p><h3 class="mt-1 text-lg font-bold text-slate-900">{{ product.name }}</h3></div><span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">{{ productFiles().length.toLocaleString('fa-IR') }} فایل</span></div>
           @if (loadingFiles()) { <p class="py-7 text-center text-sm text-slate-500">در حال دریافت فایل‌های محصول...</p> }
           @else if (productFiles().length) {
@@ -63,8 +63,8 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
             </div>
           } @else { <p class="mt-4 rounded-xl border border-dashed border-slate-200 p-7 text-center text-sm text-slate-500">هنوز فایلی به این محصول متصل نشده است.</p> }
 
-          <div class="mt-6 grid gap-5 border-t border-slate-100 pt-5 lg:grid-cols-2">
-            <div class="space-y-3">
+          <div class="mt-7 grid gap-6 border-t border-slate-100 pt-6 lg:grid-cols-2">
+            <div class="space-y-4">
               <div><h4 class="text-sm font-bold text-slate-800">انتخاب از کتابخانه فایل‌ها</h4><p class="mt-1 text-xs leading-5 text-slate-500">فایل‌های بارگذاری‌شده در فایل‌منیجر را به این محصول متصل کنید.</p></div>
               <input [(ngModel)]="fileSearch" [ngModelOptions]="{standalone:true}" (keydown.enter)="$event.preventDefault(); searchLibrary()" type="search" placeholder="جست‌وجوی فایل..." class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm">
               <button type="button" (click)="searchLibrary()" [disabled]="loadingLibrary()" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40">جست‌وجو</button>
