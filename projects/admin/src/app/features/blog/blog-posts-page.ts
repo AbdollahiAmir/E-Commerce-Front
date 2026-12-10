@@ -168,6 +168,7 @@ export class BlogPostsPage {
       return;
     }
     const categoryId = Number(value.categoryId);
+    const current = this.editingPost();
     const request: SaveBlogPostRequest = {
       title: value.title.trim(),
       slug: value.slug.trim() || null,
@@ -182,7 +183,6 @@ export class BlogPostsPage {
     };
     this.saving.set(true);
     this.editorError.set('');
-    const current = this.editingPost();
     const operation = current ? this.api.edit(current.id, { ...request, rowVersion: current.rowVersion }) : this.api.create(request);
     operation.subscribe({
       next: (updated) => { this.saving.set(false); this.editingPost.set(updated); this.showEditor.set(true); this.loadPosts(); },
