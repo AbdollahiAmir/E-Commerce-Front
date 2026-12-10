@@ -11,7 +11,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
   selector: 'app-media-center',
   imports: [FormsModule, HasPermissionDirective, IconComponent],
   template: `
-    <div>
+    <div class="space-y-6">
       @if (!pageMode) {
         <div class="space-y-3">
           @if (label) { <p class="text-xs font-semibold text-slate-600">{{ label }}</p> }
@@ -35,9 +35,9 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
       }
 
       @if (pageMode || isOpen()) {
-        <div [class]="pageMode ? 'w-full' : 'media-center-picker__overlay fixed inset-0 z-[100] overflow-y-auto p-3 sm:p-6'" [attr.role]="pageMode ? null : 'dialog'" [attr.aria-modal]="pageMode ? null : 'true'" [attr.aria-label]="pageMode ? null : 'انتخاب از مدیا سنتر'">
-          <section [class]="pageMode ? 'mx-auto max-w-7xl space-y-5' : 'media-center-picker__panel mx-auto my-3 max-w-6xl space-y-5 rounded-lg p-4 shadow-2xl sm:my-6 sm:p-6'">
-            <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div [class]="pageMode ? 'w-full' : 'media-center-picker__overlay fixed inset-0 z-[100] overflow-y-auto p-2 sm:p-5'" [attr.role]="pageMode ? null : 'dialog'" [attr.aria-modal]="pageMode ? null : 'true'" [attr.aria-label]="pageMode ? null : 'انتخاب از مدیا سنتر'">
+          <section [class]="pageMode ? 'mx-auto w-full max-w-7xl space-y-6' : 'media-center-picker__panel mx-auto my-2 max-w-6xl space-y-6 rounded-xl p-5 shadow-2xl sm:my-4 sm:p-7'">
+            <header class="flex flex-col justify-between gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
               <div>
                 <p class="text-xs font-semibold text-indigo-600">مدیریت فایل‌های تصویری</p>
                 <h2 class="mt-1 text-xl font-bold text-slate-900">{{ pageMode ? 'مدیا سنتر' : 'انتخاب تصویر از مدیا سنتر' }}</h2>
@@ -51,15 +51,25 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             @if (error()) { <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs leading-6 text-rose-700">{{ error() }}</div> }
             @if (success()) { <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs leading-6 text-emerald-700">{{ success() }}</div> }
 
-            <div class="media-center-picker__toolbar flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="media-center-picker__toolbar flex flex-col gap-4 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
               <div class="flex min-w-0 flex-1 gap-2">
                 <input name="search" [(ngModel)]="query" [ngModelOptions]="{ standalone: true }" (keydown.enter)="$event.preventDefault(); search()" type="search" placeholder="جست‌وجو بر اساس نام فایل..." class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-indigo-500">
                 <button type="button" (click)="search()" [disabled]="loading() || uploading()" class="h-10 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 disabled:opacity-40">جست‌وجو</button>
               </div>
-              <label class="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700" [class.opacity-50]="uploading()">
-                {{ uploading() ? 'در حال بارگذاری...' : 'بارگذاری تصویر' }}
-                <input type="file" accept="image/*" [multiple]="multiple || pageMode" [disabled]="uploading()" (change)="uploadFiles($event)" class="hidden">
-              </label>
+              <div
+                class="media-center-picker__dropzone flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-center transition sm:min-w-64"
+                [class.media-center-picker__dropzone--active]="dragActive()"
+                [class.opacity-60]="uploading()"
+                (dragover)="onDragOver($event)"
+                (dragleave)="onDragLeave($event)"
+                (drop)="onDrop($event)">
+                <span class="text-xs font-semibold">فایل تصویری را اینجا رها کنید</span>
+                <span class="text-[11px] text-slate-500">یا از دستگاه انتخاب کنید</span>
+                <label class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700">
+                  {{ uploading() ? 'در حال بارگذاری...' : 'انتخاب تصویر' }}
+                  <input type="file" accept="image/*" [multiple]="multiple || pageMode" [disabled]="uploading()" (change)="uploadFiles($event)" class="hidden">
+                </label>
+              </div>
             </div>
 
             <div class="flex items-center justify-between text-xs text-slate-500">
@@ -138,6 +148,7 @@ export class MediaCenterComponent implements OnInit {
   protected readonly selected = signal<string[]>([]);
   protected readonly loading = signal(false);
   protected readonly uploading = signal(false);
+  protected readonly dragActive = signal(false);
   protected readonly isOpen = signal(false);
   protected readonly error = signal('');
   protected readonly success = signal('');
@@ -202,11 +213,31 @@ export class MediaCenterComponent implements OnInit {
     this.load();
   }
 
-  protected uploadFiles(event: Event): void {
+  protected onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    if (!this.uploading()) this.dragActive.set(true);
+  }
+
+  protected onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.dragActive.set(false);
+  }
+
+  protected onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragActive.set(false);
     if (this.uploading()) return;
+    const files = Array.from(event.dataTransfer?.files ?? []).filter((file) => file.type.startsWith('image/'));
+    this.uploadFileList(files);
+  }
+
+  protected uploadFiles(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const files = Array.from(input.files ?? []);
-    if (!files.length) return;
+    this.uploadFileList(Array.from(input.files ?? []), input);
+  }
+
+  private uploadFileList(files: File[], input?: HTMLInputElement): void {
+    if (this.uploading() || !files.length) return;
     this.uploading.set(true);
     this.error.set('');
     this.success.set('');
@@ -222,12 +253,12 @@ export class MediaCenterComponent implements OnInit {
         this.appliedQuery = '';
         this.query = '';
         this.load();
-        input.value = '';
+        if (input) input.value = '';
       },
       error: (error: unknown) => {
         this.uploading.set(false);
         this.error.set(this.errorText(error, 'بارگذاری تصویر انجام نشد.'));
-        input.value = '';
+        if (input) input.value = '';
       },
     });
   }
