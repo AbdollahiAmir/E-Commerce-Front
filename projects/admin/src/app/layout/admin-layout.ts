@@ -98,6 +98,9 @@ import { IconComponent } from '../shared/ui/icon.component';
               </div>
             </details>
           }
+          @if (hasPermission('security.view')) {
+            <a routerLink="/admin/security" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="shield-check" size="19" /><span>امنیت و سوابق</span></a>
+          }
           @if (hasPermission('settings.manage')) {
             <a routerLink="/admin/settings" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="settings" size="19" /><span>تنظیمات سایت</span></a>
           }
