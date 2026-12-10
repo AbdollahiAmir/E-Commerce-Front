@@ -23,7 +23,7 @@ type SecurityTab = 'audit' | 'logins' | 'sessions' | 'orders';
         <button type="button" (click)="setTab('audit')" [class]="tab() === 'audit' ? activeTab : inactiveTab">تاریخچه تغییرات</button>
         <button type="button" (click)="setTab('logins')" [class]="tab() === 'logins' ? activeTab : inactiveTab">ورودها</button>
         <button type="button" (click)="setTab('sessions')" [class]="tab() === 'sessions' ? activeTab : inactiveTab">نشست‌های فعال</button>
-        @if (canViewOrders()) { <button type="button" (click)="setTab('orders')" [class]="tab() === 'orders' ? activeTab : inactiveTab">سفارش‌ها</button> }
+        @if (userId && canViewOrders()) { <button type="button" (click)="setTab('orders')" [class]="tab() === 'orders' ? activeTab : inactiveTab">سفارش‌ها</button> }
       </nav>
       @if (tab() === 'audit') {
         <section class="rounded-2xl border border-slate-200 bg-white p-4">
