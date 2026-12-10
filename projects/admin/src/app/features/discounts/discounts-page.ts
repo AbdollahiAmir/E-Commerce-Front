@@ -2,8 +2,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { JalaliDatePickerComponent } from '../../shared/date-picker/jalali-date-picker.component';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ProductApiService } from '../../core/products/product-api.service';
-import { ProductListItem } from '../../core/products/product.models';
 import { DiscountsApiService } from '../../core/discounts/discounts-api.service';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import {
@@ -12,6 +10,7 @@ import {
   DiscountDetails,
   DiscountListItem,
   DiscountProduct,
+  DiscountCategory,
   DiscountProductScope,
   DiscountType,
   DiscountUsage,
@@ -57,7 +56,14 @@ import {
               <section class="rounded-xl border border-slate-200 p-4"><div class="flex items-center justify-between gap-2"><div><h3 class="text-sm font-bold text-slate-800">مشتریان مجاز</h3><p class="mt-1 text-xs text-slate-500">{{ selectedUsers().length }} مشتری انتخاب شده</p></div></div><div class="mt-3 flex gap-2"><input [value]="customerQuery()" (input)="customerQuery.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); searchCustomers()" placeholder="نام یا شماره موبایل" class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs"><button type="button" (click)="searchCustomers()" [disabled]="customerLoading()" class="rounded-lg border border-slate-200 px-4 text-xs disabled:opacity-40">جست‌وجو</button></div>@if (customerLoading()) { <p class="mt-3 text-xs text-slate-400">در حال جست‌وجو...</p> }<div class="mt-3 grid gap-2 sm:grid-cols-2">@for (customer of customerResults(); track customer.id) { <label class="flex items-center gap-2 rounded-lg bg-slate-50 p-2 text-xs"><input type="checkbox" [checked]="hasUser(customer.id)" (change)="toggleUser(customer, $any($event.target).checked)" class="size-4 accent-indigo-600"><span class="min-w-0"><span class="block font-semibold text-slate-700">{{ customer.fullName }}</span><span class="text-[10px] text-slate-400" dir="ltr">{{ customer.phoneNumber || 'بدون شماره' }}</span></span></label> }</div><div class="mt-3 flex flex-wrap gap-2">@for (customer of selectedUsers(); track customer.id) { <button *appHasPermission="'discounts.manage'" type="button" (click)="toggleUser(customer, false)" class="rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] text-indigo-700">{{ customer.fullName }} ×</button> }</div></section>
             }
             @if (form.controls.productScope.value === 'SelectedProducts') {
-              <section class="rounded-xl border border-slate-200 p-4"><div><h3 class="text-sm font-bold text-slate-800">محصولات مشمول</h3><p class="mt-1 text-xs text-slate-500">{{ selectedProducts().length }} محصول انتخاب شده</p></div><div class="mt-3 flex gap-2"><input [value]="productQuery()" (input)="productQuery.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); searchProducts()" placeholder="جست‌وجوی نام محصول" class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs"><button type="button" (click)="searchProducts()" [disabled]="productLoading()" class="rounded-lg border border-slate-200 px-4 text-xs disabled:opacity-40">جست‌وجو</button></div>@if (productLoading()) { <p class="mt-3 text-xs text-slate-400">در حال جست‌وجو...</p> }<div class="mt-3 grid gap-2 sm:grid-cols-2">@for (product of productResults(); track product.id) { <label class="flex items-center gap-2 rounded-lg bg-slate-50 p-2 text-xs"><input type="checkbox" [checked]="hasProduct(product.id)" (change)="toggleProduct(product, $any($event.target).checked)" class="size-4 accent-indigo-600"><span class="font-semibold text-slate-700">{{ product.name }}</span></label> }</div><div class="mt-3 flex flex-wrap gap-2">@for (product of selectedProducts(); track product.id) { <button *appHasPermission="'discounts.manage'" type="button" (click)="toggleProduct(product, false)" class="rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] text-indigo-700">{{ product.name }} ×</button> }</div></section>
+              <section class="space-y-5 rounded-xl border border-slate-200 p-4">
+                <div><h3 class="text-sm font-bold text-slate-800">محدوده کالاهای مشمول</h3><p class="mt-1 text-xs leading-6 text-slate-500">می‌توانید یک یا چند محصول، دسته‌بندی یا برند انتخاب کنید. تخفیف برای کالاهایی اعمال می‌شود که با حداقل یکی از انتخاب‌ها مطابقت داشته باشند. انتخاب دسته‌بندی شامل زیر‌دسته‌های آن هم می‌شود.</p><p class="mt-2 text-xs font-semibold text-indigo-700">{{ selectedProducts().length }} محصول · {{ selectedCategories().length }} دسته‌بندی · {{ selectedBrands().length }} برند انتخاب شده</p></div>
+                <div class="grid gap-4 lg:grid-cols-3">
+                  <section class="min-w-0 rounded-lg bg-slate-50 p-3"><h4 class="text-xs font-bold text-slate-700">محصولات</h4><div class="mt-2 flex gap-2"><input [value]="productQuery()" (input)="productQuery.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); searchProducts()" placeholder="نام محصول" class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs"><button type="button" (click)="searchProducts()" [disabled]="productLoading()" class="rounded-lg border border-slate-200 bg-white px-3 text-xs disabled:opacity-40">{{ productLoading() ? '...' : 'جست‌وجو' }}</button></div>@if (productLoading()) { <p class="mt-2 text-[11px] text-slate-400">در حال جست‌وجو...</p> }<div class="mt-2 max-h-44 space-y-1 overflow-y-auto">@for (product of productResults(); track product.id) { <label class="flex cursor-pointer items-center gap-2 rounded-md bg-white p-2 text-xs"><input type="checkbox" [checked]="hasProduct(product.id)" (change)="toggleProduct(product, $any($event.target).checked)" [disabled]="saving()" class="size-4 accent-indigo-600"><span class="font-semibold text-slate-700">{{ product.name }}</span></label> } @empty { @if (!productLoading()) { <p class="p-2 text-[11px] text-slate-400">محصولی برای نمایش نیست.</p> } }</div><div class="mt-2 flex flex-wrap gap-1">@for (product of selectedProducts(); track product.id) { <button type="button" (click)="toggleProduct(product, false)" [disabled]="saving()" class="rounded-md bg-indigo-100 px-2 py-1 text-[10px] text-indigo-800">{{ product.name }} ×</button> }</div></section>
+                  <section class="min-w-0 rounded-lg bg-slate-50 p-3"><h4 class="text-xs font-bold text-slate-700">دسته‌بندی‌ها</h4><div class="mt-2 flex gap-2"><input [value]="categoryQuery()" (input)="categoryQuery.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); searchCategories()" placeholder="نام دسته‌بندی" class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs"><button type="button" (click)="searchCategories()" [disabled]="categoryLoading()" class="rounded-lg border border-slate-200 bg-white px-3 text-xs disabled:opacity-40">{{ categoryLoading() ? '...' : 'جست‌وجو' }}</button></div>@if (categoryLoading()) { <p class="mt-2 text-[11px] text-slate-400">در حال جست‌وجو...</p> }<div class="mt-2 max-h-44 space-y-1 overflow-y-auto">@for (category of categoryResults(); track category.id) { <label class="flex cursor-pointer items-start gap-2 rounded-md bg-white p-2 text-xs"><input type="checkbox" [checked]="hasCategory(category.id)" (change)="toggleCategory(category, $any($event.target).checked)" [disabled]="saving()" class="mt-0.5 size-4 accent-indigo-600"><span class="min-w-0"><span class="block font-semibold text-slate-700">{{ category.name }}</span><span class="mt-0.5 block text-[10px] text-slate-400">{{ category.path }}</span></span></label> } @empty { @if (!categoryLoading()) { <p class="p-2 text-[11px] text-slate-400">دسته‌بندی‌ای برای نمایش نیست.</p> } }</div><div class="mt-2 flex flex-wrap gap-1">@for (category of selectedCategories(); track category.id) { <button type="button" (click)="toggleCategory(category, false)" [disabled]="saving()" class="rounded-md bg-indigo-100 px-2 py-1 text-[10px] text-indigo-800">{{ category.name }} ×</button> }</div></section>
+                  <section class="min-w-0 rounded-lg bg-slate-50 p-3"><h4 class="text-xs font-bold text-slate-700">برندها</h4><div class="mt-2 flex gap-2"><input [value]="brandQuery()" (input)="brandQuery.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); searchBrands()" placeholder="نام برند" class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs"><button type="button" (click)="searchBrands()" [disabled]="brandLoading()" class="rounded-lg border border-slate-200 bg-white px-3 text-xs disabled:opacity-40">{{ brandLoading() ? '...' : 'جست‌وجو' }}</button></div>@if (brandLoading()) { <p class="mt-2 text-[11px] text-slate-400">در حال جست‌وجو...</p> }<div class="mt-2 max-h-44 space-y-1 overflow-y-auto">@for (brand of brandResults(); track brand.id) { <label class="flex cursor-pointer items-center gap-2 rounded-md bg-white p-2 text-xs"><input type="checkbox" [checked]="hasBrand(brand.id)" (change)="toggleBrand(brand, $any($event.target).checked)" [disabled]="saving()" class="size-4 accent-indigo-600"><span class="font-semibold text-slate-700">{{ brand.name }}</span></label> } @empty { @if (!brandLoading()) { <p class="p-2 text-[11px] text-slate-400">برندی برای نمایش نیست.</p> } }</div><div class="mt-2 flex flex-wrap gap-1">@for (brand of selectedBrands(); track brand.id) { <button type="button" (click)="toggleBrand(brand, false)" [disabled]="saving()" class="rounded-md bg-indigo-100 px-2 py-1 text-[10px] text-indigo-800">{{ brand.name }} ×</button> }</div></section>
+                </div>
+              </section>
             }
             <div class="flex justify-end gap-2 border-t border-slate-100 pt-4"><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold disabled:opacity-40">انصراف</button><button *appHasPermission="'discounts.manage'" type="submit" [disabled]="saving() || form.invalid" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره کد تخفیف' }}</button></div>
           </form>
@@ -72,7 +78,6 @@ import {
 })
 export class DiscountsPage {
   private readonly api = inject(DiscountsApiService);
-  private readonly productsApi = inject(ProductApiService);
   private requestNumber = 0;
 
   protected readonly filterForm = new FormGroup({
@@ -110,12 +115,20 @@ export class DiscountsPage {
   protected readonly deleteBusyId = signal<number | null>(null);
   protected readonly selectedUsers = signal<CustomerLookup[]>([]);
   protected readonly selectedProducts = signal<DiscountProduct[]>([]);
+  protected readonly selectedCategories = signal<DiscountCategory[]>([]);
+  protected readonly selectedBrands = signal<DiscountProduct[]>([]);
   protected readonly customerResults = signal<CustomerLookup[]>([]);
-  protected readonly productResults = signal<ProductListItem[]>([]);
+  protected readonly productResults = signal<DiscountProduct[]>([]);
+  protected readonly categoryResults = signal<DiscountCategory[]>([]);
+  protected readonly brandResults = signal<DiscountProduct[]>([]);
   protected readonly customerQuery = signal('');
   protected readonly productQuery = signal('');
+  protected readonly categoryQuery = signal('');
+  protected readonly brandQuery = signal('');
   protected readonly customerLoading = signal(false);
   protected readonly productLoading = signal(false);
+  protected readonly categoryLoading = signal(false);
+  protected readonly brandLoading = signal(false);
   protected readonly usageDiscount = signal<DiscountListItem | null>(null);
   protected readonly usageItems = signal<DiscountUsage[]>([]);
   protected readonly usageLoading = signal(false);
@@ -143,8 +156,13 @@ export class DiscountsPage {
     this.form.controls.code.enable();
     this.selectedUsers.set([]);
     this.selectedProducts.set([]);
+    this.selectedCategories.set([]);
+    this.selectedBrands.set([]);
     this.customerResults.set([]);
     this.productResults.set([]);
+    this.categoryResults.set([]);
+    this.brandResults.set([]);
+    this.productQuery.set(''); this.categoryQuery.set(''); this.brandQuery.set('');
     this.editorError.set('');
     this.showEditor.set(true);
   }
@@ -159,6 +177,7 @@ export class DiscountsPage {
         startsAt: detail.startsAt, endsAt: detail.endsAt, totalUsageLimit: detail.totalUsageLimit,
         perUserLimit: detail.perUserLimit, audience: detail.audience, productScope: detail.productScope,
         userIds: detail.users.map((user) => user.id), productIds: detail.products.map((product) => product.id),
+        categoryIds: detail.categories.map((category) => category.id), brandIds: detail.brands.map((brand) => brand.id),
         isActive: !detail.isActive, rowVersion: detail.rowVersion,
       }).subscribe({
         next: () => { this.statusBusyId.set(null); this.loadDiscounts(); },
@@ -194,6 +213,8 @@ export class DiscountsPage {
         else this.form.controls.code.enable();
         this.selectedUsers.set(detail.users.map((user) => ({ id: user.id, fullName: user.fullName, phoneNumber: user.phoneNumber })));
         this.selectedProducts.set(detail.products.map((product) => ({ ...product })));
+        this.selectedCategories.set(detail.categories.map((category) => ({ ...category, parentId: null, path: category.name })));
+        this.selectedBrands.set(detail.brands.map((brand) => ({ ...brand })));
         this.editorError.set('');
         this.showEditor.set(true);
       },
@@ -215,21 +236,49 @@ export class DiscountsPage {
   protected searchProducts(): void {
     if (this.productLoading()) return;
     this.productLoading.set(true);
-    this.productsApi.getPaged({ page: 1, pageSize: 10, search: this.productQuery().trim() }).subscribe({
-      next: (result) => { this.productResults.set(result.items); this.productLoading.set(false); },
+    this.api.searchProducts(this.productQuery()).subscribe({
+      next: (result) => { this.productResults.set(result); this.productLoading.set(false); },
       error: (error: unknown) => { this.productLoading.set(false); this.editorError.set(this.errorMessage(error, 'جست‌وجوی محصولات انجام نشد.')); },
+    });
+  }
+
+  protected searchCategories(): void {
+    if (this.categoryLoading()) return;
+    this.categoryLoading.set(true);
+    this.api.searchCategories(this.categoryQuery()).subscribe({
+      next: (result) => { this.categoryResults.set(result); this.categoryLoading.set(false); },
+      error: (error: unknown) => { this.categoryLoading.set(false); this.editorError.set(this.errorMessage(error, 'جست‌وجوی دسته‌بندی‌ها انجام نشد.')); },
+    });
+  }
+
+  protected searchBrands(): void {
+    if (this.brandLoading()) return;
+    this.brandLoading.set(true);
+    this.api.searchBrands(this.brandQuery()).subscribe({
+      next: (result) => { this.brandResults.set(result); this.brandLoading.set(false); },
+      error: (error: unknown) => { this.brandLoading.set(false); this.editorError.set(this.errorMessage(error, 'جست‌وجوی برندها انجام نشد.')); },
     });
   }
 
   protected hasUser(id: number): boolean { return this.selectedUsers().some((user) => user.id === id); }
   protected hasProduct(id: number): boolean { return this.selectedProducts().some((product) => product.id === id); }
+  protected hasCategory(id: number): boolean { return this.selectedCategories().some((category) => category.id === id); }
+  protected hasBrand(id: number): boolean { return this.selectedBrands().some((brand) => brand.id === id); }
   protected toggleUser(user: CustomerLookup, checked: boolean): void {
     if (this.saving()) return;
     this.selectedUsers.update((current) => checked ? current.some((item) => item.id === user.id) ? current : [...current, user] : current.filter((item) => item.id !== user.id));
   }
-  protected toggleProduct(product: ProductListItem | DiscountProduct, checked: boolean): void {
+  protected toggleProduct(product: DiscountProduct, checked: boolean): void {
     if (this.saving()) return;
     this.selectedProducts.update((current) => checked ? current.some((item) => item.id === product.id) ? current : [...current, { id: product.id, name: product.name }] : current.filter((item) => item.id !== product.id));
+  }
+  protected toggleCategory(category: DiscountCategory, checked: boolean): void {
+    if (this.saving()) return;
+    this.selectedCategories.update((current) => checked ? current.some((item) => item.id === category.id) ? current : [...current, category] : current.filter((item) => item.id !== category.id));
+  }
+  protected toggleBrand(brand: DiscountProduct, checked: boolean): void {
+    if (this.saving()) return;
+    this.selectedBrands.update((current) => checked ? current.some((item) => item.id === brand.id) ? current : [...current, brand] : current.filter((item) => item.id !== brand.id));
   }
 
   protected saveDiscount(): void {
@@ -252,6 +301,8 @@ export class DiscountsPage {
       productScope: value.productScope,
       userIds: value.audience === 'SpecificUsers' ? this.selectedUsers().map((user) => user.id) : [],
       productIds: value.productScope === 'SelectedProducts' ? this.selectedProducts().map((product) => product.id) : [],
+      categoryIds: value.productScope === 'SelectedProducts' ? this.selectedCategories().map((category) => category.id) : [],
+      brandIds: value.productScope === 'SelectedProducts' ? this.selectedBrands().map((brand) => brand.id) : [],
       isActive: value.isActive,
     };
     this.saving.set(true);
@@ -288,7 +339,7 @@ export class DiscountsPage {
 
   protected typeLabel(type: DiscountType): string { return type === 'Percentage' ? 'درصدی' : 'مبلغ ثابت'; }
   protected audienceLabel(audience: DiscountAudience): string { return audience === 'AllCustomers' ? 'همه مشتریان' : 'مشتریان انتخاب‌شده'; }
-  protected scopeLabel(scope: DiscountProductScope): string { return scope === 'AllProducts' ? 'همه محصولات' : 'محصولات منتخب'; }
+  protected scopeLabel(scope: DiscountProductScope): string { return scope === 'AllProducts' ? 'همه محصولات' : 'محصولات، دسته‌بندی‌ها یا برندهای منتخب'; }
   protected formatMoney(value: number): string { return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(value); }
   protected dateRange(item: DiscountListItem): string { return item.startsAt || item.endsAt ? `${item.startsAt ? this.formatDate(item.startsAt) : 'از ابتدا'} تا ${item.endsAt ? this.formatDate(item.endsAt) : 'بدون پایان'}` : 'بدون محدودیت زمانی'; }
   protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium' }).format(date); }
