@@ -74,7 +74,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
                       @if (!item.isAvailable || item.quantity>item.availableQuantity) { <p class="mt-2 text-[11px] font-medium leading-5 text-[var(--color-primary)]">{{ item.isAvailable ? 'تعداد انتخاب‌شده بیشتر از موجودی فعلی است.' : 'این کالا در حال حاضر موجود نیست.' }}</p> }
                       <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-2">
-                          <button type="button" (click)="setQuantity(item,item.quantity-1)" [disabled]="busy() || item.quantity<=1" [attr.aria-label]="'کاهش تعداد ' + item.productName" class="flex size-8 items-center justify-center border border-[var(--color-border)] text-sm disabled:opacity-30">−</button>
+                          <button type="button" (click)="decreaseQuantity(item)" [disabled]="busy() || item.quantity<=1 || !item.isAvailable" [attr.aria-label]="'کاهش تعداد ' + item.productName" class="flex size-8 items-center justify-center border border-[var(--color-border)] text-sm disabled:opacity-30">−</button>
                           <span class="min-w-5 text-center text-xs font-bold tabular-nums">{{ item.quantity.toLocaleString('fa-IR') }}</span>
                           <button type="button" (click)="setQuantity(item,item.quantity+1)" [disabled]="busy() || !item.isAvailable || item.quantity>=item.availableQuantity" [attr.aria-label]="'افزایش تعداد ' + item.productName" class="flex size-8 items-center justify-center border border-[var(--color-border)] text-sm disabled:opacity-30">+</button>
                           <button type="button" (click)="removeItem(item)" [disabled]="busy()" [attr.aria-label]="'حذف ' + item.productName" class="ms-1 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف</button>
@@ -131,11 +131,11 @@ export class CartDrawerComponent {
     this.document.documentElement.style.overflow = 'hidden';
     this.opened.set(true);
     this.error.set('');
-    queueMicrotask(() => {
+    setTimeout(() => {
       const panel = this.drawerPanel?.nativeElement;
       if (!panel) return;
       (panel.querySelector<HTMLElement>('[data-autofocus]') ?? panel).focus();
-    });
+    }, 0);
     this.loadCart();
   }
 
@@ -150,7 +150,7 @@ export class CartDrawerComponent {
     this.opened.set(false);
     this.document.body.style.overflow = this.previousBodyOverflow;
     this.document.documentElement.style.overflow = this.previousHtmlOverflow;
-    queueMicrotask(() => this.triggerButton?.nativeElement.focus());
+    setTimeout(() => this.triggerButton?.nativeElement.focus(), 0);
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -215,6 +215,11 @@ export class CartDrawerComponent {
   }
   protected setGuestQuantity(item:GuestCartItem,quantity:number):void { this.guest.setQuantity(item.variantId,quantity); }
   protected removeGuest(item:GuestCartItem):void { this.guest.remove(item.variantId); }
+  protected decreaseQuantity(item: CustomerCartItem): void {
+    if (!item.isAvailable || item.quantity <= 1) return;
+    this.setQuantity(item, Math.min(item.quantity - 1, item.availableQuantity));
+  }
+
   protected setQuantity(item:CustomerCartItem,quantity:number):void {
     if (this.busy() || quantity < 1 || !item.isAvailable || quantity > item.availableQuantity) return;
     this.busy.set(true);
