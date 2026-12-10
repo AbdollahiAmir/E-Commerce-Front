@@ -62,11 +62,11 @@ export class BlogPostsPage {
     title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }),
     slug: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(200)] }),
     summary: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(500)] }),
-    content: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    content: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200000)] }),
     coverAlt: new FormControl('', { nonNullable: true }),
     categoryId: new FormControl('', { nonNullable: true }),
     tagNames: new FormControl('', { nonNullable: true }),
-    metaTitle: new FormControl('', { nonNullable: true }),
+    metaTitle: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(200)] }),
     metaDescription: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(320)] }),
   });
   protected readonly posts = signal<BlogPostListItem[]>([]);
@@ -85,8 +85,7 @@ export class BlogPostsPage {
   protected readonly publishAt = signal('');
   protected readonly actionBusyId = signal<number | null>(null);
   protected readonly deleteConfirmId = signal<number | null>(null);
-  protected readonly coverAltRequired = signal(false);
-
+  
   constructor() { this.loadCategories(); this.loadPosts(); }
 
   private loadCategories(): void {
@@ -122,8 +121,7 @@ export class BlogPostsPage {
     this.editingPost.set(null);
     this.form.reset({ title: '', slug: '', summary: '', content: '', coverAlt: '', categoryId: '', tagNames: '', metaTitle: '', metaDescription: '' });
     this.coverMediaId.set(null);
-    this.coverAltRequired.set(false);
-    this.form.controls.coverAlt.setValidators([Validators.maxLength(250)]);
+        this.form.controls.coverAlt.setValidators([Validators.maxLength(200)]);
     this.publishAt.set('');
     this.editorError.set('');
     this.showEditor.set(true);
@@ -138,8 +136,7 @@ export class BlogPostsPage {
         this.editingPost.set(detail);
         this.form.reset({ title: detail.title, slug: detail.slug, summary: detail.summary ?? '', content: detail.content, coverAlt: detail.coverAlt ?? '', categoryId: detail.categoryId?.toString() ?? '', tagNames: detail.tagNames.join(', '), metaTitle: detail.metaTitle ?? '', metaDescription: detail.metaDescription ?? '' });
         this.coverMediaId.set(detail.coverMediaId);
-        this.coverAltRequired.set(!!detail.coverMediaId);
-        this.form.controls.coverAlt.setValidators(detail.coverMediaId ? [Validators.required, Validators.maxLength(250)] : [Validators.maxLength(250)]);
+                this.form.controls.coverAlt.setValidators(detail.coverMediaId ? [Validators.required, Validators.maxLength(200)] : [Validators.maxLength(250)]);
         this.form.controls.coverAlt.updateValueAndValidity();
         this.publishAt.set('');
         this.editorError.set('');
@@ -152,8 +149,7 @@ export class BlogPostsPage {
   protected setCover(ids: string[]): void {
     const selected = ids[0] ?? null;
     this.coverMediaId.set(selected);
-    this.coverAltRequired.set(!!selected);
-    this.form.controls.coverAlt.setValidators(selected ? [Validators.required, Validators.maxLength(250)] : [Validators.maxLength(250)]);
+        this.form.controls.coverAlt.setValidators(selected ? [Validators.required, Validators.maxLength(250)] : [Validators.maxLength(250)]);
     if (!selected) this.form.controls.coverAlt.setValue('');
     this.form.controls.coverAlt.updateValueAndValidity();
   }
