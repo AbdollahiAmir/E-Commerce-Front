@@ -93,7 +93,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
                       </label>
                       <div class="sm:col-span-2">
                         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                          <div><p class="text-sm font-semibold text-slate-700">مقادیر این ویژگی</p><p class="mt-1 text-xs font-normal text-slate-500">هر مقدار را در یک ردیف وارد کنید؛ نیازی به جداکردن با ویرگول نیست.</p></div>
+                          <p class="text-sm font-semibold text-slate-700">مقادیر این ویژگی</p>
                           <button type="button" (click)="addAttributeValue(i)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">+ افزودن مقدار</button>
                         </div>
                         <div class="overflow-hidden rounded-lg border border-slate-200 bg-white">
