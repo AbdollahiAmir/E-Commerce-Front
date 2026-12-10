@@ -31,6 +31,11 @@ export interface DiscountProduct {
   name: string;
 }
 
+export interface DiscountCategory extends DiscountProduct {
+  parentId: number | null;
+  path: string;
+}
+
 export interface DiscountUser {
   id: number;
   fullName: string;
@@ -45,6 +50,8 @@ export interface DiscountDetails extends DiscountListItem {
   createdByName: string | null;
   updatedAt: string | null;
   products: DiscountProduct[];
+  categories: DiscountProduct[];
+  brands: DiscountProduct[];
   users: DiscountUser[];
   rowVersion: string;
 }
@@ -79,6 +86,8 @@ export interface SaveDiscountRequest {
   productScope: DiscountProductScope;
   userIds: number[];
   productIds: number[];
+  categoryIds: number[];
+  brandIds: number[];
   isActive: boolean;
 }
 
