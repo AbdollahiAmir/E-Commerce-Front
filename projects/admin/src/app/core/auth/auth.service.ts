@@ -27,7 +27,17 @@ export class AuthService {
   hasPermission(required: string | readonly string[]): boolean {
     const permissions = this.currentUser()?.permissions ?? [];
     const requested = typeof required === 'string' ? [required] : required;
-    return requested.some((permission) => permissions.includes(permission));
+    const impliedBy: Record<string, readonly string[]> = {
+      'products.view': ['products.create', 'products.edit', 'products.activate', 'products.delete', 'seo.manage'],
+      'products.create': ['products.edit'],
+      'orders.view': ['orders.manage'],
+      'discounts.view': ['discounts.manage'],
+      'users.view': ['users.manage'],
+      'security.view': ['security.sessions'],
+    };
+    return requested.some((permission) =>
+      permissions.includes(permission) || (impliedBy[permission] ?? []).some((grant) => permissions.includes(grant)),
+    );
   }
 
   login(credentials: LoginRequest): Observable<AuthResponse> {
