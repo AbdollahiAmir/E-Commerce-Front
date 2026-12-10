@@ -137,7 +137,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
             </section>
           }
 
-          <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <section class="border-t border-slate-100 py-7">
             <div class="flex items-center justify-between gap-3">
               <div>
                 <h2 class="font-bold text-slate-900">دسته‌بندی‌ها</h2>
@@ -168,7 +168,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
           }
 
           @if (!productId) {
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+            <section class="border-t border-slate-100 py-7">
               <h2 class="font-bold text-slate-900">تصاویر محصول</h2>
               <p class="mt-1 text-xs leading-6 text-slate-500">تصاویر را همین حالا انتخاب کنید؛ پس از ایجاد محصول به گالری آن اضافه می‌شوند.</p>
               <app-media-center class="mt-4 block" label="انتخاب تصاویر محصول" [multiple]="true" [selectedIds]="selectedImageIds()" (selectedIdsChange)="selectedImageIds.set($event)" />
