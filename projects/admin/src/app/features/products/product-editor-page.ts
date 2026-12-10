@@ -35,8 +35,8 @@ import { IconComponent } from '../../shared/ui/icon.component';
         @if (errorMessage()) {
           <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ errorMessage() }}</div>
         }
-        <form [formGroup]="form" (ngSubmit)="save()" class="space-y-5">
-          <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <form [formGroup]="form" (ngSubmit)="save()" class="rounded-2xl border border-slate-200 bg-white px-5 py-6 shadow-sm sm:px-7 sm:py-8">
+          <section class="pb-7">
             <h2 class="font-bold text-slate-900">اطلاعات عمومی</h2>
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
               @if (!productId) { <label class="block sm:col-span-2"><span class="mb-2 block text-sm font-semibold text-slate-700">نوع محصول</span><select formControlName="type" class="h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="Variable">متغیر (دارای چند تنوع)</option><option value="Simple">ساده (یک قیمت و موجودی)</option><option value="Downloadable">دانلودی (فایل یا لینک)</option></select><span class="mt-1 block text-xs text-slate-400">نوع محصول پس از ایجاد قابل تغییر نیست.</span></label> }
@@ -74,7 +74,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
           </section>
 
           @if (!productId && form.controls.type.value === 'Variable') {
-            <section class="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-7">
+            <section class="border-t border-slate-100 py-7">
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div><h2 class="font-bold text-slate-900">ویژگی‌ها و تنوع‌های محصول</h2><p class="mt-1 text-sm leading-7 text-slate-500">ویژگی‌ها را انتخاب و مقادیرشان را وارد کنید؛ ترکیب‌ها ساخته می‌شوند و قیمت، SKU و موجودی هر تنوع را همین‌جا تنظیم می‌کنید.</p></div>
                 <span class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700">ساخت یک‌مرحله‌ای</span>
@@ -178,7 +178,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
 
 
 
-          <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
             <a routerLink="/admin/products" class="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-600 hover:bg-slate-50">انصراف</a>
             <button *appHasPermission="['products.create', 'products.edit']" type="submit" [disabled]="isSaving()" class="inline-flex h-12 items-center justify-center rounded-xl bg-indigo-600 px-8 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
               {{ isSaving() ? 'در حال ذخیره...' : (productId ? 'ذخیره تغییرات' : 'ایجاد محصول') }}
