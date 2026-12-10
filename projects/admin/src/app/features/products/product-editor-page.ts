@@ -12,7 +12,8 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { AuthService } from '../../core/auth/auth.service';
 
-type AttributeDraft = { attributeId: number; values: string; colorCodes: string };
+type AttributeValueDraft = { value: string; colorCode: string };
+type AttributeDraft = { attributeId: number; values: AttributeValueDraft[] };
 type VariantDraft = { label: string; sku: string; price: number; costPrice: number | null; stockQuantity: number; attributes: VariantAttributeInput[] };
 
 import { IconComponent } from '../../shared/ui/icon.component';
@@ -90,16 +91,26 @@ import { IconComponent } from '../../shared/ui/icon.component';
                           @for (attribute of attributeOptions(); track attribute.id) { <option [value]="attribute.id" [disabled]="attributeRows().some((other, index) => index !== i && other.attributeId === attribute.id)">{{ attribute.name }}{{ attribute.isColor ? ' (رنگی)' : '' }}</option> }
                         </select>
                       </label>
-                      <label class="block text-sm font-semibold text-slate-700">مقادیر ویژگی
-                        <input [value]="row.values" (input)="updateAttributeValues(i, $any($event.target).value)" class="mt-2 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm" placeholder="مثلاً قرمز، آبی، مشکی">
-                        <span class="mt-1 block text-xs font-normal leading-6 text-slate-500">هر مقدار را با ویرگول (،) از مقدار بعدی جدا کنید؛ مثال: قرمز، آبی، مشکی</span>
-                      </label>
-                      @if (attributeById(row.attributeId)?.isColor) {
-                        <label class="block text-sm font-semibold text-slate-700 sm:col-span-2">کد رنگ‌ها به همان ترتیب
-                          <input [value]="row.colorCodes" (input)="updateAttributeColors(i, $any($event.target).value)" dir="ltr" class="mt-2 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-left text-sm" placeholder="#FF0000, #0000FF, #000000">
-                          <span class="mt-1 block text-xs font-normal leading-6 text-slate-500">کدها را با ویرگول و دقیقاً به همان ترتیب مقادیر بالا وارد کنید؛ مثال: #FF0000, #0000FF, #000000</span>
-                        </label>
-                      }
+                      <div class="sm:col-span-2">
+                        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                          <div><p class="text-sm font-semibold text-slate-700">مقادیر این ویژگی</p><p class="mt-1 text-xs font-normal text-slate-500">هر مقدار را در یک ردیف وارد کنید؛ نیازی به جداکردن با ویرگول نیست.</p></div>
+                          <button type="button" (click)="addAttributeValue(i)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">+ افزودن مقدار</button>
+                        </div>
+                        <div class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                          <table class="w-full text-right text-sm">
+                            <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-3 py-2.5 font-semibold">مقدار</th>@if (attributeById(row.attributeId)?.isColor) { <th class="w-44 px-3 py-2.5 font-semibold">کد رنگ</th> }<th class="w-14 px-2 py-2.5"></th></tr></thead>
+                            <tbody class="divide-y divide-slate-100">
+                              @for (item of row.values; track $index; let valueIndex = $index) {
+                                <tr>
+                                  <td class="px-3 py-2"><input [value]="item.value" (input)="updateAttributeValue(i, valueIndex, $any($event.target).value)" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-indigo-500" placeholder="مثلاً قرمز یا XL"></td>
+                                  @if (attributeById(row.attributeId)?.isColor) { <td class="px-3 py-2"><div class="flex items-center gap-2"><input [value]="item.colorCode" (input)="updateAttributeColor(i, valueIndex, $any($event.target).value)" dir="ltr" class="h-10 min-w-0 w-full rounded-lg border border-slate-200 px-2 text-left text-sm" placeholder="#FF0000"><span class="size-5 shrink-0 rounded border border-slate-200" [style.backgroundColor]="item.colorCode"></span></div></td> }
+                                  <td class="px-2 py-2 text-center"><button type="button" (click)="removeAttributeValue(i, valueIndex)" [disabled]="row.values.length === 1" class="rounded-md p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30" aria-label="حذف مقدار"><app-icon name="trash-2" size="15" /></button></td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
                       <div class="flex justify-end sm:col-span-2"><button type="button" (click)="removeAttributeRow(i)" class="text-xs font-semibold text-rose-600 hover:text-rose-700">حذف این ویژگی</button></div>
                     </div>
                   }
@@ -279,7 +290,7 @@ export class ProductEditorPage {
     const used = new Set(this.attributeRows().map((row) => row.attributeId));
     const next = this.attributeOptions().find((item) => !used.has(item.id));
     if (!next) return;
-    this.attributeRows.set([...this.attributeRows(), { attributeId: next.id, values: '', colorCodes: '' }]);
+    this.attributeRows.set([...this.attributeRows(), { attributeId: next.id, values: [{ value: '', colorCode: '' }] }]);
     this.variantDrafts.set([]);
     this.variantDraftError.set('');
   }
@@ -291,21 +302,39 @@ export class ProductEditorPage {
 
   protected updateAttributeId(index: number, value: string): void {
     const rows = [...this.attributeRows()];
-    rows[index] = { ...rows[index], attributeId: Number(value), colorCodes: '' };
+    rows[index] = { ...rows[index], attributeId: Number(value), values: rows[index].values.map(item => ({ ...item, colorCode: '' })) };
     this.attributeRows.set(rows);
     this.variantDrafts.set([]);
   }
 
-  protected updateAttributeValues(index: number, values: string): void {
+  protected addAttributeValue(index: number): void {
     const rows = [...this.attributeRows()];
+    rows[index] = { ...rows[index], values: [...rows[index].values, { value: '', colorCode: '' }] };
+    this.attributeRows.set(rows);
+    this.variantDrafts.set([]);
+  }
+
+  protected removeAttributeValue(index: number, valueIndex: number): void {
+    const rows = [...this.attributeRows()];
+    if (rows[index].values.length <= 1) return;
+    rows[index] = { ...rows[index], values: rows[index].values.filter((_, i) => i !== valueIndex) };
+    this.attributeRows.set(rows);
+    this.variantDrafts.set([]);
+  }
+
+  protected updateAttributeValue(index: number, valueIndex: number, value: string): void {
+    this.updateAttributeValueDraft(index, valueIndex, { value });
+  }
+
+  protected updateAttributeColor(index: number, valueIndex: number, colorCode: string): void {
+    this.updateAttributeValueDraft(index, valueIndex, { colorCode });
+  }
+
+  private updateAttributeValueDraft(index: number, valueIndex: number, patch: Partial<AttributeValueDraft>): void {
+    const rows = [...this.attributeRows()];
+    const values = [...rows[index].values];
+    values[valueIndex] = { ...values[valueIndex], ...patch };
     rows[index] = { ...rows[index], values };
-    this.attributeRows.set(rows);
-    this.variantDrafts.set([]);
-  }
-
-  protected updateAttributeColors(index: number, colorCodes: string): void {
-    const rows = [...this.attributeRows()];
-    rows[index] = { ...rows[index], colorCodes };
     this.attributeRows.set(rows);
     this.variantDrafts.set([]);
   }
@@ -319,25 +348,19 @@ export class ProductEditorPage {
     const selections: { attribute: ProductAttributeOption; values: { value: string; colorCode: string | null }[] }[] = [];
     for (const row of rows) {
       const attribute = this.attributeById(row.attributeId);
-      const values = row.values.split(/[,،\n]/).map(value => value.trim()).filter(Boolean);
-      if (!attribute || !values.length) { this.variantDraftError.set('برای تمام ویژگی‌ها حداقل یک مقدار وارد کنید.'); return; }
-      if (values.some(value => value.length > 150)) { this.variantDraftError.set('مقدار هر ویژگی حداکثر می‌تواند ۱۵۰ کاراکتر باشد.'); return; }
-
-      const colors = row.colorCodes.split(/[,،\n]/).map(value => value.trim()).filter(Boolean);
-      if (attribute.isColor && colors.length !== values.length) {
-        this.variantDraftError.set(`برای ویژگی رنگی «${attribute.name}»، به تعداد مقادیر باید کد رنگ وارد کنید.`);
+      const enteredValues = row.values.map(item => ({ value: item.value.trim(), colorCode: item.colorCode.trim() })).filter(item => item.value);
+      if (!attribute || !enteredValues.length) { this.variantDraftError.set('برای تمام ویژگی‌ها حداقل یک مقدار وارد کنید.'); return; }
+      if (enteredValues.some(item => item.value.length > 150)) { this.variantDraftError.set('مقدار هر ویژگی حداکثر می‌تواند ۱۵۰ کاراکتر باشد.'); return; }
+      if (attribute.isColor && enteredValues.some(item => !/^#[0-9a-fA-F]{6}$/.test(item.colorCode))) {
+        this.variantDraftError.set(`برای هر مقدار از ویژگی رنگی «${attribute.name}»، یک کد رنگ معتبر با قالب #RRGGBB وارد کنید.`);
         return;
       }
-      if (attribute.isColor && colors.some(color => !/^#[0-9a-fA-F]{6}$/.test(color))) {
-        this.variantDraftError.set(`کدهای رنگ «${attribute.name}» باید با قالب #RRGGBB وارد شوند.`);
-        return;
-      }
-      if (!attribute.isColor && colors.length) {
-        this.variantDraftError.set(`برای ویژگی «${attribute.name}» که رنگی نیست، کد رنگ وارد نکنید.`);
+      if (!attribute.isColor && enteredValues.some(item => item.colorCode)) {
+        this.variantDraftError.set(`ویژگی «${attribute.name}» رنگی نیست و نباید برای آن کد رنگ وارد شود.`);
         return;
       }
 
-      selections.push({ attribute, values: values.map((value, i) => ({ value, colorCode: attribute.isColor ? colors[i].toUpperCase() : null })) });
+      selections.push({ attribute, values: enteredValues.map(item => ({ value: item.value, colorCode: attribute.isColor ? item.colorCode.toUpperCase() : null })) });
     }
 
     let combinations: VariantAttributeInput[][] = [[]];
