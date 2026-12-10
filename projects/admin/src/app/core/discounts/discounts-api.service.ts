@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   CustomerLookup,
+  DiscountCategory,
+  DiscountProduct,
   DiscountDetails,
   DiscountListItem,
   DiscountUsage,
@@ -46,5 +48,20 @@ export class DiscountsApiService {
   searchCustomers(search: string, page = 1, pageSize = 10): Observable<PagedDiscounts<CustomerLookup>> {
     const params = new HttpParams().set('page', page).set('pageSize', pageSize).set('search', search.trim());
     return this.http.get<PagedDiscounts<CustomerLookup>>('/api/admin/discounts/lookups/customers', { params });
+  }
+
+  searchCategories(search: string): Observable<DiscountCategory[]> {
+    const params = new HttpParams().set('search', search.trim());
+    return this.http.get<DiscountCategory[]>('/api/admin/discounts/lookups/categories', { params });
+  }
+
+  searchBrands(search: string): Observable<DiscountProduct[]> {
+    const params = new HttpParams().set('search', search.trim());
+    return this.http.get<DiscountProduct[]>('/api/admin/discounts/lookups/brands', { params });
+  }
+
+  searchProducts(search: string): Observable<DiscountProduct[]> {
+    const params = new HttpParams().set('search', search.trim());
+    return this.http.get<DiscountProduct[]>('/api/admin/discounts/lookups/products', { params });
   }
 }
