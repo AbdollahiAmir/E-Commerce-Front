@@ -37,7 +37,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
       @if (pageMode || isOpen()) {
         <div [class]="pageMode ? 'w-full' : 'media-center-picker__overlay fixed inset-0 z-[100] overflow-y-auto p-2 sm:p-5'" [attr.role]="pageMode ? null : 'dialog'" [attr.aria-modal]="pageMode ? null : 'true'" [attr.aria-label]="pageMode ? null : 'انتخاب از مدیا سنتر'">
           <section [class]="pageMode ? 'mx-auto w-full max-w-7xl space-y-6' : 'media-center-picker__panel mx-auto my-2 max-w-6xl space-y-5 rounded-xl px-5 py-4 shadow-2xl sm:my-4 sm:px-6 sm:py-6'">
-            <header class="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:gap-4">
+            <header class="flex flex-col justify-between gap-3 border-b border-slate-100 px-5 pb-4 pt-4 sm:flex-row sm:items-center sm:gap-4">
               <div class="flex min-w-0 flex-col gap-1">
                 <p class="text-xs font-semibold leading-5 text-indigo-600">مدیریت فایل‌های تصویری</p>
                 <h2 class="text-xl font-bold leading-8 text-slate-900">{{ pageMode ? 'مدیا سنتر' : 'انتخاب تصویر از مدیا سنتر' }}</h2>
@@ -72,7 +72,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-xs text-slate-500">
+            <div class="flex items-center justify-between px-5 text-xs text-slate-500">
               <span>{{ totalCount().toLocaleString('fa-IR') }} فایل تصویری</span>
               @if (!pageMode && multiple) { <span>{{ selected().length.toLocaleString('fa-IR') }} انتخاب‌شده</span> }
             </div>
@@ -80,7 +80,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             @if (loading()) {
               <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">@for (n of [1,2,3,4,5,6,7,8,9,10]; track n) { <div class="aspect-square animate-pulse rounded-xl bg-slate-100"></div> }</div>
             } @else if (items().length) {
-              <div class="media-center-picker__grid grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              <div class="media-center-picker__grid grid grid-cols-2 gap-3 px-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 @for (item of items(); track item.id) {
                   <article class="overflow-hidden rounded-xl border bg-white transition" [class.border-indigo-500]="isSelected(item.id)" [class.ring-2]="isSelected(item.id)" [class.ring-indigo-100]="isSelected(item.id)" [class.border-slate-200]="!isSelected(item.id)">
                     <button type="button" (click)="choose(item)" [disabled]="pageMode" class="block w-full text-right disabled:cursor-default">
@@ -109,14 +109,14 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                 }
               </div>
             } @else {
-              <div class="rounded-xl border border-dashed border-slate-200 px-6 py-8 text-center sm:py-10">
+              <div class="mx-5 rounded-xl border border-dashed border-slate-200 px-6 py-8 text-center sm:py-10">
                 <div class="mx-auto flex size-12 items-center justify-center border border-slate-200 text-slate-400"><app-icon name="image" size="25" /></div>
                 <h3 class="mt-3 font-bold text-slate-800">تصویری پیدا نشد</h3>
                 <p class="mt-1 text-xs text-slate-500">عبارت جست‌وجو را تغییر دهید یا تصویر جدیدی بارگذاری کنید.</p>
               </div>
             }
 
-            <footer class="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row">
+            <footer class="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 px-5 pt-4 sm:flex-row">
               <span class="text-xs text-slate-500">صفحه {{ page().toLocaleString('fa-IR') }} از {{ pages().toLocaleString('fa-IR') }}</span>
               <div class="flex w-full gap-2 sm:w-auto">
                 <button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" class="h-9 flex-1 rounded-lg border border-slate-200 px-5 text-xs font-semibold disabled:opacity-40 sm:flex-none">قبلی</button>
