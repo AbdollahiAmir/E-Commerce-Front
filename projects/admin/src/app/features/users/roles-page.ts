@@ -33,19 +33,19 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
           <div class="hidden overflow-x-auto md:block"><table class="w-full min-w-[760px] text-right"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-5 py-4">نقش</th><th class="px-4 py-4">کاربران</th><th class="px-4 py-4">مجوزها</th><th class="px-5 py-4">عملیات</th></tr></thead><tbody class="divide-y divide-slate-100">
             @for (role of filteredRoles(); track role.id) {
               <tr><td class="px-5 py-4"><p class="text-sm font-semibold text-slate-800">{{ role.displayName }}</p><p class="mt-1 text-xs text-slate-400" dir="ltr">{{ role.name }}</p>@if (role.description) { <p class="mt-2 max-w-md text-xs leading-5 text-slate-500">{{ role.description }}</p> }@if (role.isSystem) { <span class="mt-2 inline-flex rounded-full bg-slate-100 px-2 py-1 text-[10px] text-slate-600">سیستمی</span> }</td><td class="px-4 py-4 text-sm text-slate-600">{{ role.userCount.toLocaleString('fa-IR') }}</td><td class="px-4 py-4 text-sm text-slate-600">{{ role.permissionCount.toLocaleString('fa-IR') }}</td><td class="px-5 py-4"><div class="flex gap-2">
-                <button *appHasPermission="'users.manage'" type="button" (click)="editRole(role)" [disabled]="!role.canManage || editorLoadingId() === role.id" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 disabled:opacity-40">{{ editorLoadingId() === role.id ? 'در حال دریافت...' : role.canManage ? 'ویرایش' : 'فقط مشاهده' }}</button>
+                <button *appHasPermission="'users.manage'" type="button" (click)="editRole(role)" [disabled]="editorLoadingId() === role.id" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 disabled:opacity-40">{{ editorLoadingId() === role.id ? 'در حال دریافت...' : role.canManage ? 'ویرایش' : 'مشاهده' }}</button>
                 @if (role.canManage && role.userCount === 0) { @if (deleteConfirmId() === role.id) { <button *appHasPermission="'users.manage'" type="button" (click)="deleteRole(role)" [disabled]="deleteBusyId() === role.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{{ deleteBusyId() === role.id ? 'در حال حذف...' : 'تأیید حذف' }}</button><button type="button" (click)="deleteConfirmId.set(null)" [disabled]="deleteBusyId() === role.id" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">لغو</button> } @else { <button *appHasPermission="'users.manage'" type="button" (click)="deleteConfirmId.set(role.id)" class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600">حذف</button> } }
               </div></td></tr>
             }
           </tbody></table></div>
-          <div class="space-y-3 p-4 md:hidden">@for (role of filteredRoles(); track role.id) { <article class="rounded-xl border border-slate-100 p-4"><div class="flex items-start justify-between gap-3"><div><h3 class="font-bold text-slate-800">{{ role.displayName }}</h3><p class="mt-1 text-xs text-slate-400" dir="ltr">{{ role.name }}</p>@if (role.description) { <p class="mt-2 text-xs leading-5 text-slate-500">{{ role.description }}</p> }</div>@if (role.isSystem) { <span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] text-slate-600">سیستمی</span> }</div><div class="mt-3 grid grid-cols-2 gap-2 text-xs"><div><p class="text-slate-400">کاربران</p><p class="mt-1 font-semibold">{{ role.userCount }}</p></div><div><p class="text-slate-400">مجوزها</p><p class="mt-1 font-semibold">{{ role.permissionCount }}</p></div></div><div class="mt-3 flex gap-2"><button *appHasPermission="'users.manage'" type="button" (click)="editRole(role)" [disabled]="!role.canManage || editorLoadingId() === role.id" class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">{{ role.canManage ? 'ویرایش نقش' : 'فقط مشاهده' }}</button>@if (role.canManage && role.userCount === 0) { <button *appHasPermission="'users.manage'" type="button" (click)="deleteConfirmId.set(role.id)" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600">حذف</button> } @else if (role.canManage) { <span class="self-center text-[11px] text-slate-400">دارای کاربر</span> }</div>@if (deleteConfirmId() === role.id) { <div class="mt-3 rounded-lg bg-rose-50 p-3"><p class="text-xs text-rose-700">حذف نقش قابل بازگشت نیست.</p><div class="mt-2 flex gap-2"><button *appHasPermission="'users.manage'" type="button" (click)="deleteRole(role)" [disabled]="deleteBusyId() === role.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs text-white disabled:opacity-50">تأیید حذف</button><button type="button" (click)="deleteConfirmId.set(null)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">انصراف</button></div></div> }</article> }</div>
+          <div class="space-y-3 p-4 md:hidden">@for (role of filteredRoles(); track role.id) { <article class="rounded-xl border border-slate-100 p-4"><div class="flex items-start justify-between gap-3"><div><h3 class="font-bold text-slate-800">{{ role.displayName }}</h3><p class="mt-1 text-xs text-slate-400" dir="ltr">{{ role.name }}</p>@if (role.description) { <p class="mt-2 text-xs leading-5 text-slate-500">{{ role.description }}</p> }</div>@if (role.isSystem) { <span class="rounded-full bg-slate-100 px-2 py-1 text-[10px] text-slate-600">سیستمی</span> }</div><div class="mt-3 grid grid-cols-2 gap-2 text-xs"><div><p class="text-slate-400">کاربران</p><p class="mt-1 font-semibold">{{ role.userCount }}</p></div><div><p class="text-slate-400">مجوزها</p><p class="mt-1 font-semibold">{{ role.permissionCount }}</p></div></div><div class="mt-3 flex gap-2"><button *appHasPermission="'users.manage'" type="button" (click)="editRole(role)" [disabled]="!role.canManage || editorLoadingId() === role.id" class="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">{{ role.canManage ? 'ویرایش نقش' : 'مشاهده نقش' }}</button>@if (role.canManage && role.userCount === 0) { <button *appHasPermission="'users.manage'" type="button" (click)="deleteConfirmId.set(role.id)" class="rounded-lg border border-rose-200 px-3 py-2 text-xs text-rose-600">حذف</button> } @else if (role.canManage) { <span class="self-center text-[11px] text-slate-400">دارای کاربر</span> }</div>@if (deleteConfirmId() === role.id) { <div class="mt-3 rounded-lg bg-rose-50 p-3"><p class="text-xs text-rose-700">حذف نقش قابل بازگشت نیست.</p><div class="mt-2 flex gap-2"><button *appHasPermission="'users.manage'" type="button" (click)="deleteRole(role)" [disabled]="deleteBusyId() === role.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs text-white disabled:opacity-50">تأیید حذف</button><button type="button" (click)="deleteConfirmId.set(null)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">انصراف</button></div></div> }</article> }</div>
         } @else { <div class="px-5 py-14 text-center text-sm text-slate-500">@if (roles().length) { با این فیلتر نقشی پیدا نشد. <button type="button" (click)="roleSearch.set(''); roleKind.set('all')" class="mr-1 font-semibold text-indigo-600">پاک‌کردن فیلترها</button> } @else { نقشی برای نمایش وجود ندارد. }</div> }
       </section>
 
       @if (showEditor()) {
         <div class="fixed inset-0 z-[80] overflow-y-auto bg-slate-950/50 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="ویرایش نقش">
           <section class="mx-auto my-4 max-w-3xl rounded-2xl bg-white p-5 shadow-xl sm:p-7">
-            <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-indigo-600">کنترل دسترسی</p><h2 class="mt-1 text-xl font-bold text-slate-900">{{ editingRole() ? 'ویرایش نقش' : 'ایجاد نقش جدید' }}</h2></div><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm disabled:opacity-40">بستن</button></div>
+            <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-indigo-600">کنترل دسترسی</p><h2 class="mt-1 text-xl font-bold text-slate-900">{{ isReadOnly() ? 'مشاهده جزئیات نقش' : editingRole() ? 'ویرایش نقش' : 'ایجاد نقش جدید' }}</h2></div><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm disabled:opacity-40">بستن</button></div>
             @if (editorError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-sm leading-6 text-rose-700">{{ editorError() }}</p> }
             <form [formGroup]="form" (ngSubmit)="saveRole()" class="mt-5 space-y-4">
               @if (!editingRole()) { <label class="block text-sm font-semibold text-slate-700">شناسه انگلیسی نقش<input formControlName="name" dir="ltr" maxlength="50" placeholder="ContentEditor" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left text-sm font-normal">@if (form.controls.name.touched && form.controls.name.invalid) { <span class="mt-1 block text-xs font-normal text-rose-600">۲ تا ۵۰ کاراکتر؛ شروع با حرف انگلیسی و فقط حروف، عدد، خط تیره و زیرخط.</span> }</label> }
@@ -59,7 +59,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                     <div><h4 class="mb-2 border-b border-slate-100 pb-2 text-sm font-semibold text-slate-700">{{ group.name }}</h4><div class="grid gap-2 sm:grid-cols-2">
                       @for (permission of group.items; track permission.key) {
                         <label class="flex items-start gap-3 rounded-lg border border-slate-100 p-3 text-xs leading-5" [class.bg-slate-50]="!permission.canGrant">
-                          <input type="checkbox" [checked]="selectedPermissions().includes(permission.key)" [disabled]="!permission.canGrant || saving()" (change)="togglePermission(permission, $any($event.target).checked)" class="mt-0.5 size-4 shrink-0 accent-indigo-600">
+                          <input type="checkbox" [checked]="selectedPermissions().includes(permission.key)" [disabled]="isReadOnly() || !permission.canGrant || saving()" (change)="togglePermission(permission, $any($event.target).checked)" class="mt-0.5 size-4 shrink-0 accent-indigo-600">
                           <span class="min-w-0"><span class="block font-semibold text-slate-700">{{ permission.displayName }}</span><span class="mt-1 block text-[10px] text-slate-400" dir="ltr">{{ permission.key }}</span>@if (permission.adminOnly) { <span class="mt-1 inline-block text-[10px] text-amber-700">ویژه مدیر کل</span> }</span>
                         </label>
                       }
@@ -67,7 +67,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                   }
                 </div>
               </section>
-              <div class="flex justify-end gap-2 pt-2"><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold disabled:opacity-40">انصراف</button><button *appHasPermission="'users.manage'" type="submit" [disabled]="saving() || form.invalid || !form.dirty && !!editingRole()" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره نقش' }}</button></div>
+              <div class="flex justify-end gap-2 pt-2"><button type="button" (click)="closeEditor()" [disabled]="saving()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold disabled:opacity-40">انصراف</button>@if (!isReadOnly()) { <button *appHasPermission="'users.manage'" type="submit" [disabled]="saving() || form.invalid || !form.dirty && !!editingRole()" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره نقش' }}</button> }</div>
             </form>
           </section>
         </div>
@@ -83,6 +83,7 @@ export class RolesPage {
   protected readonly pageError = signal('');
   protected readonly showEditor = signal(false);
   protected readonly editingRole = signal<RoleDetails | null>(null);
+  protected readonly isReadOnly = signal(false);
   protected readonly editorLoadingId = signal<number | null>(null);
   protected readonly editorError = signal('');
   protected readonly saving = signal(false);
@@ -127,6 +128,8 @@ export class RolesPage {
 
   protected startCreate(): void {
     this.editingRole.set(null);
+    this.isReadOnly.set(false);
+    this.form.enable();
     this.form.reset({ name: '', displayName: '', description: '' });
     this.form.controls.name.enable();
     this.selectedPermissions.set([]);
@@ -135,14 +138,17 @@ export class RolesPage {
   }
 
   protected editRole(role: RoleListItem): void {
-    if (!role.canManage || this.editorLoadingId() !== null || this.saving()) return;
+    if (this.editorLoadingId() !== null || this.saving()) return;
     this.editorLoadingId.set(role.id);
     this.api.getById(role.id).subscribe({
       next: (details) => {
         this.editorLoadingId.set(null);
         this.editingRole.set(details);
         this.form.reset({ name: details.name, displayName: details.displayName, description: details.description ?? '' });
+        this.isReadOnly.set(!role.canManage);
+        this.form.enable();
         this.form.controls.name.disable();
+        if (!role.canManage) this.form.disable();
         this.selectedPermissions.set([...details.permissions]);
         this.editorError.set('');
         this.showEditor.set(true);
@@ -152,7 +158,7 @@ export class RolesPage {
   }
 
   protected togglePermission(permission: PermissionItem, checked: boolean): void {
-    if (!permission.canGrant || this.saving()) return;
+    if (this.isReadOnly() || !permission.canGrant || this.saving()) return;
     this.selectedPermissions.update((current) => checked
       ? current.includes(permission.key) ? current : [...current, permission.key]
       : current.filter((key) => key !== permission.key));
@@ -160,7 +166,7 @@ export class RolesPage {
   }
 
   protected saveRole(): void {
-    if (this.saving() || this.form.invalid) return;
+    if (this.isReadOnly() || this.saving() || this.form.invalid) return;
     const value = this.form.getRawValue();
     const role = this.editingRole();
     const permissions = this.selectedPermissions();
@@ -175,7 +181,7 @@ export class RolesPage {
     });
   }
 
-  protected closeEditor(): void { if (!this.saving()) { this.showEditor.set(false); this.editingRole.set(null); this.form.controls.name.enable(); } }
+  protected closeEditor(): void { if (!this.saving()) { this.showEditor.set(false); this.editingRole.set(null); this.isReadOnly.set(false); this.form.enable(); } }
 
   protected deleteRole(role: RoleListItem): void {
     if (!role.canManage || this.deleteBusyId() !== null) return;
