@@ -7,8 +7,11 @@ import { forkJoin } from 'rxjs';
 import { SiteSettingsApiService } from '../../core/settings/site-settings-api.service';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import {
+  EditStoreProfileRequest,
   SettingItem,
   SiteAppearance,
+  SocialLink,
+  StoreProfile,
   ThemeColor,
 } from '../../core/settings/site-settings.models';
 
@@ -65,6 +68,82 @@ import {
         <div class="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">در حال دریافت تنظیمات از سرور...</div>
       } @else if (activeTab() === 'general') {
         <div class="space-y-5">
+          @if (profile(); as store) {
+            <details open class="settings-accordion overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>مشخصات فروشگاه و راه‌های ارتباطی</span><span aria-hidden="true" class="settings-accordion__indicator text-slate-400"></span></summary>
+              <div class="space-y-6 p-5 sm:p-7">
+                <section>
+                  <h2 class="text-sm font-bold text-slate-800">اطلاعات اصلی</h2>
+                  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <label class="block text-xs font-semibold text-slate-600">نام فروشگاه <span class="text-rose-600">*</span>
+                      <input [(ngModel)]="profileName" name="profileName" required maxlength="120" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm" placeholder="نام اصلی فروشگاه">
+                    </label>
+                    <label class="block text-xs font-semibold text-slate-600">نام کوتاه
+                      <input [(ngModel)]="profileShortName" name="profileShortName" maxlength="40" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm" placeholder="نام کوتاه یا برند">
+                    </label>
+                    <label class="block text-xs font-semibold text-slate-600">شعار فروشگاه
+                      <input [(ngModel)]="profileTagline" name="profileTagline" maxlength="150" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm" placeholder="شعار کوتاه فروشگاه">
+                    </label>
+                    <label class="block text-xs font-semibold text-slate-600">دامنه
+                      <input [(ngModel)]="profileDomain" name="profileDomain" maxlength="300" dir="ltr" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-left text-sm" placeholder="example.ir">
+                      <span class="mt-1 block text-[11px] font-normal text-slate-400">فقط دامنه را وارد کنید؛ بدون مسیر یا پورت.</span>
+                    </label>
+                    <label class="block text-xs font-semibold text-slate-600 sm:col-span-2">توضیح کوتاه
+                      <textarea [(ngModel)]="profileShortDescription" name="profileShortDescription" maxlength="300" rows="3" class="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm" placeholder="معرفی کوتاه فروشگاه"></textarea>
+                    </label>
+                  </div>
+                </section>
+
+                <section class="border-t border-slate-100 pt-5">
+                  <h2 class="text-sm font-bold text-slate-800">اطلاعات تماس و پاسخ‌گویی</h2>
+                  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <label class="block text-xs font-semibold text-slate-600">تلفن تماس
+                      <input [(ngModel)]="profilePhone" name="profilePhone" maxlength="40" type="tel" dir="ltr" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-left text-sm" placeholder="+982112345678">
+                    </label>
+                    <label class="block text-xs font-semibold text-slate-600">ایمیل
+                      <input [(ngModel)]="profileEmail" name="profileEmail" maxlength="254" type="email" dir="ltr" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-left text-sm" placeholder="info@example.ir">
+                    </label>
+                    <label class="block text-xs font-semibold text-slate-600 sm:col-span-2">نشانی
+                      <textarea [(ngModel)]="profileAddress" name="profileAddress" maxlength="500" rows="2" class="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm" placeholder="نشانی فروشگاه یا دفتر"></textarea>
+                    </label>
+                    <label class="block text-xs font-semibold text-slate-600 sm:col-span-2">ساعات پاسخ‌گویی
+                      <input [(ngModel)]="profileResponseHours" name="profileResponseHours" maxlength="200" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm" placeholder="شنبه تا چهارشنبه، ۹ تا ۱۷">
+                    </label>
+                  </div>
+                </section>
+
+                <section class="border-t border-slate-100 pt-5">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div><h2 class="text-sm font-bold text-slate-800">شبکه‌های اجتماعی</h2><p class="mt-1 text-xs leading-6 text-slate-500">فقط شبکه‌های پشتیبانی‌شده در فهرست بک‌اند قابل ثبت هستند.</p></div>
+                    <button *appHasPermission="'settings.manage'" type="button" (click)="addSocialLink()" [disabled]="socialLinksDraft().length >= store.availablePlatforms.length || savingProfile()" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40">افزودن شبکه</button>
+                  </div>
+                  <div class="mt-4 space-y-3">
+                    @for (link of socialLinksDraft(); track $index; let i = $index) {
+                      <div class="grid gap-3 rounded-xl border border-slate-100 p-3 sm:grid-cols-[minmax(130px,0.7fr)_minmax(0,1.5fr)_auto] sm:items-end">
+                        <label class="block text-xs font-semibold text-slate-600">شبکه
+                          <select [ngModel]="link.platform" (ngModelChange)="updateSocialPlatform(i, $event)" [name]="'social-platform-' + i" class="mt-2 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm">
+                            @for (platform of store.availablePlatforms; track platform.key) {
+                              <option [value]="platform.key" [disabled]="isSocialPlatformUsed(platform.key, i)">{{ platform.displayName }}</option>
+                            }
+                          </select>
+                        </label>
+                        <label class="block text-xs font-semibold text-slate-600">نشانی کامل
+                          <input [ngModel]="link.url" (ngModelChange)="updateSocialUrl(i, $event)" [name]="'social-url-' + i" type="url" maxlength="300" dir="ltr" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-left text-sm" placeholder="https://...">
+                        </label>
+                        <button *appHasPermission="'settings.manage'" type="button" (click)="removeSocialLink(i)" [disabled]="savingProfile()" class="h-11 rounded-lg border border-rose-200 px-3 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف</button>
+                      </div>
+                    } @empty {
+                      <p class="rounded-lg bg-slate-50 p-4 text-xs text-slate-500">هنوز شبکه اجتماعی ثبت نشده است.</p>
+                    }
+                  </div>
+                </section>
+                <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                  <p class="text-xs text-slate-400">آخرین ویرایش: {{ store.updatedAt ? formatJalaliDate(store.updatedAt) : 'هنوز ویرایش نشده' }}</p>
+                  <button *appHasPermission="'settings.manage'" type="button" (click)="saveProfile()" [disabled]="savingProfile() || !profileName.trim()" class="h-11 rounded-lg bg-indigo-600 px-6 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{{ savingProfile() ? 'در حال ذخیره...' : 'ذخیره مشخصات فروشگاه' }}</button>
+                </div>
+              </div>
+            </details>
+          }
           @for (group of settingGroups(); track group.name) {
             <details class="settings-accordion overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-slate-900"><span>{{ group.name }}</span><span aria-hidden="true" class="settings-accordion__indicator text-slate-400"></span></summary>
@@ -219,6 +298,18 @@ export class SettingsPage {
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal('');
   protected readonly successMessage = signal('');
+  protected readonly profile = signal<StoreProfile | null>(null);
+  protected readonly savingProfile = signal(false);
+  protected readonly socialLinksDraft = signal<SocialLink[]>([]);
+  protected profileName = '';
+  protected profileShortName = '';
+  protected profileTagline = '';
+  protected profileShortDescription = '';
+  protected profileDomain = '';
+  protected profilePhone = '';
+  protected profileEmail = '';
+  protected profileAddress = '';
+  protected profileResponseHours = '';
   protected readonly settings = signal<SettingItem[]>([]);
   protected readonly settingDrafts = signal<Record<string, number>>({});
   protected readonly savingSettingKey = signal<string | null>(null);
@@ -243,16 +334,94 @@ export class SettingsPage {
   protected reload(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
-    forkJoin({ settings: this.api.getSettings(), appearance: this.api.getAppearance() }).subscribe({
-      next: ({ settings, appearance }) => {
+    forkJoin({ settings: this.api.getSettings(), appearance: this.api.getAppearance(), profile: this.api.getProfile() }).subscribe({
+      next: ({ settings, appearance, profile }) => {
         this.settings.set(settings);
         this.settingDrafts.set(Object.fromEntries(settings.map((item) => [item.key, item.value])));
         this.setAppearance(appearance);
+        this.setProfile(profile);
         this.isLoading.set(false);
       },
       error: (error: unknown) => {
         this.isLoading.set(false);
         this.errorMessage.set(this.readError(error, 'دریافت تنظیمات سایت انجام نشد.'));
+      },
+    });
+  }
+
+  protected setProfile(profile: StoreProfile): void {
+    this.profile.set(profile);
+    this.profileName = profile.name ?? '';
+    this.profileShortName = profile.shortName ?? '';
+    this.profileTagline = profile.tagline ?? '';
+    this.profileShortDescription = profile.shortDescription ?? '';
+    this.profileDomain = profile.domain ?? '';
+    this.profilePhone = profile.phone ?? '';
+    this.profileEmail = profile.email ?? '';
+    this.profileAddress = profile.address ?? '';
+    this.profileResponseHours = profile.responseHours ?? '';
+    this.socialLinksDraft.set(profile.socialLinks.map((link) => ({ ...link })));
+  }
+
+  protected addSocialLink(): void {
+    const profile = this.profile();
+    if (!profile) return;
+    const used = new Set(this.socialLinksDraft().map((link) => link.platform));
+    const next = profile.availablePlatforms.find((platform) => !used.has(platform.key));
+    if (next) this.socialLinksDraft.update((links) => [...links, { platform: next.key, url: '' }]);
+  }
+
+  protected removeSocialLink(index: number): void {
+    this.socialLinksDraft.update((links) => links.filter((_, i) => i !== index));
+  }
+
+  protected updateSocialPlatform(index: number, platform: string): void {
+    this.socialLinksDraft.update((links) => links.map((link, i) => i === index ? { ...link, platform } : link));
+  }
+
+  protected updateSocialUrl(index: number, url: string): void {
+    this.socialLinksDraft.update((links) => links.map((link, i) => i === index ? { ...link, url } : link));
+  }
+
+  protected isSocialPlatformUsed(platform: string, currentIndex: number): boolean {
+    return this.socialLinksDraft().some((link, index) => index !== currentIndex && link.platform === platform);
+  }
+
+  protected saveProfile(): void {
+    const profile = this.profile();
+    const name = this.profileName.trim();
+    if (!profile || this.savingProfile()) return;
+    if (!name) {
+      this.errorMessage.set('نام فروشگاه الزامی است.');
+      return;
+    }
+
+    const request: EditStoreProfileRequest = {
+      name,
+      shortName: this.profileShortName.trim() || null,
+      tagline: this.profileTagline.trim() || null,
+      shortDescription: this.profileShortDescription.trim() || null,
+      domain: this.profileDomain.trim() || null,
+      phone: this.profilePhone.trim() || null,
+      email: this.profileEmail.trim() || null,
+      address: this.profileAddress.trim() || null,
+      responseHours: this.profileResponseHours.trim() || null,
+      socialLinks: this.socialLinksDraft().map((link) => ({ platform: link.platform, url: link.url.trim() })),
+      rowVersion: profile.rowVersion,
+    };
+
+    this.savingProfile.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.api.editProfile(request).subscribe({
+      next: (updated) => {
+        this.setProfile(updated);
+        this.savingProfile.set(false);
+        this.successMessage.set('مشخصات فروشگاه ذخیره شد.');
+      },
+      error: (error: unknown) => {
+        this.savingProfile.set(false);
+        this.errorMessage.set(this.readError(error, 'ذخیره مشخصات فروشگاه انجام نشد.'));
       },
     });
   }
