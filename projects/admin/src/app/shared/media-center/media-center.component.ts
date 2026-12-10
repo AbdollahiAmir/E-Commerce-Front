@@ -51,6 +51,10 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             @if (error()) { <div role="alert" class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs leading-6 text-rose-700">{{ error() }}</div> }
             @if (success()) { <div role="status" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs leading-6 text-emerald-700">{{ success() }}</div> }
 
+            <div class="relative space-y-5 rounded-xl" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+              @if (dragActive()) {
+                <div class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-xl border-2 border-dashed border-indigo-500 bg-indigo-50/80 text-sm font-bold text-indigo-700">تصاویر را برای بارگذاری رها کنید</div>
+              }
             <div class="media-center-picker__toolbar flex flex-col gap-3 rounded-lg border px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div class="flex min-w-0 flex-1 gap-2">
                 <input name="search" [(ngModel)]="query" [ngModelOptions]="{ standalone: true }" (keydown.enter)="$event.preventDefault(); search()" type="search" placeholder="جست‌وجو بر اساس نام فایل..." class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-4 text-xs outline-none focus:border-indigo-500">
@@ -60,9 +64,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                 class="media-center-picker__dropzone flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-5 py-3 text-center transition sm:min-w-56"
                 [class.media-center-picker__dropzone--active]="dragActive()"
                 [class.opacity-60]="uploading()"
-                (dragover)="onDragOver($event)"
-                (dragleave)="onDragLeave($event)"
-                (drop)="onDrop($event)">
+                >
                 <span class="text-xs font-semibold">فایل تصویری را اینجا رها کنید</span>
                 <span class="text-[11px] text-slate-500">یا از دستگاه انتخاب کنید</span>
                 <label class="inline-flex h-8 cursor-pointer items-center justify-center rounded-md bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700">
@@ -129,6 +131,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
                 </div>
               }
             </footer>
+            </div>
           </section>
         </div>
       }
@@ -220,6 +223,9 @@ export class MediaCenterComponent implements OnInit {
 
   protected onDragLeave(event: DragEvent): void {
     event.preventDefault();
+    const current = event.currentTarget as HTMLElement | null;
+    const next = event.relatedTarget as Node | null;
+    if (current && next && current.contains(next)) return;
     this.dragActive.set(false);
   }
 
