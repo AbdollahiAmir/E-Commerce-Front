@@ -2,9 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SecurityApiService } from '../../core/security/security-api.service';
+import { OrdersApiService } from '../../core/orders/orders-api.service';
+import { OrderListItem } from '../../core/orders/orders.models';
+import { AuthService } from '../../core/auth/auth.service';
 import { ActiveSession, AuditAction, AuditLog, LoginAttempt } from '../../core/security/security.models';
 
-type SecurityTab = 'audit' | 'logins' | 'sessions';
+type SecurityTab = 'audit' | 'logins' | 'sessions' | 'orders';
 @Component({
   selector: 'app-user-security-page',
   imports: [FormsModule],
@@ -20,6 +23,7 @@ type SecurityTab = 'audit' | 'logins' | 'sessions';
         <button type="button" (click)="setTab('audit')" [class]="tab() === 'audit' ? activeTab : inactiveTab">تاریخچه تغییرات</button>
         <button type="button" (click)="setTab('logins')" [class]="tab() === 'logins' ? activeTab : inactiveTab">ورودها</button>
         <button type="button" (click)="setTab('sessions')" [class]="tab() === 'sessions' ? activeTab : inactiveTab">نشست‌های فعال</button>
+        @if (canViewOrders()) { <button type="button" (click)="setTab('orders')" [class]="tab() === 'orders' ? activeTab : inactiveTab">سفارش‌ها</button> }
       </nav>
       @if (tab() === 'audit') {
         <section class="rounded-2xl border border-slate-200 bg-white p-4">
@@ -52,12 +56,20 @@ type SecurityTab = 'audit' | 'logins' | 'sessions';
           <div class="space-y-3">@for (item of sessions(); track item.sessionId) { <article class="flex flex-col justify-between gap-3 rounded-xl border border-slate-100 p-4 sm:flex-row sm:items-center"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><b class="text-sm">{{ item.userName }}</b>@if (item.isCurrent) { <span class="rounded-full bg-indigo-50 px-2 py-1 text-[10px] text-indigo-700">نشست فعلی</span> }</div><p class="mt-1 text-xs text-slate-500">{{ item.device }} · IP: {{ item.ipAddress || '—' }}</p><p class="mt-1 text-xs text-slate-400">شروع: {{ formatDate(item.startedAt) }} · آخرین فعالیت: {{ formatDate(item.lastActiveAt) }} · انقضا: {{ formatDate(item.expiresAt) }}</p></div><button type="button" (click)="revoke(item)" [disabled]="loading() || item.isCurrent" class="shrink-0 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 disabled:opacity-40">{{ item.isCurrent ? 'نشست فعلی' : 'ابطال نشست' }}</button></article> } @empty { <p class="py-10 text-center text-sm text-slate-400">{{ loading() ? 'در حال دریافت...' : 'نشست فعالی وجود ندارد.' }}</p> }</div>
         </section>
       }
+      @if (tab() === 'orders') {
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <div class="border-b p-4"><h2 class="font-bold">سفارش‌های کاربر</h2></div>
+          <div class="overflow-x-auto"><table class="w-full min-w-[650px] text-right text-sm"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="p-3">شماره سفارش</th><th class="p-3">وضعیت</th><th class="p-3">مبلغ</th><th class="p-3">اقلام</th><th class="p-3">تاریخ</th></tr></thead><tbody class="divide-y">@for (item of orders(); track item.id) { <tr><td class="p-3 font-semibold">#{{ item.id.toLocaleString('fa-IR') }}</td><td class="p-3">{{ orderStatus(item.status) }}</td><td class="p-3">{{ item.total.toLocaleString('fa-IR') }} تومان</td><td class="p-3">{{ item.itemCount.toLocaleString('fa-IR') }}</td><td class="p-3 text-xs text-slate-500">{{ formatDate(item.createdAt) }}</td></tr> } @empty { <tr><td colspan="5" class="p-10 text-center text-slate-400">{{ loading() ? 'در حال دریافت...' : 'سفارشی برای این کاربر ثبت نشده است.' }}</td></tr> }</tbody></table></div>
+        </section>
+      }
       <footer class="flex items-center justify-between"><p class="text-xs text-slate-500">صفحه {{ page().toLocaleString('fa-IR') }} · {{ total().toLocaleString('fa-IR') }} مورد</p><div class="flex gap-2"><button type="button" (click)="changePage(-1)" [disabled]="page() <= 1 || loading()" class="rounded-lg border px-3 py-2 text-xs disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(1)" [disabled]="page() * 20 >= total() || loading()" class="rounded-lg border px-3 py-2 text-xs disabled:opacity-40">بعدی</button></div></footer>
     </section>
   `,
 })
 export class UserSecurityPage {
   private readonly api = inject(SecurityApiService);
+  private readonly ordersApi = inject(OrdersApiService);
+  private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   protected readonly userId = Number(this.route.snapshot.queryParamMap.get('userId')) || undefined;
   protected readonly tab = signal<SecurityTab>('audit');
@@ -65,6 +77,9 @@ export class UserSecurityPage {
   protected readonly auditLogs = signal<AuditLog[]>([]);
   protected readonly loginAttempts = signal<LoginAttempt[]>([]);
   protected readonly sessions = signal<ActiveSession[]>([]);
+  protected readonly orders = signal<OrderListItem[]>([]);
+  protected canViewOrders(): boolean { return this.auth.hasPermission('orders.view'); }
+  protected orderStatus(status: string): string { return ({ PendingPayment: 'در انتظار پرداخت', Paid: 'پرداخت‌شده', Processing: 'در حال پردازش', Shipped: 'ارسال‌شده', Delivered: 'تحویل‌شده', Cancelled: 'لغوشده', Expired: 'منقضی‌شده' } as Record<string, string>)[status] || status; }
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly page = signal(1);
@@ -81,7 +96,7 @@ export class UserSecurityPage {
     return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
   }
   protected setTab(tab: SecurityTab): void { this.tab.set(tab); this.page.set(1); this.reload(); }
-  protected reload(): void { if (this.tab() === 'audit') this.loadAudit(); else if (this.tab() === 'logins') this.loadLogins(); else this.loadSessions(); }
+  protected reload(): void { if (this.tab() === 'audit') this.loadAudit(); else if (this.tab() === 'logins') this.loadLogins(); else if (this.tab() === 'sessions') this.loadSessions(); else this.loadOrders(); }
   protected loadAudit(): void {
     this.loading.set(true); this.error.set('');
     this.api.getAuditLogs({ page: this.page(), pageSize: 20, targetType: this.targetType || undefined, targetId: this.userId, action: this.action || undefined, search: this.search }).subscribe({ next: r => { this.auditLogs.set(r.items); this.total.set(r.totalCount); this.loading.set(false); }, error: e => this.fail(e) });
@@ -93,6 +108,11 @@ export class UserSecurityPage {
   protected loadSessions(): void {
     this.loading.set(true); this.error.set('');
     this.api.getSessions({ page: this.page(), pageSize: 20, userId: this.userId }).subscribe({ next: r => { this.sessions.set(r.items); this.total.set(r.totalCount); this.loading.set(false); }, error: e => this.fail(e) });
+  }
+  protected loadOrders(): void {
+    if (!this.userId || !this.canViewOrders()) return;
+    this.loading.set(true); this.error.set('');
+    this.ordersApi.getPaged({ page: this.page(), pageSize: 20, userId: this.userId }).subscribe({ next: r => { this.orders.set(r.items); this.total.set(r.totalCount); this.loading.set(false); }, error: e => this.fail(e) });
   }
   protected changePage(delta: number): void { this.page.update(p => Math.max(1, p + delta)); this.reload(); }
   protected revoke(item: ActiveSession): void {
