@@ -29,7 +29,7 @@ export class AuthService {
     const requested = typeof required === 'string' ? [required] : required;
     const impliedBy: Record<string, readonly string[]> = {
       'products.view': ['products.create', 'products.edit', 'products.activate', 'products.delete', 'seo.manage'],
-      'products.create': ['products.edit'],
+      'products.edit': ['products.create'],
       'orders.view': ['orders.manage'],
       'discounts.view': ['discounts.manage'],
       'users.view': ['users.manage'],
