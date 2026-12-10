@@ -121,7 +121,7 @@ export class BlogPostsPage {
     this.editingPost.set(null);
     this.form.reset({ title: '', slug: '', summary: '', content: '', coverAlt: '', categoryId: '', tagNames: '', metaTitle: '', metaDescription: '' });
     this.coverMediaId.set(null);
-        this.form.controls.coverAlt.setValidators([Validators.maxLength(200)]);
+    this.form.controls.coverAlt.setValidators([Validators.maxLength(200)]);
     this.publishAt.set('');
     this.editorError.set('');
     this.showEditor.set(true);
@@ -136,7 +136,7 @@ export class BlogPostsPage {
         this.editingPost.set(detail);
         this.form.reset({ title: detail.title, slug: detail.slug, summary: detail.summary ?? '', content: detail.content, coverAlt: detail.coverAlt ?? '', categoryId: detail.categoryId?.toString() ?? '', tagNames: detail.tagNames.join(', '), metaTitle: detail.metaTitle ?? '', metaDescription: detail.metaDescription ?? '' });
         this.coverMediaId.set(detail.coverMediaId);
-                this.form.controls.coverAlt.setValidators(detail.coverMediaId ? [Validators.required, Validators.maxLength(200)] : [Validators.maxLength(250)]);
+                this.form.controls.coverAlt.setValidators(detail.coverMediaId ? [Validators.required, Validators.maxLength(200)] : [Validators.maxLength(200)]);
         this.form.controls.coverAlt.updateValueAndValidity();
         this.publishAt.set('');
         this.editorError.set('');
