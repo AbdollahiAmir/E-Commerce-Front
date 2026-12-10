@@ -92,21 +92,25 @@ import { IconComponent } from '../../shared/ui/icon.component';
                       </label>
                       <label class="block text-sm font-semibold text-slate-700">مقادیر ویژگی
                         <input [value]="row.values" (input)="updateAttributeValues(i, $any($event.target).value)" class="mt-2 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm" placeholder="مثلاً قرمز، آبی، مشکی">
+                        <span class="mt-1 block text-xs font-normal leading-6 text-slate-500">هر مقدار را با ویرگول (،) از مقدار بعدی جدا کنید؛ مثال: قرمز، آبی، مشکی</span>
                       </label>
                       @if (attributeById(row.attributeId)?.isColor) {
                         <label class="block text-sm font-semibold text-slate-700 sm:col-span-2">کد رنگ‌ها به همان ترتیب
                           <input [value]="row.colorCodes" (input)="updateAttributeColors(i, $any($event.target).value)" dir="ltr" class="mt-2 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-left text-sm" placeholder="#FF0000, #0000FF, #000000">
-                          <span class="mt-1 block text-xs font-normal text-slate-400">برای هر مقدار رنگی یک کد HEX به شکل #RRGGBB وارد کنید.</span>
+                          <span class="mt-1 block text-xs font-normal leading-6 text-slate-500">کدها را با ویرگول و دقیقاً به همان ترتیب مقادیر بالا وارد کنید؛ مثال: #FF0000, #0000FF, #000000</span>
                         </label>
                       }
                       <div class="flex justify-end sm:col-span-2"><button type="button" (click)="removeAttributeRow(i)" class="text-xs font-semibold text-rose-600 hover:text-rose-700">حذف این ویژگی</button></div>
                     </div>
                   }
                 </div>
-                <div class="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
+                <div class="mt-5 rounded-xl bg-slate-50 p-4">
+                  <p class="text-xs leading-6 text-slate-600">مقادیر زیر فقط مقدار اولیه هستند؛ هنگام ساخت ترکیب‌ها روی همه تنوع‌ها کپی می‌شوند و بعداً می‌توانید مقدار هر تنوع را جداگانه تغییر دهید.</p>
+                  <div class="mt-3 grid gap-3 sm:grid-cols-3">
                   <label class="text-xs font-semibold text-slate-600">قیمت پیش‌فرض همه تنوع‌ها<input [value]="basePrice()" (input)="basePrice.set(+$any($event.target).value)" type="number" step="any"   dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
                   <label class="text-xs font-semibold text-slate-600">بهای تمام‌شده پیش‌فرض<input [value]="baseCostPrice() ?? ''" (input)="baseCostPrice.set($any($event.target).value === '' ? null : +$any($event.target).value)" type="number" step="any"   dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
                   <label class="text-xs font-semibold text-slate-600">موجودی پیش‌فرض<input [value]="baseStockQuantity()" (input)="baseStockQuantity.set(+$any($event.target).value)" type="number" step="any"  dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
+                  </div>
                 </div>
                 <div class="mt-4 flex flex-wrap gap-2">
                   <button type="button" (click)="addAttributeRow()" [disabled]="attributeRows().length >= attributeOptions().length" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">+ افزودن ویژگی</button>
