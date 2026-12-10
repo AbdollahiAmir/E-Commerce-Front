@@ -30,14 +30,15 @@ export class SeoPage {
   private readonly api = inject(SeoApiService);
   private readonly auth = inject(AuthService);
   private requestNumber = 0;
-  protected readonly targets: { value: SeoTarget; label: string }[] = [
+  private readonly allTargets: { value: SeoTarget; label: string }[] = [
     { value: 'Product', label: 'محصولات' },
     { value: 'Brand', label: 'برندها' },
     { value: 'Category', label: 'دسته‌بندی‌ها' },
     { value: 'BlogPost', label: 'مطالب بلاگ' },
     { value: 'BlogCategory', label: 'دسته‌بندی بلاگ' },
     { value: 'BlogTag', label: 'تگ‌های بلاگ' },
-  ].filter((item) => this.canReadTarget(item.value));
+  ];
+  protected readonly targets = this.allTargets.filter((item) => this.canReadTarget(item.value));
   protected readonly filterForm = new FormGroup({
     target: new FormControl<SeoTarget>(this.targets[0]?.value ?? 'Product', { nonNullable: true }),
     search: new FormControl('', { nonNullable: true }),
