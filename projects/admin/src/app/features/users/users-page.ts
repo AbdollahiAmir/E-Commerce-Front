@@ -23,7 +23,6 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
         <button type="button" (click)="loadUsers()" [disabled]="isLoading()" class="h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 disabled:opacity-50">تازه‌سازی</button>
       </div>
 
-      @if (permissionsError()) { <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ permissionsError() }}</div> }
       @if (pageError()) {
         <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ pageError() }}</div>
       }
@@ -134,7 +133,6 @@ export class UsersPage {
   protected readonly selectedRoleIds = signal<number[]>([]);
   protected readonly isLoading = signal(true);
   protected readonly pageError = signal('');
-  protected readonly permissionsError = signal('');
   protected readonly totalCount = signal(0);
   protected readonly currentPage = signal(1);
   protected readonly totalPages = signal(1);
@@ -148,12 +146,9 @@ export class UsersPage {
 
   constructor() {
     this.loadUsers();
-    if (!this.auth.hasPermission('users.manage')) return;
+    this.canManageUsers.set(this.auth.hasPermission('users.manage'));
+    if (!this.canManageUsers()) return;
     this.rolesApi.getAll().subscribe({ next: (roles) => this.filterRoles.set(roles), error: () => this.filterRoles.set([]) });
-    this.rolesApi.getPermissions().subscribe({
-      next: (permissions) => this.canManageUsers.set(permissions.some((permission) => permission.key === 'users.manage' && permission.canGrant)),
-      error: (error: unknown) => this.permissionsError.set(this.errorMessage(error, 'دریافت مجوزهای مدیریت کاربران انجام نشد.')),
-    });
   }
 
   protected applyFilters(): void { this.currentPage.set(1); this.loadUsers(); }
