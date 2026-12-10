@@ -90,7 +90,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
               <div class="flex items-center justify-between text-sm"><span class="text-[var(--color-text-muted)]">جمع سبد خرید</span><strong class="text-base text-[var(--color-heading)]">{{ money(isGuest() ? guestTotal() : cart()!.itemsTotal) }}</strong></div>
               <p class="mt-2 text-[11px] leading-5 text-[var(--color-text-muted)]">هزینه ارسال و مبلغ نهایی در مرحله ثبت سفارش محاسبه می‌شود.</p>
               <a routerLink="/cart" (click)="closeDrawer()" class="mt-4 flex h-11 items-center justify-center rounded-none border border-[var(--color-border)] text-sm font-bold text-[var(--color-text)] hover:bg-[var(--color-surface)]">مشاهده سبد خرید</a>
-              <a routerLink="/checkout" (click)="closeDrawer()" [class.pointer-events-none]="!isGuest() && !cart()?.canCheckout" [class.opacity-40]="!isGuest() && !cart()?.canCheckout" class="mt-2 flex h-11 items-center justify-center rounded-none bg-[var(--color-primary)] text-sm font-bold text-white">ادامه ثبت سفارش</a>
+              <a routerLink="/checkout" (click)="!isGuest() && !cart()?.canCheckout ? $event.preventDefault() : closeDrawer()" [attr.aria-disabled]="!isGuest() && !cart()?.canCheckout" [attr.tabindex]="!isGuest() && !cart()?.canCheckout ? -1 : 0" [class.pointer-events-none]="!isGuest() && !cart()?.canCheckout" [class.opacity-40]="!isGuest() && !cart()?.canCheckout" class="mt-2 flex h-11 items-center justify-center rounded-none bg-[var(--color-primary)] text-sm font-bold text-white">ادامه ثبت سفارش</a>
             </footer>
           }
         </aside>
