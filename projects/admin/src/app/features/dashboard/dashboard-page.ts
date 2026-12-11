@@ -98,19 +98,20 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
           }
           @if (!selectedShortcuts().length && !shortcutEditorOpen()) { <div class="border border-dashed border-slate-300 p-8 text-center sm:col-span-2 2xl:col-span-3"><p class="text-sm text-slate-500">هنوز باکسی به داشبورد اضافه نکرده‌اید.</p><button type="button" (click)="openShortcutEditor()" class="mt-3 text-sm font-bold text-indigo-600">افزودن باکس</button></div> }
         </section>
-        @if (shortcutEditorOpen()) { <p class="text-xs text-slate-500">برای افزودن، میانبرها را از سایدبار بکشید و در گرید رها کنید؛ برای حذف از × و برای جابه‌جایی از دستگیره ⠿ استفاده کنید. حداکثر {{ maxShortcuts() }} باکس.</p> }
+        @if (shortcutEditorOpen()) { <p class="text-xs text-slate-500">برای افزودن یا حذف از چک‌باکس‌های سایدبار و برای جابه‌جایی ترتیب باکس‌ها از دستگیره ⠿ استفاده کنید. حداکثر {{ maxShortcuts() }} باکس.</p> }
       }
       @if (shortcutEditorOpen()) {
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-40 bg-slate-950/20"></div>
-        <aside [class.pointer-events-none]="dragSource() === 'catalog'" class="dashboard-shortcut-sidebar fixed inset-y-0 right-0 z-50 flex w-[min(22rem,88vw)] flex-col border-l border-slate-200 bg-white shadow-2xl" aria-label="فهرست میانبرهای قابل افزودن">
-          <div class="flex items-center justify-between border-b border-slate-200 p-5"><div><h2 class="font-bold text-slate-900">افزودن به داشبورد</h2><p class="mt-1 text-xs text-slate-500">یک مورد را بکشید و داخل داشبورد رها کنید.</p></div><button type="button" (click)="closeShortcutSidebar()" aria-label="بستن" class="flex size-8 items-center justify-center border border-slate-200 text-xl text-slate-500">×</button></div>
+        <aside class="dashboard-shortcut-sidebar fixed inset-y-0 right-0 z-50 flex w-[min(22rem,88vw)] flex-col border-l border-slate-200 bg-white shadow-2xl" aria-label="فهرست میانبرهای قابل افزودن">
+          <div class="flex items-center justify-between border-b border-slate-200 p-5"><div><h2 class="font-bold text-slate-900">افزودن به داشبورد</h2><p class="mt-1 text-xs text-slate-500">برای افزودن یا حذف هر باکس، تیک آن را تغییر دهید.</p></div><button type="button" (click)="closeShortcutSidebar()" aria-label="بستن" class="flex size-8 items-center justify-center border border-slate-200 text-xl text-slate-500">×</button></div>
           <div class="flex-1 space-y-5 overflow-y-auto p-4">
             @for (group of shortcutGroups(); track group.name) {
               <section><h3 class="mb-2 text-xs font-bold text-slate-500">{{ group.name }}</h3><div class="space-y-2">
                 @for (item of group.items; track item.key) {
-                  <button type="button" (pointerdown)="onCatalogPointerDown($event, item.key)" [disabled]="selectedShortcuts().length >= maxShortcuts() && !isShortcutSelected(item.key)" class="flex w-full touch-none items-center gap-3 border border-slate-200 bg-white p-3 text-right hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-40">
-                    <span class="flex size-8 shrink-0 items-center justify-center bg-slate-100 text-indigo-600"><app-icon [name]="shortcutIcon(item)" size="17" /></span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">{{ item.title }}</span><span class="mt-0.5 block text-[11px] text-slate-400">{{ item.kind === 'report' ? 'گزارش زنده' : item.group }}</span></span><span class="text-lg text-slate-400">⠿</span>
-                  </button>
+                  <label class="flex w-full cursor-pointer items-center gap-3 border border-slate-200 bg-white p-3 hover:border-indigo-300 hover:bg-indigo-50">
+                    <input type="checkbox" class="size-4 shrink-0 accent-indigo-600" [checked]="isShortcutSelected(item.key)" [disabled]="!isShortcutSelected(item.key) && selectedShortcuts().length >= maxShortcuts()" (change)="toggleShortcut(item)" />
+                    <span class="flex size-8 shrink-0 items-center justify-center bg-slate-100 text-indigo-600"><app-icon [name]="shortcutIcon(item)" size="17" /></span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">{{ item.title }}</span><span class="mt-0.5 block text-[11px] text-slate-400">{{ item.kind === 'report' ? 'گزارش زنده' : item.group }}</span></span>
+                  </label>
                 }
               </div></section>
             }
@@ -242,8 +243,7 @@ export class DashboardPage {
     this.draggedShortcutKey.set(null);
   }
   protected availableShortcuts(): DashboardShortcut[] {
-    const selected = new Set(this.selectedShortcuts().map((item) => item.key));
-    return this.shortcutCatalog().filter((item) => !selected.has(item.key) || (this.dragSource() === 'catalog' && this.draggedShortcutKey() === item.key));
+    return this.shortcutCatalog();
   }
   protected shortcutGroups(): { name: string; items: DashboardShortcut[] }[] {
     const groups = new Map<string, DashboardShortcut[]>();
@@ -264,13 +264,10 @@ export class DashboardPage {
     if (current.length >= this.maxShortcuts()) return;
     this.selectedShortcuts.set([...current, item]);
   }
-  protected onCatalogPointerDown(event: PointerEvent, key: string): void {
-    this.beginShortcutDrag(event, key, 'catalog');
-  }
   protected onShortcutPointerDown(event: PointerEvent, key: string): void {
     this.beginShortcutDrag(event, key, 'grid');
   }
-  private beginShortcutDrag(event: PointerEvent, key: string, source: 'grid' | 'catalog'): void {
+  private beginShortcutDrag(event: PointerEvent, key: string, source: 'grid'): void {
     if (event.button !== 0 || this.activePointerId !== null) return;
     event.preventDefault();
     this.activePointerId = event.pointerId;
@@ -303,10 +300,7 @@ export class DashboardPage {
       const target = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
       const targetKey = target?.closest<HTMLElement>('[data-shortcut-key]')?.dataset['shortcutKey'];
       const overGrid = !!target?.closest('[data-shortcut-grid]');
-      if (source === 'catalog' && !this.isShortcutSelected(sourceKey)) {
-        if (targetKey && targetKey !== sourceKey) this.insertShortcutBefore(sourceKey, targetKey);
-        else if (overGrid) this.addShortcutByKey(sourceKey);
-      } else if (source === 'grid' && targetKey && targetKey !== sourceKey) {
+      if (source === 'grid' && targetKey && targetKey !== sourceKey) {
         this.reorderShortcut(sourceKey, targetKey);
       }
     }
