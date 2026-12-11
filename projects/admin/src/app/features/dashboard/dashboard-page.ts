@@ -33,8 +33,8 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
         @if (hasSelectedDashboardReports() && !hasReportAccess()) { <p role="alert" class="border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700">مجوز مشاهده بخشی از گزارش‌های انتخاب‌شده را ندارید.</p> }
         <section aria-label="باکس‌های داشبورد" data-shortcut-grid class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           @for (item of selectedShortcuts(); track item.key; let i = $index) {
-            <article [class.dashboard-tile-editing]="shortcutEditorOpen()" [class.dashboard-tile-dragged]="draggedShortcutKey() === item.key" [class.border-indigo-500]="dropTargetKey() === item.key" [class.bg-indigo-50]="dropTargetKey() === item.key" [attr.data-shortcut-key]="item.key" class="dashboard-tile min-w-0 border border-slate-200 bg-white p-5 shadow-sm">
-              @if (shortcutEditorOpen()) { <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3"><span class="text-xs font-bold text-slate-400">باکس {{ number(i + 1) }}</span><div class="flex items-center gap-2"><button type="button" (pointerdown)="onShortcutPointerDown($event, item.key)" aria-label="گرفتن و جابه‌جایی" class="cursor-grab touch-none px-2 text-xl text-slate-500">⠿</button><button type="button" (click)="toggleShortcut(item)" aria-label="حذف باکس" class="flex size-7 items-center justify-center border border-rose-200 text-rose-600">×</button></div></div> }
+            <article [class.dashboard-tile-editing]="shortcutEditorOpen()" [class.dashboard-tile-dragged]="draggedShortcutKey() === item.key" [class.border-indigo-500]="dropTargetKey() === item.key" [class.bg-indigo-50]="dropTargetKey() === item.key" [attr.data-shortcut-key]="item.key" (pointerdown)="shortcutEditorOpen() && onShortcutPointerDown($event, item.key)" class="dashboard-tile min-w-0 border border-slate-200 bg-white p-5 shadow-sm" [class.cursor-grab]="shortcutEditorOpen()" [class.touch-none]="shortcutEditorOpen()">
+              @if (shortcutEditorOpen()) { <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3"><span class="text-xs font-bold text-slate-400">باکس {{ number(i + 1) }}</span><div class="flex items-center gap-2"><button type="button" (pointerdown)="$event.stopPropagation()" (click)="toggleShortcut(item)" aria-label="حذف باکس" class="flex size-7 items-center justify-center border border-rose-200 text-rose-600">×</button></div></div> }
               @if (item.key === 'report.summary') {
                 <h2 class="mb-4 font-bold text-slate-900">خلاصه عملکرد</h2>
                 @if (loading()) { <p class="py-8 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
@@ -98,7 +98,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
           }
           @if (!selectedShortcuts().length && !shortcutEditorOpen()) { <div class="border border-dashed border-slate-300 p-8 text-center sm:col-span-2 2xl:col-span-3"><p class="text-sm text-slate-500">هنوز باکسی به داشبورد اضافه نکرده‌اید.</p><button type="button" (click)="openShortcutEditor()" class="mt-3 text-sm font-bold text-indigo-600">افزودن باکس</button></div> }
         </section>
-        @if (shortcutEditorOpen()) { <p class="text-xs text-slate-500">برای افزودن یا حذف از چک‌باکس‌های سایدبار و برای جابه‌جایی ترتیب باکس‌ها از دستگیره ⠿ استفاده کنید. حداکثر {{ maxShortcuts() }} باکس.</p> }
+        @if (shortcutEditorOpen()) { <p class="text-xs text-slate-500">برای افزودن یا حذف از چک‌باکس‌های سایدبار استفاده کنید؛ برای جابه‌جایی، هر قسمت از باکس را بگیرید و بکشید. حداکثر {{ maxShortcuts() }} باکس.</p> }
       }
       @if (shortcutEditorOpen()) {
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-40 bg-slate-950/20"></div>
