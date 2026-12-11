@@ -399,7 +399,7 @@ export class DashboardPage {
     if (!this.hasSelectedDashboardReports()) { this.loading.set(false); return; }
     const needsSales = this.isReportSelected('report.summary') || this.isReportSelected('report.sales-trend');
     const needsProducts = this.isReportSelected('report.top-products');
-    if (needsSales && !this.auth.hasPermission('orders.view') && !(needsProducts && this.auth.hasPermission('products.view'))) {
+    if ((needsSales && !this.auth.hasPermission('orders.view')) || (needsProducts && !this.canViewProducts())) {
       this.hasReportAccess.set(false);
       this.loading.set(false);
       return;
