@@ -293,7 +293,7 @@ export class DashboardPage {
     this.dragSource.set('catalog'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key);
     if (event.dataTransfer) { event.dataTransfer.effectAllowed = 'copy'; event.dataTransfer.setData('text/plain', key); }
   }
-  protected onCatalogPointerDown(event: PointerEvent, key: string): void { event.preventDefault(); this.dragSource.set('catalog'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key); }
+  protected onCatalogPointerDown(event: PointerEvent, key: string): void { if (event.pointerType === 'mouse') return; event.preventDefault(); (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); this.dragSource.set('catalog'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key); }
   protected onShortcutPointerMove(event: PointerEvent): void {
     const sourceKey = this.draggedShortcutKey();
     if (!sourceKey || event.pointerType === 'mouse') return;
@@ -313,7 +313,7 @@ export class DashboardPage {
     items.splice(index < 0 ? items.length : index, 0, item);
     this.selectedShortcuts.set(items);
   }
-  protected onShortcutPointerDown(event: PointerEvent, key: string): void { event.preventDefault(); this.dragSource.set('grid'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key); }
+  protected onShortcutPointerDown(event: PointerEvent, key: string): void { if (event.pointerType === 'mouse') return; event.preventDefault(); (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); this.dragSource.set('grid'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key); }
   protected onShortcutPointerUp(): void { this.draggedShortcutKey.set(null); this.dragSource.set(null); this.lastPointerTargetKey.set(null); }
   protected onShortcutDragEnd(): void { this.draggedShortcutKey.set(null); this.dragSource.set(null); this.lastPointerTargetKey.set(null); }
   private reorderShortcut(sourceKey: string, targetKey: string): void {
