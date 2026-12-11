@@ -89,8 +89,10 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
                 <h2 class="mb-1 font-bold text-slate-900">پربازدیدترین صفحات</h2><p class="mb-4 text-xs text-slate-500">صفحات محصول با بیشترین بازدید</p>
                 @if (loading()) { <p class="py-6 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
                 @else { <div class="space-y-2">@for (entry of topPageViews(); track entry.id) { <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs"><span class="truncate">{{ entry.name }}</span><b class="shrink-0">{{ number(entry.views) }}</b></div> } @empty { <p class="py-6 text-center text-xs text-slate-400">بازدیدی ثبت نشده است.</p> }</div> }
-              } @else {
+              } @else if (item.kind === 'menu') {
                 <a [routerLink]="shortcutRoute(item)" class="flex min-h-32 flex-col items-start"><app-icon [name]="shortcutIcon(item)" size="23" class="text-indigo-600" /><h2 class="mt-4 text-sm font-bold text-slate-800">{{ item.title }}</h2><span class="mt-1 text-xs text-slate-400">{{ item.group }}</span><span class="mt-auto pt-4 text-xs font-semibold text-indigo-600">ورود به بخش ←</span></a>
+              } @else {
+                <p class="py-8 text-center text-xs text-slate-400">نمایش این گزارش هنوز پیاده‌سازی نشده است.</p>
               }
             </article>
           }
@@ -99,7 +101,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
         @if (shortcutEditorOpen()) { <p class="text-xs text-slate-500">برای افزودن روی باکس‌های خط‌چین بزنید؛ برای حذف از × و برای جابه‌جایی از دستگیره ⠿ استفاده کنید. حداکثر {{ maxShortcuts() }} باکس.</p> }
       }
       @if (shortcutEditorOpen()) {
-        <button type="button" aria-label="بستن فهرست میانبرها" (click)="closeShortcutSidebar()" class="fixed inset-0 z-40 bg-slate-950/30"></button>
+        <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-40 bg-slate-950/20"></div>
         <aside class="dashboard-shortcut-sidebar fixed inset-y-0 right-0 z-50 flex w-[min(22rem,88vw)] flex-col border-l border-slate-200 bg-white shadow-2xl" aria-label="فهرست میانبرهای قابل افزودن">
           <div class="flex items-center justify-between border-b border-slate-200 p-5"><div><h2 class="font-bold text-slate-900">افزودن به داشبورد</h2><p class="mt-1 text-xs text-slate-500">یک مورد را بکشید و داخل داشبورد رها کنید.</p></div><button type="button" (click)="closeShortcutSidebar()" aria-label="بستن" class="flex size-8 items-center justify-center border border-slate-200 text-xl text-slate-500">×</button></div>
           <div class="flex-1 space-y-5 overflow-y-auto p-4">
@@ -128,7 +130,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
     .dashboard-tile-editing { border-color: var(--color-primary, #6366f1); outline: 1px dashed var(--color-primary, #6366f1); outline-offset: 2px; cursor: grab; }
     .dashboard-tile-editing:active { cursor: grabbing; }
     .dashboard-tile-dragged { opacity: .35; }
-    .dashboard-add-tile { min-width: 0; border-radius: var(--app-radius-card, 10px); }
+    .dashboard-shortcut-sidebar { background: var(--color-card-background); color: var(--color-text); border-color: var(--color-card-border); }
     .admin-dashboard > section:first-child {
       border-color: var(--color-card-border);
       border-radius: var(--app-radius-card, 10px);
@@ -246,7 +248,7 @@ export class DashboardPage {
     for (const item of this.availableShortcuts()) { const list = groups.get(item.group) ?? []; list.push(item); groups.set(item.group, list); }
     return [...groups.entries()].map(([name, items]) => ({ name, items }));
   }
-  protected closeShortcutSidebar(): void { if (!this.savingShortcuts()) this.shortcutEditorOpen.set(false); }
+  protected closeShortcutSidebar(): void { this.cancelShortcutEditing(); }
   protected sumCounts(items: ReportChartItem[]): number { return items.reduce((sum, item) => sum + item.count, 0); }
   protected isShortcutSelected(key: string): boolean {
     return this.selectedShortcuts().some((item) => item.key === key);
@@ -357,7 +359,6 @@ export class DashboardPage {
     };
     if (routes[item.key]) return routes[item.key];
     if (item.key === 'report.views-trend' || item.key === 'report.views-top') return '/admin/reports/views';
-    if (item.kind === 'report') return '/admin/reports';
     return '/admin';
   }
   protected shortcutIcon(item: DashboardShortcut): string {
@@ -371,6 +372,14 @@ export class DashboardPage {
     if (item.key.includes('settings')) return 'settings';
     if (item.kind === 'report') return 'chart';
     return 'folder';
+  }
+
+  private pageViewType(): 'product' | 'category' | 'brand' | 'blog' | null {
+    if (this.auth.hasPermission('products.view') || this.auth.hasPermission('seo.manage')) return 'product';
+    if (this.auth.hasPermission('categories.manage')) return 'category';
+    if (this.auth.hasPermission('brands.manage')) return 'brand';
+    if (this.auth.hasPermission('blog.write') || this.auth.hasPermission('blog.publish') || this.auth.hasPermission('blog.delete') || this.auth.hasPermission('blog.manage_all') || this.auth.hasPermission('blog.categories.manage')) return 'blog';
+    return null;
   }
 
   protected setPeriod(days: number): void {
@@ -397,7 +406,8 @@ export class DashboardPage {
     const canProducts = this.auth.hasPermission('products.view');
     const canCustomers = this.auth.hasPermission('users.view');
     const canDiscounts = this.auth.hasPermission('discounts.view');
-    const canSeo = this.auth.hasPermission('seo.view') || this.auth.hasPermission('seo.manage');
+    const pageViewType = this.pageViewType();
+    const canSeo = pageViewType !== null;
     forkJoin({
       summary: this.isReportSelected('report.summary') && canSales ? this.reports.getSummary(range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })) : of(null),
       trend: this.isReportSelected('report.sales-trend') && canSales ? this.reports.getSalesTrend(range, interval).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
@@ -407,8 +417,8 @@ export class DashboardPage {
       inventory: this.isReportSelected('report.inventory') && canProducts ? this.reports.getInventory().pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })) : of(null),
       customers: this.isReportSelected('report.customers') && canCustomers ? this.reports.getCustomers(range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })) : of(null),
       discounts: this.isReportSelected('report.discounts') && canDiscounts ? this.reports.getDiscounts(range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
-      viewsTrend: this.isReportSelected('report.views-trend') && canSeo ? this.reports.getPageViewTrend('product', range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })) : of(null),
-      viewsTop: this.isReportSelected('report.views-top') && canSeo ? this.reports.getTopPageViews('product', range, 6).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
+      viewsTrend: this.isReportSelected('report.views-trend') && canSeo ? this.reports.getPageViewTrend(pageViewType ?? 'product', range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })) : of(null),
+      viewsTop: this.isReportSelected('report.views-top') && canSeo ? this.reports.getTopPageViews(pageViewType ?? 'product', range, 6).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
     }).subscribe((result) => {
       this.summary.set(result.summary); this.salesTrend.set(result.trend); this.topProducts.set(result.products);
       this.salesBreakdown.set(result.breakdown); this.maxBreakdown.set(Math.max(1, ...result.breakdown.map(item => item.value)));
@@ -433,7 +443,6 @@ export class DashboardPage {
   protected number(value: number): string { return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(value); }
   protected bar(value: number, max: number): number { return value <= 0 ? 1 : Math.max(2, Math.min(100, value * 100 / Math.max(1, max))); }
   protected percent(value: number, total: number): number { return total > 0 ? Math.max(0, Math.min(100, value * 100 / total)) : 0; }
-  protected sumCounts(items: ReportChartItem[]): number { return items.reduce((sum, item) => sum + item.count, 0); }
   protected delta(current: number, previous: number): string {
     if (previous === 0) return current === 0 ? 'بدون تغییر' : 'دوره قبل صفر';
     const value = ((current - previous) / Math.abs(previous)) * 100;
