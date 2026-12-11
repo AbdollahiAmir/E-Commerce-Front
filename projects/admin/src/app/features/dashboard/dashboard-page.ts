@@ -158,6 +158,7 @@ export class DashboardPage {
   private shortcutSelectionBeforeEdit: DashboardShortcut[] = [];
   protected readonly savingShortcuts = signal(false);
   protected readonly draggedShortcutKey = signal<string | null>(null);
+  protected readonly dragSource = signal<'grid' | 'catalog' | null>(null);
 
   constructor() {
     this.loadShortcuts();
@@ -181,7 +182,7 @@ export class DashboardPage {
     });
   }
 
-  protected isDashboardReport(key: string): boolean { return ['report.summary', 'report.sales-trend', 'report.top-products'].includes(key); }
+  protected isDashboardReport(key: string): boolean { return key.startsWith('report.'); }
   protected isReportSelected(key: string): boolean { return this.selectedShortcuts().some((item) => item.key === key); }
   protected hasSelectedDashboardReports(): boolean { return this.selectedShortcuts().some((item) => this.isDashboardReport(item.key)); }
   protected selectedShortcutLinks(): DashboardShortcut[] { return this.selectedShortcuts().filter((item) => !this.isDashboardReport(item.key)); }
@@ -199,6 +200,13 @@ export class DashboardPage {
     const selected = new Set(this.selectedShortcuts().map((item) => item.key));
     return this.shortcutCatalog().filter((item) => !selected.has(item.key));
   }
+  protected shortcutGroups(): { name: string; items: DashboardShortcut[] }[] {
+    const groups = new Map<string, DashboardShortcut[]>();
+    for (const item of this.availableShortcuts()) { const list = groups.get(item.group) ?? []; list.push(item); groups.set(item.group, list); }
+    return [...groups.entries()].map(([name, items]) => ({ name, items }));
+  }
+  protected closeShortcutSidebar(): void { if (!this.savingShortcuts()) this.shortcutEditorOpen.set(false); }
+  protected sumCounts(items: ReportChartItem[]): number { return items.reduce((sum, item) => sum + item.count, 0); }
   protected isShortcutSelected(key: string): boolean {
     return this.selectedShortcuts().some((item) => item.key === key);
   }
@@ -212,6 +220,7 @@ export class DashboardPage {
     this.selectedShortcuts.set([...current, item]);
   }
   protected onShortcutDragStart(event: DragEvent, key: string): void {
+    this.dragSource.set('grid');
     this.draggedShortcutKey.set(key);
     if (event.dataTransfer) {
       event.dataTransfer.effectAllowed = 'move';
@@ -223,21 +232,39 @@ export class DashboardPage {
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
   }
   protected onShortcutDrop(event: DragEvent, targetKey: string): void {
-    event.preventDefault();
+    event.preventDefault(); event.stopPropagation();
     const sourceKey = this.draggedShortcutKey() || event.dataTransfer?.getData('text/plain');
-    if (sourceKey) this.reorderShortcut(sourceKey, targetKey);
-    this.draggedShortcutKey.set(null);
+    if (sourceKey && this.dragSource() === 'catalog') this.insertShortcutBefore(sourceKey, targetKey);
+    else if (sourceKey) this.reorderShortcut(sourceKey, targetKey);
+    this.draggedShortcutKey.set(null); this.dragSource.set(null);
   }
-  protected onShortcutPointerDown(event: PointerEvent, key: string): void {
+  protected onShortcutGridDrop(event: DragEvent): void {
     event.preventDefault();
-    this.draggedShortcutKey.set(key);
+    const key = this.draggedShortcutKey() || event.dataTransfer?.getData('text/plain');
+    if (key && this.dragSource() === 'catalog') this.addShortcutByKey(key);
+    this.draggedShortcutKey.set(null); this.dragSource.set(null);
   }
+  protected onCatalogDragStart(event: DragEvent, key: string): void {
+    this.dragSource.set('catalog'); this.draggedShortcutKey.set(key);
+    if (event.dataTransfer) { event.dataTransfer.effectAllowed = 'copy'; event.dataTransfer.setData('text/plain', key); }
+  }
+  protected onCatalogPointerDown(event: PointerEvent, key: string): void { event.preventDefault(); this.dragSource.set('catalog'); this.draggedShortcutKey.set(key); }
+  private addShortcutByKey(key: string): void { const item = this.shortcutCatalog().find(entry => entry.key === key); if (item && !this.isShortcutSelected(key)) this.toggleShortcut(item); }
+  private insertShortcutBefore(sourceKey: string, targetKey: string): void {
+    const item = this.shortcutCatalog().find(entry => entry.key === sourceKey);
+    const items = [...this.selectedShortcuts()];
+    if (!item || items.some(entry => entry.key === sourceKey) || items.length >= this.maxShortcuts()) return;
+    const index = items.findIndex(entry => entry.key === targetKey);
+    items.splice(index < 0 ? items.length : index, 0, item);
+    this.selectedShortcuts.set(items);
+  }
+  protected onShortcutPointerDown(event: PointerEvent, key: string): void { event.preventDefault(); this.dragSource.set('grid'); this.draggedShortcutKey.set(key); }
   protected onShortcutPointerEnter(targetKey: string): void {
-    const sourceKey = this.draggedShortcutKey();
-    if (sourceKey) this.reorderShortcut(sourceKey, targetKey);
+    const key = this.draggedShortcutKey(); if (!key) return;
+    if (this.dragSource() === 'catalog') this.insertShortcutBefore(key, targetKey); else this.reorderShortcut(key, targetKey);
   }
-  protected onShortcutPointerUp(): void { this.draggedShortcutKey.set(null); }
-  protected onShortcutDragEnd(): void { this.draggedShortcutKey.set(null); }
+  protected onShortcutPointerUp(): void { this.draggedShortcutKey.set(null); this.dragSource.set(null); }
+  protected onShortcutDragEnd(): void { this.draggedShortcutKey.set(null); this.dragSource.set(null); }
   private reorderShortcut(sourceKey: string, targetKey: string): void {
     if (sourceKey === targetKey) return;
     const items = [...this.selectedShortcuts()];
