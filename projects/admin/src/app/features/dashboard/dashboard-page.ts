@@ -31,7 +31,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
       @else {
         @if (loadError()) { <p role="alert" class="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ loadError() }}</p> }
         @if (hasSelectedDashboardReports() && !hasReportAccess()) { <p role="alert" class="border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700">مجوز مشاهده بخشی از گزارش‌های انتخاب‌شده را ندارید.</p> }
-        <section aria-label="باکس‌های داشبورد" data-shortcut-grid (dragover)="onShortcutDragOver($event)" (drop)="onShortcutDrop($event)" class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+        <section aria-label="باکس‌های داشبورد" data-shortcut-grid class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           @for (item of selectedShortcuts(); track item.key; let i = $index) {
             <article [class.dashboard-tile-editing]="shortcutEditorOpen()" [class.dashboard-tile-dragged]="draggedShortcutKey() === item.key" [class.border-indigo-500]="dropTargetKey() === item.key" [class.bg-indigo-50]="dropTargetKey() === item.key" [attr.data-shortcut-key]="item.key" class="dashboard-tile min-w-0 border border-slate-200 bg-white p-5 shadow-sm">
               @if (shortcutEditorOpen()) { <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3"><span class="text-xs font-bold text-slate-400">باکس {{ number(i + 1) }}</span><div class="flex items-center gap-2"><button type="button" (pointerdown)="onShortcutPointerDown($event, item.key)" aria-label="گرفتن و جابه‌جایی" class="cursor-grab touch-none px-2 text-xl text-slate-500">⠿</button><button type="button" (click)="toggleShortcut(item)" aria-label="حذف باکس" class="flex size-7 items-center justify-center border border-rose-200 text-rose-600">×</button></div></div> }
@@ -277,20 +277,24 @@ export class DashboardPage {
     this.draggedShortcutKey.set(key);
     this.dropTargetKey.set(null);
   }
+  @HostListener('document:dragover', ['$event'])
   protected onShortcutDragOver(event: DragEvent): void {
     if (this.dragSource() !== 'catalog') return;
+    const hit = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
+    if (!hit?.closest('[data-shortcut-grid]')) return;
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
-    const hit = event.target as HTMLElement | null;
-    const targetKey = hit?.closest<HTMLElement>('[data-shortcut-key]')?.dataset['shortcutKey'] ?? null;
+    const targetKey = hit.closest<HTMLElement>('[data-shortcut-key]')?.dataset['shortcutKey'] ?? null;
     this.dropTargetKey.set(targetKey && targetKey !== this.draggedShortcutKey() ? targetKey : null);
   }
+  @HostListener('document:drop', ['$event'])
   protected onShortcutDrop(event: DragEvent): void {
     if (this.dragSource() !== 'catalog') return;
+    const hit = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
+    if (!hit?.closest('[data-shortcut-grid]')) return;
     event.preventDefault();
     const sourceKey = event.dataTransfer?.getData('text/plain') || this.draggedShortcutKey();
-    const hit = event.target as HTMLElement | null;
-    const targetKey = hit?.closest<HTMLElement>('[data-shortcut-key]')?.dataset['shortcutKey'];
+    const targetKey = hit.closest<HTMLElement>('[data-shortcut-key]')?.dataset['shortcutKey'];
     if (sourceKey && !this.isShortcutSelected(sourceKey)) {
       if (targetKey && targetKey !== sourceKey) this.insertShortcutBefore(sourceKey, targetKey);
       else this.addShortcutByKey(sourceKey);
