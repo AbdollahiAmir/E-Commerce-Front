@@ -304,10 +304,18 @@ export class DashboardPage {
   }
   @HostListener('document:pointermove', ['$event'])
   protected onShortcutPointerMove(event: PointerEvent): void {
-    if (this.activePointerId !== event.pointerId || !this.draggedShortcutKey() || !this.dragSource()) return;
+    if (this.activePointerId !== event.pointerId || !this.draggedShortcutKey() || this.dragSource() !== 'grid') return;
     const hit = document.elementFromPoint(event.clientX, event.clientY);
     const targetKey = hit?.closest<HTMLElement>('[data-shortcut-key]')?.dataset['shortcutKey'] ?? null;
-    this.dropTargetKey.set(targetKey && targetKey !== this.draggedShortcutKey() ? targetKey : null);
+    const sourceKey = this.draggedShortcutKey();
+    if (!targetKey || targetKey === sourceKey) {
+      this.dropTargetKey.set(null);
+      return;
+    }
+    if (targetKey !== this.dropTargetKey()) {
+      this.dropTargetKey.set(targetKey);
+      this.reorderShortcut(sourceKey, targetKey);
+    }
   }
   private addShortcutByKey(key: string): void { const item = this.shortcutCatalog().find(entry => entry.key === key); if (item && !this.isShortcutSelected(key)) this.toggleShortcut(item); }
   private insertShortcutBefore(sourceKey: string, targetKey: string): void {
@@ -321,16 +329,6 @@ export class DashboardPage {
   @HostListener('document:pointerup', ['$event'])
   protected onShortcutPointerUp(event: PointerEvent): void {
     if (this.activePointerId !== event.pointerId) return;
-    const sourceKey = this.draggedShortcutKey();
-    const source = this.dragSource();
-    if (sourceKey && source) {
-      const target = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
-      const targetKey = target?.closest<HTMLElement>('[data-shortcut-key]')?.dataset['shortcutKey'];
-      const overGrid = !!target?.closest('[data-shortcut-grid]');
-      if (source === 'grid' && targetKey && targetKey !== sourceKey) {
-        this.reorderShortcut(sourceKey, targetKey);
-      }
-    }
     this.onShortcutDragEnd();
   }
   @HostListener('document:pointercancel', ['$event'])
@@ -345,6 +343,13 @@ export class DashboardPage {
   }
   private reorderShortcut(sourceKey: string, targetKey: string): void {
     if (sourceKey === targetKey) return;
+    const grid = document.querySelector<HTMLElement>('[data-shortcut-grid]');
+    const before = new Map<string, DOMRect>();
+    grid?.querySelectorAll<HTMLElement>('[data-shortcut-key]').forEach((tile) => {
+      const key = tile.dataset['shortcutKey'];
+      if (key) before.set(key, tile.getBoundingClientRect());
+    });
+
     const items = [...this.selectedShortcuts()];
     const from = items.findIndex((item) => item.key === sourceKey);
     const to = items.findIndex((item) => item.key === targetKey);
@@ -352,6 +357,23 @@ export class DashboardPage {
     const [moved] = items.splice(from, 1);
     items.splice(to, 0, moved);
     this.selectedShortcuts.set(items);
+
+    // FLIP: animate every tile from its previous visual position to its new grid position.
+    requestAnimationFrame(() => {
+      grid?.querySelectorAll<HTMLElement>('[data-shortcut-key]').forEach((tile) => {
+        const key = tile.dataset['shortcutKey'];
+        const previous = key ? before.get(key) : undefined;
+        if (!previous) return;
+        const current = tile.getBoundingClientRect();
+        const dx = previous.left - current.left;
+        const dy = previous.top - current.top;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+        tile.animate(
+          [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+          { duration: 190, easing: 'cubic-bezier(.2, .75, .25, 1)' },
+        );
+      });
+    });
   }
   protected moveShortcut(index: number, offset: number): void {
     const items = [...this.selectedShortcuts()];
