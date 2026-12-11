@@ -31,7 +31,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
       @else {
         @if (loadError()) { <p role="alert" class="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ loadError() }}</p> }
         @if (hasSelectedDashboardReports() && !hasReportAccess()) { <p role="alert" class="border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700">مجوز مشاهده بخشی از گزارش‌های انتخاب‌شده را ندارید.</p> }
-        <section aria-label="باکس‌های داشبورد" data-shortcut-grid class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+        <section aria-label="باکس‌های داشبورد" data-shortcut-grid (dragover)="onShortcutDragOver($event)" (drop)="onShortcutDrop($event)" class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           @for (item of selectedShortcuts(); track item.key; let i = $index) {
             <article [class.dashboard-tile-editing]="shortcutEditorOpen()" [class.dashboard-tile-dragged]="draggedShortcutKey() === item.key" [class.border-indigo-500]="dropTargetKey() === item.key" [class.bg-indigo-50]="dropTargetKey() === item.key" [attr.data-shortcut-key]="item.key" class="dashboard-tile min-w-0 border border-slate-200 bg-white p-5 shadow-sm">
               @if (shortcutEditorOpen()) { <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3"><span class="text-xs font-bold text-slate-400">باکس {{ number(i + 1) }}</span><div class="flex items-center gap-2"><button type="button" (pointerdown)="onShortcutPointerDown($event, item.key)" aria-label="گرفتن و جابه‌جایی" class="cursor-grab touch-none px-2 text-xl text-slate-500">⠿</button><button type="button" (click)="toggleShortcut(item)" aria-label="حذف باکس" class="flex size-7 items-center justify-center border border-rose-200 text-rose-600">×</button></div></div> }
@@ -108,7 +108,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
             @for (group of shortcutGroups(); track group.name) {
               <section><h3 class="mb-2 text-xs font-bold text-slate-500">{{ group.name }}</h3><div class="space-y-2">
                 @for (item of group.items; track item.key) {
-                  <button type="button" (pointerdown)="onCatalogPointerDown($event, item.key)" [disabled]="selectedShortcuts().length >= maxShortcuts() && !isShortcutSelected(item.key)" class="flex w-full touch-none items-center gap-3 border border-slate-200 bg-white p-3 text-right hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-40">
+                  <button type="button" [draggable]="!isShortcutSelected(item.key) && selectedShortcuts().length < maxShortcuts()" (pointerdown)="onCatalogPointerDown($event, item.key)" (dragstart)="onCatalogDragStart($event, item.key)" (dragend)="onShortcutDragEnd()" [disabled]="selectedShortcuts().length >= maxShortcuts() && !isShortcutSelected(item.key)" class="flex w-full touch-none items-center gap-3 border border-slate-200 bg-white p-3 text-right hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-40">
                     <span class="flex size-8 shrink-0 items-center justify-center bg-slate-100 text-indigo-600"><app-icon [name]="shortcutIcon(item)" size="17" /></span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">{{ item.title }}</span><span class="mt-0.5 block text-[11px] text-slate-400">{{ item.kind === 'report' ? 'گزارش زنده' : item.group }}</span></span><span class="text-lg text-slate-400">⠿</span>
                   </button>
                 }
@@ -265,7 +265,37 @@ export class DashboardPage {
     this.selectedShortcuts.set([...current, item]);
   }
   protected onCatalogPointerDown(event: PointerEvent, key: string): void {
+    if (event.pointerType === 'mouse') return;
     this.beginShortcutDrag(event, key, 'catalog');
+  }
+  protected onCatalogDragStart(event: DragEvent, key: string): void {
+    if (!event.dataTransfer) { event.preventDefault(); return; }
+    event.dataTransfer.effectAllowed = 'copy';
+    event.dataTransfer.setData('text/plain', key);
+    this.activePointerId = null;
+    this.dragSource.set('catalog');
+    this.draggedShortcutKey.set(key);
+    this.dropTargetKey.set(null);
+  }
+  protected onShortcutDragOver(event: DragEvent): void {
+    if (this.dragSource() !== 'catalog') return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+    const hit = event.target as HTMLElement | null;
+    const targetKey = hit?.closest<HTMLElement>('[data-shortcut-key]')?.dataset['shortcutKey'] ?? null;
+    this.dropTargetKey.set(targetKey && targetKey !== this.draggedShortcutKey() ? targetKey : null);
+  }
+  protected onShortcutDrop(event: DragEvent): void {
+    if (this.dragSource() !== 'catalog') return;
+    event.preventDefault();
+    const sourceKey = event.dataTransfer?.getData('text/plain') || this.draggedShortcutKey();
+    const hit = event.target as HTMLElement | null;
+    const targetKey = hit?.closest<HTMLElement>('[data-shortcut-key]')?.dataset['shortcutKey'];
+    if (sourceKey && !this.isShortcutSelected(sourceKey)) {
+      if (targetKey && targetKey !== sourceKey) this.insertShortcutBefore(sourceKey, targetKey);
+      else this.addShortcutByKey(sourceKey);
+    }
+    this.onShortcutDragEnd();
   }
   protected onShortcutPointerDown(event: PointerEvent, key: string): void {
     this.beginShortcutDrag(event, key, 'grid');
