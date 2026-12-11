@@ -6,6 +6,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
 import { IconComponent } from '../../shared/ui/icon.component';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct } from '../../core/reports/reports-api.service';
+import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dashboard/dashboard-shortcuts-api.service';
 
 @Component({
   selector: 'app-dashboard-page',
@@ -108,15 +109,80 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
       }
 
       <section aria-labelledby="modules-title">
-        <div class="mb-4"><h2 id="modules-title" class="text-lg font-bold text-slate-900">دسترسی سریع به بخش‌ها</h2><p class="mt-1 text-sm text-slate-500">مدیریت روزمره فروشگاه</p></div>
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          <a *appHasPermission="'products.view'" routerLink="/admin/products" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><app-icon name="boxes" size="21" class="text-indigo-600" /><h3 class="mt-3 text-sm font-bold text-slate-800">محصولات</h3></a>
-          <a *appHasPermission="'orders.view'" routerLink="/admin/orders" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><app-icon name="newspaper" size="21" class="text-sky-700" /><h3 class="mt-3 text-sm font-bold text-slate-800">سفارش‌ها</h3></a>
-          <a *appHasPermission="'orders.view'" routerLink="/admin/returns" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><app-icon name="return" size="21" class="text-amber-700" /><h3 class="mt-3 text-sm font-bold text-slate-800">مرجوعی‌ها</h3></a>
-          <a *appHasPermission="'discounts.view'" routerLink="/admin/discounts" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><span class="text-xl text-indigo-600">％</span><h3 class="mt-3 text-sm font-bold text-slate-800">تخفیف‌ها</h3></a>
-          <a *appHasPermission="'users.view'" routerLink="/admin/users" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-200 hover:shadow-md"><app-icon name="users" size="21" class="text-indigo-600" /><h3 class="mt-3 text-sm font-bold text-slate-800">کاربران</h3></a>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div><h2 id="modules-title" class="text-lg font-bold text-slate-900">میانبرهای من</h2><p class="mt-1 text-sm text-slate-500">دسترسی سریع به بخش‌ها و گزارش‌های منتخب</p></div>
+          <button type="button" (click)="openShortcutEditor()" class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><app-icon name="settings" size="16" /> شخصی‌سازی میانبرها</button>
         </div>
+        @if (shortcutsLoading()) {
+          <p class="py-6 text-center text-sm text-slate-500">در حال دریافت میانبرها...</p>
+        } @else if (shortcutsError()) {
+          <p role="alert" class="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ shortcutsError() }}</p>
+        } @else if (selectedShortcuts().length) {
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+            @for (item of selectedShortcuts(); track item.key) {
+              <a [routerLink]="shortcutRoute(item)" class="flex min-h-28 flex-col items-start border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:shadow-sm">
+                <app-icon [name]="shortcutIcon(item)" size="21" class="text-indigo-600" />
+                <h3 class="mt-3 text-sm font-bold text-slate-800">{{ item.title }}</h3>
+                <span class="mt-1 text-xs text-slate-400">{{ item.kind === 'report' ? 'گزارش' : item.group }}</span>
+              </a>
+            }
+          </div>
+        } @else {
+          <div class="border border-dashed border-slate-300 bg-white px-5 py-9 text-center">
+            <p class="text-sm text-slate-600">هنوز میانبری انتخاب نکرده‌اید.</p>
+            <button type="button" (click)="openShortcutEditor()" class="mt-3 text-sm font-bold text-indigo-600">انتخاب و مرتب‌سازی میانبرها</button>
+          </div>
+        }
       </section>
+
+      @if (shortcutEditorOpen()) {
+        <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-3 sm:p-6" (click)="closeShortcutEditor()">
+          <section role="dialog" aria-modal="true" aria-labelledby="shortcut-editor-title" class="max-h-[92vh] w-full max-w-3xl overflow-hidden border border-slate-200 bg-white shadow-2xl" (click)="$event.stopPropagation()">
+            <header class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
+              <div><h2 id="shortcut-editor-title" class="text-lg font-bold text-slate-900">شخصی‌سازی میانبرها</h2><p class="mt-1 text-sm text-slate-500">موارد دلخواه را انتخاب کنید و ترتیب نمایش را با کشیدن جابه‌جا کنید.</p></div>
+              <button type="button" (click)="closeShortcutEditor()" aria-label="بستن" class="flex size-9 shrink-0 items-center justify-center border border-slate-200 text-slate-500 hover:bg-slate-50">×</button>
+            </header>
+            <div class="grid max-h-[calc(92vh-150px)] gap-5 overflow-y-auto p-5 sm:grid-cols-2 sm:p-6">
+              <div>
+                <div class="mb-3 flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-slate-800">موارد قابل انتخاب</h3><span class="text-xs text-slate-500">{{ selectedShortcuts().length }} از {{ maxShortcuts() }}</span></div>
+                <div class="space-y-1">
+                  @for (item of shortcutCatalog(); track item.key) {
+                    <label class="flex cursor-pointer items-center gap-3 border-b border-slate-100 px-2 py-2.5 hover:bg-slate-50">
+                      <input type="checkbox" [checked]="isShortcutSelected(item.key)" [disabled]="!isShortcutSelected(item.key) && selectedShortcuts().length >= maxShortcuts()" (change)="toggleShortcut(item)" class="size-4 accent-indigo-600">
+                      <span class="min-w-0 flex-1 text-sm text-slate-700">{{ item.title }}</span>
+                      <span class="text-[11px] text-slate-400">{{ item.kind === 'report' ? 'گزارش' : item.group }}</span>
+                    </label>
+                  }
+                </div>
+              </div>
+              <div>
+                <h3 class="mb-3 text-sm font-bold text-slate-800">ترتیب نمایش</h3>
+                @if (selectedShortcuts().length) {
+                  <div class="space-y-2">
+                    @for (item of selectedShortcuts(); track item.key; let i = $index) {
+                      <div draggable="true" (dragstart)="onShortcutDragStart($event, item.key)" (dragover)="onShortcutDragOver($event)" (drop)="onShortcutDrop($event, item.key)" (dragend)="onShortcutDragEnd()" [class.opacity-40]="draggedShortcutKey() === item.key" class="flex items-center gap-2 border border-slate-200 bg-slate-50 px-3 py-3">
+                        <span class="cursor-grab text-slate-400" aria-hidden="true">⠿</span>
+                        <span class="min-w-0 flex-1 text-sm font-medium text-slate-700">{{ item.title }}</span>
+                        <button type="button" (click)="moveShortcut(i, -1)" [disabled]="i === 0" aria-label="انتقال به بالا" class="size-7 border border-slate-200 bg-white text-slate-500 disabled:opacity-30">↑</button>
+                        <button type="button" (click)="moveShortcut(i, 1)" [disabled]="i === selectedShortcuts().length - 1" aria-label="انتقال به پایین" class="size-7 border border-slate-200 bg-white text-slate-500 disabled:opacity-30">↓</button>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <p class="border border-dashed border-slate-300 p-5 text-center text-sm text-slate-400">هنوز موردی انتخاب نشده است.</p>
+                }
+              </div>
+            </div>
+            <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 py-4 sm:px-6">
+              <p class="text-xs text-slate-500">حداکثر {{ maxShortcuts() }} میانبر قابل انتخاب است.</p>
+              <div class="flex items-center gap-2">
+                <button type="button" (click)="closeShortcutEditor()" class="border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600">انصراف</button>
+                <button type="button" (click)="saveShortcuts()" [disabled]="savingShortcuts()" class="bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ savingShortcuts() ? 'در حال ذخیره...' : 'ذخیره ترتیب' }}</button>
+              </div>
+            </footer>
+          </section>
+        </div>
+      }
     </div>
   `,
 
@@ -159,6 +225,7 @@ import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct }
 export class DashboardPage {
   private readonly auth = inject(AuthService);
   private readonly reports = inject(ReportsApiService);
+  private readonly shortcutsApi = inject(DashboardShortcutsApiService);
   protected readonly Math = Math;
   protected readonly periods = [{ days: 7, label: '۷ روز' }, { days: 30, label: '۳۰ روز' }, { days: 90, label: '۹۰ روز' }, { days: 365, label: 'یک سال' }];
   protected readonly selectedDays = signal(30);
@@ -174,10 +241,130 @@ export class DashboardPage {
   protected readonly rangeLabel = signal('');
   protected readonly maxSales = signal(1);
   protected readonly maxProductRevenue = signal(1);
+  protected readonly shortcutCatalog = signal<DashboardShortcut[]>([]);
+  protected readonly selectedShortcuts = signal<DashboardShortcut[]>([]);
+  protected readonly maxShortcuts = signal(8);
+  protected readonly shortcutsLoading = signal(true);
+  protected readonly shortcutsError = signal('');
+  protected readonly shortcutEditorOpen = signal(false);
+  protected readonly savingShortcuts = signal(false);
+  protected readonly draggedShortcutKey = signal<string | null>(null);
 
   constructor() {
+    this.loadShortcuts();
     if (this.hasReportAccess()) this.load();
     else this.loading.set(false);
+  }
+
+  private loadShortcuts(): void {
+    forkJoin({ catalog: this.shortcutsApi.getCatalog(), selection: this.shortcutsApi.getSelection() }).subscribe({
+      next: ({ catalog, selection }) => {
+        this.shortcutCatalog.set(catalog);
+        this.selectedShortcuts.set(selection.items);
+        this.maxShortcuts.set(selection.maxShortcuts);
+        this.shortcutsLoading.set(false);
+      },
+      error: () => {
+        this.shortcutsError.set('دریافت میانبرها ناموفق بود. لطفاً صفحه را تازه‌سازی کنید.');
+        this.shortcutsLoading.set(false);
+      },
+    });
+  }
+
+  protected openShortcutEditor(): void { this.shortcutEditorOpen.set(true); }
+  protected closeShortcutEditor(): void {
+    if (this.savingShortcuts()) return;
+    this.shortcutEditorOpen.set(false);
+    this.draggedShortcutKey.set(null);
+  }
+  protected isShortcutSelected(key: string): boolean {
+    return this.selectedShortcuts().some((item) => item.key === key);
+  }
+  protected toggleShortcut(item: DashboardShortcut): void {
+    const current = this.selectedShortcuts();
+    if (current.some((entry) => entry.key === item.key)) {
+      this.selectedShortcuts.set(current.filter((entry) => entry.key !== item.key));
+      return;
+    }
+    if (current.length >= this.maxShortcuts()) return;
+    this.selectedShortcuts.set([...current, item]);
+  }
+  protected onShortcutDragStart(event: DragEvent, key: string): void {
+    this.draggedShortcutKey.set(key);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', key);
+    }
+  }
+  protected onShortcutDragOver(event: DragEvent): void {
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  }
+  protected onShortcutDrop(event: DragEvent, targetKey: string): void {
+    event.preventDefault();
+    const sourceKey = this.draggedShortcutKey() || event.dataTransfer?.getData('text/plain');
+    if (!sourceKey || sourceKey === targetKey) return;
+    const items = [...this.selectedShortcuts()];
+    const from = items.findIndex((item) => item.key === sourceKey);
+    const to = items.findIndex((item) => item.key === targetKey);
+    if (from < 0 || to < 0) return;
+    const [moved] = items.splice(from, 1);
+    items.splice(to, 0, moved);
+    this.selectedShortcuts.set(items);
+    this.draggedShortcutKey.set(null);
+  }
+  protected onShortcutDragEnd(): void { this.draggedShortcutKey.set(null); }
+  protected moveShortcut(index: number, offset: number): void {
+    const items = [...this.selectedShortcuts()];
+    const target = index + offset;
+    if (target < 0 || target >= items.length) return;
+    [items[index], items[target]] = [items[target], items[index]];
+    this.selectedShortcuts.set(items);
+  }
+  protected saveShortcuts(): void {
+    if (this.savingShortcuts()) return;
+    this.savingShortcuts.set(true);
+    this.shortcutsApi.save(this.selectedShortcuts().map((item) => item.key)).subscribe({
+      next: (selection) => {
+        const catalogByKey = new Map(this.shortcutCatalog().map((item) => [item.key, item]));
+        this.selectedShortcuts.set(selection.items.map((item) => catalogByKey.get(item.key) ?? item));
+        this.maxShortcuts.set(selection.maxShortcuts);
+        this.savingShortcuts.set(false);
+        this.shortcutEditorOpen.set(false);
+      },
+      error: () => {
+        this.savingShortcuts.set(false);
+        this.shortcutsError.set('ذخیره ترتیب میانبرها انجام نشد. تغییرات را بررسی و دوباره تلاش کنید.');
+      },
+    });
+  }
+  protected shortcutRoute(item: DashboardShortcut): string {
+    const routes: Record<string, string> = {
+      'menu.products': '/admin/products', 'menu.brands': '/admin/brands',
+      'menu.categories': '/admin/categories', 'menu.discounts': '/admin/discounts',
+      'menu.shipping': '/admin/shipping', 'menu.orders': '/admin/orders',
+      'menu.returns': '/admin/returns', 'menu.blog.posts': '/admin/blog',
+      'menu.blog.taxonomy': '/admin/blog/categories', 'menu.blog.comments': '/admin/blog/comments',
+      'menu.media': '/admin/media', 'menu.files': '/admin/media', 'menu.seo': '/admin/seo',
+      'menu.users': '/admin/users', 'menu.roles': '/admin/roles',
+      'menu.security': '/admin/security', 'menu.settings': '/admin/settings',
+    };
+    if (routes[item.key]) return routes[item.key];
+    if (item.key === 'report.views-trend' || item.key === 'report.views-top') return '/admin/reports/views';
+    if (item.kind === 'report') return '/admin/reports';
+    return '/admin';
+  }
+  protected shortcutIcon(item: DashboardShortcut): string {
+    if (item.key.includes('products')) return 'boxes';
+    if (item.key.includes('orders')) return 'newspaper';
+    if (item.key.includes('returns')) return 'return';
+    if (item.key.includes('users') || item.key.includes('customers')) return 'users';
+    if (item.key.includes('blog')) return 'file-text';
+    if (item.key.includes('media') || item.key.includes('files')) return 'image';
+    if (item.key.includes('security')) return 'shield';
+    if (item.key.includes('settings')) return 'settings';
+    if (item.kind === 'report') return 'chart';
+    return 'folder';
   }
 
   protected setPeriod(days: number): void {
