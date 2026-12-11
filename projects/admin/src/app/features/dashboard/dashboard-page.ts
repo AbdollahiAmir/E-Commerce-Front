@@ -108,7 +108,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
             @for (group of shortcutGroups(); track group.name) {
               <section><h3 class="mb-2 text-xs font-bold text-slate-500">{{ group.name }}</h3><div class="space-y-2">
                 @for (item of group.items; track item.key) {
-                  <button type="button" draggable="true" (dragstart)="onCatalogDragStart($event, item.key)" (dragend)="onShortcutDragEnd()" (pointerdown)="onCatalogPointerDown($event, item.key)" (pointermove)="onShortcutPointerMove($event)" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" [disabled]="selectedShortcuts().length >= maxShortcuts()" class="flex w-full touch-none items-center gap-3 border border-slate-200 bg-white p-3 text-right hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-40">
+                  <button type="button" draggable="true" (dragstart)="onCatalogDragStart($event, item.key)" (dragend)="onShortcutDragEnd()" (pointerdown)="onCatalogPointerDown($event, item.key)" (pointermove)="onShortcutPointerMove($event)" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" [disabled]="selectedShortcuts().length >= maxShortcuts() && !isShortcutSelected(item.key)" class="flex w-full touch-none items-center gap-3 border border-slate-200 bg-white p-3 text-right hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-40">
                     <span class="flex size-8 shrink-0 items-center justify-center bg-slate-100 text-indigo-600"><app-icon [name]="shortcutIcon(item)" size="17" /></span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">{{ item.title }}</span><span class="mt-0.5 block text-[11px] text-slate-400">{{ item.kind === 'report' ? 'گزارش زنده' : item.group }}</span></span><span class="text-lg text-slate-400">⠿</span>
                   </button>
                 }
@@ -242,7 +242,7 @@ export class DashboardPage {
   }
   protected availableShortcuts(): DashboardShortcut[] {
     const selected = new Set(this.selectedShortcuts().map((item) => item.key));
-    return this.shortcutCatalog().filter((item) => !selected.has(item.key));
+    return this.shortcutCatalog().filter((item) => !selected.has(item.key) || (this.dragSource() === 'catalog' && this.draggedShortcutKey() === item.key));
   }
   protected shortcutGroups(): { name: string; items: DashboardShortcut[] }[] {
     const groups = new Map<string, DashboardShortcut[]>();
@@ -312,7 +312,6 @@ export class DashboardPage {
     const index = items.findIndex(entry => entry.key === targetKey);
     items.splice(index < 0 ? items.length : index, 0, item);
     this.selectedShortcuts.set(items);
-    this.dragSource.set('grid');
   }
   protected onShortcutPointerDown(event: PointerEvent, key: string): void { event.preventDefault(); this.dragSource.set('grid'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key); }
   protected onShortcutPointerUp(): void { this.draggedShortcutKey.set(null); this.dragSource.set(null); this.lastPointerTargetKey.set(null); }
