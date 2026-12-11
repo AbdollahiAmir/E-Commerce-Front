@@ -296,7 +296,7 @@ export class DashboardPage {
   protected onCatalogPointerDown(event: PointerEvent, key: string): void { event.preventDefault(); this.dragSource.set('catalog'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key); }
   protected onShortcutPointerMove(event: PointerEvent): void {
     const sourceKey = this.draggedShortcutKey();
-    if (!sourceKey) return;
+    if (!sourceKey || event.pointerType === 'mouse') return;
     const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-shortcut-key]');
     const targetKey = target?.dataset['shortcutKey'];
     if (!targetKey || targetKey === sourceKey || this.lastPointerTargetKey() === targetKey) return;
@@ -315,10 +315,6 @@ export class DashboardPage {
     this.dragSource.set('grid');
   }
   protected onShortcutPointerDown(event: PointerEvent, key: string): void { event.preventDefault(); this.dragSource.set('grid'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key); }
-  protected onShortcutPointerEnter(targetKey: string): void {
-    const key = this.draggedShortcutKey(); if (!key) return;
-    if (this.dragSource() === 'catalog') this.insertShortcutBefore(key, targetKey); else this.reorderShortcut(key, targetKey);
-  }
   protected onShortcutPointerUp(): void { this.draggedShortcutKey.set(null); this.dragSource.set(null); this.lastPointerTargetKey.set(null); }
   protected onShortcutDragEnd(): void { this.draggedShortcutKey.set(null); this.dragSource.set(null); this.lastPointerTargetKey.set(null); }
   private reorderShortcut(sourceKey: string, targetKey: string): void {
