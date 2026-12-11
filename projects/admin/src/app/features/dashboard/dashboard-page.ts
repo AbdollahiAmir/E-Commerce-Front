@@ -111,24 +111,80 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
       <section aria-labelledby="modules-title">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div><h2 id="modules-title" class="text-lg font-bold text-slate-900">میانبرهای من</h2><p class="mt-1 text-sm text-slate-500">دسترسی سریع به بخش‌های منتخب</p></div>
-          <button type="button" (click)="openShortcutEditor()" class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><app-icon name="settings" size="16" /> {{ shortcutEditorOpen() ? 'در حال ویرایش چیدمان' : 'ویرایش چیدمان داشبورد' }}</button>
+          <button type="button" (click)="openShortcutEditor()" class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><app-icon name="settings" size="16" /> ویرایش چیدمان داشبورد</button>
         </div>
         @if (shortcutsLoading()) {
           <p class="py-6 text-center text-sm text-slate-500">در حال دریافت میانبرها...</p>
         } @else if (shortcutsError()) {
           <p role="alert" class="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ shortcutsError() }}</p>
         } @else if (selectedShortcutLinks().length) {
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()">
-            @for (item of selectedShortcutLinks(); track item.key; let i = $index) {
-              <div draggable="true" (dragstart)="onShortcutDragStart($event, item.key)" (dragover)="onShortcutDragOver($event)" (drop)="onShortcutDrop($event, item.key)" (dragend)="onShortcutDragEnd()" (pointerenter)="onShortcutPointerEnter(item.key)" [class.opacity-40]="draggedShortcutKey() === item.key" class="relative flex min-h-28 flex-col items-start border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:shadow-sm">
-                @if (shortcutEditorOpen()) {
-        <div class="flex flex-wrap items-center justify-between gap-3 border border-indigo-200 bg-indigo-50/50 p-4">
-          <p class="text-xs text-slate-600">باکس‌ها را از دستگیره بکشید؛ برای افزودن روی باکس‌های خط‌چین بزنید و برای حذف × را انتخاب کنید.</p>
-          <div class="flex gap-2">
-            <button type="button" (click)="closeShortcutEditor()" [disabled]="savingShortcuts()" class="border border-slate-200 bg-white px-4 py-2 text-sm">انصراف</button>
-            <button type="button" (click)="saveShortcuts()" [disabled]="savingShortcuts()" class="bg-indigo-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{{ savingShortcuts() ? 'در حال ذخیره...' : 'ذخیره ترتیب' }}</button>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+            @for (item of selectedShortcutLinks(); track item.key) {
+              <a [routerLink]="shortcutRoute(item)" class="flex min-h-28 flex-col items-start border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:shadow-sm">
+                <app-icon [name]="shortcutIcon(item)" size="21" class="text-indigo-600" />
+                <h3 class="mt-3 text-sm font-bold text-slate-800">{{ item.title }}</h3>
+                <span class="mt-1 text-xs text-slate-400">{{ item.kind === 'report' ? 'گزارش' : item.group }}</span>
+              </a>
+            }
           </div>
-        </div>
+        } @else {
+          <div class="border border-dashed border-slate-300 bg-white px-5 py-9 text-center">
+            <p class="text-sm text-slate-600">میانبری برای دسترسی سریع انتخاب نکرده‌اید.</p>
+            <button type="button" (click)="openShortcutEditor()" class="mt-3 text-sm font-bold text-indigo-600">انتخاب و مرتب‌سازی میانبرها و گزارش‌ها</button>
+          </div>
+        }
+      </section>
+
+      @if (shortcutEditorOpen()) {
+        <section aria-labelledby="shortcut-editor-title" class="border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <header class="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+              <div><h2 id="shortcut-editor-title" class="text-lg font-bold text-slate-900">شخصی‌سازی داشبورد</h2><p class="mt-1 text-sm text-slate-500">میانبرها و گزارش‌های موردنیاز را انتخاب کنید و ترتیب موارد منتخب را با کشیدن جابه‌جا کنید.</p></div>
+              <button type="button" (click)="closeShortcutEditor()" aria-label="بستن" class="flex size-9 shrink-0 items-center justify-center border border-slate-200 text-slate-500 hover:bg-slate-50">×</button>
+            </header>
+          <div class="space-y-6">
+              <section>
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div><h3 class="text-sm font-bold text-slate-800">چیدمان داشبورد</h3><p class="mt-1 text-xs text-slate-500">باکس‌های انتخاب‌شده را بکشید و در جای دلخواه مرتب کنید.</p></div>
+                  <span class="text-xs font-semibold text-slate-500">{{ selectedShortcuts().length }} از {{ maxShortcuts() }} باکس</span>
+                </div>
+                @if (selectedShortcuts().length) {
+                  <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    @for (item of selectedShortcuts(); track item.key; let i = $index) {
+                      <article draggable="true" (dragstart)="onShortcutDragStart($event, item.key)" (dragover)="onShortcutDragOver($event)" (drop)="onShortcutDrop($event, item.key)" (dragend)="onShortcutDragEnd()" (pointerenter)="onShortcutPointerEnter(item.key)" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" [class.opacity-40]="draggedShortcutKey() === item.key" class="relative flex min-h-32 flex-col border border-indigo-200 bg-indigo-50/60 p-3 sm:p-4">
+                        <div class="mb-3 flex items-center justify-between gap-2">
+                          <span class="flex size-7 items-center justify-center border border-indigo-200 bg-white text-xs font-bold text-indigo-700">{{ number(i + 1) }}</span>
+                          <button type="button" (pointerdown)="onShortcutPointerDown($event, item.key)" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" aria-label="کشیدن برای جابه‌جایی" class="cursor-grab touch-none text-lg text-slate-400">⠿</button>
+                        </div>
+                        <span class="text-sm font-bold text-slate-800">{{ item.title }}</span>
+                        <span class="mt-1 text-[11px] text-slate-500">{{ item.kind === 'report' ? 'باکس گزارش' : item.group }}</span>
+                        <button type="button" (click)="toggleShortcut(item)" aria-label="حذف از داشبورد" class="absolute bottom-2 left-2 flex size-7 items-center justify-center border border-rose-200 bg-white text-rose-600 hover:bg-rose-50">×</button>
+                      </article>
+                    }
+                  </div>
+                } @else {
+                  <p class="border border-dashed border-slate-300 p-6 text-center text-sm text-slate-400">هنوز باکسی به داشبورد اضافه نکرده‌اید.</p>
+                }
+              </section>
+              <section>
+                <div class="mb-3"><h3 class="text-sm font-bold text-slate-800">افزودن باکس</h3><p class="mt-1 text-xs text-slate-500">برای اضافه یا حذف هر مورد، روی باکس آن کلیک کنید.</p></div>
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  @for (item of shortcutCatalog(); track item.key) {
+                    <button type="button" (click)="toggleShortcut(item)" [disabled]="!isShortcutSelected(item.key) && selectedShortcuts().length >= maxShortcuts()" [class.border-indigo-300]="isShortcutSelected(item.key)" [class.bg-indigo-50]="isShortcutSelected(item.key)" class="flex min-h-24 flex-col items-start justify-between gap-3 border border-slate-200 bg-white p-3 text-right transition hover:border-indigo-300 disabled:cursor-not-allowed disabled:opacity-40 sm:p-4">
+                      <span class="text-sm font-semibold text-slate-800">{{ item.title }}</span>
+                      <span class="flex w-full items-center justify-between gap-2 text-[11px] text-slate-500"><span>{{ item.kind === 'report' ? 'گزارش' : item.group }}</span><span class="flex size-6 items-center justify-center border" [class.border-indigo-300]="isShortcutSelected(item.key)" [class.bg-indigo-600]="isShortcutSelected(item.key)" [class.text-white]="isShortcutSelected(item.key)">{{ isShortcutSelected(item.key) ? '✓' : '+' }}</span></span>
+                    </button>
+                  }
+                </div>
+              </section>
+            </div>
+          <footer class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+              <p class="text-xs text-slate-500">حداکثر {{ maxShortcuts() }} میانبر قابل انتخاب است.</p>
+              <div class="flex items-center gap-2">
+                <button type="button" (click)="closeShortcutEditor()" class="border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600">انصراف</button>
+                <button type="button" (click)="saveShortcuts()" [disabled]="savingShortcuts()" class="bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ savingShortcuts() ? 'در حال ذخیره...' : 'ذخیره ترتیب' }}</button>
+              </div>
+            </footer>
+        </section>
       }
     </div>
   `,
