@@ -98,7 +98,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
           }
           @if (!selectedShortcuts().length && !shortcutEditorOpen()) { <div class="border border-dashed border-slate-300 p-8 text-center sm:col-span-2 2xl:col-span-3"><p class="text-sm text-slate-500">هنوز باکسی به داشبورد اضافه نکرده‌اید.</p><button type="button" (click)="openShortcutEditor()" class="mt-3 text-sm font-bold text-indigo-600">افزودن باکس</button></div> }
         </section>
-        @if (shortcutEditorOpen()) { <p class="text-xs text-slate-500">برای افزودن روی باکس‌های خط‌چین بزنید؛ برای حذف از × و برای جابه‌جایی از دستگیره ⠿ استفاده کنید. حداکثر {{ maxShortcuts() }} باکس.</p> }
+        @if (shortcutEditorOpen()) { <p class="text-xs text-slate-500">برای افزودن، میانبرها را از سایدبار بکشید و در گرید رها کنید؛ برای حذف از × و برای جابه‌جایی از دستگیره ⠿ استفاده کنید. حداکثر {{ maxShortcuts() }} باکس.</p> }
       }
       @if (shortcutEditorOpen()) {
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-40 bg-slate-950/20"></div>
