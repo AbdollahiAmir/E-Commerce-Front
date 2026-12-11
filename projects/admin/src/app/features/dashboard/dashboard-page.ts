@@ -112,7 +112,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
 
       <section aria-labelledby="modules-title">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div><h2 id="modules-title" class="text-lg font-bold text-slate-900">میانبرهای من</h2><p class="mt-1 text-sm text-slate-500">دسترسی سریع به بخش‌ها و گزارش‌های منتخب</p></div>
+          <div><h2 id="modules-title" class="text-lg font-bold text-slate-900">میانبرهای من</h2><p class="mt-1 text-sm text-slate-500">دسترسی سریع به بخش‌های منتخب</p></div>
           <button type="button" (click)="openShortcutEditor()" class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><app-icon name="settings" size="16" /> شخصی‌سازی میانبرها و گزارش‌ها</button>
         </div>
         @if (shortcutsLoading()) {
@@ -267,8 +267,9 @@ export class DashboardPage {
         else this.loading.set(false);
       },
       error: () => {
-        this.shortcutsError.set('دریافت میانبرها ناموفق بود. لطفاً صفحه را تازه‌سازی کنید.');
+        this.shortcutsError.set('دریافت تنظیمات داشبورد ناموفق بود. لطفاً صفحه را تازه‌سازی کنید.');
         this.shortcutsLoading.set(false);
+        this.loading.set(false);
       },
     });
   }
