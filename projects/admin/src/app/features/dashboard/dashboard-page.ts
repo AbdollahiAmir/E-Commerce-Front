@@ -44,7 +44,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
         @if (loadError()) {
           <div role="alert" class="rounded-xl border border-slate-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ loadError() }}</div>
         }
-        @if (summary(); as report) {
+        @if (isReportSelected('report.summary') && summary(); as report) {
           <section class="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">فروش ناخالص</span><app-icon name="chart" size="20" class="text-indigo-700" /></div>
@@ -67,7 +67,9 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
               <div class="mt-3 text-xs text-slate-400">فروش تقسیم بر تعداد سفارش‌ها</div>
             </article>
           </section>
+        }
 
+        @if (isReportSelected('report.sales-trend')) {
           <section class="grid gap-5">
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div class="flex flex-wrap items-start justify-between gap-3">
@@ -89,7 +91,9 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
 
 
           </section>
+        }
 
+        @if (isReportSelected('report.top-products') && canViewProducts()) {
           <section class="grid gap-5">
             @if (canViewProducts()) { <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">محصولات پرفروش</h2><p class="mt-1 text-xs text-slate-500">مرتب‌شده بر اساس درآمد فروش در بازه انتخابی</p></div><a *appHasPermission="['products.view', 'discounts.manage', 'blog.write', 'seo.manage']" routerLink="/admin/products" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">همه محصولات <app-icon name="arrow-left" size="14" /></a></div>
@@ -104,8 +108,6 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
 
 
 
-
-        }
       }
 
       <section aria-labelledby="modules-title">
@@ -120,11 +122,13 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
         } @else if (selectedShortcuts().length) {
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             @for (item of selectedShortcuts(); track item.key) {
+              @if (!isDashboardReport(item.key)) {
               <a [routerLink]="shortcutRoute(item)" class="flex min-h-28 flex-col items-start border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:shadow-sm">
                 <app-icon [name]="shortcutIcon(item)" size="21" class="text-indigo-600" />
                 <h3 class="mt-3 text-sm font-bold text-slate-800">{{ item.title }}</h3>
                 <span class="mt-1 text-xs text-slate-400">{{ item.kind === 'report' ? 'گزارش' : item.group }}</span>
               </a>
+              }
             }
           </div>
         } @else {
@@ -252,8 +256,6 @@ export class DashboardPage {
 
   constructor() {
     this.loadShortcuts();
-    if (this.hasReportAccess()) this.load();
-    else this.loading.set(false);
   }
 
   private loadShortcuts(): void {
@@ -263,6 +265,8 @@ export class DashboardPage {
         this.selectedShortcuts.set(selection.items);
         this.maxShortcuts.set(selection.maxShortcuts);
         this.shortcutsLoading.set(false);
+        if (this.hasSelectedDashboardReports()) this.load();
+        else this.loading.set(false);
       },
       error: () => {
         this.shortcutsError.set('دریافت میانبرها ناموفق بود. لطفاً صفحه را تازه‌سازی کنید.');
@@ -271,6 +275,9 @@ export class DashboardPage {
     });
   }
 
+  protected isDashboardReport(key: string): boolean { return ['report.summary', 'report.sales-trend', 'report.top-products'].includes(key); }
+  protected isReportSelected(key: string): boolean { return this.selectedShortcuts().some((item) => item.key === key); }
+  protected hasSelectedDashboardReports(): boolean { return this.selectedShortcuts().some((item) => this.isDashboardReport(item.key)); }
   protected openShortcutEditor(): void { this.shortcutEditorOpen.set(true); }
   protected closeShortcutEditor(): void {
     if (this.savingShortcuts()) return;
@@ -386,11 +393,15 @@ export class DashboardPage {
   }
 
   protected load(): void {
-    if (!this.auth.hasPermission('orders.view')) {
+    if (!this.hasSelectedDashboardReports()) { this.loading.set(false); return; }
+    const needsSales = this.isReportSelected('report.summary') || this.isReportSelected('report.sales-trend');
+    const needsProducts = this.isReportSelected('report.top-products');
+    if (needsSales && !this.auth.hasPermission('orders.view') && !(needsProducts && this.auth.hasPermission('products.view'))) {
       this.hasReportAccess.set(false);
       this.loading.set(false);
       return;
     }
+    this.hasReportAccess.set(true);
     const now = new Date();
     const today = this.tehranDateParts(now);
     const to = new Date(Date.UTC(today.year, today.month - 1, today.day, 12));
@@ -403,9 +414,9 @@ export class DashboardPage {
     this.hasReportAccess.set(true);
 
     forkJoin({
-      summary: this.reports.getSummary(range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })),
-      trend: this.reports.getSalesTrend(range, interval).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })),
-      products: (this.auth.hasPermission('products.view') || this.auth.hasPermission('orders.view')) ? this.reports.getTopProducts(range, 'revenue', 6).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
+      summary: this.isReportSelected('report.summary') ? this.reports.getSummary(range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })) : of(null),
+      trend: this.isReportSelected('report.sales-trend') ? this.reports.getSalesTrend(range, interval).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
+      products: this.isReportSelected('report.top-products') && (this.auth.hasPermission('products.view') || this.auth.hasPermission('orders.view')) ? this.reports.getTopProducts(range, 'revenue', 6).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
     }).subscribe((result) => {
       this.summary.set(result.summary);
       this.salesTrend.set(result.trend);
@@ -413,7 +424,7 @@ export class DashboardPage {
       this.maxSales.set(Math.max(1, ...result.trend.map((point) => point.sales), ...result.trend.map((point) => Math.max(0, point.grossProfit))));
       this.maxProductRevenue.set(Math.max(1, ...result.products.map((item) => item.revenue)));
       this.lastUpdated.set(new Intl.DateTimeFormat('fa-IR-u-ca-persian', { hour: '2-digit', minute: '2-digit' }).format(new Date()));
-      if (!result.summary && this.hasReportAccess()) this.loadError.set('دریافت گزارش‌های اصلی کامل نشد. لطفاً دوباره تلاش کنید.');
+      if (this.isReportSelected('report.summary') && !result.summary && this.hasReportAccess()) this.loadError.set('دریافت گزارش خلاصه کامل نشد. لطفاً دوباره تلاش کنید.');
       this.loading.set(false);
     });
   }
