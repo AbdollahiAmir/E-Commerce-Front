@@ -102,7 +102,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
       }
       @if (shortcutEditorOpen()) {
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-40 bg-slate-950/20"></div>
-        <aside class="dashboard-shortcut-sidebar fixed inset-y-0 right-0 z-50 flex w-[min(22rem,88vw)] flex-col border-l border-slate-200 bg-white shadow-2xl" aria-label="فهرست میانبرهای قابل افزودن">
+        <aside [class.pointer-events-none]="dragSource() === 'catalog'" class="dashboard-shortcut-sidebar fixed inset-y-0 right-0 z-50 flex w-[min(22rem,88vw)] flex-col border-l border-slate-200 bg-white shadow-2xl" aria-label="فهرست میانبرهای قابل افزودن">
           <div class="flex items-center justify-between border-b border-slate-200 p-5"><div><h2 class="font-bold text-slate-900">افزودن به داشبورد</h2><p class="mt-1 text-xs text-slate-500">یک مورد را بکشید و داخل داشبورد رها کنید.</p></div><button type="button" (click)="closeShortcutSidebar()" aria-label="بستن" class="flex size-8 items-center justify-center border border-slate-200 text-xl text-slate-500">×</button></div>
           <div class="flex-1 space-y-5 overflow-y-auto p-4">
             @for (group of shortcutGroups(); track group.name) {
