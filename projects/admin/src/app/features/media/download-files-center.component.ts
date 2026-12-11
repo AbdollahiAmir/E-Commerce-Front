@@ -183,7 +183,7 @@ export class DownloadFilesCenterComponent {
 
   private loadProducts(): void {
     this.loadingProducts.set(true); this.error.set('');
-    this.productsApi.getPaged({ page: this.productPage(), pageSize: 20, search: this.appliedSearch }).subscribe({
+    this.productsApi.getPaged({ page: this.productPage(), pageSize: 20, search: this.appliedSearch, type: 'Downloadable' }).subscribe({
       next: (result: PagedResult<ProductListItem>) => { this.products.set(result.items); this.productPages.set(Math.max(result.totalPages, 1)); this.loadingProducts.set(false); },
       error: error => { this.loadingProducts.set(false); this.error.set(this.errorText(error, 'دریافت محصولات انجام نشد.')); },
     });
