@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FileApiService } from '../../core/files/file-api.service';
 import { ManagedFile } from '../../core/files/file.models';
@@ -26,13 +26,12 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
           <button type="button" (click)="searchProducts()" [disabled]="loadingProducts()" class="h-11 self-end rounded-xl border border-slate-200 px-5 text-xs font-semibold text-slate-700 disabled:opacity-50">جست‌وجو</button>
         </div>
         @if (loadingProducts()) { <p class="py-5 text-sm text-slate-500">در حال دریافت محصولات...</p> }
-        @else if (products().length) {
+        @else if (downloadableProducts().length) {
           <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            @for (product of products(); track product.id) {
-              <button type="button" (click)="selectProduct(product)" [disabled]="product.type !== 'Downloadable'" [class.border-slate-400]="selectedProduct()?.id === product.id" [class.bg-slate-50]="selectedProduct()?.id === product.id" class="rounded-xl border border-slate-200 px-5 py-4 text-right transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-45">
+            @for (product of downloadableProducts(); track product.id) {
+              <button type="button" (click)="selectProduct(product)" [class.border-slate-400]="selectedProduct()?.id === product.id" [class.bg-slate-50]="selectedProduct()?.id === product.id" class="rounded-xl border border-slate-200 px-5 py-4 text-right transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-45">
                 <span class="block truncate text-sm font-semibold text-slate-800">{{ product.name }}</span>
                 <span class="mt-1 block text-[11px] text-slate-500">شناسه {{ product.id.toLocaleString('fa-IR') }} · {{ product.isActive ? 'فعال' : 'غیرفعال' }}</span>
-                @if (product.type !== 'Downloadable') { <span class="mt-1 block text-[10px] text-amber-700">فقط محصول دانلودی قابل انتخاب است</span> }
               </button>
             }
           </div>
@@ -91,6 +90,7 @@ export class DownloadFilesCenterComponent {
   private readonly productsApi = inject(ProductApiService);
   private readonly filesApi = inject(FileApiService);
   protected readonly products = signal<ProductListItem[]>([]);
+  protected readonly downloadableProducts = computed(() => this.products().filter(product => product.type === 'Downloadable'));
   protected readonly selectedProduct = signal<ProductListItem | null>(null);
   protected readonly productFiles = signal<ProductFileItem[]>([]);
   protected readonly libraryFiles = signal<ManagedFile[]>([]);
@@ -116,6 +116,7 @@ export class DownloadFilesCenterComponent {
   protected searchProducts(): void { this.appliedSearch = this.searchText.trim(); this.productPage.set(1); this.loadProducts(); }
   protected changeProductPage(page: number): void { if (page < 1 || page > this.productPages()) return; this.productPage.set(page); this.loadProducts(); }
   protected selectProduct(product: ProductListItem): void {
+    if (product.type !== 'Downloadable') return;
     this.selectedProduct.set(product); this.productFiles.set([]); this.error.set(''); this.message.set(''); this.editingId.set(null);
     this.loadProductFiles(product.id); this.loadLibrary();
   }
