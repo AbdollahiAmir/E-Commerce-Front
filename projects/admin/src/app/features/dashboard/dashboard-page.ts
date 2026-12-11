@@ -33,7 +33,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
         @if (hasSelectedDashboardReports() && !hasReportAccess()) { <p role="alert" class="border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700">مجوز مشاهده بخشی از گزارش‌های انتخاب‌شده را ندارید.</p> }
         <section aria-label="باکس‌های داشبورد" data-shortcut-grid class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           @for (item of selectedShortcuts(); track item.key; let i = $index) {
-            <article [class.dashboard-tile-editing]="shortcutEditorOpen()" [class.dashboard-tile-dragged]="draggedShortcutKey() === item.key" [class.border-indigo-500]="dropTargetKey() === item.key" [class.bg-indigo-50]="dropTargetKey() === item.key" [attr.data-shortcut-key]="item.key" (pointerdown)="shortcutEditorOpen() && onShortcutPointerDown($event, item.key)" class="dashboard-tile min-w-0 border border-slate-200 bg-white p-5 shadow-sm" [class.cursor-grab]="shortcutEditorOpen()" [class.touch-none]="shortcutEditorOpen()">
+            <article [class.dashboard-tile-editing]="shortcutEditorOpen()" [class.dashboard-tile-dragged]="draggedShortcutKey() === item.key" [class.dashboard-tile-drop-target]="dropTargetKey() === item.key" [class.border-indigo-500]="dropTargetKey() === item.key" [class.bg-indigo-50]="dropTargetKey() === item.key" [attr.data-shortcut-key]="item.key" (pointerdown)="shortcutEditorOpen() && onShortcutPointerDown($event, item.key)" class="dashboard-tile min-w-0 border border-slate-200 bg-white p-5 shadow-sm" [class.cursor-grab]="shortcutEditorOpen()" [class.touch-none]="shortcutEditorOpen()">
               @if (shortcutEditorOpen()) { <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3"><span class="text-xs font-bold text-slate-400">باکس {{ number(i + 1) }}</span><div class="flex items-center gap-2"><button type="button" (pointerdown)="$event.stopPropagation()" (click)="toggleShortcut(item)" aria-label="حذف باکس" class="flex size-7 items-center justify-center border border-rose-200 text-rose-600">×</button></div></div> }
               @if (item.key === 'report.summary') {
                 <h2 class="mb-4 font-bold text-slate-900">خلاصه عملکرد</h2>
@@ -127,10 +127,37 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
   styles: [`
     :host { display: block; color: var(--color-text); }
     .admin-dashboard { min-width: 0; }
-    .dashboard-tile { transition: border-color 120ms ease, box-shadow 120ms ease, opacity 120ms ease; }
-    .dashboard-tile-editing { border-color: var(--color-primary, #6366f1); outline: 1px dashed var(--color-primary, #6366f1); outline-offset: 2px; cursor: grab; }
+    .dashboard-tile {
+      position: relative;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform 220ms cubic-bezier(.2, .75, .25, 1), border-color 180ms ease, box-shadow 220ms ease, opacity 180ms ease, background-color 180ms ease;
+      will-change: transform;
+    }
+    .dashboard-tile-editing {
+      border-color: var(--color-primary, #6366f1);
+      outline: 1px dashed var(--color-primary, #6366f1);
+      outline-offset: 2px;
+      cursor: grab;
+      user-select: none;
+    }
+    .dashboard-tile-editing:hover { transform: translateY(-2px); box-shadow: 0 8px 22px var(--color-shadow); }
     .dashboard-tile-editing:active { cursor: grabbing; }
-    .dashboard-tile-dragged { opacity: .35; }
+    .dashboard-tile-dragged {
+      z-index: 2;
+      opacity: .58;
+      transform: scale(.97);
+      box-shadow: 0 14px 32px var(--color-shadow);
+      transition-duration: 120ms;
+    }
+    .dashboard-tile-drop-target {
+      transform: translateY(-4px) scale(1.015);
+      border-color: var(--color-primary, #6366f1) !important;
+      background: color-mix(in srgb, var(--color-primary, #6366f1) 7%, var(--color-card-background)) !important;
+      box-shadow: 0 10px 26px var(--color-shadow);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dashboard-tile { transition: none; }
+    }
     .dashboard-shortcut-sidebar { background: var(--color-card-background); color: var(--color-text); border-color: var(--color-card-border); }
     .admin-dashboard > section:first-child {
       border-color: var(--color-card-border);
