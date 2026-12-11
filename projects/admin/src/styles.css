@@ -1684,3 +1684,153 @@ app-admin-layout main form [class*="border-t"] {
   background: var(--color-surface-alt);
   box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
+
+
+/* --------------------------------------------------------------------------
+   Final responsive safety pass — admin, dialogs and storefront
+   -------------------------------------------------------------------------- */
+app-admin-layout,
+app-storefront-layout,
+app-admin-layout main,
+app-storefront-layout main {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+app-admin-layout main > *,
+app-storefront-layout main > *,
+app-admin-layout main :is(section, article, form, fieldset, aside),
+app-storefront-layout main :is(section, article, form, fieldset, aside) {
+  min-width: 0;
+}
+
+app-admin-layout main :is(img, video, canvas, svg),
+app-storefront-layout main :is(img, video, canvas, svg) {
+  max-width: 100%;
+}
+
+app-admin-layout main :is(input, select, textarea),
+app-storefront-layout main :is(input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.media-center-picker__panel {
+  width: min(72rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.media-center-picker__toolbar {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 767px) {
+  app-admin-layout aside.admin-sidebar {
+    width: min(18rem, 88vw);
+    max-width: 88vw;
+  }
+
+  app-admin-layout > div > header,
+  app-storefront-layout header > div {
+    min-width: 0;
+    gap: .625rem;
+  }
+
+  app-admin-layout > div > header > *,
+  app-storefront-layout header > div > * {
+    min-width: 0;
+  }
+
+  app-admin-layout main :is(.flex.items-center.justify-between, .flex.items-end.justify-between) {
+    flex-wrap: wrap;
+  }
+
+  app-admin-layout main form,
+  app-storefront-layout main form {
+    max-width: 100%;
+  }
+
+  app-admin-layout main form > *,
+  app-storefront-layout main form > * {
+    min-width: 0;
+  }
+
+  app-storefront-layout main [class*="grid-cols-4"],
+  app-storefront-layout main [class*="grid-cols-3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  app-storefront-layout main [class*="grid-cols-2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  app-storefront-layout main :is(button, a)[class*="whitespace-nowrap"] {
+    max-width: 100%;
+  }
+
+  [role="dialog"] {
+    max-width: 100vw;
+    max-height: 100dvh;
+  }
+
+  [role="dialog"] > section,
+  [role="dialog"] > div > section {
+    width: min(100%, calc(100vw - 1rem));
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .media-center-picker__panel {
+    width: calc(100vw - 1rem);
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border-radius: var(--app-radius-card);
+  }
+
+  .media-center-picker__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .jalali-date-picker__popover {
+    max-width: calc(100vw - 1rem);
+  }
+}
+
+@media (max-width: 420px) {
+  app-admin-layout main,
+  app-storefront-layout main {
+    padding-inline: 12px;
+  }
+
+  app-admin-layout main :is(.flex.items-center, .flex.items-end) {
+    min-width: 0;
+  }
+
+  app-storefront-layout main [class*="grid-cols-3"],
+  app-storefront-layout main [class*="grid-cols-4"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .media-center-picker__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .media-center-picker__toolbar > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@supports (height: 100dvh) {
+  .cart-drawer-panel {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+}
