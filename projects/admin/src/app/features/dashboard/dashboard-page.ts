@@ -57,6 +57,38 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
                 <h2 class="mb-1 font-bold text-slate-900">محصولات پرفروش</h2><p class="mb-4 text-xs text-slate-500">بر اساس درآمد فروش</p>
                 @if (loading()) { <p class="py-8 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
                 @else { <div class="space-y-4">@for (product of topProducts(); track product.productId; let rank = $index) { <div class="flex items-center gap-3"><span class="flex size-7 shrink-0 items-center justify-center bg-slate-100 text-xs font-bold text-slate-500">{{ number(rank + 1) }}</span><div class="min-w-0 flex-1"><div class="mb-1 flex justify-between gap-2 text-xs"><span class="truncate font-semibold text-slate-700">{{ product.productName }}</span><span class="shrink-0 font-bold text-slate-700">{{ money(product.revenue) }}</span></div><div class="h-1.5 bg-slate-100"><div class="h-full bg-indigo-600" [style.width.%]="bar(product.revenue, maxProductRevenue())"></div></div></div></div> } @empty { <p class="py-8 text-center text-sm text-slate-400">هنوز فروشی ثبت نشده است.</p> }</div> }
+              } @else if (item.key === 'report.sales-breakdown') {
+                <h2 class="mb-1 font-bold text-slate-900">تفکیک فروش</h2><p class="mb-4 text-xs text-slate-500">فروش به تفکیک دسته‌بندی</p>
+                @if (loading()) { <p class="py-6 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
+                @else { <div class="space-y-3">@for (entry of salesBreakdown(); track entry.key) { <div><div class="mb-1 flex justify-between gap-2 text-xs"><span class="truncate">{{ entry.label }}</span><b>{{ money(entry.value) }}</b></div><div class="h-1.5 bg-slate-100"><div class="h-full bg-indigo-600" [style.width.%]="bar(entry.value, maxBreakdown())"></div></div></div> } @empty { <p class="py-6 text-center text-xs text-slate-400">داده‌ای برای این بازه وجود ندارد.</p> }</div> }
+              } @else if (item.key === 'report.operations') {
+                <h2 class="mb-1 font-bold text-slate-900">گزارش عملیات</h2><p class="mb-4 text-xs text-slate-500">وضعیت سفارش‌ها و پرداخت‌ها</p>
+                @if (loading()) { <p class="py-6 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
+                @else if (operations(); as op) { <div class="space-y-3"><div class="grid grid-cols-3 gap-2 text-center"><div class="bg-slate-50 p-2"><b class="text-lg">{{ number(sumCounts(op.orderStatuses)) }}</b><p class="text-[10px] text-slate-500">سفارش</p></div><div class="bg-slate-50 p-2"><b class="text-lg">{{ number(op.paymentSuccessPercent) }}٪</b><p class="text-[10px] text-slate-500">پرداخت موفق</p></div><div class="bg-slate-50 p-2"><b class="text-lg">{{ number(op.pendingRefunds) }}</b><p class="text-[10px] text-slate-500">بازپرداخت معوق</p></div></div>@for (entry of op.orderStatuses; track entry.key) { <div class="flex justify-between gap-2 border-t border-slate-100 pt-2 text-xs"><span>{{ entry.label }}</span><b>{{ number(entry.count) }}</b></div> }</div> }
+                @else { <p class="py-6 text-center text-xs text-slate-400">گزارش در دسترس نیست.</p> }
+              } @else if (item.key === 'report.inventory') {
+                <h2 class="mb-1 font-bold text-slate-900">گزارش موجودی</h2><p class="mb-4 text-xs text-slate-500">وضعیت موجودی تنوع‌های فعال</p>
+                @if (loading()) { <p class="py-6 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
+                @else if (inventory(); as stock) { <div class="grid grid-cols-3 gap-2 text-center"><div class="bg-emerald-50 p-3"><b class="text-xl text-emerald-700">{{ number(stock.inStock) }}</b><p class="text-xs text-emerald-700">موجود</p></div><div class="bg-amber-50 p-3"><b class="text-xl text-amber-700">{{ number(stock.lowStock) }}</b><p class="text-xs text-amber-700">کم‌موجود</p></div><div class="bg-rose-50 p-3"><b class="text-xl text-rose-700">{{ number(stock.outOfStock) }}</b><p class="text-xs text-rose-700">ناموجود</p></div></div><p class="mt-4 text-xs text-slate-500">ارزش موجودی: <b class="text-slate-800">{{ money(stock.stockValueAtPrice) }}</b></p>@for (entry of stock.lowStockItems.slice(0, 4); track entry.variantId) { <div class="mt-2 flex justify-between gap-2 border-t border-slate-100 pt-2 text-xs"><span class="truncate">{{ entry.productName }}</span><b>{{ number(entry.stock) }}</b></div> } }
+                @else { <p class="py-6 text-center text-xs text-slate-400">گزارش در دسترس نیست.</p> }
+              } @else if (item.key === 'report.customers') {
+                <h2 class="mb-1 font-bold text-slate-900">گزارش مشتریان</h2><p class="mb-4 text-xs text-slate-500">خریداران و مشتریان پرتکرار</p>
+                @if (loading()) { <p class="py-6 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
+                @else if (customers(); as customerReport) { <div class="grid grid-cols-3 gap-2 text-center"><div class="bg-slate-50 p-2"><b class="text-lg">{{ number(customerReport.buyers) }}</b><p class="text-[10px] text-slate-500">خریدار</p></div><div class="bg-slate-50 p-2"><b class="text-lg">{{ number(customerReport.newCustomers) }}</b><p class="text-[10px] text-slate-500">جدید</p></div><div class="bg-slate-50 p-2"><b class="text-lg">{{ number(customerReport.returningCustomers) }}</b><p class="text-[10px] text-slate-500">بازگشتی</p></div></div>@for (entry of customerReport.topCustomers.slice(0, 4); track entry.key) { <div class="mt-3 flex justify-between gap-2 border-t border-slate-100 pt-2 text-xs"><span class="truncate">{{ entry.label }}</span><b>{{ money(entry.value) }}</b></div> } }
+                @else { <p class="py-6 text-center text-xs text-slate-400">گزارش در دسترس نیست.</p> }
+              } @else if (item.key === 'report.discounts') {
+                <h2 class="mb-1 font-bold text-slate-900">گزارش کدهای تخفیف</h2><p class="mb-4 text-xs text-slate-500">کدهای استفاده‌شده در بازه انتخابی</p>
+                @if (loading()) { <p class="py-6 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
+                @else { <div class="space-y-2">@for (entry of discounts(); track entry.key) { <div class="flex justify-between gap-2 border-t border-slate-100 pt-2 text-xs"><span dir="ltr">{{ entry.label }}</span><span class="shrink-0 font-bold">{{ number(entry.count) }} · {{ money(entry.value) }}</span></div> } @empty { <p class="py-6 text-center text-xs text-slate-400">کد تخفیفی استفاده نشده است.</p> }</div> }
+              } @else if (item.key === 'report.views-trend') {
+                <h2 class="mb-1 font-bold text-slate-900">روند بازدید صفحات</h2><p class="mb-4 text-xs text-slate-500">بازدید صفحات محصول در بازه انتخابی</p>
+                @if (loading()) { <p class="py-6 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
+                @else if (pageViewTrend(); as views) { <p class="mb-3 text-2xl font-black text-slate-900">{{ number(views.total) }} <span class="text-xs font-normal text-slate-500">بازدید</span></p><div class="flex h-28 items-end gap-1 border-b border-slate-100 pb-1">@for (point of views.points; track point.date) { <div class="min-w-0 flex-1 bg-indigo-500" [style.height.%]="bar(point.views, maxPageViews())" [title]="point.date + ' · ' + number(point.views)"></div> }</div> }
+                @else { <p class="py-6 text-center text-xs text-slate-400">گزارش در دسترس نیست.</p> }
+              } @else if (item.key === 'report.views-top') {
+                <h2 class="mb-1 font-bold text-slate-900">پربازدیدترین صفحات</h2><p class="mb-4 text-xs text-slate-500">صفحات محصول با بیشترین بازدید</p>
+                @if (loading()) { <p class="py-6 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
+                @else { <div class="space-y-2">@for (entry of topPageViews(); track entry.id) { <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs"><span class="truncate">{{ entry.name }}</span><b class="shrink-0">{{ number(entry.views) }}</b></div> } @empty { <p class="py-6 text-center text-xs text-slate-400">بازدیدی ثبت نشده است.</p> }</div> }
               } @else {
                 <a [routerLink]="shortcutRoute(item)" class="flex min-h-32 flex-col items-start"><app-icon [name]="shortcutIcon(item)" size="23" class="text-indigo-600" /><h2 class="mt-4 text-sm font-bold text-slate-800">{{ item.title }}</h2><span class="mt-1 text-xs text-slate-400">{{ item.group }}</span><span class="mt-auto pt-4 text-xs font-semibold text-indigo-600">ورود به بخش ←</span></a>
               }
@@ -159,6 +191,15 @@ export class DashboardPage {
   protected readonly savingShortcuts = signal(false);
   protected readonly draggedShortcutKey = signal<string | null>(null);
   protected readonly dragSource = signal<'grid' | 'catalog' | null>(null);
+  protected readonly salesBreakdown = signal<ReportChartItem[]>([]);
+  protected readonly maxBreakdown = signal(1);
+  protected readonly inventory = signal<InventoryReport | null>(null);
+  protected readonly customers = signal<CustomerReport | null>(null);
+  protected readonly operations = signal<OperationsReport | null>(null);
+  protected readonly discounts = signal<ReportChartItem[]>([]);
+  protected readonly pageViewTrend = signal<PageViewTrend | null>(null);
+  protected readonly topPageViews = signal<PageViewItem[]>([]);
+  protected readonly maxPageViews = signal(1);
 
   constructor() {
     this.loadShortcuts();
