@@ -84,6 +84,7 @@ export class ProductApiService {
     if (query.brandId !== undefined) params = params.set('brandId', query.brandId);
     if (query.categoryId !== undefined) params = params.set('categoryId', query.categoryId);
     if (query.isActive !== undefined) params = params.set('isActive', query.isActive);
+    if (query.type !== undefined) params = params.set('type', query.type);
     return this.http.get<PagedResult<ProductListItem>>('/api/Products', { params });
   }
 }
