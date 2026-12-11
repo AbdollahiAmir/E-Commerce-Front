@@ -308,7 +308,7 @@ export class DashboardPage {
     const hit = document.elementFromPoint(event.clientX, event.clientY);
     const targetKey = hit?.closest<HTMLElement>('[data-shortcut-key]')?.dataset['shortcutKey'] ?? null;
     const sourceKey = this.draggedShortcutKey();
-    if (!targetKey || targetKey === sourceKey) {
+    if (!sourceKey || !targetKey || targetKey === sourceKey) {
       this.dropTargetKey.set(null);
       return;
     }
