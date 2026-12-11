@@ -27,6 +27,7 @@ export interface ProductQuery {
   brandId?: number;
   categoryId?: number;
   isActive?: boolean;
+  type?: ProductType;
 }
 
 export interface ProductCategory {
