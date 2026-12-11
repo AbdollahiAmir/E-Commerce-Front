@@ -105,9 +105,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
             </article> }
 
           </section>
-
-
-
+        }
       }
 
       <section aria-labelledby="modules-title">
