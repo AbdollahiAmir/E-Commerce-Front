@@ -44,8 +44,10 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
         @if (loadError()) {
           <div role="alert" class="rounded-xl border border-slate-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ loadError() }}</div>
         }
+        <div class="dashboard-report-grid grid gap-5">
         @if (isReportSelected('report.summary') && summary(); as report) {
-          <section class="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+          <section class="dashboard-report-tile grid gap-4 sm:grid-cols-2 2xl:grid-cols-4" [style.order]="shortcutOrder('report.summary')" [attr.draggable]="shortcutEditorOpen() ? 'true' : null" (dragstart)="shortcutEditorOpen() && onShortcutDragStart($event, 'report.summary')" (dragover)="shortcutEditorOpen() && onShortcutDragOver($event)" (drop)="shortcutEditorOpen() && onShortcutDrop($event, 'report.summary')" (dragend)="onShortcutDragEnd()" (pointerenter)="shortcutEditorOpen() && onShortcutPointerEnter('report.summary')">
+            @if (shortcutEditorOpen()) { <div class="col-span-full flex items-center justify-between border-b border-indigo-200 pb-2"><button type="button" (pointerdown)="onShortcutPointerDown($event, 'report.summary')" (pointerup)="onShortcutPointerUp()" class="cursor-grab touch-none text-lg">⠿</button><button type="button" (click)="removeShortcutKey('report.summary')" class="text-rose-600">× حذف گزارش خلاصه</button></div> }
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">فروش ناخالص</span><app-icon name="chart" size="20" class="text-indigo-700" /></div>
               <div class="mt-4 text-2xl font-black tabular-nums text-slate-900">{{ money(report.current.sales) }}</div>
@@ -70,7 +72,8 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
         }
 
         @if (isReportSelected('report.sales-trend')) {
-          <section class="grid gap-5">
+          <section class="dashboard-report-tile grid gap-5" [style.order]="shortcutOrder('report.sales-trend')" [attr.draggable]="shortcutEditorOpen() ? 'true' : null" (dragstart)="shortcutEditorOpen() && onShortcutDragStart($event, 'report.sales-trend')" (dragover)="shortcutEditorOpen() && onShortcutDragOver($event)" (drop)="shortcutEditorOpen() && onShortcutDrop($event, 'report.sales-trend')" (dragend)="onShortcutDragEnd()" (pointerenter)="shortcutEditorOpen() && onShortcutPointerEnter('report.sales-trend')">
+            @if (shortcutEditorOpen()) { <div class="flex items-center justify-between border-b border-indigo-200 pb-2"><button type="button" (pointerdown)="onShortcutPointerDown($event, 'report.sales-trend')" (pointerup)="onShortcutPointerUp()" class="cursor-grab touch-none text-lg">⠿</button><button type="button" (click)="removeShortcutKey('report.sales-trend')" class="text-rose-600">× حذف گزارش روند فروش</button></div> }
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div><h2 class="font-bold text-slate-900">روند فروش</h2><p class="mt-1 text-xs text-slate-500">مقایسه مبلغ فروش و سود ناخالص در طول دوره</p></div>
@@ -94,7 +97,8 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
         }
 
         @if (isReportSelected('report.top-products') && canViewProducts()) {
-          <section class="grid gap-5">
+          <section class="dashboard-report-tile grid gap-5" [style.order]="shortcutOrder('report.top-products')" [attr.draggable]="shortcutEditorOpen() ? 'true' : null" (dragstart)="shortcutEditorOpen() && onShortcutDragStart($event, 'report.top-products')" (dragover)="shortcutEditorOpen() && onShortcutDragOver($event)" (drop)="shortcutEditorOpen() && onShortcutDrop($event, 'report.top-products')" (dragend)="onShortcutDragEnd()" (pointerenter)="shortcutEditorOpen() && onShortcutPointerEnter('report.top-products')">
+            @if (shortcutEditorOpen()) { <div class="flex items-center justify-between border-b border-indigo-200 pb-2"><button type="button" (pointerdown)="onShortcutPointerDown($event, 'report.top-products')" (pointerup)="onShortcutPointerUp()" class="cursor-grab touch-none text-lg">⠿</button><button type="button" (click)="removeShortcutKey('report.top-products')" class="text-rose-600">× حذف گزارش محصولات پرفروش</button></div> }
             @if (canViewProducts()) { <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">محصولات پرفروش</h2><p class="mt-1 text-xs text-slate-500">مرتب‌شده بر اساس درآمد فروش در بازه انتخابی</p></div><a *appHasPermission="['products.view', 'discounts.manage', 'blog.write', 'seo.manage']" routerLink="/admin/products" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">همه محصولات <app-icon name="arrow-left" size="14" /></a></div>
               <div class="mt-5 space-y-4">
@@ -108,6 +112,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
         }
       }
 
+        </div>
       <section aria-labelledby="modules-title">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div><h2 id="modules-title" class="text-lg font-bold text-slate-900">میانبرهای من</h2><p class="mt-1 text-sm text-slate-500">دسترسی سریع به بخش‌های منتخب</p></div>
@@ -191,7 +196,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
 
   styles: [`
     :host { display: block; color: var(--color-text); }
-    .admin-dashboard { min-width: 0; }
+    .admin-dashboard { min-width: 0; }\n    .dashboard-report-grid { min-width: 0; }\n    .dashboard-report-tile { min-width: 0; }
     .admin-dashboard > section:first-child {
       border-color: var(--color-card-border);
       border-radius: var(--app-radius-card, 10px);
@@ -275,7 +280,7 @@ export class DashboardPage {
     });
   }
 
-  protected isDashboardReport(key: string): boolean { return ['report.summary', 'report.sales-trend', 'report.top-products'].includes(key); }
+  protected shortcutOrder(key: string): number { return this.selectedShortcuts().findIndex((item) => item.key === key); }\n  protected removeShortcutKey(key: string): void { this.selectedShortcuts.set(this.selectedShortcuts().filter((item) => item.key !== key)); }\n  protected isDashboardReport(key: string): boolean { return ['report.summary', 'report.sales-trend', 'report.top-products'].includes(key); }
   protected isReportSelected(key: string): boolean { return this.selectedShortcuts().some((item) => item.key === key); }
   protected hasSelectedDashboardReports(): boolean { return this.selectedShortcuts().some((item) => this.isDashboardReport(item.key)); }
   protected selectedShortcutLinks(): DashboardShortcut[] { return this.selectedShortcuts().filter((item) => !this.isDashboardReport(item.key)); }
