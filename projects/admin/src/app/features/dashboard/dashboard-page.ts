@@ -18,7 +18,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
           <div class="max-w-2xl">
             <p class="text-sm font-semibold text-indigo-600">نمای کلی فروشگاه</p>
             <h1 class="mt-3 text-2xl font-black leading-relaxed sm:text-3xl">داشبورد مدیریتی</h1>
-            <p class="mt-2 text-sm leading-8 text-slate-600">نمای سریع عملکرد فروشگاه، روند فروش و محصولاتی که بیشترین درآمد را ایجاد کرده‌اند.</p>
+            <p class="mt-2 text-sm leading-8 text-slate-600">نمای کلی فروشگاه بر اساس گزارش‌ها و میانبرهایی که انتخاب می‌کنید.</p>
           </div>
           @if (hasSelectedDashboardReports() && hasReportAccess()) {
           <div class="flex flex-wrap items-center gap-2">
@@ -113,7 +113,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
       <section aria-labelledby="modules-title">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div><h2 id="modules-title" class="text-lg font-bold text-slate-900">میانبرهای من</h2><p class="mt-1 text-sm text-slate-500">دسترسی سریع به بخش‌ها و گزارش‌های منتخب</p></div>
-          <button type="button" (click)="openShortcutEditor()" class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><app-icon name="settings" size="16" /> شخصی‌سازی میانبرها</button>
+          <button type="button" (click)="openShortcutEditor()" class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><app-icon name="settings" size="16" /> شخصی‌سازی میانبرها و گزارش‌ها</button>
         </div>
         @if (shortcutsLoading()) {
           <p class="py-6 text-center text-sm text-slate-500">در حال دریافت میانبرها...</p>
@@ -131,8 +131,8 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
           </div>
         } @else {
           <div class="border border-dashed border-slate-300 bg-white px-5 py-9 text-center">
-            <p class="text-sm text-slate-600">هنوز میانبری انتخاب نکرده‌اید.</p>
-            <button type="button" (click)="openShortcutEditor()" class="mt-3 text-sm font-bold text-indigo-600">انتخاب و مرتب‌سازی میانبرها</button>
+            <p class="text-sm text-slate-600">میانبری برای دسترسی سریع انتخاب نکرده‌اید.</p>
+            <button type="button" (click)="openShortcutEditor()" class="mt-3 text-sm font-bold text-indigo-600">انتخاب و مرتب‌سازی میانبرها و گزارش‌ها</button>
           </div>
         }
       </section>
@@ -141,7 +141,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
         <div class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-3 sm:p-6" (click)="closeShortcutEditor()">
           <section role="dialog" aria-modal="true" aria-labelledby="shortcut-editor-title" class="max-h-[92vh] w-full max-w-3xl overflow-hidden border border-slate-200 bg-white shadow-2xl" (click)="$event.stopPropagation()">
             <header class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
-              <div><h2 id="shortcut-editor-title" class="text-lg font-bold text-slate-900">شخصی‌سازی میانبرها</h2><p class="mt-1 text-sm text-slate-500">موارد دلخواه را انتخاب کنید و ترتیب نمایش را با کشیدن جابه‌جا کنید.</p></div>
+              <div><h2 id="shortcut-editor-title" class="text-lg font-bold text-slate-900">شخصی‌سازی داشبورد</h2><p class="mt-1 text-sm text-slate-500">میانبرها و گزارش‌های موردنیاز را انتخاب کنید و ترتیب موارد منتخب را با کشیدن جابه‌جا کنید.</p></div>
               <button type="button" (click)="closeShortcutEditor()" aria-label="بستن" class="flex size-9 shrink-0 items-center justify-center border border-slate-200 text-slate-500 hover:bg-slate-50">×</button>
             </header>
             <div class="grid max-h-[calc(92vh-150px)] gap-5 overflow-y-auto p-5 sm:grid-cols-2 sm:p-6">
