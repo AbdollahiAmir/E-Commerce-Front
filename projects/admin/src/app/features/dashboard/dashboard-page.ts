@@ -31,9 +31,9 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
       @else {
         @if (loadError()) { <p role="alert" class="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ loadError() }}</p> }
         @if (hasSelectedDashboardReports() && !hasReportAccess()) { <p role="alert" class="border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700">مجوز مشاهده بخشی از گزارش‌های انتخاب‌شده را ندارید.</p> }
-        <section aria-label="باکس‌های داشبورد" data-shortcut-grid class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+        <section aria-label="باکس‌های داشبورد" data-shortcut-grid class="grid grid-cols-2 gap-3 lg:grid-cols-4">
           @for (item of selectedShortcuts(); track item.key; let i = $index) {
-            <article [class.dashboard-tile-editing]="shortcutEditorOpen()" [class.dashboard-tile-dragged]="draggedShortcutKey() === item.key" [class.dashboard-tile-drop-target]="dropTargetKey() === item.key" [class.border-indigo-500]="dropTargetKey() === item.key" [class.bg-indigo-50]="dropTargetKey() === item.key" [attr.data-shortcut-key]="item.key" (pointerdown)="shortcutEditorOpen() && onShortcutPointerDown($event, item.key)" class="dashboard-tile min-w-0 border border-slate-200 bg-white p-5 shadow-sm" [class.cursor-grab]="shortcutEditorOpen()" [class.touch-none]="shortcutEditorOpen()">
+            <article [class.dashboard-tile-editing]="shortcutEditorOpen()" [class.dashboard-tile-dragged]="draggedShortcutKey() === item.key" [class.dashboard-tile-drop-target]="dropTargetKey() === item.key" [class.border-indigo-500]="dropTargetKey() === item.key" [class.bg-indigo-50]="dropTargetKey() === item.key" [attr.data-shortcut-key]="item.key" [class.dashboard-report-tile]="item.key.startsWith('report.')" [class.dashboard-shortcut-tile]="item.kind === 'menu'" (pointerdown)="shortcutEditorOpen() && onShortcutPointerDown($event, item.key)" class="dashboard-tile min-w-0 border border-slate-200 bg-white p-5 shadow-sm" [class.cursor-grab]="shortcutEditorOpen()" [class.touch-none]="shortcutEditorOpen()">
               @if (shortcutEditorOpen()) { <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3"><span class="text-xs font-bold text-slate-400">باکس {{ number(i + 1) }}</span><div class="flex items-center gap-2"><button type="button" (pointerdown)="$event.stopPropagation()" (click)="toggleShortcut(item)" aria-label="حذف باکس" class="flex size-7 items-center justify-center border border-rose-200 text-rose-600">×</button></div></div> }
               @if (item.key === 'report.summary') {
                 <h2 class="mb-4 font-bold text-slate-900">خلاصه عملکرد</h2>
@@ -90,7 +90,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
                 @if (loading()) { <p class="py-6 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
                 @else { <div class="space-y-2">@for (entry of topPageViews(); track entry.id) { <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs"><span class="truncate">{{ entry.name }}</span><b class="shrink-0">{{ number(entry.views) }}</b></div> } @empty { <p class="py-6 text-center text-xs text-slate-400">بازدیدی ثبت نشده است.</p> }</div> }
               } @else if (item.kind === 'menu') {
-                <a [routerLink]="shortcutRoute(item)" class="flex min-h-32 flex-col items-start"><app-icon [name]="shortcutIcon(item)" size="23" class="text-indigo-600" /><h2 class="mt-4 text-sm font-bold text-slate-800">{{ item.title }}</h2><span class="mt-1 text-xs text-slate-400">{{ item.group }}</span><span class="mt-auto pt-4 text-xs font-semibold text-indigo-600">ورود به بخش ←</span></a>
+                <a [routerLink]="shortcutRoute(item)" class="flex min-h-24 flex-col items-start"><app-icon [name]="shortcutIcon(item)" size="20" class="text-indigo-600" /><h2 class="mt-2 text-xs font-bold text-slate-800">{{ item.title }}</h2><span class="mt-1 text-xs text-slate-400">{{ item.group }}</span><span class="mt-auto pt-4 text-xs font-semibold text-indigo-600">ورود به بخش ←</span></a>
               } @else {
                 <p class="py-8 text-center text-xs text-slate-400">نمایش این گزارش هنوز پیاده‌سازی نشده است.</p>
               }
@@ -127,6 +127,8 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
   styles: [`
     :host { display: block; color: var(--color-text); }
     .admin-dashboard { min-width: 0; }
+    .dashboard-report-tile { grid-column: 1 / -1; }
+    .dashboard-shortcut-tile { padding: .75rem; }
     .dashboard-tile {
       position: relative;
       transform: translate3d(0, 0, 0) scale(1);
