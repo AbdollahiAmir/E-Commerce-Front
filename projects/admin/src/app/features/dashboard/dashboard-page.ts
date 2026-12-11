@@ -36,7 +36,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
 
       @if (loading()) {
         <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">در حال دریافت گزارش‌های فروشگاه...</div>
-      } @else if (!hasReportAccess()) {
+      } @else if (hasSelectedDashboardReports() && !hasReportAccess()) {
         <div role="alert" class="rounded-2xl border border-slate-200 bg-amber-50 p-5 text-sm leading-7 text-amber-700">
           حساب کاربری شما مجوز مشاهده گزارش‌ها را ندارد. برای نمایش این بخش، مدیر سیستم باید مجوز <span dir="ltr" class="font-bold">orders.view</span> را به نقش شما اختصاص دهد.
         </div>
@@ -350,6 +350,9 @@ export class DashboardPage {
         this.maxShortcuts.set(selection.maxShortcuts);
         this.savingShortcuts.set(false);
         this.shortcutEditorOpen.set(false);
+        this.loadError.set('');
+        if (this.hasSelectedDashboardReports()) this.load();
+        else { this.loading.set(false); this.summary.set(null); this.salesTrend.set([]); this.topProducts.set([]); }
       },
       error: () => {
         this.savingShortcuts.set(false);
