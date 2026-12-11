@@ -2,7 +2,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { IconComponent } from '../../shared/ui/icon.component';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ReportRange, ReportsApiService, SalesPoint, SummaryReport, TopProduct } from '../../core/reports/reports-api.service';
@@ -10,7 +9,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, HasPermissionDirective, IconComponent],
+  imports: [RouterLink, IconComponent],
   template: `
     <div class="admin-dashboard space-y-6">
       <section class="dashboard-hero border border-slate-200 bg-white p-6 sm:p-8">
@@ -75,6 +74,11 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
   styles: [`
     :host { display: block; color: var(--color-text); }
     .admin-dashboard { min-width: 0; }
+    .dashboard-tile { transition: border-color 120ms ease, box-shadow 120ms ease, opacity 120ms ease; }
+    .dashboard-tile-editing { border-color: var(--color-primary, #6366f1); outline: 1px dashed var(--color-primary, #6366f1); outline-offset: 2px; cursor: grab; }
+    .dashboard-tile-editing:active { cursor: grabbing; }
+    .dashboard-tile-dragged { opacity: .35; }
+    .dashboard-add-tile { min-width: 0; border-radius: var(--app-radius-card, 10px); }
     .admin-dashboard > section:first-child {
       border-color: var(--color-card-border);
       border-radius: var(--app-radius-card, 10px);
