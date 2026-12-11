@@ -31,10 +31,10 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
       @else {
         @if (loadError()) { <p role="alert" class="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ loadError() }}</p> }
         @if (hasSelectedDashboardReports() && !hasReportAccess()) { <p role="alert" class="border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700">مجوز مشاهده بخشی از گزارش‌های انتخاب‌شده را ندارید.</p> }
-        <section aria-label="باکس‌های داشبورد" (dragover)="onShortcutDragOver($event)" (drop)="onShortcutGridDrop($event)" class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+        <section aria-label="باکس‌های داشبورد" data-shortcut-grid (dragover)="onShortcutDragOver($event)" (drop)="onShortcutGridDrop($event)" class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           @for (item of selectedShortcuts(); track item.key; let i = $index) {
-            <article draggable="true" (dragstart)="onShortcutDragStart($event, item.key)" (dragover)="onShortcutDragOver($event)" (drop)="onShortcutDrop($event, item.key)" (dragend)="onShortcutDragEnd()" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" [class.dashboard-tile-editing]="shortcutEditorOpen()" [class.dashboard-tile-dragged]="draggedShortcutKey() === item.key" [attr.data-shortcut-key]="item.key" class="dashboard-tile min-w-0 border border-slate-200 bg-white p-5 shadow-sm">
-              @if (shortcutEditorOpen()) { <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3"><span class="text-xs font-bold text-slate-400">باکس {{ number(i + 1) }}</span><div class="flex items-center gap-2"><button type="button" (pointerdown)="onShortcutPointerDown($event, item.key)" (pointermove)="onShortcutPointerMove($event)" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" aria-label="گرفتن و جابه‌جایی" class="cursor-grab touch-none px-2 text-xl text-slate-500">⠿</button><button type="button" (click)="toggleShortcut(item)" aria-label="حذف باکس" class="flex size-7 items-center justify-center border border-rose-200 text-rose-600">×</button></div></div> }
+            <article [class.dashboard-tile-editing]="shortcutEditorOpen()" [class.dashboard-tile-dragged]="draggedShortcutKey() === item.key" [attr.data-shortcut-key]="item.key" class="dashboard-tile min-w-0 border border-slate-200 bg-white p-5 shadow-sm">
+              @if (shortcutEditorOpen()) { <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3"><span class="text-xs font-bold text-slate-400">باکس {{ number(i + 1) }}</span><div class="flex items-center gap-2"><button type="button" (pointerdown)="onShortcutPointerDown($event, item.key)" (pointermove)="onShortcutPointerMove($event)" (pointerup)="onShortcutPointerUp($event)" (pointercancel)="onShortcutDragEnd()" aria-label="گرفتن و جابه‌جایی" class="cursor-grab touch-none px-2 text-xl text-slate-500">⠿</button><button type="button" (click)="toggleShortcut(item)" aria-label="حذف باکس" class="flex size-7 items-center justify-center border border-rose-200 text-rose-600">×</button></div></div> }
               @if (item.key === 'report.summary') {
                 <h2 class="mb-4 font-bold text-slate-900">خلاصه عملکرد</h2>
                 @if (loading()) { <p class="py-8 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
@@ -108,7 +108,7 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
             @for (group of shortcutGroups(); track group.name) {
               <section><h3 class="mb-2 text-xs font-bold text-slate-500">{{ group.name }}</h3><div class="space-y-2">
                 @for (item of group.items; track item.key) {
-                  <button type="button" draggable="true" (dragstart)="onCatalogDragStart($event, item.key)" (dragend)="onShortcutDragEnd()" (pointerdown)="onCatalogPointerDown($event, item.key)" (pointermove)="onShortcutPointerMove($event)" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" [disabled]="selectedShortcuts().length >= maxShortcuts() && !isShortcutSelected(item.key)" class="flex w-full touch-none items-center gap-3 border border-slate-200 bg-white p-3 text-right hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-40">
+                  <button type="button" (pointerdown)="onCatalogPointerDown($event, item.key)" (pointermove)="onShortcutPointerMove($event)" (pointerup)="onShortcutPointerUp($event)" (pointercancel)="onShortcutDragEnd()" [disabled]="selectedShortcuts().length >= maxShortcuts() && !isShortcutSelected(item.key)" class="flex w-full touch-none items-center gap-3 border border-slate-200 bg-white p-3 text-right hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-40">
                     <span class="flex size-8 shrink-0 items-center justify-center bg-slate-100 text-indigo-600"><app-icon [name]="shortcutIcon(item)" size="17" /></span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">{{ item.title }}</span><span class="mt-0.5 block text-[11px] text-slate-400">{{ item.kind === 'report' ? 'گزارش زنده' : item.group }}</span></span><span class="text-lg text-slate-400">⠿</span>
                   </button>
                 }
@@ -293,10 +293,10 @@ export class DashboardPage {
     this.dragSource.set('catalog'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key);
     if (event.dataTransfer) { event.dataTransfer.effectAllowed = 'copy'; event.dataTransfer.setData('text/plain', key); }
   }
-  protected onCatalogPointerDown(event: PointerEvent, key: string): void { if (event.pointerType === 'mouse') return; event.preventDefault(); (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); this.dragSource.set('catalog'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key); }
+  protected onCatalogPointerDown(event: PointerEvent, key: string): void { event.preventDefault(); (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); this.dragSource.set('catalog'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key); }
   protected onShortcutPointerMove(event: PointerEvent): void {
     const sourceKey = this.draggedShortcutKey();
-    if (!sourceKey || event.pointerType === 'mouse') return;
+    if (!sourceKey) return;
     const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-shortcut-key]');
     const targetKey = target?.dataset['shortcutKey'];
     if (!targetKey || targetKey === sourceKey || this.lastPointerTargetKey() === targetKey) return;
@@ -313,8 +313,23 @@ export class DashboardPage {
     items.splice(index < 0 ? items.length : index, 0, item);
     this.selectedShortcuts.set(items);
   }
-  protected onShortcutPointerDown(event: PointerEvent, key: string): void { if (event.pointerType === 'mouse') return; event.preventDefault(); (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); this.dragSource.set('grid'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key); }
-  protected onShortcutPointerUp(): void { this.draggedShortcutKey.set(null); this.dragSource.set(null); this.lastPointerTargetKey.set(null); }
+  protected onShortcutPointerDown(event: PointerEvent, key: string): void { event.preventDefault(); (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); this.dragSource.set('grid'); this.lastPointerTargetKey.set(null); this.draggedShortcutKey.set(key); }
+  protected onShortcutPointerUp(event: PointerEvent): void {
+    const sourceKey = this.draggedShortcutKey();
+    const source = this.dragSource();
+    if (sourceKey && source) {
+      const target = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
+      const targetKey = target?.closest<HTMLElement>('[data-shortcut-key]')?.dataset['shortcutKey'];
+      const overGrid = !!target?.closest('[data-shortcut-grid]');
+      if (source === 'catalog' && !this.isShortcutSelected(sourceKey)) {
+        if (targetKey && targetKey !== sourceKey) this.insertShortcutBefore(sourceKey, targetKey);
+        else if (overGrid) this.addShortcutByKey(sourceKey);
+      } else if (source === 'grid' && targetKey && targetKey !== sourceKey && this.lastPointerTargetKey() !== targetKey) {
+        this.reorderShortcut(sourceKey, targetKey);
+      }
+    }
+    this.onShortcutDragEnd();
+  }
   protected onShortcutDragEnd(): void { this.draggedShortcutKey.set(null); this.dragSource.set(null); this.lastPointerTargetKey.set(null); }
   private reorderShortcut(sourceKey: string, targetKey: string): void {
     if (sourceKey === targetKey) return;
