@@ -336,7 +336,7 @@ export class DashboardPage {
         this.shortcutEditorOpen.set(false);
         this.loadError.set('');
         if (this.hasSelectedDashboardReports()) this.load();
-        else { this.loading.set(false); this.summary.set(null); this.salesTrend.set([]); this.topProducts.set([]); }
+        else { this.loading.set(false); this.summary.set(null); this.salesTrend.set([]); this.topProducts.set([]); this.salesBreakdown.set([]); this.operations.set(null); this.inventory.set(null); this.customers.set(null); this.discounts.set([]); this.pageViewTrend.set(null); this.topPageViews.set([]); }
       },
       error: () => {
         this.savingShortcuts.set(false);
@@ -381,13 +381,6 @@ export class DashboardPage {
 
   protected load(): void {
     if (!this.hasSelectedDashboardReports()) { this.loading.set(false); return; }
-    const needsSales = this.isReportSelected('report.summary') || this.isReportSelected('report.sales-trend');
-    const needsProducts = this.isReportSelected('report.top-products');
-    if ((needsSales && !this.auth.hasPermission('orders.view')) || (needsProducts && !this.canViewProducts())) {
-      this.hasReportAccess.set(false);
-      this.loading.set(false);
-      return;
-    }
     this.hasReportAccess.set(true);
     const now = new Date();
     const today = this.tehranDateParts(now);
@@ -400,18 +393,31 @@ export class DashboardPage {
     this.loadError.set('');
     this.hasReportAccess.set(true);
 
+    const canSales = this.auth.hasPermission('orders.view');
+    const canProducts = this.auth.hasPermission('products.view');
+    const canCustomers = this.auth.hasPermission('users.view');
+    const canDiscounts = this.auth.hasPermission('discounts.view');
+    const canSeo = this.auth.hasPermission('seo.view') || this.auth.hasPermission('seo.manage');
     forkJoin({
-      summary: this.isReportSelected('report.summary') ? this.reports.getSummary(range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })) : of(null),
-      trend: this.isReportSelected('report.sales-trend') ? this.reports.getSalesTrend(range, interval).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
-      products: this.isReportSelected('report.top-products') && (this.auth.hasPermission('products.view') || this.auth.hasPermission('orders.view')) ? this.reports.getTopProducts(range, 'revenue', 6).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
+      summary: this.isReportSelected('report.summary') && canSales ? this.reports.getSummary(range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })) : of(null),
+      trend: this.isReportSelected('report.sales-trend') && canSales ? this.reports.getSalesTrend(range, interval).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
+      products: this.isReportSelected('report.top-products') && (canProducts || canSales) ? this.reports.getTopProducts(range, 'revenue', 6).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
+      breakdown: this.isReportSelected('report.sales-breakdown') && canSales ? this.reports.getSalesBreakdown(range, 'category').pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
+      operations: this.isReportSelected('report.operations') && canSales ? this.reports.getOperations(range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })) : of(null),
+      inventory: this.isReportSelected('report.inventory') && canProducts ? this.reports.getInventory().pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })) : of(null),
+      customers: this.isReportSelected('report.customers') && canCustomers ? this.reports.getCustomers(range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })) : of(null),
+      discounts: this.isReportSelected('report.discounts') && canDiscounts ? this.reports.getDiscounts(range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
+      viewsTrend: this.isReportSelected('report.views-trend') && canSeo ? this.reports.getPageViewTrend('product', range).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of(null); })) : of(null),
+      viewsTop: this.isReportSelected('report.views-top') && canSeo ? this.reports.getTopPageViews('product', range, 6).pipe(catchError((error: unknown) => { this.handleEndpointError(error); return of([]); })) : of([]),
     }).subscribe((result) => {
-      this.summary.set(result.summary);
-      this.salesTrend.set(result.trend);
-      this.topProducts.set(result.products);
+      this.summary.set(result.summary); this.salesTrend.set(result.trend); this.topProducts.set(result.products);
+      this.salesBreakdown.set(result.breakdown); this.maxBreakdown.set(Math.max(1, ...result.breakdown.map(item => item.value)));
+      this.operations.set(result.operations); this.inventory.set(result.inventory); this.customers.set(result.customers);
+      this.discounts.set(result.discounts); this.pageViewTrend.set(result.viewsTrend); this.topPageViews.set(result.viewsTop);
+      this.maxPageViews.set(Math.max(1, ...(result.viewsTrend?.points ?? []).map(point => point.views)));
       this.maxSales.set(Math.max(1, ...result.trend.map((point) => point.sales), ...result.trend.map((point) => Math.max(0, point.grossProfit))));
       this.maxProductRevenue.set(Math.max(1, ...result.products.map((item) => item.revenue)));
       this.lastUpdated.set(new Intl.DateTimeFormat('fa-IR-u-ca-persian', { hour: '2-digit', minute: '2-digit' }).format(new Date()));
-      if (this.isReportSelected('report.summary') && !result.summary && this.hasReportAccess()) this.loadError.set('دریافت گزارش خلاصه کامل نشد. لطفاً دوباره تلاش کنید.');
       this.loading.set(false);
     });
   }
@@ -427,6 +433,7 @@ export class DashboardPage {
   protected number(value: number): string { return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(value); }
   protected bar(value: number, max: number): number { return value <= 0 ? 1 : Math.max(2, Math.min(100, value * 100 / Math.max(1, max))); }
   protected percent(value: number, total: number): number { return total > 0 ? Math.max(0, Math.min(100, value * 100 / total)) : 0; }
+  protected sumCounts(items: ReportChartItem[]): number { return items.reduce((sum, item) => sum + item.count, 0); }
   protected delta(current: number, previous: number): string {
     if (previous === 0) return current === 0 ? 'بدون تغییر' : 'دوره قبل صفر';
     const value = ((current - previous) / Math.abs(previous)) * 100;
