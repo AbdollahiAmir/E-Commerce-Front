@@ -12,182 +12,65 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
   selector: 'app-dashboard-page',
   imports: [RouterLink, HasPermissionDirective, IconComponent],
   template: `
-    <div class="admin-dashboard space-y-7">
-      <section class="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 text-slate-900 shadow-sm sm:p-9">
-        <div class="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div class="max-w-2xl">
-            <p class="text-sm font-semibold text-indigo-600">نمای کلی فروشگاه</p>
-            <h1 class="mt-3 text-2xl font-black leading-relaxed sm:text-3xl">داشبورد مدیریتی</h1>
-            <p class="mt-2 text-sm leading-8 text-slate-600">نمای کلی فروشگاه بر اساس گزارش‌ها و میانبرهایی که انتخاب می‌کنید.</p>
-          </div>
-          @if (hasSelectedDashboardReports() && hasReportAccess()) {
+    <div class="admin-dashboard space-y-6">
+      <section class="dashboard-hero border border-slate-200 bg-white p-6 sm:p-8">
+        <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div><p class="text-sm font-semibold text-indigo-600">نمای کلی فروشگاه</p><h1 class="mt-2 text-2xl font-black sm:text-3xl">داشبورد مدیریتی</h1><p class="mt-2 text-sm text-slate-500">باکس‌ها را مستقیماً در همین صفحه مرتب و شخصی‌سازی کنید.</p></div>
           <div class="flex flex-wrap items-center gap-2">
-            @for (option of periods; track option.days) {
-              <button type="button" (click)="setPeriod(option.days)" [class]="selectedDays() === option.days ? 'rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm' : 'rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100'">{{ option.label }}</button>
+            @if (hasSelectedDashboardReports() && hasReportAccess()) {
+              @for (option of periods; track option.days) { <button type="button" (click)="setPeriod(option.days)" [class]="selectedDays() === option.days ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-white text-slate-700'" class="px-3 py-2 text-sm font-semibold">{{ option.label }}</button> }
+              <button type="button" (click)="load()" [disabled]="loading()" class="border border-slate-200 px-3 py-2 disabled:opacity-50" title="به‌روزرسانی">↻</button>
             }
-            <button type="button" (click)="load()" [disabled]="loading()" class="flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-slate-100 disabled:opacity-50" title="به‌روزرسانی گزارش‌ها" aria-label="به‌روزرسانی گزارش‌ها">↻</button>
+            @if (!shortcutEditorOpen()) { <button type="button" (click)="openShortcutEditor()" class="border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-bold text-indigo-700">ویرایش چیدمان</button> }
+            @else { <button type="button" (click)="cancelShortcutEditing()" [disabled]="savingShortcuts()" class="border border-slate-200 px-4 py-2.5 text-sm">انصراف</button><button type="button" (click)="saveShortcuts()" [disabled]="savingShortcuts()" class="bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ savingShortcuts() ? 'در حال ذخیره...' : 'ذخیره چیدمان' }}</button> }
           </div>
-          }
         </div>
-        <div class="relative mt-7 flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-200 pt-4 text-xs text-slate-500">
-          <span>بازه گزارش: {{ rangeLabel() }}</span><span>آخرین دریافت: {{ lastUpdated() || '—' }}</span>
-        </div>
+        <div class="mt-5 flex flex-wrap gap-5 border-t border-slate-200 pt-4 text-xs text-slate-500"><span>بازه گزارش: {{ rangeLabel() || '—' }}</span><span>آخرین دریافت: {{ lastUpdated() || '—' }}</span>@if (shortcutEditorOpen()) { <span class="font-semibold text-indigo-600">حالت ویرایش فعال است</span> }</div>
       </section>
-
-      @if (loading()) {
-        <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">در حال دریافت گزارش‌های فروشگاه...</div>
-      } @else if (hasSelectedDashboardReports() && !hasReportAccess()) {
-        <div role="alert" class="rounded-2xl border border-slate-200 bg-amber-50 p-5 text-sm leading-7 text-amber-700">
-          حساب کاربری شما مجوز مشاهده گزارش‌ها را ندارد. برای نمایش این بخش، مدیر سیستم باید مجوز <span dir="ltr" class="font-bold">orders.view</span> را به نقش شما اختصاص دهد.
-        </div>
-      } @else {
-        @if (loadError()) {
-          <div role="alert" class="rounded-xl border border-slate-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ loadError() }}</div>
-        }
-        @if (isReportSelected('report.summary') && summary(); as report) {
-          <section class="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">فروش ناخالص</span><app-icon name="chart" size="20" class="text-indigo-700" /></div>
-              <div class="mt-4 text-2xl font-black tabular-nums text-slate-900">{{ money(report.current.sales) }}</div>
-              <div class="mt-3 flex items-center gap-2 text-xs"><span [class]="deltaClass(report.current.sales, report.previous.sales)">{{ delta(report.current.sales, report.previous.sales) }}</span><span class="text-slate-400">نسبت به دوره قبل</span></div>
-            </article>
-            @if (canSeeProfit()) { <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">سود ناخالص</span><span class="flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-lg text-emerald-700">✳</span></div>
-              <div class="mt-4 text-2xl font-black tabular-nums text-slate-900">{{ money(report.current.grossProfit) }}</div>
-              <div class="mt-3 flex items-center gap-2 text-xs"><span [class]="deltaClass(report.current.grossProfit, report.previous.grossProfit)">{{ delta(report.current.grossProfit, report.previous.grossProfit) }}</span><span class="text-slate-400">نسبت به دوره قبل</span></div>
-            </article> }
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">سفارش‌های پرداخت‌شده</span><app-icon name="newspaper" size="20" class="text-sky-700" /></div>
-              <div class="mt-4 text-2xl font-black tabular-nums text-slate-900">{{ number(report.current.orders) }}</div>
-              <div class="mt-3 flex items-center gap-2 text-xs"><span [class]="deltaClass(report.current.orders, report.previous.orders)">{{ delta(report.current.orders, report.previous.orders) }}</span><span class="text-slate-400">نسبت به دوره قبل</span></div>
-            </article>
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">میانگین ارزش سفارش</span><span class="flex size-10 items-center justify-center rounded-xl bg-violet-50 text-lg text-indigo-600">◈</span></div>
-              <div class="mt-4 text-2xl font-black tabular-nums text-slate-900">{{ money(report.current.averageOrderValue) }}</div>
-              <div class="mt-3 text-xs text-slate-400">فروش تقسیم بر تعداد سفارش‌ها</div>
-            </article>
-          </section>
-        }
-
-        @if (isReportSelected('report.sales-trend')) {
-          <section class="grid gap-5">
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div><h2 class="font-bold text-slate-900">روند فروش</h2><p class="mt-1 text-xs text-slate-500">مقایسه مبلغ فروش و سود ناخالص در طول دوره</p></div>
-                <div class="flex items-center gap-4 text-xs text-slate-500"><span class="flex items-center gap-2"><i class="size-2.5 rounded-full bg-indigo-600"></i>فروش</span>@if (canSeeProfit()) { <span class="flex items-center gap-2"><i class="size-2.5 rounded-full bg-emerald-600"></i>سود ناخالص</span> }</div>
-              </div>
-              @if (salesTrend().length) {
-                <div class="mt-7 flex h-52 items-end gap-1.5 border-b border-slate-100 pb-1 sm:gap-2">
-                  @for (point of salesTrend(); track point.start) {
-                    <div class="group flex h-full min-w-0 flex-1 items-end justify-center gap-0.5" [title]="point.label + ' | فروش: ' + money(point.sales) + ' | سود: ' + money(point.grossProfit)">
-                      <div class="w-2/5 max-w-5 rounded-t-md bg-indigo-600 transition-all group-hover:bg-indigo-600" [style.height.%]="bar(point.sales, maxSales())"></div>
-                      @if (canSeeProfit()) { <div class="w-2/5 max-w-5 rounded-t-md bg-emerald-600 transition-all group-hover:bg-emerald-600" [style.height.%]="bar(Math.max(0, point.grossProfit), maxSales())"></div> }
-                    </div>
-                  }
-                </div>
-                <div class="mt-3 flex justify-between gap-2 text-[10px] text-slate-400"><span>{{ salesTrend()[0].label }}</span><span>{{ salesTrend()[Math.floor(salesTrend().length / 2)].label }}</span><span>{{ salesTrend()[salesTrend().length - 1].label }}</span></div>
-              } @else { <div class="mt-8 rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-400">در این بازه داده‌ای برای نمودار فروش وجود ندارد.</div> }
-            </article>
-
-
-          </section>
-        }
-
-        @if (isReportSelected('report.top-products') && canViewProducts()) {
-          <section class="grid gap-5">
-            @if (canViewProducts()) { <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <div class="flex items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">محصولات پرفروش</h2><p class="mt-1 text-xs text-slate-500">مرتب‌شده بر اساس درآمد فروش در بازه انتخابی</p></div><a *appHasPermission="['products.view', 'discounts.manage', 'blog.write', 'seo.manage']" routerLink="/admin/products" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">همه محصولات <app-icon name="arrow-left" size="14" /></a></div>
-              <div class="mt-5 space-y-4">
-                @for (item of topProducts(); track item.productId; let i = $index) {
-                  <div class="flex items-center gap-3"><span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-xs font-bold text-slate-500">{{ number(i + 1) }}</span><div class="min-w-0 flex-1"><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><span class="truncate text-sm font-semibold text-slate-700">{{ item.productName }}</span><span class="text-xs font-bold tabular-nums text-slate-700">{{ money(item.revenue) }}</span></div><div class="h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-indigo-600" [style.width.%]="bar(item.revenue, maxProductRevenue())"></div></div><p class="mt-1 text-[11px] text-slate-400">{{ number(item.quantity) }} عدد فروخته‌شده</p></div></div>
-                } @empty { <p class="py-8 text-center text-sm text-slate-400">هنوز فروشی برای محصولات ثبت نشده است.</p> }
-              </div>
-            </article> }
-
-          </section>
-        }
-      }
-
-      <section aria-labelledby="modules-title">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div><h2 id="modules-title" class="text-lg font-bold text-slate-900">میانبرهای من</h2><p class="mt-1 text-sm text-slate-500">دسترسی سریع به بخش‌های منتخب</p></div>
-          <button type="button" (click)="openShortcutEditor()" class="inline-flex items-center gap-2 border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><app-icon name="settings" size="16" /> ویرایش چیدمان داشبورد</button>
-        </div>
-        @if (shortcutsLoading()) {
-          <p class="py-6 text-center text-sm text-slate-500">در حال دریافت میانبرها...</p>
-        } @else if (shortcutsError()) {
-          <p role="alert" class="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ shortcutsError() }}</p>
-        } @else if (selectedShortcutLinks().length) {
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-            @for (item of selectedShortcutLinks(); track item.key) {
-              <a [routerLink]="shortcutRoute(item)" class="flex min-h-28 flex-col items-start border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:shadow-sm">
-                <app-icon [name]="shortcutIcon(item)" size="21" class="text-indigo-600" />
-                <h3 class="mt-3 text-sm font-bold text-slate-800">{{ item.title }}</h3>
-                <span class="mt-1 text-xs text-slate-400">{{ item.kind === 'report' ? 'گزارش' : item.group }}</span>
-              </a>
-            }
-          </div>
-        } @else {
-          <div class="border border-dashed border-slate-300 bg-white px-5 py-9 text-center">
-            <p class="text-sm text-slate-600">میانبری برای دسترسی سریع انتخاب نکرده‌اید.</p>
-            <button type="button" (click)="openShortcutEditor()" class="mt-3 text-sm font-bold text-indigo-600">انتخاب و مرتب‌سازی میانبرها و گزارش‌ها</button>
-          </div>
-        }
-      </section>
-
-      @if (shortcutEditorOpen()) {
-        <section aria-labelledby="shortcut-editor-title" class="border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-          <header class="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
-              <div><h2 id="shortcut-editor-title" class="text-lg font-bold text-slate-900">شخصی‌سازی داشبورد</h2><p class="mt-1 text-sm text-slate-500">میانبرها و گزارش‌های موردنیاز را انتخاب کنید و ترتیب موارد منتخب را با کشیدن جابه‌جا کنید.</p></div>
-              <button type="button" (click)="closeShortcutEditor()" aria-label="بستن" class="flex size-9 shrink-0 items-center justify-center border border-slate-200 text-slate-500 hover:bg-slate-50">×</button>
-            </header>
-          <div class="space-y-6">
-              <section>
-                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div><h3 class="text-sm font-bold text-slate-800">چیدمان داشبورد</h3><p class="mt-1 text-xs text-slate-500">باکس‌های انتخاب‌شده را بکشید و در جای دلخواه مرتب کنید.</p></div>
-                  <span class="text-xs font-semibold text-slate-500">{{ selectedShortcuts().length }} از {{ maxShortcuts() }} باکس</span>
-                </div>
-                @if (selectedShortcuts().length) {
-                  <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    @for (item of selectedShortcuts(); track item.key; let i = $index) {
-                      <article draggable="true" (dragstart)="onShortcutDragStart($event, item.key)" (dragover)="onShortcutDragOver($event)" (drop)="onShortcutDrop($event, item.key)" (dragend)="onShortcutDragEnd()" (pointerenter)="onShortcutPointerEnter(item.key)" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" [class.opacity-40]="draggedShortcutKey() === item.key" class="relative flex min-h-32 flex-col border border-indigo-200 bg-indigo-50/60 p-3 sm:p-4">
-                        <div class="mb-3 flex items-center justify-between gap-2">
-                          <span class="flex size-7 items-center justify-center border border-indigo-200 bg-white text-xs font-bold text-indigo-700">{{ number(i + 1) }}</span>
-                          <button type="button" (pointerdown)="onShortcutPointerDown($event, item.key)" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" aria-label="کشیدن برای جابه‌جایی" class="cursor-grab touch-none text-lg text-slate-400">⠿</button>
-                        </div>
-                        <span class="text-sm font-bold text-slate-800">{{ item.title }}</span>
-                        <span class="mt-1 text-[11px] text-slate-500">{{ item.kind === 'report' ? 'باکس گزارش' : item.group }}</span>
-                        <button type="button" (click)="toggleShortcut(item)" aria-label="حذف از داشبورد" class="absolute bottom-2 left-2 flex size-7 items-center justify-center border border-rose-200 bg-white text-rose-600 hover:bg-rose-50">×</button>
-                      </article>
-                    }
+      @if (shortcutsLoading()) { <p class="py-8 text-center text-sm text-slate-500">در حال دریافت چیدمان داشبورد...</p> }
+      @else if (shortcutsError()) { <p role="alert" class="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ shortcutsError() }}</p> }
+      @else {
+        @if (loadError()) { <p role="alert" class="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ loadError() }}</p> }
+        @if (hasSelectedDashboardReports() && !hasReportAccess()) { <p role="alert" class="border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700">مجوز مشاهده بخشی از گزارش‌های انتخاب‌شده را ندارید.</p> }
+        <section aria-label="باکس‌های داشبورد" class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+          @for (item of selectedShortcuts(); track item.key; let i = $index) {
+            <article draggable="true" (dragstart)="onShortcutDragStart($event, item.key)" (dragover)="onShortcutDragOver($event)" (drop)="onShortcutDrop($event, item.key)" (dragend)="onShortcutDragEnd()" (pointerenter)="onShortcutPointerEnter(item.key)" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" [class.dashboard-tile-editing]="shortcutEditorOpen()" [class.dashboard-tile-dragged]="draggedShortcutKey() === item.key" class="dashboard-tile min-w-0 border border-slate-200 bg-white p-5 shadow-sm">
+              @if (shortcutEditorOpen()) { <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3"><span class="text-xs font-bold text-slate-400">باکس {{ number(i + 1) }}</span><div class="flex items-center gap-2"><button type="button" (pointerdown)="onShortcutPointerDown($event, item.key)" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" aria-label="گرفتن و جابه‌جایی" class="cursor-grab touch-none px-2 text-xl text-slate-500">⠿</button><button type="button" (click)="toggleShortcut(item)" aria-label="حذف باکس" class="flex size-7 items-center justify-center border border-rose-200 text-rose-600">×</button></div></div> }
+              @if (item.key === 'report.summary') {
+                <h2 class="mb-4 font-bold text-slate-900">خلاصه عملکرد</h2>
+                @if (loading()) { <p class="py-8 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
+                @else if (summary(); as report) {
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="border border-slate-100 bg-slate-50 p-3"><p class="text-xs text-slate-500">فروش ناخالص</p><p class="mt-2 break-words text-lg font-black text-slate-900">{{ money(report.current.sales) }}</p><span class="text-xs text-slate-500">{{ delta(report.current.sales, report.previous.sales) }}</span></div>
+                    @if (canSeeProfit()) { <div class="border border-slate-100 bg-slate-50 p-3"><p class="text-xs text-slate-500">سود ناخالص</p><p class="mt-2 break-words text-lg font-black text-slate-900">{{ money(report.current.grossProfit) }}</p><span class="text-xs text-slate-500">{{ delta(report.current.grossProfit, report.previous.grossProfit) }}</span></div> }
+                    <div class="border border-slate-100 bg-slate-50 p-3"><p class="text-xs text-slate-500">سفارش‌های پرداخت‌شده</p><p class="mt-2 text-lg font-black text-slate-900">{{ number(report.current.orders) }}</p></div>
+                    <div class="border border-slate-100 bg-slate-50 p-3"><p class="text-xs text-slate-500">میانگین ارزش سفارش</p><p class="mt-2 break-words text-lg font-black text-slate-900">{{ money(report.current.averageOrderValue) }}</p></div>
                   </div>
-                } @else {
-                  <p class="border border-dashed border-slate-300 p-6 text-center text-sm text-slate-400">هنوز باکسی به داشبورد اضافه نکرده‌اید.</p>
-                }
-              </section>
-              <section>
-                <div class="mb-3"><h3 class="text-sm font-bold text-slate-800">افزودن باکس</h3><p class="mt-1 text-xs text-slate-500">برای اضافه یا حذف هر مورد، روی باکس آن کلیک کنید.</p></div>
-                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  @for (item of shortcutCatalog(); track item.key) {
-                    <button type="button" (click)="toggleShortcut(item)" [disabled]="!isShortcutSelected(item.key) && selectedShortcuts().length >= maxShortcuts()" [class.border-indigo-300]="isShortcutSelected(item.key)" [class.bg-indigo-50]="isShortcutSelected(item.key)" class="flex min-h-24 flex-col items-start justify-between gap-3 border border-slate-200 bg-white p-3 text-right transition hover:border-indigo-300 disabled:cursor-not-allowed disabled:opacity-40 sm:p-4">
-                      <span class="text-sm font-semibold text-slate-800">{{ item.title }}</span>
-                      <span class="flex w-full items-center justify-between gap-2 text-[11px] text-slate-500"><span>{{ item.kind === 'report' ? 'گزارش' : item.group }}</span><span class="flex size-6 items-center justify-center border" [class.border-indigo-300]="isShortcutSelected(item.key)" [class.bg-indigo-600]="isShortcutSelected(item.key)" [class.text-white]="isShortcutSelected(item.key)">{{ isShortcutSelected(item.key) ? '✓' : '+' }}</span></span>
-                    </button>
-                  }
-                </div>
-              </section>
-            </div>
-          <footer class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-              <p class="text-xs text-slate-500">حداکثر {{ maxShortcuts() }} میانبر قابل انتخاب است.</p>
-              <div class="flex items-center gap-2">
-                <button type="button" (click)="closeShortcutEditor()" class="border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600">انصراف</button>
-                <button type="button" (click)="saveShortcuts()" [disabled]="savingShortcuts()" class="bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{{ savingShortcuts() ? 'در حال ذخیره...' : 'ذخیره ترتیب' }}</button>
-              </div>
-            </footer>
+                } @else { <p class="py-8 text-center text-sm text-slate-400">گزارش خلاصه در دسترس نیست.</p> }
+              } @else if (item.key === 'report.sales-trend') {
+                <h2 class="mb-1 font-bold text-slate-900">روند فروش</h2><p class="mb-4 text-xs text-slate-500">مقایسه فروش و سود ناخالص</p>
+                @if (loading()) { <p class="py-8 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
+                @else if (salesTrend().length) {
+                  <div class="flex h-44 items-end gap-1.5 border-b border-slate-100 pb-1">@for (point of salesTrend(); track point.start) { <div class="flex h-full min-w-0 flex-1 items-end justify-center gap-0.5" [title]="point.label + ' | ' + money(point.sales)"><div class="w-2/5 max-w-5 rounded-t bg-indigo-600" [style.height.%]="bar(point.sales, maxSales())"></div>@if (canSeeProfit()) { <div class="w-2/5 max-w-5 rounded-t bg-emerald-600" [style.height.%]="bar(Math.max(0, point.grossProfit), maxSales())"></div> }</div> }</div>
+                  <div class="mt-3 flex justify-between text-[10px] text-slate-400"><span>{{ salesTrend()[0].label }}</span><span>{{ salesTrend()[salesTrend().length - 1].label }}</span></div>
+                } @else { <p class="py-8 text-center text-sm text-slate-400">در این بازه داده‌ای برای نمودار وجود ندارد.</p> }
+              } @else if (item.key === 'report.top-products') {
+                <h2 class="mb-1 font-bold text-slate-900">محصولات پرفروش</h2><p class="mb-4 text-xs text-slate-500">بر اساس درآمد فروش</p>
+                @if (loading()) { <p class="py-8 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
+                @else { <div class="space-y-4">@for (product of topProducts(); track product.productId; let rank = $index) { <div class="flex items-center gap-3"><span class="flex size-7 shrink-0 items-center justify-center bg-slate-100 text-xs font-bold text-slate-500">{{ number(rank + 1) }}</span><div class="min-w-0 flex-1"><div class="mb-1 flex justify-between gap-2 text-xs"><span class="truncate font-semibold text-slate-700">{{ product.productName }}</span><span class="shrink-0 font-bold text-slate-700">{{ money(product.revenue) }}</span></div><div class="h-1.5 bg-slate-100"><div class="h-full bg-indigo-600" [style.width.%]="bar(product.revenue, maxProductRevenue())"></div></div></div></div> } @empty { <p class="py-8 text-center text-sm text-slate-400">هنوز فروشی ثبت نشده است.</p> }</div> }
+              } @else {
+                <a [routerLink]="shortcutRoute(item)" class="flex min-h-32 flex-col items-start"><app-icon [name]="shortcutIcon(item)" size="23" class="text-indigo-600" /><h2 class="mt-4 text-sm font-bold text-slate-800">{{ item.title }}</h2><span class="mt-1 text-xs text-slate-400">{{ item.group }}</span><span class="mt-auto pt-4 text-xs font-semibold text-indigo-600">ورود به بخش ←</span></a>
+              }
+            </article>
+          }
+          @if (shortcutEditorOpen()) { @for (item of availableShortcuts(); track item.key) { <button type="button" (click)="toggleShortcut(item)" [disabled]="selectedShortcuts().length >= maxShortcuts()" class="dashboard-add-tile flex min-h-40 flex-col items-center justify-center border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-center hover:border-indigo-400 hover:bg-indigo-50 disabled:opacity-40"><span class="flex size-10 items-center justify-center border border-indigo-200 bg-white text-2xl text-indigo-600">+</span><span class="mt-3 text-sm font-bold text-slate-700">{{ item.title }}</span><span class="mt-1 text-xs text-slate-400">{{ item.kind === 'report' ? 'افزودن گزارش' : 'افزودن میانبر' }}</span></button> } }
+          @if (!selectedShortcuts().length && !shortcutEditorOpen()) { <div class="border border-dashed border-slate-300 p-8 text-center sm:col-span-2 2xl:col-span-3"><p class="text-sm text-slate-500">هنوز باکسی به داشبورد اضافه نکرده‌اید.</p><button type="button" (click)="openShortcutEditor()" class="mt-3 text-sm font-bold text-indigo-600">افزودن باکس</button></div> }
         </section>
+        @if (shortcutEditorOpen()) { <p class="text-xs text-slate-500">برای افزودن روی باکس‌های خط‌چین بزنید؛ برای حذف از × و برای جابه‌جایی از دستگیره ⠿ استفاده کنید. حداکثر {{ maxShortcuts() }} باکس.</p> }
       }
     </div>
   `,
+
 
   styles: [`
     :host { display: block; color: var(--color-text); }
@@ -250,6 +133,7 @@ export class DashboardPage {
   protected readonly shortcutsLoading = signal(true);
   protected readonly shortcutsError = signal('');
   protected readonly shortcutEditorOpen = signal(false);
+  private shortcutSelectionBeforeEdit: DashboardShortcut[] = [];
   protected readonly savingShortcuts = signal(false);
   protected readonly draggedShortcutKey = signal<string | null>(null);
 
@@ -279,11 +163,19 @@ export class DashboardPage {
   protected isReportSelected(key: string): boolean { return this.selectedShortcuts().some((item) => item.key === key); }
   protected hasSelectedDashboardReports(): boolean { return this.selectedShortcuts().some((item) => this.isDashboardReport(item.key)); }
   protected selectedShortcutLinks(): DashboardShortcut[] { return this.selectedShortcuts().filter((item) => !this.isDashboardReport(item.key)); }
-  protected openShortcutEditor(): void { this.shortcutEditorOpen.set(true); }
-  protected closeShortcutEditor(): void {
+  protected openShortcutEditor(): void {
+    this.shortcutSelectionBeforeEdit = [...this.selectedShortcuts()];
+    this.shortcutEditorOpen.set(true);
+  }
+  protected cancelShortcutEditing(): void {
     if (this.savingShortcuts()) return;
+    this.selectedShortcuts.set([...this.shortcutSelectionBeforeEdit]);
     this.shortcutEditorOpen.set(false);
     this.draggedShortcutKey.set(null);
+  }
+  protected availableShortcuts(): DashboardShortcut[] {
+    const selected = new Set(this.selectedShortcuts().map((item) => item.key));
+    return this.shortcutCatalog().filter((item) => !selected.has(item.key));
   }
   protected isShortcutSelected(key: string): boolean {
     return this.selectedShortcuts().some((item) => item.key === key);
@@ -350,6 +242,7 @@ export class DashboardPage {
         this.selectedShortcuts.set(selection.items.map((item) => catalogByKey.get(item.key) ?? item));
         this.maxShortcuts.set(selection.maxShortcuts);
         this.savingShortcuts.set(false);
+        this.shortcutSelectionBeforeEdit = [...this.selectedShortcuts()];
         this.shortcutEditorOpen.set(false);
         this.loadError.set('');
         if (this.hasSelectedDashboardReports()) this.load();
