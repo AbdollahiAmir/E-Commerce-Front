@@ -160,8 +160,8 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
                 @if (selectedShortcuts().length) {
                   <div class="space-y-2">
                     @for (item of selectedShortcuts(); track item.key; let i = $index) {
-                      <div draggable="true" (dragstart)="onShortcutDragStart($event, item.key)" (dragover)="onShortcutDragOver($event)" (drop)="onShortcutDrop($event, item.key)" (dragend)="onShortcutDragEnd()" [class.opacity-40]="draggedShortcutKey() === item.key" class="flex items-center gap-2 border border-slate-200 bg-slate-50 px-3 py-3">
-                        <span class="cursor-grab text-slate-400" aria-hidden="true">⠿</span>
+                      <div draggable="true" (dragstart)="onShortcutDragStart($event, item.key)" (dragover)="onShortcutDragOver($event)" (drop)="onShortcutDrop($event, item.key)" (dragend)="onShortcutDragEnd()" (pointerenter)="onShortcutPointerEnter(item.key)" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" [class.opacity-40]="draggedShortcutKey() === item.key" class="flex items-center gap-2 border border-slate-200 bg-slate-50 px-3 py-3">
+                        <button type="button" (pointerdown)="onShortcutPointerDown($event, item.key)" (pointerup)="onShortcutPointerUp()" (pointercancel)="onShortcutPointerUp()" aria-label="کشیدن برای جابه‌جایی" class="cursor-grab touch-none text-slate-400">⠿</button>
                         <span class="min-w-0 flex-1 text-sm font-medium text-slate-700">{{ item.title }}</span>
                         <button type="button" (click)="moveShortcut(i, -1)" [disabled]="i === 0" aria-label="انتقال به بالا" class="size-7 border border-slate-200 bg-white text-slate-500 disabled:opacity-30">↑</button>
                         <button type="button" (click)="moveShortcut(i, 1)" [disabled]="i === selectedShortcuts().length - 1" aria-label="انتقال به پایین" class="size-7 border border-slate-200 bg-white text-slate-500 disabled:opacity-30">↓</button>
@@ -303,7 +303,21 @@ export class DashboardPage {
   protected onShortcutDrop(event: DragEvent, targetKey: string): void {
     event.preventDefault();
     const sourceKey = this.draggedShortcutKey() || event.dataTransfer?.getData('text/plain');
-    if (!sourceKey || sourceKey === targetKey) return;
+    if (sourceKey) this.reorderShortcut(sourceKey, targetKey);
+    this.draggedShortcutKey.set(null);
+  }
+  protected onShortcutPointerDown(event: PointerEvent, key: string): void {
+    event.preventDefault();
+    this.draggedShortcutKey.set(key);
+  }
+  protected onShortcutPointerEnter(targetKey: string): void {
+    const sourceKey = this.draggedShortcutKey();
+    if (sourceKey) this.reorderShortcut(sourceKey, targetKey);
+  }
+  protected onShortcutPointerUp(): void { this.draggedShortcutKey.set(null); }
+  protected onShortcutDragEnd(): void { this.draggedShortcutKey.set(null); }
+  private reorderShortcut(sourceKey: string, targetKey: string): void {
+    if (sourceKey === targetKey) return;
     const items = [...this.selectedShortcuts()];
     const from = items.findIndex((item) => item.key === sourceKey);
     const to = items.findIndex((item) => item.key === targetKey);
@@ -311,9 +325,7 @@ export class DashboardPage {
     const [moved] = items.splice(from, 1);
     items.splice(to, 0, moved);
     this.selectedShortcuts.set(items);
-    this.draggedShortcutKey.set(null);
   }
-  protected onShortcutDragEnd(): void { this.draggedShortcutKey.set(null); }
   protected moveShortcut(index: number, offset: number): void {
     const items = [...this.selectedShortcuts()];
     const target = index + offset;
