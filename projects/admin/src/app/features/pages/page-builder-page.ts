@@ -82,7 +82,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               </section>
             } @else {
             <section class="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
-              <div class="mb-3 flex items-center justify-between"><h2 class="font-bold text-slate-800">چیدمان صفحه</h2><span class="text-xs text-slate-500">{{ blocks().length }} بلوک</span></div>
+              <div class="mb-3 flex items-center justify-between"><h2 class="font-bold text-slate-800">چیدمان صفحه</h2><span class="text-xs text-slate-500">{{ blockCount() }} بلوک</span></div>
               @if (blocks().length) { <div cdkDropList [cdkDropListData]="blocks()" (cdkDropListDropped)="dropBlock($event)" class="space-y-3">@for (block of blocks(); track block.id; let i = $index) { <article cdkDrag [cdkDragDisabled]="previewMode()" (click)="selectBlock(block.id)" [class]="selectedBlockId() === block.id ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-slate-200'" class="cursor-pointer rounded-lg border bg-white p-4 transition"><div class="flex items-center justify-between gap-3"><div class="flex min-w-0 items-center gap-3"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" aria-label="گرفتن و جابه‌جایی بلوک" title="برای جابه‌جایی بکشید" class="flex size-8 shrink-0 cursor-grab items-center justify-center rounded-md border border-slate-200 text-lg text-slate-500 active:cursor-grabbing">⠿</button><span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-bold text-slate-600">{{ i + 1 }}</span><div class="min-w-0"><p class="text-sm font-bold text-slate-800">{{ blockLabel(block.type) }}</p><p class="mt-1 truncate text-xs text-slate-400">{{ blockSummary(block) }}</p></div></div><div class="flex shrink-0 gap-1"><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" aria-label="انتقال به بالا" class="size-8 rounded-md border border-slate-200 text-xs disabled:opacity-30">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" aria-label="انتقال به پایین" class="size-8 rounded-md border border-slate-200 text-xs disabled:opacity-30">↓</button><button type="button" (click)="duplicateBlock(block,$event)" aria-label="تکثیر بلوک" class="size-8 rounded-md border border-slate-200 text-xs">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" aria-label="حذف بلوک" class="size-8 rounded-md border border-rose-200 text-xs text-rose-600">×</button></div></div></article>
                   @if (i < blocks().length - 1) {
                     <div class="flex justify-center">
@@ -319,11 +319,14 @@ export class PageBuilderPage implements OnInit {
     moveItemInArray(next, event.previousIndex, event.currentIndex);
     this.commitBlocks(next);
   }
+  blockCount(blocks: PageBlock[] = this.blocks()): number {
+    return blocks.reduce((total, block) => total + 1 + (block.type === 'columns' ? this.columnsFor(block).reduce((sum, column) => sum + this.columnBlocks(column).length, 0) : 0), 0);
+  }
   availableBlockTypes(): string[] { const supported = this.config()?.blockTypes ?? Object.keys(PAGE_BLOCK_REGISTRY); return supported.filter(type => !!PAGE_BLOCK_REGISTRY[type]); }
   blockLabel(type: string): string { return PAGE_BLOCK_REGISTRY[type]?.label ?? type; }
   openInsert(index: number): void { this.insertIndex.set(index); }
   addBlock(type: string, index = this.blocks().length): void {
-    const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition || this.blocks().length >= (this.config()?.maxBlocks ?? 100)) return;
+    const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition || this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
     const block: PageBlock = { id: 'b' + Math.random().toString(36).slice(2, 13), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
     const next = [...this.blocks()]; next.splice(Math.max(0, Math.min(index, next.length)), 0, block);
     this.commitBlocks(next); this.selectBlock(block.id); this.insertIndex.set(null);
@@ -386,7 +389,7 @@ export class PageBuilderPage implements OnInit {
     }
   }
   duplicateBlock(block: PageBlock, event: Event): void {
-    event.stopPropagation(); if (this.blocks().length >= (this.config()?.maxBlocks ?? 100)) return;
+    event.stopPropagation(); if (this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
     const copy = this.cloneBlocks([block])[0]; this.rekeyBlockIds(copy, 'b');
     const index = this.blocks().findIndex(item => item.id === block.id);
     this.commitBlocks([...this.blocks().slice(0, index + 1), copy, ...this.blocks().slice(index + 1)]);
@@ -489,7 +492,7 @@ export class PageBuilderPage implements OnInit {
     const columns = this.columnsFor(block).map(item => ({ ...item }));
     if (!columns[columnIndex]) return;
     const children = this.columnBlocks(columns[columnIndex]);
-    if (children.length >= 10) return;
+    if (children.length >= 10 || this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
     const definition = PAGE_BLOCK_REGISTRY[type];
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
     columns[columnIndex] = { ...columns[columnIndex], blocks: [...children, child] };
@@ -502,7 +505,7 @@ export class PageBuilderPage implements OnInit {
     this.updateColumns(block, columns);
   }
   addColumn(block: PageBlock): void {
-    const columns = this.columnsFor(block); if (columns.length >= 4) return;
+    const columns = this.columnsFor(block); if (columns.length >= 4 || this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
     const id = 'c' + Math.random().toString(36).slice(2, 11);
     this.updateColumns(block, [...columns, { blocks: [{ id, type: 'richText', props: { html: '<p>محتوای ستون جدید</p>' } }] }]);
   }
