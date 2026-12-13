@@ -223,9 +223,11 @@ export class PageBuilderPage implements OnInit {
       error: error => { this.busy.set(false); this.error.set(this.errorText(error, 'دریافت صفحه انجام نشد.')); },
     });
   }
+  canDeactivate(): boolean {
+    return !this.dirty() || window.confirm('تغییرات ذخیره‌نشده دارید. بدون ذخیره از صفحه خارج می‌شوید؟');
+  }
   closeEditor(): void {
-    if (this.busy()) return;
-    if (this.dirty() && !window.confirm('تغییرات ذخیره‌نشده دارید. بدون ذخیره از صفحه خارج می‌شوید؟')) return;
+    if (this.busy() || !this.canDeactivate()) return;
     this.editing.set(false); this.loadPages();
   }
   @HostListener('window:beforeunload', ['$event'])
