@@ -1,4 +1,5 @@
-import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, AfterViewInit, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, AfterViewInit, Output, SimpleChanges, ViewChild, forwardRef, inject } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
@@ -8,11 +9,11 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
 @Component({
   selector: 'app-blog-rich-text-editor',
   imports: [MediaCenterComponent],
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => BlogRichTextEditorComponent), multi: true }],
   template: `
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div class="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 p-2">
-        <button type="button" (click)="toggleSource()" [class]="sourceMode ? activeButtonClass : buttonClass">{{ sourceMode ? 'نمایش ویرایشگر' : 'کد HTML' }}</button>
-        <span class="mx-1 h-6 w-px bg-slate-200"></span>
+        @if (!compact) { <button type="button" (click)="toggleSource()" [class]="sourceMode ? activeButtonClass : buttonClass">{{ sourceMode ? 'نمایش ویرایشگر' : 'کد HTML' }}</button><span class="mx-1 h-6 w-px bg-slate-200"></span> }
         @if (!sourceMode) {
           <button type="button" (click)="run('bold')" [class]="editor?.isActive('bold') ? activeButtonClass : buttonClass" aria-label="ضخیم"><strong>B</strong></button>
           <button type="button" (click)="run('italic')" [class]="editor?.isActive('italic') ? activeButtonClass : buttonClass" aria-label="ایتالیک"><em>I</em></button>
@@ -39,7 +40,7 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
       }
       <div #editorHost [class.hidden]="sourceMode" class="blog-rich-editor min-h-80 px-4 py-3 text-sm leading-8 text-slate-700 [&_.ProseMirror]:min-h-72 [&_.ProseMirror]:outline-none [&_.ProseMirror_p]:my-3 [&_.ProseMirror_h2]:my-5 [&_.ProseMirror_h2]:text-xl [&_.ProseMirror_h2]:font-bold [&_.ProseMirror_h3]:my-4 [&_.ProseMirror_h3]:text-lg [&_.ProseMirror_h3]:font-bold [&_.ProseMirror_ul]:my-3 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pr-6 [&_.ProseMirror_ol]:my-3 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pr-6 [&_.ProseMirror_blockquote]:my-4 [&_.ProseMirror_blockquote]:border-r-4 [&_.ProseMirror_blockquote]:border-indigo-300 [&_.ProseMirror_blockquote]:pr-4 [&_.ProseMirror_blockquote]:text-slate-500 [&_.ProseMirror_img]:my-4 [&_.ProseMirror_img]:max-h-[28rem] [&_.ProseMirror_img]:max-w-full [&_.ProseMirror_img]:rounded-lg"></div>
 
-      @if (!sourceMode) {
+      @if (!sourceMode && !compact) {
         <div class="border-t border-slate-100 p-3">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0 flex-1">
@@ -60,8 +61,9 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
     </div>
   `,
 })
-export class BlogRichTextEditorComponent implements AfterViewInit, OnChanges, OnDestroy {
+export class BlogRichTextEditorComponent implements AfterViewInit, OnChanges, OnDestroy, ControlValueAccessor {
   @Input() value = '';
+  @Input() compact = false;
   @Output() readonly valueChange = new EventEmitter<string>();
   @ViewChild('editorHost') private editorHost?: ElementRef<HTMLDivElement>;
 
@@ -74,6 +76,9 @@ export class BlogRichTextEditorComponent implements AfterViewInit, OnChanges, On
   protected readonly buttonClass = 'h-8 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-40';
   protected readonly activeButtonClass = 'h-8 rounded-md border border-indigo-300 bg-indigo-50 px-2.5 text-xs font-semibold text-indigo-700';
   private lastValue = '';
+  private onChange: (value: string) => void = () => {};
+  private onTouched: () => void = () => {};
+  private disabled = false;
 
   ngAfterViewInit(): void {
     this.editor = new Editor({
@@ -83,15 +88,29 @@ export class BlogRichTextEditorComponent implements AfterViewInit, OnChanges, On
         Image.configure({ inline: false, allowBase64: false }),
       ],
       content: this.toEditorHtml(this.value),
-      editorProps: { attributes: { dir: 'rtl', class: 'min-h-72 focus:outline-none' } },
+      editorProps: { attributes: { dir: 'rtl', class: 'min-h-72 focus:outline-none' }, handleDOMEvents: { blur: () => { this.onTouched(); return false; } } },
       onUpdate: ({ editor }) => {
         const html = this.toStoredHtml(editor.getHTML());
         this.lastValue = html;
         this.valueChange.emit(html);
+        this.onChange(html);
       },
     });
     this.lastValue = this.value;
+    this.editor.setEditable(!this.disabled);
   }
+
+  writeValue(value: string | null): void {
+    this.value = value ?? '';
+    if (this.editor && this.value !== this.lastValue && !this.sourceMode) {
+      this.editor.commands.setContent(this.toEditorHtml(this.value), { emitUpdate: false });
+      this.lastValue = this.value;
+    }
+  }
+
+  registerOnChange(fn: (value: string) => void): void { this.onChange = fn; }
+  registerOnTouched(fn: () => void): void { this.onTouched = fn; }
+  setDisabledState(disabled: boolean): void { this.disabled = disabled; this.editor?.setEditable(!disabled); }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes['value'] || !this.editor || this.value === this.lastValue || this.sourceMode) return;
@@ -138,6 +157,7 @@ export class BlogRichTextEditorComponent implements AfterViewInit, OnChanges, On
   protected redo(): void { this.editor?.chain().focus().redo().run(); }
 
   protected toggleSource(): void {
+    if (this.compact || this.disabled) return;
     if (!this.sourceMode) {
       this.sourceHtml = this.toStoredHtml(this.editor?.getHTML() ?? this.value);
       this.sourceMode = true;
@@ -176,6 +196,7 @@ export class BlogRichTextEditorComponent implements AfterViewInit, OnChanges, On
   private emitStoredValue(html: string): void {
     this.lastValue = html;
     this.valueChange.emit(html);
+    this.onChange(html);
   }
 
   private toEditorHtml(html: string): string {
