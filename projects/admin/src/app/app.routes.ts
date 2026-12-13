@@ -3,6 +3,7 @@ import { authGuard } from './core/auth/auth.guard';
 import { guestGuard } from './core/auth/guest.guard';
 import { permissionGuard } from './core/auth/permission.guard';
 import { AdminLayout } from './layout/admin-layout';
+import { pageBuilderUnsavedGuard } from './features/pages/page-builder-unsaved.guard';
 
 export const routes: Routes = [
   {
@@ -49,7 +50,7 @@ export const routes: Routes = [
       { path: 'seo', canActivate: [permissionGuard], data: { permission: ['seo.manage', 'products.view', 'brands.manage', 'categories.manage', 'blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'blog.categories.manage'] }, loadComponent: () => import('./features/seo/seo-page').then((m) => m.SeoPage) },
       { path: 'shipping', canActivate: [permissionGuard], data: { permission: 'shipping.manage' }, loadComponent: () => import('./features/shipping/shipping-page').then((m) => m.ShippingPage) },
       { path: 'settings', canActivate: [permissionGuard], data: { permission: 'settings.manage' }, loadComponent: () => import('./features/settings/settings-page').then((m) => m.SettingsPage) },
-      { path: 'pages', canActivate: [permissionGuard], data: { permission: ['pages.view', 'pages.manage'] }, loadComponent: () => import('./features/pages/page-builder-page').then((m) => m.PageBuilderPage) },
+      { path: 'pages', canActivate: [permissionGuard], canDeactivate: [pageBuilderUnsavedGuard], data: { permission: ['pages.view', 'pages.manage'] }, loadComponent: () => import('./features/pages/page-builder-page').then((m) => m.PageBuilderPage) },
       { path: 'contact-messages', canActivate: [permissionGuard], data: { permission: ['contact.view', 'contact.manage'] }, loadComponent: () => import('./features/pages/contact-messages-page').then((m) => m.ContactMessagesPage) },
     ],
   },
