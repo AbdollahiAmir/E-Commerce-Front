@@ -2,8 +2,8 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
-import { PagesApiService } from '../../core/pages/pages-api.service';
-import { PageBlock, PublicPage } from '../../core/pages/pages.models';
+import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
+import { PageBlock, PublicPage } from '../../../../../admin/src/app/core/pages/pages.models';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 
