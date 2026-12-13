@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, DOCUMENT, Input, OnChanges, OnInit, SimpleChanges, forwardRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Meta, Title } from '@angular/platform-browser';
+import { DomSanitizer, Meta, SafeResourceUrl, Title } from '@angular/platform-browser';
 import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
 import { PageBlock, PublicPage } from '../../../../../admin/src/app/core/pages/pages.models';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
@@ -75,9 +75,9 @@ export class PublicPageComponent implements OnInit {
       @case ('faq') { <section><h2 class="mb-4 text-xl font-bold text-slate-900">{{ string('title') }}</h2><div class="divide-y divide-slate-200 border-y border-slate-200">@for (item of objectArray('items'); track $index) { <details class="py-4"><summary class="cursor-pointer font-semibold text-slate-800">{{ item['question'] }}</summary><p class="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">{{ item['answer'] }}</p></details> }</div></section> }
       @case ('columns') { <section class="grid gap-6 md:grid-cols-2">@for (column of objectArray('columns'); track $index) { <div class="min-w-0 space-y-6">@for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" /> }</div> }</section> }
       @case ('gallery') { <section class="grid gap-3" [style.grid-template-columns]="'repeat(' + number('columns',3) + ', minmax(0,1fr))'">@for (img of objectArray('images'); track $index) { <img [src]="img['url']" [alt]="img['alt'] || ''" loading="lazy" class="aspect-square size-full rounded-lg object-cover"> }</section> }
-      @case ('features') { <section><h2 class="mb-5 text-xl font-bold text-slate-900">{{ string('title') }}</h2><div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">@for (item of objectArray('items'); track $index) { <article class="rounded-lg border border-slate-200 p-5"><h3 class="font-bold text-slate-800">{{ item['title'] }}</h3><p class="mt-2 text-sm leading-7 text-slate-600">{{ item['text'] }}</p></article> }</div></section> }
-      @case ('map') { <section class="overflow-hidden rounded-xl border border-slate-200"><h2 class="px-5 py-4 font-bold text-slate-900">{{ string('title') || 'موقعیت ما' }}</h2><div class="flex min-h-40 items-center justify-center bg-slate-50"><a [href]="'https://www.openstreetmap.org/?mlat=' + number('lat',0) + '&mlon=' + number('lng',0) + '#map=' + number('zoom',14) + '/' + number('lat',0) + '/' + number('lng',0)" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-indigo-700">مشاهده موقعیت روی نقشه</a></div></section> }
-      @case ('videoEmbed') { <section><h2 class="mb-3 font-bold text-slate-900">{{ string('title') }}</h2><a [href]="videoUrl()" target="_blank" rel="noopener noreferrer" class="inline-flex rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-indigo-700">مشاهده ویدیو</a></section> }
+      @case ('features') { <section><h2 class="mb-5 text-xl font-bold text-slate-900">{{ string('title') }}</h2><div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">@for (item of objectArray('items'); track $index) { <article class="rounded-lg border border-slate-200 p-5"><div class="flex items-center gap-3"><span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-lg text-indigo-700" aria-hidden="true">{{ featureIcon(item['icon']) }}</span><h3 class="font-bold text-slate-800">{{ item['title'] }}</h3></div><p class="mt-2 text-sm leading-7 text-slate-600">{{ item['text'] }}</p></article> }</div></section> }
+      @case ('map') { <section class="overflow-hidden rounded-xl border border-slate-200"><h2 class="px-5 py-4 font-bold text-slate-900">{{ string('title') || 'موقعیت ما' }}</h2><div class="aspect-video bg-slate-100"><iframe [src]="mapEmbedUrl()" title="نقشه موقعیت فروشگاه" loading="lazy" referrerpolicy="no-referrer" class="size-full border-0"></iframe></div></section> }
+      @case ('videoEmbed') { <section><h2 class="mb-3 font-bold text-slate-900">{{ string('title') }}</h2>@if (validVideoId()) { <div class="aspect-video overflow-hidden rounded-xl bg-slate-950"><iframe [src]="videoEmbedUrl()" [title]="string('title') || 'ویدیوی معرفی'" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="size-full border-0"></iframe></div> } @else { <p class="rounded-lg border border-dashed border-slate-200 p-5 text-sm text-slate-500">شناسه ویدیو ثبت نشده است.</p> }</section> }
       @case ('productList') { <section><div class="mb-5 flex items-center justify-between gap-3"><h2 class="text-xl font-bold text-slate-900">{{ string('title') || 'محصولات' }}</h2><a routerLink="/products" class="text-sm font-semibold text-indigo-700">همه محصولات</a></div>@if (productsLoading()) { <p class="py-8 text-center text-sm text-slate-500">در حال دریافت محصولات...</p> } @else if (products().length) { <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">@for (product of products(); track product.id) { <a [routerLink]="'/products/' + product.slug" class="overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:border-indigo-300"><div class="aspect-square bg-slate-50">@if (product.imageMediaId) { <img [src]="storeApi.imageUrl(product.imageMediaId,true)" [alt]="product.imageAlt || product.name" loading="lazy" class="size-full object-contain p-3"> } @else { <div class="flex size-full items-center justify-center text-xs text-slate-400">بدون تصویر</div> }</div><div class="p-3"><h3 class="line-clamp-2 text-sm font-semibold text-slate-800">{{ product.name }}</h3><p class="mt-2 text-sm font-bold text-slate-900">{{ priceLabel(product) }}</p></div></a> }</div> } @else { <p class="rounded-lg border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">محصولی برای نمایش در این بخش پیدا نشد.</p> }</section> }
       @case ('divider') { <hr class="border-t border-slate-200" [class.border-dashed]="string('style') === 'dotted'"> }
       @case ('spacer') { <div [class.h-6]="string('size') === 'small'" [class.h-12]="string('size') === 'medium'" [class.h-20]="string('size') === 'large'"></div> }
@@ -86,6 +86,7 @@ export class PublicPageComponent implements OnInit {
 })
 export class PublicPageBlockComponent implements OnChanges {
   private readonly http = inject(HttpClient);
+  private readonly sanitizer = inject(DomSanitizer);
   protected readonly storeApi = inject(StoreApiService);
   readonly products = signal<StoreProductListItem[]>([]);
   readonly productsLoading = signal(false);
@@ -124,6 +125,29 @@ export class PublicPageBlockComponent implements OnChanges {
   safeHref(value:unknown):string { const url=String(value??''); return url.startsWith('https://')||url.startsWith('/')?url:'#'; }
   paletteClass(value:string):string { const map:Record<string,string>={primary:'bg-indigo-600 text-white',secondary:'bg-slate-100 text-slate-900',accent:'bg-amber-100 text-amber-950',surface:'bg-white text-slate-900 border border-slate-200',muted:'bg-slate-100 text-slate-700',dark:'bg-slate-900 text-white',none:'bg-slate-50 text-slate-900'}; return map[value]??map['none']; }
   videoUrl():string { const id=this.string('videoId'); return this.string('provider')==='youtube'?'https://www.youtube.com/watch?v='+encodeURIComponent(id):'https://www.aparat.com/v/'+encodeURIComponent(id); }
+  validVideoId(): boolean { return /^[a-zA-Z0-9_-]{1,100}$/.test(this.string('videoId').trim()); }
+  videoEmbedUrl(): SafeResourceUrl {
+    const id = this.validVideoId() ? encodeURIComponent(this.string('videoId').trim()) : '';
+    const url = this.string('provider') === 'youtube'
+      ? 'https://www.youtube-nocookie.com/embed/' + id
+      : 'https://www.aparat.com/video/video/embed/videohash/' + id + '/vt/frame';
+    // Trust only a URL assembled here from an allowlisted provider and a validated video ID.
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+  mapEmbedUrl(): SafeResourceUrl {
+    const lat = Math.max(-85, Math.min(85, this.number('lat', 35.6892)));
+    const lng = Math.max(-180, Math.min(180, this.number('lng', 51.389)));
+    const zoom = Math.max(3, Math.min(18, this.number('zoom', 14)));
+    const span = 180 / Math.pow(2, zoom - 1);
+    const bbox = [lng - span, lat - span / 2, lng + span, lat + span / 2].map(value => value.toFixed(6)).join(',');
+    const url = 'https://www.openstreetmap.org/export/embed.html?bbox=' + encodeURIComponent(bbox) + '&layer=mapnik&marker=' + lat.toFixed(6) + '%2C' + lng.toFixed(6);
+    // Trust only the fixed OpenStreetMap embed endpoint with numeric, range-limited coordinates.
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+  featureIcon(value: unknown): string {
+    const icons: Record<string, string> = { check: '✓', star: '★', truck: '🚚', shield: '🛡', heart: '♥' };
+    return typeof value === 'string' ? icons[value] ?? '✦' : '✦';
+  }
   inputValue(event:Event):string { return (event.target as HTMLInputElement|HTMLTextAreaElement).value; }
   submitContact(event:Event):void {
     event.preventDefault(); if(this.sending)return;
