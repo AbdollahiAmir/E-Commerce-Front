@@ -273,6 +273,7 @@ export class PageBuilderPage implements OnInit {
     });
   }
   canDeactivate(): boolean {
+    if (this.busy()) return false;
     return !this.dirty() || window.confirm('تغییرات ذخیره‌نشده دارید. بدون ذخیره از صفحه خارج می‌شوید؟');
   }
   closeEditor(): void {
