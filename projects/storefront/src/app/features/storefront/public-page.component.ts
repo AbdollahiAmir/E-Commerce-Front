@@ -5,7 +5,7 @@ import { DomSanitizer, Meta, SafeResourceUrl, Title } from '@angular/platform-br
 import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
 import { PageBlock, PublicPage } from '../../../../../admin/src/app/core/pages/pages.models';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
-import { StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
+import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 
 @Component({
   selector: 'app-public-page',
@@ -109,7 +109,7 @@ export class PublicPageBlockComponent implements OnChanges {
     if (mode === 'featured' && !selectedIds.length) { this.products.set([]); this.productsLoading.set(false); return; }
     if(mode==='category' && Number(this.block.props['categoryId'])>0){
       this.storeApi.getCategories().subscribe({next:categories=>{
-        const category=categories.find(item=>item.id===Number(this.block.props['categoryId']));
+        const category=this.flattenCategories(categories).find(item=>item.id===Number(this.block.props['categoryId']));
         if(!category){this.products.set([]);this.productsLoading.set(false);return;}
         this.storeApi.getProducts(1,count,{category:category.slug}).subscribe({next:result=>{this.products.set(result.items);this.productsLoading.set(false);},error:()=>{this.products.set([]);this.productsLoading.set(false);}});
       },error:()=>{this.products.set([]);this.productsLoading.set(false);}});
@@ -120,6 +120,7 @@ export class PublicPageBlockComponent implements OnChanges {
       error:()=>{this.products.set([]);this.productsLoading.set(false);},
     });
   }
+  private flattenCategories(items: StoreCategory[]): StoreCategory[] { return items.flatMap(item => [item, ...this.flattenCategories(item.children ?? [])]); }
   priceLabel(product:StoreProductListItem):string { const format=(value:number)=>new Intl.NumberFormat('fa-IR').format(value)+' تومان';return product.minPrice===product.maxPrice?format(product.minPrice):format(product.minPrice)+' تا '+format(product.maxPrice); }
 
   string(key:string):string { const value=this.block.props[key]; return typeof value==='string'?value:''; }
