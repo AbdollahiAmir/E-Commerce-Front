@@ -396,11 +396,13 @@ export class PageBuilderPage implements OnInit {
   blockCount(blocks: PageBlock[] = this.blocks()): number {
     return blocks.reduce((total, block) => total + 1 + (block.type === 'columns' ? this.columnsFor(block).reduce((sum, column) => sum + this.columnBlocks(column).length, 0) : 0), 0);
   }
-  availableBlockTypes(): string[] { const supported = this.config()?.blockTypes ?? Object.keys(PAGE_BLOCK_REGISTRY); return supported.filter(type => !!PAGE_BLOCK_REGISTRY[type]); }
+  availableBlockTypes(): string[] { const supported = this.config()?.blockTypes ?? []; return supported.filter(type => !!PAGE_BLOCK_REGISTRY[type]); }
   blockLabel(type: string): string { return PAGE_BLOCK_REGISTRY[type]?.label ?? type; }
   openInsert(index: number): void { this.insertIndex.set(index); }
   addBlock(type: string, index = this.blocks().length): void {
-    const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition || this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
+    const config = this.config();
+    const definition = PAGE_BLOCK_REGISTRY[type];
+    if (!config || !config.blockTypes.includes(type) || !definition || this.blockCount() >= config.maxBlocks) return;
     const block: PageBlock = { id: 'b' + Math.random().toString(36).slice(2, 13), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
     const next = [...this.blocks()]; next.splice(Math.max(0, Math.min(index, next.length)), 0, block);
     this.commitBlocks(next); this.selectBlock(block.id); this.insertIndex.set(null);
