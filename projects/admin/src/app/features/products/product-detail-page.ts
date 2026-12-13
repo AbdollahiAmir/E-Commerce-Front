@@ -113,6 +113,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
                 } @else { <p class="mt-5 text-sm text-slate-500">هنوز تنوعی برای این محصول ثبت نشده است.</p> }
               </article>
             }
+          </section>
           <aside class="space-y-5">
             <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 class="font-bold text-slate-900">مشخصات</h2>
@@ -125,7 +126,6 @@ import { IconComponent } from '../../shared/ui/icon.component';
                 <div><dt class="text-xs text-slate-400">آخرین ویرایش</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.updatedAt ? formatDate(item.updatedAt) : '—' }}</dd></div>
               </dl>
             </article>
-
           </aside>
         </div>
       }
