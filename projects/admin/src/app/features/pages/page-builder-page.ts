@@ -45,7 +45,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
         </section>
       </section>
     } @else {
-      <section class="page-builder-shell fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col overflow-hidden bg-slate-100" dir="rtl">
+      <section class="page-builder-shell fixed inset-0 z-[100] flex h-[100dvh] flex-col overflow-hidden bg-slate-100" dir="rtl">
         <header class="page-builder-topbar relative z-30 shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 py-3 sm:px-5">
           <div class="flex min-w-0 items-center gap-3">
             <button type="button" (click)="closeEditor()" class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600" aria-label="بازگشت">→</button>
