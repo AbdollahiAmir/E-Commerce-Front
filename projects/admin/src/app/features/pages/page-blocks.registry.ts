@@ -153,8 +153,8 @@ export const PAGE_BLOCK_REGISTRY: Record<string, PageBlockDefinition> = {
   },
   divider: {
     type: 'divider', label: 'جداکننده', icon: 'minus', category: 'content', renderer,
-    defaultProps: { style: 'solid' },
-    fields: [{ key: 'style', label: 'نوع خط', kind: 'select', options: ['solid', 'dotted'] }],
+    defaultProps: { style: 'line' },
+    fields: [{ key: 'style', label: 'نوع خط', kind: 'select', options: ['line', 'dotted'] }],
   },
   spacer: {
     type: 'spacer', label: 'فاصله', icon: 'move-vertical', category: 'content', renderer,
