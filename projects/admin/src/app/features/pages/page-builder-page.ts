@@ -45,64 +45,87 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
         </section>
       </section>
     } @else {
-      <section class="space-y-5" dir="rtl">
-        <header class="flex flex-wrap items-center justify-between gap-3"><div><button type="button" (click)="closeEditor()" class="mb-2 text-xs font-semibold text-indigo-600">← بازگشت به صفحات</button><h1 class="text-2xl font-bold text-slate-900">{{ pageId() ? 'ویرایش صفحه' : 'ایجاد صفحه' }}</h1><p class="mt-1 text-sm text-slate-500">بلوک‌ها را اضافه و مرتب کنید و پیش‌نمایش چیدمان را ببینید.</p></div><div class="flex flex-wrap items-center gap-2">
-          <button type="button" (click)="undo()" [disabled]="!canUndo() || busy()" aria-label="واگرد" class="h-10 rounded-lg border border-slate-200 px-3 text-xs font-semibold disabled:opacity-40">واگرد</button>
-          <button type="button" (click)="redo()" [disabled]="!canRedo() || busy()" aria-label="از نو" class="h-10 rounded-lg border border-slate-200 px-3 text-xs font-semibold disabled:opacity-40">از نو</button>
-          <button type="button" (click)="previewMode.update(value => !value)" class="h-10 rounded-lg border border-slate-200 px-4 text-xs font-semibold">{{ previewMode() ? 'بازگشت به ویرایش' : 'پیش‌نمایش' }}</button>
-          @if (previewMode()) {
-            <div class="flex items-center gap-1 rounded-lg border border-slate-200 p-1" aria-label="اندازه پیش‌نمایش">
-              <button type="button" (click)="previewDevice.set('desktop')" [attr.aria-pressed]="previewDevice() === 'desktop'" class="rounded-md px-2 py-2 text-xs" [class.bg-indigo-50]="previewDevice() === 'desktop'">دسکتاپ</button>
-              <button type="button" (click)="previewDevice.set('tablet')" [attr.aria-pressed]="previewDevice() === 'tablet'" class="rounded-md px-2 py-2 text-xs" [class.bg-indigo-50]="previewDevice() === 'tablet'">تبلت</button>
-              <button type="button" (click)="previewDevice.set('mobile')" [attr.aria-pressed]="previewDevice() === 'mobile'" class="rounded-md px-2 py-2 text-xs" [class.bg-indigo-50]="previewDevice() === 'mobile'">موبایل</button>
-            </div>
-          }
-          @if (dirty()) { <span role="status" class="text-xs text-amber-700">تغییرات ذخیره‌نشده</span> }@if (pageId() && currentDetails()?.status === 'published' && canManage()) { <button type="button" (click)="changeStatus(pageId()!, false)" [disabled]="busy()" class="h-10 rounded-lg border border-amber-200 px-4 text-xs font-semibold text-amber-700">لغو انتشار</button> }<button type="button" (click)="savePage()" [disabled]="busy() || !title().trim() || !canManage()" class="h-10 rounded-lg bg-indigo-600 px-5 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : currentDetails()?.status === 'published' ? 'ذخیره تغییرات' : 'ذخیره پیش‌نویس' }}</button>@if (pageId() && currentDetails()?.status !== 'published' && canManage()) { <button type="button" (click)="publishCurrent()" [disabled]="busy() || dirty()" title="برای انتشار، ابتدا تغییرات را ذخیره کنید." class="h-10 rounded-lg border border-emerald-200 px-4 text-xs font-semibold text-emerald-700 disabled:opacity-40">انتشار صفحه</button> }</div></header>
-        @if (error()) { <p role="alert" class="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{{ error() }}</p> }
-        @if (notice()) { <p role="status" class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{{ notice() }}</p> }
-        @if (config()) { <p class="text-xs text-slate-500">حداکثر {{ config()!.maxBlocks }} بلوک و {{ (config()!.maxContentBytes / 1024).toFixed(0) }} کیلوبایت محتوا مجاز است؛ اعتبارسنجی نهایی با سرور انجام می‌شود.</p> }
-        <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div class="min-w-0 space-y-4">
-            <section class="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
-              <label class="text-xs font-semibold text-slate-600">عنوان صفحه<input [ngModel]="title()" (ngModelChange)="title.set($event); markDirty()" maxlength="150" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
-              <label class="text-xs font-semibold text-slate-600">نشانی (Slug)<input [ngModel]="slug()" (ngModelChange)="slug.set($event); markDirty()" maxlength="100" dir="ltr" placeholder="about-us" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
-              <label class="text-xs font-semibold text-slate-600">عنوان سئو<input [ngModel]="seoTitle()" (ngModelChange)="seoTitle.set($event); markDirty()" maxlength="200" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
-              <label class="text-xs font-semibold text-slate-600">توضیحات سئو<input [ngModel]="seoDescription()" (ngModelChange)="seoDescription.set($event); markDirty()" maxlength="320" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" [ngModel]="showInHeader()" (ngModelChange)="showInHeader.set($event); markDirty()" class="size-4 accent-indigo-600"> نمایش در منوی سربرگ</label>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" [ngModel]="showInFooter()" (ngModelChange)="showInFooter.set($event); markDirty()" class="size-4 accent-indigo-600"> نمایش در منوی فوتر</label>
-              <label class="text-xs font-semibold text-slate-600">ترتیب نمایش در منو<input type="number" min="0" [ngModel]="menuOrder()" (ngModelChange)="setMenuOrder($event)" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
-              <div class="sm:col-span-2"><app-media-center label="تصویر شبکه‌های اجتماعی (اختیاری)" [selectedIds]="ogImageId() ? [ogImageId()!] : []" (selectedIdsChange)="ogImageId.set($event[0] ?? null); markDirty()" /></div>
-            </section>
-            @if (previewMode()) {
-              <section class="overflow-x-auto rounded-xl border border-slate-200 bg-slate-100 p-3 sm:p-5">
-                <div class="mx-auto min-h-96 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" [style.max-width.px]="previewWidth()" [style.width]="'100%'">
-                  <h1 class="mb-6 text-3xl font-extrabold text-slate-900">{{ title() }}</h1>
-                  <div class="space-y-6">@for (block of blocks(); track block.id) { <app-public-page-block [block]="block" [preview]="true" /> }</div>
-                </div>
-              </section>
-            } @else {
-            <section class="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
-              <div class="mb-3 flex items-center justify-between"><h2 class="font-bold text-slate-800">چیدمان صفحه</h2><span class="text-xs text-slate-500">{{ blockCount() }} بلوک</span></div>
-              @if (blocks().length) { <div cdkDropList [cdkDropListData]="blocks()" (cdkDropListDropped)="dropBlock($event)" class="space-y-3">@for (block of blocks(); track block.id; let i = $index) { <article cdkDrag [cdkDragDisabled]="previewMode()" (click)="selectBlock(block.id)" [class]="selectedBlockId() === block.id ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-slate-200'" class="cursor-pointer rounded-lg border bg-white p-4 transition"><div class="flex items-center justify-between gap-3"><div class="flex min-w-0 items-center gap-3"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" aria-label="گرفتن و جابه‌جایی بلوک" title="برای جابه‌جایی بکشید" class="flex size-8 shrink-0 cursor-grab items-center justify-center rounded-md border border-slate-200 text-lg text-slate-500 active:cursor-grabbing">⠿</button><span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-bold text-slate-600">{{ i + 1 }}</span><div class="min-w-0"><p class="text-sm font-bold text-slate-800">{{ blockLabel(block.type) }}</p><p class="mt-1 truncate text-xs text-slate-400">{{ blockSummary(block) }}</p></div></div><div class="flex shrink-0 gap-1"><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" aria-label="انتقال به بالا" class="size-8 rounded-md border border-slate-200 text-xs disabled:opacity-30">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" aria-label="انتقال به پایین" class="size-8 rounded-md border border-slate-200 text-xs disabled:opacity-30">↓</button><button type="button" (click)="duplicateBlock(block,$event)" aria-label="تکثیر بلوک" class="size-8 rounded-md border border-slate-200 text-xs">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" aria-label="حذف بلوک" class="size-8 rounded-md border border-rose-200 text-xs text-rose-600">×</button></div></div></article>
-                  @if (i < blocks().length - 1) {
-                    <div class="flex justify-center">
-                      <button type="button" cdkOverlayOrigin #insertOrigin="cdkOverlayOrigin" (click)="openInsert(i + 1)" aria-label="افزودن بلوک در این جایگاه" class="flex size-7 items-center justify-center rounded-full border border-dashed border-slate-300 text-sm text-slate-500 hover:border-indigo-400 hover:text-indigo-700">+</button>
-                      <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="insertOrigin" [cdkConnectedOverlayOpen]="insertIndex() === i + 1" (overlayOutsideClick)="insertIndex.set(null)">
-                        <div class="grid w-64 grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">@for (type of availableBlockTypes(); track type) { <button type="button" (click)="addBlock(type, i + 1)" class="rounded-lg border border-slate-200 px-2 py-3 text-xs font-semibold hover:border-indigo-300 hover:bg-indigo-50">{{ blockLabel(type) }}</button> }</div>
-                      </ng-template>
-                    </div>
-                  }
-                } </div> } @else { <div class="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">برای شروع، از دکمه افزودن بلوک استفاده کنید.</div> }
-              <div class="mt-4 flex justify-center border-t border-slate-200 pt-4">
-                <button type="button" cdkOverlayOrigin #endInsertOrigin="cdkOverlayOrigin" (click)="openInsert(blocks().length)" class="h-10 rounded-lg border border-dashed border-indigo-300 px-5 text-xs font-bold text-indigo-700 hover:bg-indigo-50">افزودن بلوک +</button>
-                <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="endInsertOrigin" [cdkConnectedOverlayOpen]="insertIndex() === blocks().length" (overlayOutsideClick)="insertIndex.set(null)">
-                  <div class="grid w-64 grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">@for (type of availableBlockTypes(); track type) { <button type="button" (click)="addBlock(type, blocks().length)" class="rounded-lg border border-slate-200 px-2 py-3 text-xs font-semibold hover:border-indigo-300 hover:bg-indigo-50">{{ blockLabel(type) }}</button> }</div>
-                </ng-template>
-              </div>
-            </section>
-            }
+      <section class="page-builder-shell -mx-3 sm:-mx-5" dir="rtl">
+        <header class="page-builder-topbar sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 py-3 sm:px-5">
+          <div class="flex min-w-0 items-center gap-3">
+            <button type="button" (click)="closeEditor()" class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600" aria-label="بازگشت">→</button>
+            <div class="min-w-0"><p class="text-[11px] font-semibold text-indigo-600">صفحه‌ساز</p><h1 class="truncate text-sm font-bold text-slate-900">{{ title() || 'صفحه بدون عنوان' }}</h1></div>
+            <span class="hidden rounded-full bg-slate-100 px-2.5 py-1 text-[10px] text-slate-500 sm:inline-flex">{{ dirty() ? 'ذخیره‌نشده' : 'ذخیره شده' }}</span>
           </div>
-          <aside class="space-y-4 xl:sticky xl:top-24">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" (click)="undo()" [disabled]="!canUndo() || busy()" title="واگرد" class="size-9 rounded-lg border border-slate-200 text-sm disabled:opacity-30">↶</button>
+            <button type="button" (click)="redo()" [disabled]="!canRedo() || busy()" title="از نو" class="size-9 rounded-lg border border-slate-200 text-sm disabled:opacity-30">↷</button>
+            <span class="mx-1 hidden h-6 border-r border-slate-200 sm:block"></span>
+            <button type="button" (click)="previewMode.set(false)" [class]="!previewMode() ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'border-slate-200 text-slate-600'" class="h-9 rounded-lg border px-3 text-xs font-semibold">ویرایش</button>
+            <button type="button" (click)="previewMode.set(true)" [class]="previewMode() ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'border-slate-200 text-slate-600'" class="h-9 rounded-lg border px-3 text-xs font-semibold">پیش‌نمایش</button>
+            @if (previewMode()) {
+              <div class="flex items-center rounded-lg border border-slate-200 p-0.5">
+                <button type="button" (click)="previewDevice.set('desktop')" [class.bg-slate-100]="previewDevice() === 'desktop'" class="rounded-md px-2 py-2 text-[11px]">دسکتاپ</button>
+                <button type="button" (click)="previewDevice.set('tablet')" [class.bg-slate-100]="previewDevice() === 'tablet'" class="rounded-md px-2 py-2 text-[11px]">تبلت</button>
+                <button type="button" (click)="previewDevice.set('mobile')" [class.bg-slate-100]="previewDevice() === 'mobile'" class="rounded-md px-2 py-2 text-[11px]">موبایل</button>
+              </div>
+            }
+            @if (pageId() && currentDetails()?.status === 'published' && canManage()) { <button type="button" (click)="changeStatus(pageId()!, false)" [disabled]="busy()" class="h-9 rounded-lg border border-amber-200 px-3 text-xs font-semibold text-amber-700">لغو انتشار</button> }
+            <button type="button" (click)="savePage()" [disabled]="busy() || !title().trim() || !canManage()" class="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : 'ذخیره' }}</button>
+            @if (pageId() && currentDetails()?.status !== 'published' && canManage()) { <button type="button" (click)="publishCurrent()" [disabled]="busy() || dirty()" class="h-9 rounded-lg border border-emerald-200 px-3 text-xs font-semibold text-emerald-700 disabled:opacity-40">انتشار</button> }
+          </div>
+        </header>
+        @if (error()) { <p role="alert" class="mx-3 mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 sm:mx-5">{{ error() }}</p> }
+        @if (notice()) { <p role="status" class="mx-3 mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 sm:mx-5">{{ notice() }}</p> }
+        <details class="mx-3 mt-3 rounded-lg border border-slate-200 bg-white sm:mx-5">
+          <summary class="cursor-pointer px-4 py-3 text-xs font-bold text-slate-700">تنظیمات صفحه و سئو</summary>
+          <div class="grid gap-3 border-t border-slate-100 p-4 sm:grid-cols-2 lg:grid-cols-4">
+            <label class="text-xs font-semibold text-slate-600">عنوان صفحه<input [ngModel]="title()" (ngModelChange)="title.set($event); markDirty()" maxlength="150" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
+            <label class="text-xs font-semibold text-slate-600">نشانی (Slug)<input [ngModel]="slug()" (ngModelChange)="slug.set($event); markDirty()" maxlength="100" dir="ltr" placeholder="about-us" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
+            <label class="text-xs font-semibold text-slate-600">عنوان سئو<input [ngModel]="seoTitle()" (ngModelChange)="seoTitle.set($event); markDirty()" maxlength="200" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
+            <label class="text-xs font-semibold text-slate-600">توضیحات سئو<input [ngModel]="seoDescription()" (ngModelChange)="seoDescription.set($event); markDirty()" maxlength="320" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" [ngModel]="showInHeader()" (ngModelChange)="showInHeader.set($event); markDirty()" class="size-4 accent-indigo-600"> نمایش در سربرگ</label>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" [ngModel]="showInFooter()" (ngModelChange)="showInFooter.set($event); markDirty()" class="size-4 accent-indigo-600"> نمایش در فوتر</label>
+            <label class="text-xs font-semibold text-slate-600">ترتیب منو<input type="number" min="0" [ngModel]="menuOrder()" (ngModelChange)="setMenuOrder($event)" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
+            <div class="sm:col-span-2 lg:col-span-4"><app-media-center label="تصویر شبکه‌های اجتماعی (اختیاری)" [selectedIds]="ogImageId() ? [ogImageId()!] : []" (selectedIdsChange)="ogImageId.set($event[0] ?? null); markDirty()" /></div>
+          </div>
+        </details>
+        @if (config()) { <p class="px-4 pt-2 text-[10px] text-slate-400">محدودیت سرور: حداکثر {{ config()!.maxBlocks }} بلوک، {{ (config()!.maxContentBytes / 1024).toFixed(0) }} کیلوبایت محتوا.</p> }
+        <div class="page-builder-workspace mt-3 grid min-h-[650px] grid-cols-1 border-y border-slate-200 bg-slate-100 lg:grid-cols-[230px_minmax(0,1fr)_310px]">
+          <aside class="page-builder-panel order-2 border-b border-slate-200 bg-white lg:order-1 lg:border-b-0 lg:border-l">
+            <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">المان‌ها</h2><p class="mt-1 text-[11px] text-slate-400">برای افزودن، بکشید یا انتخاب کنید.</p></div>
+            <div id="page-elements" cdkDropList [cdkDropListData]="availableBlockTypes()" [cdkDropListConnectedTo]="['page-canvas']" class="grid grid-cols-2 gap-2 p-3 lg:grid-cols-1">
+              @for (category of ['content','media','conversion']; track category) {
+                <div class="col-span-2 pt-2 first:pt-0 lg:col-span-1"><p class="mb-2 text-[10px] font-bold text-slate-400">{{ categoryLabel(category) }}</p><div class="grid grid-cols-2 gap-2 lg:grid-cols-1">
+                  @for (type of blockTypesIn(category); track type) {
+                    <button type="button" cdkDrag [cdkDragData]="type" (click)="addBlock(type)" class="flex min-h-11 cursor-grab items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 active:cursor-grabbing">
+                      <span class="flex size-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-indigo-600">{{ blockIcon(type) }}</span><span>{{ blockLabel(type) }}</span>
+                    </button>
+                  }
+                </div></div>
+              }
+            </div>
+          </aside>
+          <main class="order-1 min-w-0 p-3 sm:p-5 lg:order-2">
+            <div class="mb-3 flex items-center justify-between gap-2"><div><p class="text-xs font-bold text-slate-700">بوم طراحی</p><p class="mt-1 text-[10px] text-slate-400">{{ blockCount() }} المان در صفحه</p></div><span class="rounded-full bg-white px-3 py-1 text-[10px] text-slate-500">{{ previewMode() ? 'حالت مشاهده' : 'حالت ویرایش' }}</span></div>
+            <div class="page-builder-canvas mx-auto min-h-[590px] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" [style.max-width.px]="previewMode() ? previewWidth() : 1440" [class.page-builder-canvas--preview]="previewMode()">
+              <div class="border-b border-slate-100 px-5 py-3"><h1 class="text-xl font-extrabold text-slate-900">{{ title() || 'عنوان صفحه' }}</h1></div>
+              @if (previewMode()) {
+                <div class="space-y-6 p-4 sm:p-6">@for (block of blocks(); track block.id) { <app-public-page-block [block]="block" [preview]="true" /> }</div>
+              } @else {
+                <div id="page-canvas" cdkDropList [cdkDropListData]="blocks()" [cdkDropListConnectedTo]="['page-elements']" (cdkDropListDropped)="dropCanvas($event)" class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5">
+                  @for (block of blocks(); track block.id; let i = $index) {
+                    <article cdkDrag [cdkDragData]="block" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition">
+                      <div class="page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.!opacity-100]="selectedBlockId() === block.id">
+                        <div class="flex items-center gap-2"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" class="cursor-grab px-1 text-lg text-slate-400" title="برای جابه‌جایی بکشید">⠿</button><span class="text-[10px] font-semibold text-slate-500">{{ blockLabel(block.type) }}</span><span class="text-[10px] text-slate-400">{{ (i+1).toLocaleString('fa-IR') }}</span></div>
+                        <div class="flex items-center gap-1"><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به بالا">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به پایین">↓</button><button type="button" (click)="duplicateBlock(block,$event)" class="size-7 rounded-md text-xs hover:bg-slate-100" title="تکثیر">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" class="size-7 rounded-md text-xs text-rose-600 hover:bg-rose-50" title="حذف">×</button></div>
+                      </div>
+                      <div class="pointer-events-none px-1 pb-1 pt-2"><app-public-page-block [block]="block" [preview]="true" /></div>
+                    </article>
+                  }
+                  @if (!blocks().length) { <div class="flex min-h-[480px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 p-8 text-center"><span class="mb-4 flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-2xl text-indigo-600">＋</span><h3 class="font-bold text-slate-700">صفحه‌ات را از اینجا بساز</h3><p class="mt-2 max-w-xs text-xs leading-6 text-slate-400">یک المان از پنل کناری انتخاب کن یا آن را به این بوم بکش و رها کن.</p></div> }
+                </div>
+              }
+            </div>
+          </main>
+          <aside class="page-builder-panel order-3 border-t border-slate-200 bg-white lg:border-t-0 lg:border-r">
+            <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">ویرایشگر</h2><p class="mt-1 text-[11px] text-slate-400">تنظیمات المان انتخاب‌شده</p></div>
+            <div class="space-y-4 p-3">
             <section class="rounded-xl border border-slate-200 bg-white p-4">
               <h2 class="mb-4 font-bold text-slate-800">تنظیمات بلوک</h2>
               @if (selectedBlock(); as block) {
@@ -192,12 +215,26 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                 }
               } @else { <p class="text-sm leading-7 text-slate-500">برای ویرایش، یک بلوک را از چیدمان انتخاب کنید.</p> }
             </section>
-            @if (config()) { <section class="rounded-xl border border-slate-200 bg-white p-4"><h3 class="text-xs font-bold text-slate-700">راهنمای تنظیمات</h3><p class="mt-2 text-xs leading-6 text-slate-500">رنگ‌ها و کلاس‌های مجاز از تنظیمات بک‌اند دریافت می‌شوند. فهرست رنگ‌ها: {{ config()!.palette.join('، ') }}.</p><p class="mt-1 text-xs leading-6 text-slate-500">مقادیر نامعتبر هنگام ذخیره توسط سرور رد می‌شوند.</p></section> }
+
+              @if (config()) { <section class="rounded-xl bg-slate-50 p-3"><h3 class="text-[11px] font-bold text-slate-700">قوانین صفحه‌ساز</h3><p class="mt-2 text-[10px] leading-5 text-slate-500">نوع المان‌ها و رنگ‌های قابل استفاده از تنظیمات سرور دریافت می‌شوند. اعتبارسنجی نهایی سمت سرور انجام می‌شود.</p></section> }
+            </div>
           </aside>
         </div>
       </section>
     }
   `,
+  styles: [`
+    .page-builder-shell { color: #334155; }
+    .page-builder-topbar { box-shadow: 0 1px 3px rgb(15 23 42 / 4%); }
+    .page-builder-panel { min-width: 0; }
+    .page-builder-canvas__dropzone { background-image: radial-gradient(#dbe2ec 0.8px, transparent 0.8px); background-size: 18px 18px; }
+    .page-builder-block { border-color: transparent; }
+    .page-builder-block--selected { border-color: #6366f1; box-shadow: 0 0 0 3px rgb(99 102 241 / 10%); }
+    .page-builder-block__toolbar { transition: opacity 120ms ease; }
+    .page-builder-canvas--preview .page-builder-block__toolbar { display: none; }
+    @media (max-width: 1023px) { .page-builder-panel { border-left: 0; border-right: 0; } }
+  `],
+
 })
 export class PageBuilderPage implements OnInit {
   private readonly api = inject(PagesApiService);
@@ -320,6 +357,31 @@ export class PageBuilderPage implements OnInit {
     moveItemInArray(next, event.previousIndex, event.currentIndex);
     this.commitBlocks(next);
   }
+
+  categoryLabel(category: string): string {
+    const labels: Record<string, string> = { content: 'محتوا', media: 'رسانه', conversion: 'تعامل و فروش' };
+    return labels[category] ?? category;
+  }
+  blockTypesIn(category: string): string[] {
+    return this.availableBlockTypes().filter(type => PAGE_BLOCK_REGISTRY[type]?.category === category);
+  }
+  blockIcon(type: string): string {
+    const icons: Record<string, string> = { image: '▧', file: '¶', columns: '▥', message: '✉', pin: '⌖', newspaper: '☷', grid: '▦', 'map-pin': '⌖', video: '▷', 'shopping-bag': '▣', minus: '—', 'move-vertical': '↕' };
+    return icons[PAGE_BLOCK_REGISTRY[type]?.icon ?? ''] ?? '＋';
+  }
+  dropCanvas(event: CdkDragDrop<unknown[]>): void {
+    if (event.previousContainer.id === 'page-elements') {
+      const type = String(event.item.data ?? '');
+      if (!PAGE_BLOCK_REGISTRY[type]) return;
+      this.addBlock(type, event.currentIndex);
+      return;
+    }
+    if (event.previousIndex === event.currentIndex) return;
+    const next = this.cloneBlocks(this.blocks());
+    moveItemInArray(next, event.previousIndex, event.currentIndex);
+    this.commitBlocks(next);
+  }
+
   blockCount(blocks: PageBlock[] = this.blocks()): number {
     return blocks.reduce((total, block) => total + 1 + (block.type === 'columns' ? this.columnsFor(block).reduce((sum, column) => sum + this.columnBlocks(column).length, 0) : 0), 0);
   }
