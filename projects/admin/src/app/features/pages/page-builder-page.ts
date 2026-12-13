@@ -12,6 +12,8 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
 import { BlogRichTextEditorComponent } from '../blog/blog-rich-text-editor.component';
 import { PAGE_BLOCK_REGISTRY, BlockFieldSchema } from './page-blocks.registry';
 import { PageBuilderHistory } from './page-builder-history';
+import { StoreApiService } from '../../core/store/store-api.service';
+import { StoreCategory, StoreProductListItem } from '../../core/store/store.models';
 import { PublicPageBlockComponent } from '../../../../../storefront/src/app/features/storefront/public-page.component';
 
 @Component({
@@ -81,7 +83,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             } @else {
             <section class="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
               <div class="mb-3 flex items-center justify-between"><h2 class="font-bold text-slate-800">چیدمان صفحه</h2><span class="text-xs text-slate-500">{{ blocks().length }} بلوک</span></div>
-              @if (blocks().length) { <div cdkDropList [cdkDropListData]="blocks()" (cdkDropListDropped)="dropBlock($event)" class="space-y-3">@for (block of blocks(); track block.id; let i = $index) { <article cdkDrag [cdkDragDisabled]="previewMode()" (click)="selectedBlockId.set(block.id)" [class]="selectedBlockId() === block.id ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-slate-200'" class="cursor-pointer rounded-lg border bg-white p-4 transition"><div class="flex items-center justify-between gap-3"><div class="flex min-w-0 items-center gap-3"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" aria-label="گرفتن و جابه‌جایی بلوک" title="برای جابه‌جایی بکشید" class="flex size-8 shrink-0 cursor-grab items-center justify-center rounded-md border border-slate-200 text-lg text-slate-500 active:cursor-grabbing">⠿</button><span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-bold text-slate-600">{{ i + 1 }}</span><div class="min-w-0"><p class="text-sm font-bold text-slate-800">{{ blockLabel(block.type) }}</p><p class="mt-1 truncate text-xs text-slate-400">{{ blockSummary(block) }}</p></div></div><div class="flex shrink-0 gap-1"><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" aria-label="انتقال به بالا" class="size-8 rounded-md border border-slate-200 text-xs disabled:opacity-30">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" aria-label="انتقال به پایین" class="size-8 rounded-md border border-slate-200 text-xs disabled:opacity-30">↓</button><button type="button" (click)="duplicateBlock(block,$event)" aria-label="تکثیر بلوک" class="size-8 rounded-md border border-slate-200 text-xs">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" aria-label="حذف بلوک" class="size-8 rounded-md border border-rose-200 text-xs text-rose-600">×</button></div></div></article>
+              @if (blocks().length) { <div cdkDropList [cdkDropListData]="blocks()" (cdkDropListDropped)="dropBlock($event)" class="space-y-3">@for (block of blocks(); track block.id; let i = $index) { <article cdkDrag [cdkDragDisabled]="previewMode()" (click)="selectBlock(block.id)" [class]="selectedBlockId() === block.id ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-slate-200'" class="cursor-pointer rounded-lg border bg-white p-4 transition"><div class="flex items-center justify-between gap-3"><div class="flex min-w-0 items-center gap-3"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" aria-label="گرفتن و جابه‌جایی بلوک" title="برای جابه‌جایی بکشید" class="flex size-8 shrink-0 cursor-grab items-center justify-center rounded-md border border-slate-200 text-lg text-slate-500 active:cursor-grabbing">⠿</button><span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-bold text-slate-600">{{ i + 1 }}</span><div class="min-w-0"><p class="text-sm font-bold text-slate-800">{{ blockLabel(block.type) }}</p><p class="mt-1 truncate text-xs text-slate-400">{{ blockSummary(block) }}</p></div></div><div class="flex shrink-0 gap-1"><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" aria-label="انتقال به بالا" class="size-8 rounded-md border border-slate-200 text-xs disabled:opacity-30">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" aria-label="انتقال به پایین" class="size-8 rounded-md border border-slate-200 text-xs disabled:opacity-30">↓</button><button type="button" (click)="duplicateBlock(block,$event)" aria-label="تکثیر بلوک" class="size-8 rounded-md border border-slate-200 text-xs">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" aria-label="حذف بلوک" class="size-8 rounded-md border border-rose-200 text-xs text-rose-600">×</button></div></div></article>
                   @if (i < blocks().length - 1) {
                     <div class="flex justify-center">
                       <button type="button" cdkOverlayOrigin #insertOrigin="cdkOverlayOrigin" (click)="openInsert(i + 1)" aria-label="افزودن بلوک در این جایگاه" class="flex size-7 items-center justify-center rounded-full border border-dashed border-slate-300 text-sm text-slate-500 hover:border-indigo-400 hover:text-indigo-700">+</button>
@@ -108,6 +110,32 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                 @if (block.type === 'richText' || block.type === 'imageText') {
                   <app-blog-rich-text-editor [compact]="true" [value]="stringValue(block,'html')" (valueChange)="updateField('html',$event)" />
                 }
+                @if (block.type === 'productList' && stringValue(block,'mode') === 'featured') {
+                  <section class="mb-4 space-y-3 rounded-lg border border-slate-200 p-3">
+                    <div class="flex items-center justify-between gap-2"><p class="text-xs font-bold text-slate-700">انتخاب محصولات</p><span class="text-[11px] text-slate-500">{{ selectedProductIds(block).length.toLocaleString('fa-IR') }} از ۲۴</span></div>
+                    <p class="text-[11px] leading-5 text-slate-500">محصولات از فهرست عمومی فروشگاه انتخاب می‌شوند.</p>
+                    @if (productsLoading()) { <p class="py-3 text-xs text-slate-500">در حال دریافت محصولات...</p> }
+                    @else if (productsForSelection().length) {
+                      <div class="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-slate-100 p-2">
+                        @for (product of productsForSelection(); track product.id) {
+                          <label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-xs hover:bg-slate-50">
+                            <input type="checkbox" [checked]="selectedProductIds(block).includes(product.id)" [disabled]="!selectedProductIds(block).includes(product.id) && selectedProductIds(block).length >= 24" (change)="toggleProduct(block,product.id,checkedValue($event))" class="size-4 accent-indigo-600">
+                            <span class="min-w-0 flex-1 truncate">{{ product.name }}</span><span class="text-[10px] text-slate-400">#{{ product.id }}</span>
+                          </label>
+                        }
+                      </div>
+                    } @else { <p class="text-xs text-slate-500">محصولی برای انتخاب پیدا نشد.</p> }
+                  </section>
+                }
+                @if (block.type === 'productList' && stringValue(block,'mode') === 'category') {
+                  <label class="mb-4 block text-xs font-semibold text-slate-600">دسته‌بندی محصولات
+                    <select [ngModel]="selectedCategoryId(block)" (ngModelChange)="setCategoryId($event)" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal">
+                      <option [ngValue]="null">انتخاب دسته‌بندی</option>
+                      @for (category of categoriesForSelection(); track category.id) { <option [ngValue]="category.id">{{ category.name }}</option> }
+                    </select>
+                  </label>
+                }
+                @if (block.type === 'gallery' && imageIds(block).length === 0) { <p class="mb-3 text-xs text-amber-700">برای ذخیره گالری، دست‌کم یک تصویر انتخاب کنید.</p> }
                 @if (block.type === 'columns') {
                   <div class="mb-4 space-y-3">
                     <p class="text-xs leading-6 text-slate-500">هر ستون می‌تواند متن، تصویر یا فراخوان اقدام داشته باشد.</p>
@@ -157,6 +185,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
 export class PageBuilderPage implements OnInit {
   private readonly api = inject(PagesApiService);
   private readonly auth = inject(AuthService);
+  private readonly storeApi = inject(StoreApiService);
   readonly pages = signal<PageListItem[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
@@ -186,6 +215,9 @@ export class PageBuilderPage implements OnInit {
   readonly previewMode = signal(false);
   readonly previewDevice = signal<'desktop' | 'tablet' | 'mobile'>('desktop');
   readonly insertIndex = signal<number | null>(null);
+  readonly productsForSelection = signal<StoreProductListItem[]>([]);
+  readonly categoriesForSelection = signal<StoreCategory[]>([]);
+  readonly productsLoading = signal(false);
   readonly dirty = signal(false);
   private readonly blockHistory = new PageBuilderHistory<PageBlock>(50, value => JSON.parse(JSON.stringify(value)) as PageBlock[]);
   readonly canUndo = signal(false);
@@ -279,7 +311,48 @@ export class PageBuilderPage implements OnInit {
     const next = [...this.blocks()]; next.splice(Math.max(0, Math.min(index, next.length)), 0, block);
     this.commitBlocks(next); this.selectedBlockId.set(block.id); this.insertIndex.set(null);
   }
+  selectBlock(id: string): void {
+    this.selectedBlockId.set(id);
+    const block = this.blocks().find(item => item.id === id);
+    if (block?.type === 'productList') this.loadProductPickerData(block);
+  }
   selectedBlock(): PageBlock | null { return this.blocks().find(block => block.id === this.selectedBlockId()) ?? null; }
+  private loadProductPickerData(block: PageBlock): void {
+    const mode = String(block.props['mode'] ?? 'latest');
+    if (mode === 'featured') {
+      this.productsLoading.set(true);
+      this.storeApi.getProducts(1, 100).subscribe({
+        next: result => { this.productsForSelection.set(result.items); this.productsLoading.set(false); },
+        error: error => { this.productsForSelection.set([]); this.productsLoading.set(false); this.error.set(this.errorText(error, 'دریافت محصولات انجام نشد.')); },
+      });
+    } else if (mode === 'category') {
+      this.storeApi.getCategories().subscribe({
+        next: categories => this.categoriesForSelection.set(this.flattenCategories(categories)),
+        error: error => { this.categoriesForSelection.set([]); this.error.set(this.errorText(error, 'دریافت دسته‌بندی‌ها انجام نشد.')); },
+      });
+    }
+  }
+  private flattenCategories(items: StoreCategory[]): StoreCategory[] {
+    return items.flatMap(item => [item, ...this.flattenCategories(item.children ?? [])]);
+  }
+  selectedProductIds(block: PageBlock): number[] {
+    const ids = block.props['productIds'];
+    return Array.isArray(ids) ? ids.filter((id): id is number => typeof id === 'number' && Number.isInteger(id)) : [];
+  }
+  toggleProduct(block: PageBlock, id: number, checked: boolean): void {
+    const ids = this.selectedProductIds(block);
+    const next = checked ? [...ids, id].slice(0, 24) : ids.filter(value => value !== id);
+    this.updateField('productIds', next);
+  }
+  checkedValue(event: Event): boolean { return (event.target as HTMLInputElement).checked; }
+  selectedCategoryId(block: PageBlock): number | null {
+    const value = block.props['categoryId'];
+    return typeof value === 'number' && Number.isInteger(value) ? value : null;
+  }
+  setCategoryId(value: unknown): void {
+    const id = value === null || value === '' ? null : Number(value);
+    this.updateField('categoryId', id !== null && Number.isInteger(id) && id > 0 ? id : null);
+  }
   blockSummary(block: PageBlock): string { const p = block.props; const text = p['title'] ?? p['caption'] ?? p['size'] ?? ''; return String(text || block.id); }
   moveBlock(index: number, direction: number, event: Event): void {
     event.stopPropagation(); const target = index + direction; if (target < 0 || target >= this.blocks().length) return;
@@ -296,7 +369,7 @@ export class PageBuilderPage implements OnInit {
     }));
   }
   readField(block: PageBlock, path: string): unknown { return path.split('.').reduce<unknown>((value,key) => value && typeof value === 'object' ? (value as Record<string,unknown>)[key] : undefined, block.props); }
-  updateField(path: string, value: unknown): void { const block=this.selectedBlock(); if(!block)return; const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>; const keys=path.split('.'); let target=props; for(const key of keys.slice(0,-1)){ if(!target[key] || typeof target[key] !== 'object') target[key]={}; target=target[key] as Record<string,unknown>; } target[keys[keys.length-1]]=value; this.replaceSelected(props); }
+  updateField(path: string, value: unknown): void { const block=this.selectedBlock(); if(!block)return; const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>; const keys=path.split('.'); let target=props; for(const key of keys.slice(0,-1)){ if(!target[key] || typeof target[key] !== 'object') target[key]={}; target=target[key] as Record<string,unknown>; } target[keys[keys.length-1]]=value; this.replaceSelected(props); if (block.type === 'productList' && path === 'mode') { this.productsForSelection.set([]); this.categoriesForSelection.set([]); this.loadProductPickerData({ ...block, props }); } }
   linesField(block:PageBlock,path:string):string { const value=this.readField(block,path); return Array.isArray(value)?value.join('\n'):''; }
   updateLinesField(path:string,value:string):void { this.updateField(path,value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean)); }
   repeaterItems(block:PageBlock,path:string):Array<Record<string,unknown>> { const value=this.readField(block,path); return Array.isArray(value)?value.filter(item=>item&&typeof item==='object') as Array<Record<string,unknown>>:[]; }
