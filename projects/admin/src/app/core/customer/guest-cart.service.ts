@@ -26,6 +26,7 @@ export class GuestCartService {
   readonly quantityCount = computed(() => this.items().reduce((sum, item) => sum + item.quantity, 0));
 
   add(item: GuestCartItem): void {
+    if (!Number.isInteger(item.maxQuantity) || item.maxQuantity < 1) return;
     const current = this.items();
     const existing = current.find(entry => entry.variantId === item.variantId);
     // Quantity limits come from the storefront API's variant DTO; the backend validates
