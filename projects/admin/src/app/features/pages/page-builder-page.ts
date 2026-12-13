@@ -1,8 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { PagesApiService } from '../../core/pages/pages-api.service';
+import { AuthService } from '../../core/auth/auth.service';
 import { PageBlock, PageConfig, PageDetails, PageDocument, PageListItem, PageStatus, SavePageRequest } from '../../core/pages/pages.models';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { BlogRichTextEditorComponent } from '../blog/blog-rich-text-editor.component';
@@ -114,6 +115,7 @@ const BLOCKS: Record<string, { label: string; props: Record<string, unknown> }> 
 })
 export class PageBuilderPage implements OnInit {
   private readonly api = inject(PagesApiService);
+  private readonly auth = inject(AuthService);
   readonly pages = signal<PageListItem[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
@@ -138,13 +140,11 @@ export class PageBuilderPage implements OnInit {
   readonly selectedBlockId = signal<string | null>(null);
   readonly deleteId = signal<number | null>(null);
   readonly busy = signal(false);
-  readonly canManage = signal(false);
+  readonly canManage = computed(() => this.auth.hasPermission('pages.manage'));
 
   ngOnInit(): void {
     this.loadPages();
     this.api.getConfig().subscribe({ next: value => this.config.set(value), error: error => this.error.set(this.errorText(error, 'دریافت تنظیمات صفحه‌ساز انجام نشد.')) });
-    // Permission visibility is enforced by the route and backend; this signal is enabled only for the manage route permission.
-    this.canManage.set(true);
   }
 
   loadPages(): void {
@@ -216,6 +216,6 @@ export class PageBuilderPage implements OnInit {
   private stripMediaUrls(value:unknown):any { if(Array.isArray(value))return value.map(item=>this.stripMediaUrls(item)); if(value&&typeof value==='object'){const source=value as Record<string,unknown>;const result:Record<string,unknown>={};for(const [key,item] of Object.entries(source)){if(key==='url'&&'mediaId' in source)continue;result[key]=this.stripMediaUrls(item);}return result;}return value; }
   savePage():void { if(this.busy()||!this.canManage()||!this.title().trim())return;this.busy.set(true);this.error.set('');const id=this.pageId();const request=this.requestBody();const operation=id?this.api.edit(id,{...request,rowVersion:this.currentDetails()!.rowVersion}):this.api.create(request);operation.subscribe({next:detail=>{this.busy.set(false);this.pageId.set(detail.id);this.currentDetails.set(detail);this.editing.set(true);this.blocks.set(detail.content.blocks);this.error.set('صفحه با موفقیت ذخیره شد.');},error:error=>{this.busy.set(false);this.error.set(this.errorText(error,'ذخیره صفحه انجام نشد.'));}}); }
   publishCurrent():void { const detail=this.currentDetails();if(!detail||this.busy())return;this.busy.set(true);this.api.publish(detail.id,detail.rowVersion).subscribe({next:updated=>{this.busy.set(false);this.currentDetails.set(updated);this.error.set('صفحه منتشر شد.');},error:error=>{this.busy.set(false);this.error.set(this.errorText(error,'انتشار صفحه انجام نشد.'));}}); }
-  changeStatus(id:number,publish:boolean):void { const detail=this.currentDetails();const rowVersion=detail?.id===id?detail.rowVersion:'';this.busy.set(true);const operation=publish?this.api.publish(id,rowVersion):this.api.unpublish(id,rowVersion);operation.subscribe({next:updated=>{this.busy.set(false);if(this.editing()&&this.pageId()===id)this.currentDetails.set(updated);this.loadPages();},error:error=>{this.busy.set(false);this.error.set(this.errorText(error,'تغییر وضعیت صفحه انجام نشد.'));}}); }
+  changeStatus(id:number,publish:boolean):void { if(!this.canManage()||this.busy())return;this.busy.set(true);this.api.getById(id).subscribe({next:detail=>{const operation=publish?this.api.publish(id,detail.rowVersion):this.api.unpublish(id,detail.rowVersion);operation.subscribe({next:updated=>{this.busy.set(false);if(this.editing()&&this.pageId()===id)this.currentDetails.set(updated);this.loadPages();},error:error=>{this.busy.set(false);this.error.set(this.errorText(error,'تغییر وضعیت صفحه انجام نشد.'));}});},error:error=>{this.busy.set(false);this.error.set(this.errorText(error,'دریافت اطلاعات صفحه انجام نشد.'));}}); }
   private errorText(error:unknown,fallback:string):string { if(error instanceof HttpErrorResponse){if(error.status===403)return 'مجوز مشاهده یا مدیریت صفحات را ندارید.';if(error.status===409)return error.error?.detail??'صفحه هم‌زمان تغییر کرده است؛ دوباره دریافت و ویرایش کنید.';const message=error.error?.detail??error.error?.message??error.error?.title;if(typeof message==='string')return message;if(error.status===0)return 'ارتباط با سرور برقرار نشد.';}return fallback; }
 }
