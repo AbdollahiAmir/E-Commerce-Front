@@ -36,9 +36,8 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
 
       @if (sourceMode) {
         <textarea [value]="sourceHtml" (input)="updateSource($event)" dir="ltr" spellcheck="false" rows="16" class="block min-h-80 w-full resize-y border-0 bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-100 outline-none focus:ring-0"></textarea>
-      } @else {
-        <div #editorHost class="blog-rich-editor min-h-80 px-4 py-3 text-sm leading-8 text-slate-700 [&_.ProseMirror]:min-h-72 [&_.ProseMirror]:outline-none [&_.ProseMirror_p]:my-3 [&_.ProseMirror_h2]:my-5 [&_.ProseMirror_h2]:text-xl [&_.ProseMirror_h2]:font-bold [&_.ProseMirror_h3]:my-4 [&_.ProseMirror_h3]:text-lg [&_.ProseMirror_h3]:font-bold [&_.ProseMirror_ul]:my-3 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pr-6 [&_.ProseMirror_ol]:my-3 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pr-6 [&_.ProseMirror_blockquote]:my-4 [&_.ProseMirror_blockquote]:border-r-4 [&_.ProseMirror_blockquote]:border-indigo-300 [&_.ProseMirror_blockquote]:pr-4 [&_.ProseMirror_blockquote]:text-slate-500 [&_.ProseMirror_img]:my-4 [&_.ProseMirror_img]:max-h-[28rem] [&_.ProseMirror_img]:max-w-full [&_.ProseMirror_img]:rounded-lg"></div>
       }
+      <div #editorHost [class.hidden]="sourceMode" class="blog-rich-editor min-h-80 px-4 py-3 text-sm leading-8 text-slate-700 [&_.ProseMirror]:min-h-72 [&_.ProseMirror]:outline-none [&_.ProseMirror_p]:my-3 [&_.ProseMirror_h2]:my-5 [&_.ProseMirror_h2]:text-xl [&_.ProseMirror_h2]:font-bold [&_.ProseMirror_h3]:my-4 [&_.ProseMirror_h3]:text-lg [&_.ProseMirror_h3]:font-bold [&_.ProseMirror_ul]:my-3 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pr-6 [&_.ProseMirror_ol]:my-3 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pr-6 [&_.ProseMirror_blockquote]:my-4 [&_.ProseMirror_blockquote]:border-r-4 [&_.ProseMirror_blockquote]:border-indigo-300 [&_.ProseMirror_blockquote]:pr-4 [&_.ProseMirror_blockquote]:text-slate-500 [&_.ProseMirror_img]:my-4 [&_.ProseMirror_img]:max-h-[28rem] [&_.ProseMirror_img]:max-w-full [&_.ProseMirror_img]:rounded-lg"></div>
 
       @if (!sourceMode) {
         <div class="border-t border-slate-100 p-3">
