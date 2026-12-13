@@ -7,7 +7,7 @@ export interface BlockFieldSchema {
   label: string;
   kind: BlockFieldKind;
   options?: string[];
-  itemFields?: Array<{ key: string; label: string; kind: 'text' | 'textarea' }>;
+  itemFields?: Array<{ key: string; label: string; kind: 'text' | 'textarea' | 'select'; options?: string[] }>;
 }
 export interface PageBlockDefinition {
   type: string;
@@ -96,5 +96,70 @@ export const PAGE_BLOCK_REGISTRY: Record<string, PageBlockDefinition> = {
       { key: 'title', label: 'عنوان', kind: 'text' },
       { key: 'items', label: 'پرسش‌ها و پاسخ‌ها', kind: 'repeater', itemFields: [{ key: 'question', label: 'پرسش', kind: 'text' }, { key: 'answer', label: 'پاسخ', kind: 'textarea' }] },
     ],
+  },
+  columns: {
+    type: 'columns', label: 'چندستونه', icon: 'columns', category: 'content', renderer,
+    defaultProps: { columns: [
+      { blocks: [{ id: 'column-a', type: 'richText', props: { html: '<p>محتوای ستون اول</p>' } }] },
+      { blocks: [{ id: 'column-b', type: 'richText', props: { html: '<p>محتوای ستون دوم</p>' } }] },
+    ] },
+    fields: [],
+  },
+  gallery: {
+    type: 'gallery', label: 'گالری تصاویر', icon: 'image', category: 'media', renderer,
+    defaultProps: { columns: 3, images: [] },
+    fields: [{ key: 'columns', label: 'تعداد ستون‌ها', kind: 'select', options: ['2', '3', '4'] }],
+  },
+  features: {
+    type: 'features', label: 'ویژگی‌ها', icon: 'grid', category: 'content', renderer,
+    defaultProps: { title: 'ویژگی‌های ما', items: [{ icon: 'check', title: 'ویژگی اول', text: 'توضیح کوتاه ویژگی' }] },
+    fields: [
+      { key: 'title', label: 'عنوان', kind: 'text' },
+      { key: 'items', label: 'فهرست ویژگی‌ها', kind: 'repeater', itemFields: [
+        { key: 'icon', label: 'آیکن', kind: 'select', options: ['check', 'star', 'truck', 'shield', 'heart'] },
+        { key: 'title', label: 'عنوان', kind: 'text' },
+        { key: 'text', label: 'توضیح', kind: 'textarea' },
+      ] },
+    ],
+  },
+  map: {
+    type: 'map', label: 'نقشه', icon: 'map-pin', category: 'conversion', renderer,
+    defaultProps: { title: 'موقعیت ما', lat: 35.6892, lng: 51.389, zoom: 14 },
+    fields: [
+      { key: 'title', label: 'عنوان', kind: 'text' },
+      { key: 'lat', label: 'عرض جغرافیایی', kind: 'number' },
+      { key: 'lng', label: 'طول جغرافیایی', kind: 'number' },
+      { key: 'zoom', label: 'بزرگ‌نمایی', kind: 'number' },
+    ],
+  },
+  videoEmbed: {
+    type: 'videoEmbed', label: 'ویدیوی خارجی', icon: 'video', category: 'media', renderer,
+    defaultProps: { title: 'ویدیوی معرفی', provider: 'aparat', videoId: '' },
+    fields: [
+      { key: 'title', label: 'عنوان', kind: 'text' },
+      { key: 'provider', label: 'سرویس ویدیو', kind: 'select', options: ['aparat', 'youtube'] },
+      { key: 'videoId', label: 'شناسه ویدیو', kind: 'text' },
+    ],
+  },
+  productList: {
+    type: 'productList', label: 'فهرست محصولات', icon: 'shopping-bag', category: 'conversion', renderer,
+    defaultProps: { title: 'محصولات منتخب', mode: 'latest', count: 8, productIds: [], categoryId: null },
+    fields: [
+      { key: 'title', label: 'عنوان', kind: 'text' },
+      { key: 'mode', label: 'نوع نمایش', kind: 'select', options: ['latest', 'featured', 'category'] },
+      { key: 'count', label: 'تعداد محصولات', kind: 'number' },
+      { key: 'categoryId', label: 'شناسه دسته‌بندی (در حالت دسته‌بندی)', kind: 'number' },
+      { key: 'productIds', label: 'شناسه محصولات منتخب (هر شناسه در یک خط)', kind: 'lines' },
+    ],
+  },
+  divider: {
+    type: 'divider', label: 'جداکننده', icon: 'minus', category: 'content', renderer,
+    defaultProps: { style: 'solid' },
+    fields: [{ key: 'style', label: 'نوع خط', kind: 'select', options: ['solid', 'dotted'] }],
+  },
+  spacer: {
+    type: 'spacer', label: 'فاصله', icon: 'move-vertical', category: 'content', renderer,
+    defaultProps: { size: 'medium' },
+    fields: [{ key: 'size', label: 'اندازه فاصله', kind: 'select', options: ['small', 'medium', 'large'] }],
   },
 };
