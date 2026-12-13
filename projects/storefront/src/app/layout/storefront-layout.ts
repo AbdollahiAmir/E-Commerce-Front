@@ -16,7 +16,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
   selector: 'app-storefront-layout',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent, CartDrawerComponent, IconComponent],
   template: `
-    <div class="min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-slate-50 text-slate-900" dir="rtl">
+    <div class="min-h-screen w-full min-w-0 max-w-full bg-slate-50 text-slate-900" dir="rtl">
       <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a routerLink="/" class="flex min-h-10 max-w-40 shrink-0 items-center gap-2 font-bold text-slate-900" aria-label="صفحه اصلی">
@@ -126,7 +126,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     </div>
   `,
   styles: [`
-    :host { display: block; width: 100%; min-width: 0; max-width: 100%; overflow-x: clip; }
+    :host { display: block; width: 100%; min-width: 0; max-width: 100%; }
     :host > div { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; overflow-x: clip; }
   `],
 })
