@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDragPreview, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { DestroyRef, Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -88,7 +88,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
         @if (config()) { <p class="px-4 pt-2 text-[10px] text-slate-400">محدودیت سرور: حداکثر {{ config()!.maxBlocks }} بلوک، {{ (config()!.maxContentBytes / 1024).toFixed(0) }} کیلوبایت محتوا.</p> }
         <div class="page-builder-workspace grid min-h-0 flex-1 grid-cols-1 overflow-y-auto border-y border-slate-200 bg-slate-100 lg:grid-cols-[230px_minmax(0,1fr)_310px]">
           <aside class="page-builder-panel order-2 border-b border-slate-200 bg-white lg:order-1 lg:border-b-0 lg:border-l">
-            <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">المان‌ها</h2><p class="mt-1 text-[11px] text-slate-400">برای افزودن، بکشید یا انتخاب کنید.</p></div>
+            <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">المان‌ها</h2><p class="mt-1 text-[11px] text-slate-400">برای افزودن، انتخاب کنید.</p></div>
             <div  class="grid grid-cols-2 gap-2 p-3 lg:grid-cols-1">
               @for (category of ['content','media','conversion']; track category) {
                 <div class="col-span-2 pt-2 first:pt-0 lg:col-span-1"><p class="mb-2 text-[10px] font-bold text-slate-400">{{ categoryLabel(category) }}</p><div class="grid grid-cols-2 gap-2 lg:grid-cols-1">
@@ -110,7 +110,8 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               } @else {
                 <div id="page-canvas" cdkDropList [cdkDropListData]="blocks()" (cdkDropListDropped)="dropCanvas($event)" class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5">
                   @for (block of blocks(); track block.id; let i = $index) {
-                    <article cdkDrag [cdkDragData]="block" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition">
+                    <article cdkDrag [cdkDragData]="block" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white">
+                      <ng-template cdkDragPreview [matchSize]="true"><div class="page-builder-drag-preview"><span aria-hidden="true">⠿</span><span>{{ blockLabel(block.type) }}</span></div></ng-template>
                       <div class="page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.page-builder-block__toolbar--active]="selectedBlockId() === block.id">
                         <div class="flex items-center gap-2"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" class="cursor-grab px-1 text-lg text-slate-400" title="برای جابه‌جایی بکشید">⠿</button><span class="text-[10px] font-semibold text-slate-500">{{ blockLabel(block.type) }}</span><span class="text-[10px] text-slate-400">{{ (i+1).toLocaleString('fa-IR') }}</span></div>
                         <div class="flex items-center gap-1"><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به بالا">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به پایین">↓</button><button type="button" (click)="duplicateBlock(block,$event)" class="size-7 rounded-md text-xs hover:bg-slate-100" title="تکثیر">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" class="size-7 rounded-md text-xs text-rose-600 hover:bg-rose-50" title="حذف">×</button></div>
@@ -231,6 +232,11 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     .page-builder-block { border-color: transparent; }
     .page-builder-block--selected { border-color: #6366f1; box-shadow: 0 0 0 3px rgb(99 102 241 / 10%); }
     .page-builder-block__toolbar { transition: opacity 120ms ease; }
+    .page-builder-drag-preview { display: flex; min-height: 56px; align-items: center; gap: 12px; border: 1px solid #c7d2fe; border-radius: 10px; background: #fff; padding: 12px 16px; color: #334155; font-size: 12px; font-weight: 700; box-shadow: 0 12px 28px rgb(15 23 42 / 16%); }
+    .page-builder-drag-preview span:first-child { color: #6366f1; font-size: 20px; }
+    .page-builder-block.cdk-drag-animating { transition: transform 180ms cubic-bezier(0, 0, 0.2, 1); }
+    .page-builder-canvas__dropzone.cdk-drop-list-dragging .page-builder-block:not(.cdk-drag-placeholder) { transition: transform 180ms cubic-bezier(0, 0, 0.2, 1); }
+    .page-builder-block.cdk-drag-placeholder { opacity: .22; }
     .page-builder-block__toolbar--active { opacity: 1 !important; }
     .page-builder-canvas--preview .page-builder-block__toolbar { display: none; }
     @media (max-width: 1023px) { .page-builder-panel { border-left: 0; border-right: 0; } }
