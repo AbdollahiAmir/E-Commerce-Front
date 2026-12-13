@@ -6,32 +6,12 @@ import { AuthService } from '../../core/auth/auth.service';
 import { PageBlock, PageConfig, PageDetails, PageListItem, PageStatus, SavePageRequest } from '../../core/pages/pages.models';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { BlogRichTextEditorComponent } from '../blog/blog-rich-text-editor.component';
-
-type FieldKind = 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'json';
-interface InspectorField { key: string; label: string; kind: FieldKind; options?: string[]; }
-
-const BLOCKS: Record<string, { label: string; props: Record<string, unknown> }> = {
-  hero: { label: 'بخش آغازین', props: { title: 'عنوان اصلی صفحه', subtitle: '', button: null, image: null, align: 'center' } },
-  richText: { label: 'متن غنی', props: { html: '<p>متن خود را وارد کنید.</p>' } },
-  image: { label: 'تصویر', props: { image: null, caption: '', linkUrl: '' } },
-  imageText: { label: 'تصویر و متن', props: { image: null, imageSide: 'start', html: '<p>متن توضیحی را وارد کنید.</p>', button: null } },
-  cta: { label: 'فراخوان اقدام', props: { title: 'برای شروع آماده‌اید؟', text: '', button: { label: 'بیشتر بدانید', url: '/products', variant: 'primary' }, background: 'primary' } },
-  contactInfo: { label: 'اطلاعات تماس', props: { title: 'راه‌های ارتباطی', address: '', phones: [], email: '', workingHours: '' } },
-  contactForm: { label: 'فرم تماس', props: { title: 'با ما در ارتباط باشید', description: '', submitLabel: 'ارسال پیام', successMessage: 'پیام شما با موفقیت ثبت شد.', showPhone: true, showSubject: true } },
-  faq: { label: 'سؤالات متداول', props: { title: 'سؤالات متداول', items: [] } },
-  columns: { label: 'ستون‌ها', props: { columns: [{ blocks: [] }, { blocks: [] }] } },
-  gallery: { label: 'گالری تصاویر', props: { images: [], columns: 3 } },
-  features: { label: 'ویژگی‌ها', props: { title: 'ویژگی‌های ما', columns: 3, items: [] } },
-  map: { label: 'نقشه', props: { title: 'موقعیت ما', lat: 35.6892, lng: 51.389, zoom: 14 } },
-  videoEmbed: { label: 'ویدیو', props: { title: '', provider: 'aparat', videoId: '' } },
-  productList: { label: 'فهرست محصولات', props: { title: 'محصولات منتخب', mode: 'latest', productIds: [], categoryId: null, count: 8 } },
-  divider: { label: 'جداکننده', props: { style: 'line' } },
-  spacer: { label: 'فاصله', props: { size: 'medium' } },
-};
+import { PAGE_BLOCK_REGISTRY, BlockFieldSchema } from './page-blocks.registry';
+import { PublicPageBlockComponent } from '../../../../../storefront/src/app/features/storefront/public-page.component';
 
 @Component({
   selector: 'app-page-builder-page',
-  imports: [FormsModule, MediaCenterComponent, BlogRichTextEditorComponent],
+  imports: [FormsModule, MediaCenterComponent, BlogRichTextEditorComponent, PublicPageBlockComponent],
   template: `
     @if (!editing()) {
       <section class="space-y-6" dir="rtl">
@@ -142,6 +122,7 @@ export class PageBuilderPage implements OnInit {
   readonly deleteId = signal<number | null>(null);
   readonly busy = signal(false);
   readonly canManage = computed(() => this.auth.hasPermission('pages.manage'));
+  readonly previewMode = signal(false);
 
   ngOnInit(): void {
     this.loadPages();
@@ -169,37 +150,20 @@ export class PageBuilderPage implements OnInit {
     });
   }
   closeEditor(): void { if (!this.busy()) { this.editing.set(false); this.loadPages(); } }
-  availableBlockTypes(): string[] { const supported = this.config()?.blockTypes ?? Object.keys(BLOCKS); return supported.filter(type => !!BLOCKS[type]); }
-  blockLabel(type: string): string { return BLOCKS[type]?.label ?? type; }
+  availableBlockTypes(): string[] { const supported = this.config()?.blockTypes ?? Object.keys(PAGE_BLOCK_REGISTRY); return supported.filter(type => !!PAGE_BLOCK_REGISTRY[type]); }
+  blockLabel(type: string): string { return PAGE_BLOCK_REGISTRY[type]?.label ?? type; }
   addBlock(type: string): void {
-    const definition = BLOCKS[type]; if (!definition || this.blocks().length >= (this.config()?.maxBlocks ?? 100)) return;
-    const block: PageBlock = { id: 'b' + Math.random().toString(36).slice(2, 13), type, props: JSON.parse(JSON.stringify(definition.props)) as Record<string, unknown> };
+    const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition || this.blocks().length >= (this.config()?.maxBlocks ?? 100)) return;
+    const block: PageBlock = { id: 'b' + Math.random().toString(36).slice(2, 13), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
     this.blocks.update(items => [...items, block]); this.selectedBlockId.set(block.id);
   }
   selectedBlock(): PageBlock | null { return this.blocks().find(block => block.id === this.selectedBlockId()) ?? null; }
   blockSummary(block: PageBlock): string { const p = block.props; const text = p['title'] ?? p['caption'] ?? p['size'] ?? ''; return String(text || block.id); }
   moveBlock(index: number, direction: number, event: Event): void { event.stopPropagation(); const next = index + direction; if (next < 0 || next >= this.blocks().length) return; this.blocks.update(items => { const copy = [...items]; [copy[index], copy[next]] = [copy[next], copy[index]]; return copy; }); }
   removeBlock(id: string, event: Event): void { event.stopPropagation(); this.blocks.update(items => items.filter(block => block.id !== id)); if (this.selectedBlockId() === id) this.selectedBlockId.set(null); }
-  fieldsFor(block: PageBlock): InspectorField[] {
-    const common: Record<string, InspectorField[]> = {
-      hero: [{key:'title',label:'عنوان',kind:'text'},{key:'subtitle',label:'زیرعنوان',kind:'textarea'},{key:'align',label:'تراز',kind:'select',options:['start','center','end']},{key:'button.label',label:'متن دکمه',kind:'text'},{key:'button.url',label:'نشانی دکمه',kind:'text'},{key:'button.variant',label:'سبک دکمه',kind:'select',options:['primary','secondary','outline']}],
-      richText: [],
-      image: [{key:'caption',label:'زیرنویس',kind:'text'},{key:'linkUrl',label:'پیوند تصویر',kind:'text'}],
-      imageText: [{key:'imageSide',label:'جایگاه تصویر',kind:'select',options:['start','end']},{key:'button.label',label:'متن دکمه',kind:'text'},{key:'button.url',label:'نشانی دکمه',kind:'text'},{key:'button.variant',label:'سبک دکمه',kind:'select',options:['primary','secondary','outline']}],
-      cta: [{key:'title',label:'عنوان',kind:'text'},{key:'text',label:'متن',kind:'textarea'},{key:'button.label',label:'متن دکمه',kind:'text'},{key:'button.url',label:'نشانی دکمه',kind:'text'},{key:'button.variant',label:'سبک دکمه',kind:'select',options:['primary','secondary','outline']},{key:'background',label:'رنگ پس‌زمینه',kind:'select',options:this.config()?.palette ?? []}],
-      contactInfo: [{key:'title',label:'عنوان',kind:'text'},{key:'address',label:'نشانی',kind:'textarea'},{key:'phones',label:'شماره‌ها (JSON آرایه)',kind:'json'},{key:'email',label:'ایمیل',kind:'text'},{key:'workingHours',label:'ساعات کاری',kind:'text'}],
-      contactForm: [{key:'title',label:'عنوان فرم',kind:'text'},{key:'description',label:'توضیح',kind:'textarea'},{key:'submitLabel',label:'متن دکمه',kind:'text'},{key:'successMessage',label:'پیام موفقیت',kind:'text'},{key:'showPhone',label:'نمایش شماره تماس',kind:'checkbox'},{key:'showSubject',label:'نمایش موضوع',kind:'checkbox'}],
-      faq: [{key:'title',label:'عنوان',kind:'text'},{key:'items',label:'سؤالات و پاسخ‌ها (JSON)',kind:'json'}],
-      columns: [{key:'columns',label:'ستون‌ها و بلوک‌های داخلی (JSON)',kind:'json'}],
-      gallery: [{key:'columns',label:'تعداد ستون',kind:'number'},{key:'images',label:'متن جایگزین تصاویر (JSON)',kind:'json'}],
-      features: [{key:'title',label:'عنوان',kind:'text'},{key:'columns',label:'تعداد ستون',kind:'number'},{key:'items',label:'ویژگی‌ها (JSON)',kind:'json'}],
-      map: [{key:'title',label:'عنوان',kind:'text'},{key:'lat',label:'عرض جغرافیایی',kind:'number'},{key:'lng',label:'طول جغرافیایی',kind:'number'},{key:'zoom',label:'بزرگ‌نمایی',kind:'number'}],
-      videoEmbed: [{key:'title',label:'عنوان',kind:'text'},{key:'provider',label:'سرویس ویدیو',kind:'select',options:['aparat','youtube']},{key:'videoId',label:'شناسه ویدیو',kind:'text'}],
-      productList: [{key:'title',label:'عنوان',kind:'text'},{key:'mode',label:'نوع فهرست',kind:'select',options:['latest','featured','category']},{key:'productIds',label:'شناسه محصولات (JSON آرایه)',kind:'json'},{key:'categoryId',label:'شناسه دسته‌بندی',kind:'number'},{key:'count',label:'تعداد',kind:'number'}],
-      divider: [{key:'style',label:'سبک جداکننده',kind:'select',options:['line','dotted']}],
-      spacer: [{key:'size',label:'اندازه فاصله',kind:'select',options:['small','medium','large']}],
-    };
-    return common[block.type] ?? [];
+  fieldsFor(block: PageBlock): BlockFieldSchema[] {
+    const fields = PAGE_BLOCK_REGISTRY[block.type]?.fields ?? [];
+    return fields.map(field => field.key === 'background' ? { ...field, options: this.config()?.palette ?? [] } : field);
   }
   readField(block: PageBlock, path: string): unknown { return path.split('.').reduce<unknown>((value,key) => value && typeof value === 'object' ? (value as Record<string,unknown>)[key] : undefined, block.props); }
   updateField(path: string, value: unknown): void { const block=this.selectedBlock(); if(!block)return; const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>; const keys=path.split('.'); let target=props; for(const key of keys.slice(0,-1)){ if(!target[key] || typeof target[key] !== 'object') target[key]={}; target=target[key] as Record<string,unknown>; } target[keys[keys.length-1]]=value; this.replaceSelected(props); }
