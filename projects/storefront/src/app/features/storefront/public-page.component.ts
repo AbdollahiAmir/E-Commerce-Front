@@ -1,11 +1,9 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, DOCUMENT, Input, OnChanges, OnInit, SimpleChanges, forwardRef, inject, signal } from '@angular/core';
+import { Component, DOCUMENT, Input, OnInit, forwardRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DomSanitizer, Meta, SafeResourceUrl, Title } from '@angular/platform-browser';
 import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
 import { PageBlock, PublicPage } from '../../../../../admin/src/app/core/pages/pages.models';
-import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
-import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 
 @Component({
   selector: 'app-public-page',
@@ -81,7 +79,7 @@ export class PublicPageComponent implements OnInit {
       @case ('features') { <section><h2 class="mb-5 text-xl font-bold text-slate-900">{{ string('title') }}</h2><div class="page-feature-grid" [style.--page-columns]="number('columns',3)">@for (item of objectArray('items'); track $index) { <article class="rounded-lg border border-slate-200 p-5"><div class="flex items-center gap-3"><span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-lg text-indigo-700" aria-hidden="true">{{ featureIcon(item['icon']) }}</span><h3 class="font-bold text-slate-800">{{ item['title'] }}</h3></div><p class="mt-2 text-sm leading-7 text-slate-600">{{ item['text'] }}</p></article> }</div></section> }
       @case ('map') { <section class="overflow-hidden rounded-xl border border-slate-200"><h2 class="px-5 py-4 font-bold text-slate-900">{{ string('title') || 'موقعیت ما' }}</h2>@if (mapEmbedUrl(); as mapUrl) { <div class="aspect-video bg-slate-100"><iframe [src]="mapUrl" title="نقشه موقعیت فروشگاه" loading="lazy" referrerpolicy="no-referrer" class="size-full border-0"></iframe></div> } @else { <p class="p-5 text-sm text-slate-500">نمایش نقشه پس از پردازش صفحه توسط سرور در دسترس خواهد بود.</p> }</section> }
       @case ('videoEmbed') { <section><h2 class="mb-3 font-bold text-slate-900">{{ string('title') }}</h2>@if (videoEmbedUrl(); as videoUrl) { <div class="aspect-video overflow-hidden rounded-xl bg-slate-950"><iframe [src]="videoUrl" [title]="string('title') || 'ویدیوی معرفی'" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="size-full border-0"></iframe></div> } @else { <p class="rounded-lg border border-dashed border-slate-200 p-5 text-sm text-slate-500">ویدیو پس از پردازش صفحه توسط سرور نمایش داده می‌شود.</p> }</section> }
-      @case ('productList') { <section><div class="mb-5 flex items-center justify-between gap-3"><h2 class="text-xl font-bold text-slate-900">{{ string('title') || 'محصولات' }}</h2><a routerLink="/products" class="text-sm font-semibold text-indigo-700">همه محصولات</a></div>@if (productsLoading()) { <p class="py-8 text-center text-sm text-slate-500">در حال دریافت محصولات...</p> } @else if (products().length) { <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">@for (product of products(); track product.id) { <a [routerLink]="'/products/' + product.slug" class="overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:border-indigo-300"><div class="aspect-square bg-slate-50">@if (product.imageMediaId) { <img [src]="storeApi.imageUrl(product.imageMediaId,true)" [alt]="product.imageAlt || product.name" loading="lazy" class="size-full object-contain p-3"> } @else { <div class="flex size-full items-center justify-center text-xs text-slate-400">بدون تصویر</div> }</div><div class="p-3"><h3 class="line-clamp-2 text-sm font-semibold text-slate-800">{{ product.name }}</h3><p class="mt-2 text-sm font-bold text-slate-900">{{ priceLabel(product) }}</p></div></a> }</div> } @else { <p class="rounded-lg border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">محصولی برای نمایش در این بخش پیدا نشد.</p> }</section> }
+      @case ('productList') { <section class="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6"><h2 class="font-bold text-slate-800">{{ string('title') || 'محصولات' }}</h2><p class="mt-2 text-sm leading-6 text-slate-500">داده‌های این بلوک باید از خروجی API صفحه تأمین شوند. تا زمان تکمیل قرارداد سمت سرور، فهرست محصولات در این بخش نمایش داده نمی‌شود.</p></section> }
       @case ('divider') { <hr class="border-t border-slate-200" [class.border-dashed]="string('style') === 'dotted'"> }
       @case ('spacer') { <div [class.h-6]="string('size') === 'small'" [class.h-12]="string('size') === 'medium'" [class.h-20]="string('size') === 'large'"></div> }
     }
@@ -100,38 +98,12 @@ export class PublicPageComponent implements OnInit {
     }
   `],
 })
-export class PublicPageBlockComponent implements OnChanges {
+export class PublicPageBlockComponent {
   private readonly http = inject(HttpClient);
   private readonly sanitizer = inject(DomSanitizer);
-  protected readonly storeApi = inject(StoreApiService);
-  readonly products = signal<StoreProductListItem[]>([]);
-  readonly productsLoading = signal(false);
   @Input({ required: true }) block!: PageBlock;
   @Input() preview = false;
   name=''; email=''; phone=''; subject=''; message=''; website=''; sending=false; formMessage=''; formError='';
-  ngOnChanges(changes:SimpleChanges):void { if(changes['block'] && this.block?.type==='productList') this.loadProducts(); }
-  private loadProducts():void {
-    const mode=String(this.block.props['mode']??'latest');
-    const count=Number(this.block.props['count'] ?? 8);
-    const selectedIds=Array.isArray(this.block.props['productIds'])?(this.block.props['productIds'] as unknown[]).map(Number).filter(Number.isFinite):[];
-    this.productsLoading.set(true);
-    if (mode === 'featured' && !selectedIds.length) { this.products.set([]); this.productsLoading.set(false); return; }
-    if(mode==='category' && Number(this.block.props['categoryId'])>0){
-      this.storeApi.getCategories().subscribe({next:categories=>{
-        const category=this.flattenCategories(categories).find(item=>item.id===Number(this.block.props['categoryId']));
-        if(!category){this.products.set([]);this.productsLoading.set(false);return;}
-        this.storeApi.getProducts(1,count,{category:category.slug}).subscribe({next:result=>{this.products.set(result.items);this.productsLoading.set(false);},error:()=>{this.products.set([]);this.productsLoading.set(false);}});
-      },error:()=>{this.products.set([]);this.productsLoading.set(false);}});
-      return;
-    }
-    this.storeApi.getProducts(1,mode === 'featured' ? 100 : count).subscribe({
-      next:result=>{const items=mode==='featured'&&selectedIds.length?result.items.filter(item=>selectedIds.includes(item.id)):result.items;this.products.set(items.slice(0,count));this.productsLoading.set(false);},
-      error:()=>{this.products.set([]);this.productsLoading.set(false);},
-    });
-  }
-  private flattenCategories(items: StoreCategory[]): StoreCategory[] { return items.flatMap(item => [item, ...this.flattenCategories(item.children ?? [])]); }
-  priceLabel(product:StoreProductListItem):string { const format=(value:number)=>new Intl.NumberFormat('fa-IR').format(value)+' تومان';return product.minPrice===product.maxPrice?format(product.minPrice):format(product.minPrice)+' تا '+format(product.maxPrice); }
-
   string(key:string):string { const value=this.block.props[key]; return typeof value==='string'?value:''; }
   number(key:string,fallback:number):number { const value=Number(this.block.props[key]); return Number.isFinite(value)?value:fallback; }
   bool(key:string,fallback:boolean):boolean { const value=this.block.props[key]; return typeof value==='boolean'?value:fallback; }
