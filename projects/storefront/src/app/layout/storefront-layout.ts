@@ -7,6 +7,8 @@ import { GuestCartService } from '../../../../admin/src/app/core/customer/guest-
 import { AuthService } from '../../../../admin/src/app/core/auth/auth.service';
 import { ThemeToggleComponent } from '../../../../admin/src/app/core/theme/theme-toggle.component';
 import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/site-settings-api.service';
+import { PagesApiService } from '../../../../admin/src/app/core/pages/pages-api.service';
+import { PageMenuItem } from '../../../../admin/src/app/core/pages/pages.models';
 import { CartDrawerComponent } from './cart-drawer.component';
 import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.component';
 
@@ -25,6 +27,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
             <a routerLink="/" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="transition hover:text-indigo-700">خانه</a>
             <a routerLink="/products" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">محصولات</a>
             <a routerLink="/blog" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">مقالات</a>
+            @for (item of headerPages(); track item.slug) { <a [routerLink]="'/' + item.slug" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">{{ item.title }}</a> }
           </nav>
           <div class="flex items-center gap-2">
             @if (showCart()) { <app-cart-drawer /> }
@@ -47,6 +50,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
               <a routerLink="/" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="px-3 py-3 hover:bg-slate-50">خانه</a>
               <a routerLink="/products" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" class="px-3 py-3 hover:bg-slate-50">محصولات</a>
               <a routerLink="/blog" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" class="px-3 py-3 hover:bg-slate-50">مقالات</a>
+              @for (item of headerPages(); track item.slug) { <a [routerLink]="'/' + item.slug" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" class="px-3 py-3 hover:bg-slate-50">{{ item.title }}</a> }
               @if (isCustomer()) { <a routerLink="/account" (click)="closeMobileMenu()" class="px-3 py-3 hover:bg-slate-50">حساب من</a> }
               @else if (isStaff()) { <a routerLink="/admin" (click)="closeMobileMenu()" class="px-3 py-3 hover:bg-slate-50">پنل مدیریت</a> }
               @else { <a routerLink="/login" (click)="closeMobileMenu()" class="px-3 py-3 hover:bg-slate-50">ورود / ثبت‌نام</a> }
@@ -72,6 +76,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
               <a routerLink="/" class="hover:text-indigo-700">صفحه اصلی</a>
               <a routerLink="/products" class="hover:text-indigo-700">همه محصولات</a>
               <a routerLink="/blog" class="hover:text-indigo-700">مقالات</a>
+              @for (item of footerPages(); track item.slug) { <a [routerLink]="'/' + item.slug" class="hover:text-indigo-700">{{ item.title }}</a> }
             </nav>
           </div>
           <div>
@@ -130,7 +135,11 @@ export class StorefrontLayout {
   private readonly cartBadge = inject(CartBadgeService);
   private readonly guestCart = inject(GuestCartService);
   private readonly siteSettings = inject(SiteSettingsApiService);
+  private readonly pagesApi = inject(PagesApiService);
   protected readonly publicSite = this.siteSettings.publicSite;
+  protected readonly pageMenu = signal<PageMenuItem[]>([]);
+  protected readonly headerPages = computed(() => this.pageMenu().filter(item => item.showInHeader).sort((a, b) => a.menuOrder - b.menuOrder));
+  protected readonly footerPages = computed(() => this.pageMenu().filter(item => item.showInFooter).sort((a, b) => a.menuOrder - b.menuOrder));
   protected socialPlatformLabel(platform: string): string {
     const labels: Record<string, string> = {
       instagram: 'اینستاگرام',
@@ -164,6 +173,7 @@ export class StorefrontLayout {
   protected readonly showCart = computed(() => !this.auth.isAuthenticated || this.isCustomer());
 
   constructor() {
+    this.pagesApi.getMenu().pipe(catchError(() => of([] as PageMenuItem[]))).subscribe(items => this.pageMenu.set(items));
     if (this.auth.isAuthenticated) {
       this.auth.loadCurrentUser().pipe(catchError(() => { this.auth.clearSession(); return of(null); })).subscribe(user => {
         if (user?.roles.length === 1 && user.roles[0] === 'Customer') {
