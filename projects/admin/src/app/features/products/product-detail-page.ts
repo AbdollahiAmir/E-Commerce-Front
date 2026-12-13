@@ -6,11 +6,12 @@ import { ProductApiService } from '../../core/products/product-api.service';
 import { ProductDetails, ProductImage } from '../../core/products/product.models';
 import { VariantApiService } from '../../core/products/variant-api.service';
 import { ProductVariant } from '../../core/products/variant.models';
+import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { IconComponent } from '../../shared/ui/icon.component';
 
 @Component({
   selector: 'app-product-detail',
-  imports: [IconComponent, RouterLink],
+  imports: [IconComponent, RouterLink, HasPermissionDirective],
   template: `
     <section class="mx-auto max-w-5xl">
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
