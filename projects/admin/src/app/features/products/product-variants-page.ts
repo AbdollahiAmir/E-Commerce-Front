@@ -33,7 +33,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
   template: `
     <section class="mx-auto max-w-6xl">
       <div class="mb-6">
-        <a [routerLink]="['/admin/products', productId]" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700"><app-icon name="arrow-left" size="15" /> بازگشت به محصول</a>
+        <a [routerLink]="['/admin/products', productId, 'edit']" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700"><app-icon name="arrow-left" size="15" /> بازگشت به ویرایش محصول</a>
         <div class="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p class="text-sm font-semibold text-indigo-600">مدیریت کاتالوگ</p>
