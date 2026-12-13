@@ -3,11 +3,12 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
-import { BrandOption, CategoryTreeItem, ProductDetails } from '../../core/products/product.models';
+import { BrandOption, CategoryTreeItem, ProductDetails, ProductImage } from '../../core/products/product.models';
 import { ProductAttributeOption, VariantAttributeInput } from '../../core/products/variant.models';
 import { VariantApiService } from '../../core/products/variant-api.service';
 import { ProductApiService } from '../../core/products/product-api.service';
 import { ProductLookupService } from '../../core/products/product-lookup.service';
+import { SeoApiService } from '../../core/seo/seo-api.service';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { AuthService } from '../../core/auth/auth.service';
@@ -176,14 +177,41 @@ import { IconComponent } from '../../shared/ui/icon.component';
             <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm leading-7 text-sky-800">برای فعال‌سازی محصول متغیر، ابتدا حداقل یک تنوع فعال به آن اضافه کنید.</div>
           }
 
-          @if (!productId) {
-            <section class="border-t border-slate-100 py-7">
-              <h2 class="font-bold text-slate-900">تصاویر محصول</h2>
-              <p class="mt-1 text-xs leading-6 text-slate-500">تصاویر را همین حالا انتخاب کنید؛ پس از ایجاد محصول به گالری آن اضافه می‌شوند.</p>
+          <section class="border-t border-slate-100 py-7">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div><h2 class="font-bold text-slate-900">تصاویر محصول</h2><p class="mt-1 text-xs leading-6 text-slate-500">{{ productId ? 'مدیریت تصاویر ثبت‌شده برای محصول' : 'تصاویر پس از ایجاد محصول به گالری آن اضافه می‌شوند.' }}</p></div>
+              @if (productId && product?.type === 'Variable') { <a *appHasPermission="'products.edit'" [routerLink]="['/admin/products', productId, 'variants']" class="inline-flex min-h-10 items-center rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">مدیریت تنوع‌ها و تصاویر آن‌ها</a> }
+            </div>
+            @if (!productId) {
               <app-media-center class="mt-4 block" label="انتخاب تصاویر محصول" [multiple]="true" [selectedIds]="selectedImageIds()" (selectedIdsChange)="selectedImageIds.set($event)" />
               <p class="mt-2 text-xs text-slate-400">اولین تصویر به‌عنوان تصویر اصلی ثبت می‌شود.</p>
-            </section>
-          }
+            } @else {
+              @if (productImagesLoading()) { <p class="mt-4 text-sm text-slate-500">در حال دریافت تصاویر...</p> }
+              @if (productImagesError()) { <p role="alert" class="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{{ productImagesError() }}</p> }
+              <app-media-center *appHasPermission="'products.edit'" class="mt-4 block" label="افزودن تصویر به گالری" [multiple]="true" (selectedIdsChange)="addProductImages($event)" />
+              @if (productImages().length) {
+                <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  @for (image of productImages(); track image.id) {
+                    <article class="overflow-hidden rounded-xl border border-slate-200">
+                      <img [src]="productImageUrl(image.mediaId)" [alt]="image.altText || product?.name || 'تصویر محصول'" class="aspect-square w-full bg-slate-50 object-contain">
+                      <div class="space-y-2 p-3">
+                        @if (image.isMain) { <span class="inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">تصویر اصلی</span> }
+                        @else { <button *appHasPermission="'products.edit'" type="button" (click)="setProductMainImage(image)" [disabled]="productImagesBusy()" class="text-xs font-semibold text-indigo-700 disabled:opacity-50">انتخاب به‌عنوان تصویر اصلی</button> }
+                        @if (editingProductAltId() === image.id) {
+                          <input [value]="productAltDraft()" (input)="productAltDraft.set($any($event.target).value)" [disabled]="productImagesBusy()" class="h-9 w-full rounded-lg border border-slate-200 px-2 text-xs" placeholder="متن جایگزین تصویر">
+                          <div class="flex flex-wrap gap-2"><button *appHasPermission="'products.edit'" type="button" (click)="saveProductImageAlt(image)" [disabled]="productImagesBusy()" class="text-xs font-semibold text-indigo-700">ذخیره</button><button type="button" (click)="editingProductAltId.set(null)" class="text-xs text-slate-500">انصراف</button></div>
+                        } @else {
+                          <p class="line-clamp-2 text-[10px] text-slate-500">{{ image.altText || 'متن جایگزین ثبت نشده است.' }}</p>
+                          <button *appHasPermission="'products.edit'" type="button" (click)="editProductImageAlt(image)" class="text-xs font-semibold text-indigo-700">ویرایش متن جایگزین</button>
+                        }
+                        <button *appHasPermission="'products.edit'" type="button" (click)="deleteProductImage(image)" [disabled]="productImagesBusy()" class="block text-xs font-semibold text-rose-600 disabled:opacity-50">حذف تصویر</button>
+                      </div>
+                    </article>
+                  }
+                </div>
+              } @else if (!productImagesLoading()) { <p class="mt-4 rounded-xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">هنوز تصویری برای این محصول ثبت نشده است.</p> }
+            }
+          </section>
 
 
 
@@ -206,6 +234,7 @@ export class ProductEditorPage {
   private readonly api = inject(ProductApiService);
   private readonly lookups = inject(ProductLookupService);
   private readonly variantApi = inject(VariantApiService);
+  private readonly seoApi = inject(SeoApiService);
 
   readonly productId = Number(this.route.snapshot.paramMap.get('id')) || null;
   protected readonly isLoading = signal(true);
@@ -221,6 +250,12 @@ export class ProductEditorPage {
   protected readonly categories = signal<CategoryOption[]>([]);
   protected readonly selectedCategoryIds = signal<number[]>([]);
   protected readonly selectedImageIds = signal<string[]>([]);
+  protected readonly productImages = signal<ProductImage[]>([]);
+  protected readonly productImagesLoading = signal(false);
+  protected readonly productImagesBusy = signal(false);
+  protected readonly productImagesError = signal('');
+  protected readonly editingProductAltId = signal<number | null>(null);
+  protected readonly productAltDraft = signal('');
   protected product: ProductDetails | null = null;
 
   protected readonly form = this.fb.nonNullable.group({
@@ -261,6 +296,7 @@ export class ProductEditorPage {
             downloadExpiryDays: product.downloadExpiryDays,
           });
           this.selectedCategoryIds.set(product.categories.map((category) => category.id));
+          this.loadProductImages(product.id);
         }
         this.isLoading.set(false);
       },
@@ -268,6 +304,68 @@ export class ProductEditorPage {
         this.isLoading.set(false);
         this.errorMessage.set(this.readError(error, 'اطلاعات محصول یا گزینه‌های انتخابی دریافت نشدند.'));
       },
+    });
+  }
+
+
+  protected productImageUrl(mediaId: string): string {
+    return '/api/Media/' + encodeURIComponent(mediaId) + '/file?thumbnail=true';
+  }
+
+  private loadProductImages(productId: number): void {
+    this.productImagesLoading.set(true);
+    this.api.getImages(productId).subscribe({
+      next: (images) => { this.productImages.set(images); this.productImagesLoading.set(false); },
+      error: (error: unknown) => { this.productImagesLoading.set(false); this.productImagesError.set(this.readError(error, 'دریافت تصاویر محصول انجام نشد.')); },
+    });
+  }
+
+  protected addProductImages(mediaIds: string[]): void {
+    if (!this.productId || this.productImagesBusy() || !mediaIds.length) return;
+    const existing = new Set(this.productImages().map((image) => image.mediaId));
+    const ids = mediaIds.filter((id) => !existing.has(id));
+    if (!ids.length) { this.productImagesError.set('تصاویر انتخاب‌شده از قبل در گالری وجود دارند.'); return; }
+    this.productImagesBusy.set(true);
+    this.productImagesError.set('');
+    const attachNext = (index: number): void => {
+      if (index >= ids.length) { this.productImagesBusy.set(false); this.loadProductImages(this.productId!); return; }
+      this.api.addImage(this.productId!, { mediaId: ids[index], displayOrder: this.productImages().length + index, isMain: this.productImages().length === 0 && index === 0 }).subscribe({
+        next: () => attachNext(index + 1),
+        error: (error: unknown) => { this.productImagesBusy.set(false); this.productImagesError.set(this.readError(error, 'افزودن تصویر انجام نشد.')); this.loadProductImages(this.productId!); },
+      });
+    };
+    attachNext(0);
+  }
+
+  protected setProductMainImage(image: ProductImage): void {
+    if (!this.productId || this.productImagesBusy()) return;
+    this.productImagesBusy.set(true);
+    this.api.editImage(this.productId, image.id, { isMain: true, rowVersion: image.rowVersion }).subscribe({
+      next: () => { this.productImagesBusy.set(false); this.loadProductImages(this.productId!); },
+      error: (error: unknown) => { this.productImagesBusy.set(false); this.productImagesError.set(this.readError(error, 'انتخاب تصویر اصلی انجام نشد.')); },
+    });
+  }
+
+  protected deleteProductImage(image: ProductImage): void {
+    if (!this.productId || this.productImagesBusy()) return;
+    this.productImagesBusy.set(true);
+    this.api.deleteImage(this.productId, image.id).subscribe({
+      next: () => { this.productImagesBusy.set(false); this.loadProductImages(this.productId!); },
+      error: (error: unknown) => { this.productImagesBusy.set(false); this.productImagesError.set(this.readError(error, 'حذف تصویر انجام نشد.')); },
+    });
+  }
+
+  protected editProductImageAlt(image: ProductImage): void {
+    this.editingProductAltId.set(image.id);
+    this.productAltDraft.set(image.altText ?? '');
+  }
+
+  protected saveProductImageAlt(image: ProductImage): void {
+    if (!this.productId || this.productImagesBusy()) return;
+    this.productImagesBusy.set(true);
+    this.seoApi.updateProductImageAlt(image.id, { altText: this.productAltDraft().trim() || null, rowVersion: image.rowVersion }).subscribe({
+      next: () => { this.editingProductAltId.set(null); this.productImagesBusy.set(false); this.loadProductImages(this.productId!); },
+      error: (error: unknown) => { this.productImagesBusy.set(false); this.productImagesError.set(this.readError(error, 'ذخیره متن جایگزین انجام نشد.')); },
     });
   }
 
