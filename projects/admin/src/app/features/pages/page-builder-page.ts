@@ -375,7 +375,23 @@ export class PageBuilderPage implements OnInit {
     event.stopPropagation(); const target = index + direction; if (target < 0 || target >= this.blocks().length) return;
     const next = this.cloneBlocks(this.blocks()); moveItemInArray(next, index, target); this.commitBlocks(next);
   }
-  duplicateBlock(block:PageBlock,event:Event):void { event.stopPropagation();if(this.blocks().length >= (this.config()?.maxBlocks ?? 100))return;const copy=JSON.parse(JSON.stringify(block)) as PageBlock;copy.id='b'+Math.random().toString(36).slice(2,13);const index=this.blocks().findIndex(item=>item.id===block.id);this.commitBlocks([...this.blocks().slice(0,index+1),copy,...this.blocks().slice(index+1)]);this.selectBlock(copy.id); }
+  private rekeyBlockIds(block: PageBlock, prefix = 'c'): void {
+    block.id = prefix + Math.random().toString(36).slice(2, 13);
+    const columns = block.props['columns'];
+    if (block.type === 'columns' && Array.isArray(columns)) {
+      for (const column of columns as Array<Record<string, unknown>>) {
+        const children = column['blocks'];
+        if (Array.isArray(children)) for (const child of children as PageBlock[]) this.rekeyBlockIds(child, 'c');
+      }
+    }
+  }
+  duplicateBlock(block: PageBlock, event: Event): void {
+    event.stopPropagation(); if (this.blocks().length >= (this.config()?.maxBlocks ?? 100)) return;
+    const copy = this.cloneBlocks([block])[0]; this.rekeyBlockIds(copy, 'b');
+    const index = this.blocks().findIndex(item => item.id === block.id);
+    this.commitBlocks([...this.blocks().slice(0, index + 1), copy, ...this.blocks().slice(index + 1)]);
+    this.selectBlock(copy.id);
+  }
   removeBlock(id: string, event: Event): void { event.stopPropagation(); this.commitBlocks(this.blocks().filter(block => block.id !== id)); if (this.selectedBlockId() === id) this.selectedBlockId.set(null); }
   fieldsFor(block: PageBlock): BlockFieldSchema[] {
     const fields = PAGE_BLOCK_REGISTRY[block.type]?.fields ?? [];
