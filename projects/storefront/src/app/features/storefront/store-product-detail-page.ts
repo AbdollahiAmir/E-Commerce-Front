@@ -33,13 +33,45 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           <p class="mt-3 text-sm text-slate-500">{{ item.inStock ? 'موجود برای خرید' : 'در حال حاضر ناموجود' }}</p>
           @if (item.categories.length) { <div class="mt-4 flex flex-wrap gap-2">@for (category of item.categories; track category.id) { <a [routerLink]="['/categories', category.slug]" class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 hover:bg-slate-200">{{ category.name }}</a> }</div> }
           @if (item.variants.length > 1) {
-            <label class="mt-6 block text-sm font-semibold text-slate-700">انتخاب نوع محصول
-              <select [value]="selectedVariant()?.id ?? ''" (change)="selectVariant($any($event.target).value)" class="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm">
-                @for (variant of item.variants; track variant.id) { <option [value]="variant.id">{{ variantLabel(variant) }} — {{ variant.price.toLocaleString('fa-IR') }} تومان</option> }
-              </select>
-            </label>
+            <section class="mt-7" aria-labelledby="variant-picker-title">
+              <div class="mb-3 flex items-center justify-between gap-3">
+                <h2 id="variant-picker-title" class="text-sm font-bold text-slate-800">انتخاب تنوع</h2>
+                <span class="text-xs text-slate-500">{{ item.variants.length.toLocaleString('fa-IR') }} گزینه</span>
+              </div>
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                @for (variant of item.variants; track variant.id) {
+                  <button
+                    type="button"
+                    (click)="selectVariant(variant.id.toString())"
+                    [attr.aria-pressed]="selectedVariant()?.id === variant.id"
+                    [class.border-indigo-600]="selectedVariant()?.id === variant.id"
+                    [class.bg-indigo-50]="selectedVariant()?.id === variant.id"
+                    [class.ring-1]="selectedVariant()?.id === variant.id"
+                    [class.ring-indigo-600]="selectedVariant()?.id === variant.id"
+                    class="flex min-h-20 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3 text-right transition hover:border-indigo-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  >
+                    <span class="flex w-full items-start justify-between gap-2">
+                      <span class="min-w-0 text-sm font-semibold leading-6 text-slate-800">{{ variantLabel(variant) }}</span>
+                      @if (selectedVariant()?.id === variant.id) {
+                        <app-icon name="check-circle" size="18" class="shrink-0 text-indigo-600" />
+                      }
+                    </span>
+                    <span class="mt-2 flex w-full items-center justify-between gap-2">
+                      <span class="text-sm font-black text-slate-900">{{ variant.price.toLocaleString('fa-IR') }} تومان</span>
+                      <span [class.text-emerald-700]="variant.inStock" [class.text-rose-600]="!variant.inStock" class="text-[11px] font-medium">{{ variant.inStock ? 'موجود' : 'ناموجود' }}</span>
+                    </span>
+                  </button>
+                }
+              </div>
+            </section>
           }
-          @if (selectedVariant()?.attributes?.length) { <div class="mt-4 flex flex-wrap gap-2">@for (attribute of selectedVariant()!.attributes; track attribute.code) { <span class="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600">{{ attribute.name }}: {{ attribute.value }}</span> }</div> }
+          @if (selectedVariant()?.attributes?.length) {
+            <div class="mt-4 flex flex-wrap gap-2">
+              @for (attribute of selectedVariant()!.attributes; track attribute.code) {
+                <span class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">{{ attribute.name }}: <strong class="font-semibold text-slate-800">{{ attribute.value }}</strong></span>
+              }
+            </div>
+          }
           @if (selectedVariant()?.description) { <p class="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-7 text-slate-600">{{ selectedVariant()?.description }}</p> }
           @if (cartMessage()) { <p class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{{ cartMessage() }}</p> }
           @if (cartError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ cartError() }}</p> }
