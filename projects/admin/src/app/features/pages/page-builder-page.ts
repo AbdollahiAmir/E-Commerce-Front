@@ -369,7 +369,15 @@ export class PageBuilderPage implements OnInit {
     }));
   }
   readField(block: PageBlock, path: string): unknown { return path.split('.').reduce<unknown>((value,key) => value && typeof value === 'object' ? (value as Record<string,unknown>)[key] : undefined, block.props); }
-  updateField(path: string, value: unknown): void { const block=this.selectedBlock(); if(!block)return; const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>; const keys=path.split('.'); let target=props; for(const key of keys.slice(0,-1)){ if(!target[key] || typeof target[key] !== 'object') target[key]={}; target=target[key] as Record<string,unknown>; } target[keys[keys.length-1]]=value; this.replaceSelected(props); if (block.type === 'productList' && path === 'mode') { this.productsForSelection.set([]); this.categoriesForSelection.set([]); this.loadProductPickerData({ ...block, props }); } }
+  updateField(path: string, value: unknown): void {
+    const block = this.selectedBlock(); if (!block) return;
+    if (['columns', 'count', 'zoom'].includes(path) && typeof value === 'string') value = Number(value);
+    const props = JSON.parse(JSON.stringify(block.props)) as Record<string, unknown>;
+    const keys = path.split('.'); let target = props;
+    for (const key of keys.slice(0, -1)) { if (!target[key] || typeof target[key] !== 'object') target[key] = {}; target = target[key] as Record<string, unknown>; }
+    target[keys[keys.length - 1]] = value; this.replaceSelected(props);
+    if (block.type === 'productList' && path === 'mode') { this.productsForSelection.set([]); this.categoriesForSelection.set([]); this.loadProductPickerData({ ...block, props }); }
+  }
   linesField(block:PageBlock,path:string):string { const value=this.readField(block,path); return Array.isArray(value)?value.join('\n'):''; }
   updateLinesField(path:string,value:string):void { this.updateField(path,value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean)); }
   repeaterItems(block:PageBlock,path:string):Array<Record<string,unknown>> { const value=this.readField(block,path); return Array.isArray(value)?value.filter(item=>item&&typeof item==='object') as Array<Record<string,unknown>>:[]; }
