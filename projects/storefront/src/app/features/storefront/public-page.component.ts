@@ -11,7 +11,7 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
   selector: 'app-public-page',
   imports: [forwardRef(() => PublicPageBlockComponent), RouterLink],
   template: `
-    <section class="mx-auto w-full min-w-0 max-w-6xl overflow-x-clip" dir="rtl">
+    <section class="mx-auto w-full min-w-0 max-w-6xl" dir="rtl">
       @if (loading()) { <div class="py-24 text-center text-sm text-slate-500">در حال دریافت صفحه...</div> }
       @else if (error()) { <div class="py-24 text-center"><h1 class="text-2xl font-bold text-slate-800">صفحه پیدا نشد</h1><p class="mt-3 text-sm text-slate-500">{{ error() }}</p><a routerLink="/" class="mt-6 inline-flex rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white">بازگشت به خانه</a></div> }
       @else if (page(); as current) {
@@ -21,7 +21,7 @@ import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/ap
     </section>
   `,
   styles: [`
-    :host { display: block; width: 100%; min-width: 0; max-width: 100%; overflow-x: clip; }
+    :host { display: block; width: 100%; min-width: 0; max-width: 100%; }
   `],
 })
 export class PublicPageComponent implements OnInit {
