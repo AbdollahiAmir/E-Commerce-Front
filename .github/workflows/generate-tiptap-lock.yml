@@ -3,9 +3,11 @@ name: Generate Tiptap lockfile
 on:
   push:
     branches: [feature/blog-tiptap-editor]
+    paths-ignore:
+      - package-lock.json
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   lockfile:
@@ -20,14 +22,23 @@ jobs:
           AUTH_HEADER="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
           git -c http.extraheader="AUTHORIZATION: basic $AUTH_HEADER" fetch --depth=1 origin "${{ github.sha }}"
           git checkout -B main FETCH_HEAD
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Generate npm lockfile
         run: npm install --package-lock-only --ignore-scripts
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tiptap-package-lock
-          path: package-lock.json
-          retention-days: 1
+      - name: Commit lockfile
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "Lockfile already up to date"
+            exit 0
+          fi
+          git add package-lock.json
+          git commit -m "chore: update npm lockfile"
+          AUTH_HEADER="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH_HEADER" push origin HEAD:feature/blog-tiptap-editor
