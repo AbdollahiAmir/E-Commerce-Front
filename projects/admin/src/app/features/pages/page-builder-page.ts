@@ -138,21 +138,38 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                 @if (block.type === 'gallery' && imageIds(block).length === 0) { <p class="mb-3 text-xs text-amber-700">برای ذخیره گالری، دست‌کم یک تصویر انتخاب کنید.</p> }
                 @if (block.type === 'columns') {
                   <div class="mb-4 space-y-3">
-                    <p class="text-xs leading-6 text-slate-500">هر ستون می‌تواند متن، تصویر یا فراخوان اقدام داشته باشد.</p>
+                    <p class="text-xs leading-6 text-slate-500">هر ستون می‌تواند چند بلوک متن، تصویر یا فراخوان اقدام داشته باشد.</p>
                     @for (column of columnsFor(block); track $index; let columnIndex = $index) {
                       <section class="space-y-3 rounded-lg border border-slate-200 p-3">
                         <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-700">ستون {{ (columnIndex + 1).toLocaleString('fa-IR') }}</span><button type="button" (click)="removeColumn(block,columnIndex)" [disabled]="columnsFor(block).length <= 2" class="text-xs text-rose-600 disabled:opacity-30">حذف ستون</button></div>
-                        <select [value]="columnChildType(column)" (change)="setColumnType(block,columnIndex,eventValue($event))" aria-label="نوع محتوای ستون" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm">
-                          <option value="richText">متن غنی</option><option value="image">تصویر</option><option value="cta">فراخوان اقدام</option>
-                        </select>
-                        @if (columnChild(column); as child) {
-                          @if (child.type === 'richText') { <app-blog-rich-text-editor [compact]="true" [value]="columnHtml(column)" (valueChange)="updateColumnHtml(block,columnIndex,$event)" /> }
-                          @else if (child.type === 'image') { <app-media-center label="تصویر ستون" [selectedIds]="columnImageIds(column)" (selectedIdsChange)="setColumnImage(block,columnIndex,$event)" /> }
-                          @else {
-                            <label class="block text-xs font-semibold text-slate-600">عنوان دکمه<input [value]="columnCtaValue(column,'label')" (input)="updateColumnCta(block,columnIndex,'label',eventValue($event))" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
-                            <label class="block text-xs font-semibold text-slate-600">نشانی دکمه<input [value]="columnCtaValue(column,'url')" (input)="updateColumnCta(block,columnIndex,'url',eventValue($event))" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
-                          }
+                        @for (child of columnBlocks(column); track child.id; let childIndex = $index) {
+                          <div class="space-y-3 rounded-lg bg-slate-50 p-3">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="text-xs font-semibold text-slate-600">بلوک {{ (childIndex + 1).toLocaleString('fa-IR') }}</span>
+                              <div class="flex items-center gap-2">
+                                <select [value]="child.type" (change)="setColumnChildType(block,columnIndex,childIndex,eventValue($event))" aria-label="نوع بلوک داخل ستون" class="h-9 rounded-md border border-slate-200 bg-white px-2 text-xs">
+                                  <option value="richText">متن غنی</option><option value="image">تصویر</option><option value="cta">فراخوان اقدام</option>
+                                </select>
+                                <button type="button" (click)="removeColumnChild(block,columnIndex,childIndex)" aria-label="حذف بلوک از ستون" class="size-8 rounded-md border border-rose-200 text-sm text-rose-600">×</button>
+                              </div>
+                            </div>
+                            @if (child.type === 'richText') { <app-blog-rich-text-editor [compact]="true" [value]="columnHtml(child)" (valueChange)="updateColumnHtml(block,columnIndex,childIndex,$event)" /> }
+                            @else if (child.type === 'image') {
+                              <app-media-center label="تصویر ستون" [selectedIds]="columnImageIds(child)" (selectedIdsChange)="setColumnImage(block,columnIndex,childIndex,$event)" />
+                              <label class="block text-xs font-semibold text-slate-600">متن جایگزین تصویر<input [value]="columnImageAlt(child)" (input)="updateColumnImageAlt(block,columnIndex,childIndex,eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
+                            } @else {
+                              <label class="block text-xs font-semibold text-slate-600">عنوان<input [value]="columnCtaValue(child,'title')" (input)="updateColumnCta(block,columnIndex,childIndex,'title',eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
+                              <label class="block text-xs font-semibold text-slate-600">متن<textarea [value]="columnCtaValue(child,'text')" (input)="updateColumnCta(block,columnIndex,childIndex,'text',eventValue($event))" rows="2" class="mt-2 w-full rounded-md border border-slate-200 bg-white p-2 text-sm font-normal"></textarea></label>
+                              <label class="block text-xs font-semibold text-slate-600">عنوان دکمه<input [value]="columnCtaValue(child,'button.label')" (input)="updateColumnCta(block,columnIndex,childIndex,'button.label',eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
+                              <label class="block text-xs font-semibold text-slate-600">نشانی دکمه<input [value]="columnCtaValue(child,'button.url')" (input)="updateColumnCta(block,columnIndex,childIndex,'button.url',eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
+                            }
+                          </div>
                         }
+                        <div class="flex flex-wrap gap-2">
+                          <button type="button" (click)="addColumnChild(block,columnIndex,'richText')" [disabled]="columnBlocks(column).length >= 10" class="rounded-md border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold disabled:opacity-40">افزودن متن +</button>
+                          <button type="button" (click)="addColumnChild(block,columnIndex,'image')" [disabled]="columnBlocks(column).length >= 10" class="rounded-md border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold disabled:opacity-40">افزودن تصویر +</button>
+                          <button type="button" (click)="addColumnChild(block,columnIndex,'cta')" [disabled]="columnBlocks(column).length >= 10" class="rounded-md border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold disabled:opacity-40">افزودن فراخوان +</button>
+                        </div>
                       </section>
                     }
                     <button type="button" (click)="addColumn(block)" [disabled]="columnsFor(block).length >= 4" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 disabled:opacity-40">افزودن ستون +</button>
@@ -401,31 +418,72 @@ export class PageBuilderPage implements OnInit {
   setImageAlt(block:PageBlock,value:string):void { const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>; const image=props['image'] as Record<string,unknown>|null; if(image)image['alt']=value; this.commitBlocks(this.blocks().map(item=>item.id===block.id?{...item,props}:item)); }
   eventValue(event: Event): string { return (event.target as HTMLInputElement | HTMLSelectElement).value; }
   columnsFor(block: PageBlock): Array<Record<string, unknown>> { const value = block.props['columns']; return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') as Array<Record<string, unknown>> : []; }
-  columnChild(column: Record<string, unknown>): PageBlock | null { const blocks = column['blocks']; return Array.isArray(blocks) && blocks[0] && typeof blocks[0] === 'object' ? blocks[0] as PageBlock : null; }
-  columnChildType(column: Record<string, unknown>): string { return this.columnChild(column)?.type ?? 'richText'; }
-  columnHtml(column: Record<string, unknown>): string { const child = this.columnChild(column); return typeof child?.props?.['html'] === 'string' ? child.props['html'] as string : ''; }
-  columnImageIds(column: Record<string, unknown>): string[] { const image = this.columnChild(column)?.props?.['image']; return image && typeof image === 'object' && typeof (image as Record<string, unknown>)['mediaId'] === 'string' ? [String((image as Record<string, unknown>)['mediaId'])] : []; }
-  columnCtaValue(column: Record<string, unknown>, key: string): string { const button = this.columnChild(column)?.props?.['button']; return button && typeof button === 'object' ? String((button as Record<string, unknown>)[key] ?? '') : ''; }
+  columnBlocks(column: Record<string, unknown>): PageBlock[] { const value = column['blocks']; return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') as PageBlock[] : []; }
+  columnHtml(child: PageBlock): string { return typeof child.props['html'] === 'string' ? child.props['html'] as string : ''; }
+  columnImageIds(child: PageBlock): string[] { const image = child.props['image']; return image && typeof image === 'object' && typeof (image as Record<string, unknown>)['mediaId'] === 'string' ? [String((image as Record<string, unknown>)['mediaId'])] : []; }
+  columnImageAlt(child: PageBlock): string { const image = child.props['image']; return image && typeof image === 'object' ? String((image as Record<string, unknown>)['alt'] ?? '') : ''; }
+  columnCtaValue(child: PageBlock, path: string): string {
+    const value = path.split('.').reduce<unknown>((current, key) => current && typeof current === 'object' ? (current as Record<string, unknown>)[key] : undefined, child.props);
+    return typeof value === 'string' ? value : '';
+  }
   private updateColumns(block: PageBlock, columns: Array<Record<string, unknown>>): void { const props = { ...block.props, columns }; this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, props } : item)); }
-  setColumnType(block: PageBlock, index: number, type: string): void {
+  private updateColumnChild(block: PageBlock, columnIndex: number, childIndex: number, update: (child: PageBlock) => PageBlock): void {
+    const columns = this.columnsFor(block).map(item => ({ ...item }));
+    if (!columns[columnIndex]) return;
+    const children = this.columnBlocks(columns[columnIndex]).map(child => ({ ...child, props: { ...child.props } }));
+    if (!children[childIndex]) return;
+    children[childIndex] = update(children[childIndex]);
+    columns[columnIndex] = { ...columns[columnIndex], blocks: children };
+    this.updateColumns(block, columns);
+  }
+  setColumnChildType(block: PageBlock, columnIndex: number, childIndex: number, type: string): void {
     if (!['richText', 'image', 'cta'].includes(type)) return;
     const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition) return;
-    const columns = this.columnsFor(block).map(item => ({ ...item })); if (!columns[index]) return;
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
-    columns[index] = { ...columns[index], blocks: [child] }; this.updateColumns(block, columns);
+    this.updateColumnChild(block, columnIndex, childIndex, () => child);
   }
-  updateColumnHtml(block: PageBlock, index: number, html: string): void {
-    const columns = this.columnsFor(block).map(item => ({ ...item })); const child = this.columnChild(columns[index] ?? {});
-    if (!child) return; columns[index] = { ...columns[index], blocks: [{ ...child, props: { ...child.props, html } }] }; this.updateColumns(block, columns);
+  updateColumnHtml(block: PageBlock, columnIndex: number, childIndex: number, html: string): void {
+    this.updateColumnChild(block, columnIndex, childIndex, child => ({ ...child, props: { ...child.props, html } }));
   }
-  setColumnImage(block: PageBlock, index: number, ids: string[]): void {
-    const columns = this.columnsFor(block).map(item => ({ ...item })); const child = this.columnChild(columns[index] ?? {});
-    if (!child) return; columns[index] = { ...columns[index], blocks: [{ ...child, props: { ...child.props, image: ids[0] ? { mediaId: ids[0], alt: '' } : null } }] }; this.updateColumns(block, columns);
+  setColumnImage(block: PageBlock, columnIndex: number, childIndex: number, ids: string[]): void {
+    this.updateColumnChild(block, columnIndex, childIndex, child => ({ ...child, props: { ...child.props, image: ids[0] ? { mediaId: ids[0], alt: '' } : null } }));
   }
-  updateColumnCta(block: PageBlock, index: number, key: string, value: string): void {
-    const columns = this.columnsFor(block).map(item => ({ ...item })); const child = this.columnChild(columns[index] ?? {});
-    if (!child) return; const button = child.props['button'] && typeof child.props['button'] === 'object' ? child.props['button'] as Record<string, unknown> : {};
-    columns[index] = { ...columns[index], blocks: [{ ...child, props: { ...child.props, button: { ...button, [key]: value } } }] }; this.updateColumns(block, columns);
+  updateColumnImageAlt(block: PageBlock, columnIndex: number, childIndex: number, alt: string): void {
+    this.updateColumnChild(block, columnIndex, childIndex, child => {
+      const image = child.props['image'] && typeof child.props['image'] === 'object' ? child.props['image'] as Record<string, unknown> : null;
+      return image ? { ...child, props: { ...child.props, image: { ...image, alt } } } : child;
+    });
+  }
+  updateColumnCta(block: PageBlock, columnIndex: number, childIndex: number, path: string, value: string): void {
+    this.updateColumnChild(block, columnIndex, childIndex, child => {
+      const props = { ...child.props };
+      const keys = path.split('.');
+      let target = props;
+      for (const key of keys.slice(0, -1)) {
+        const nested = target[key];
+        if (!nested || typeof nested !== 'object') target[key] = {};
+        target = target[key] as Record<string, unknown>;
+      }
+      target[keys[keys.length - 1]] = value;
+      return { ...child, props };
+    });
+  }
+  addColumnChild(block: PageBlock, columnIndex: number, type: string): void {
+    if (!['richText', 'image', 'cta'].includes(type)) return;
+    const columns = this.columnsFor(block).map(item => ({ ...item }));
+    if (!columns[columnIndex]) return;
+    const children = this.columnBlocks(columns[columnIndex]);
+    if (children.length >= 10) return;
+    const definition = PAGE_BLOCK_REGISTRY[type];
+    const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
+    columns[columnIndex] = { ...columns[columnIndex], blocks: [...children, child] };
+    this.updateColumns(block, columns);
+  }
+  removeColumnChild(block: PageBlock, columnIndex: number, childIndex: number): void {
+    const columns = this.columnsFor(block).map(item => ({ ...item }));
+    if (!columns[columnIndex]) return;
+    columns[columnIndex] = { ...columns[columnIndex], blocks: this.columnBlocks(columns[columnIndex]).filter((_, index) => index !== childIndex) };
+    this.updateColumns(block, columns);
   }
   addColumn(block: PageBlock): void {
     const columns = this.columnsFor(block); if (columns.length >= 4) return;
