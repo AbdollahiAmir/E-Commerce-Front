@@ -181,16 +181,16 @@ export class PageBuilderPage implements OnInit {
   removeBlock(id: string, event: Event): void { event.stopPropagation(); this.blocks.update(items => items.filter(block => block.id !== id)); if (this.selectedBlockId() === id) this.selectedBlockId.set(null); }
   fieldsFor(block: PageBlock): InspectorField[] {
     const common: Record<string, InspectorField[]> = {
-      hero: [{key:'title',label:'عنوان',kind:'text'},{key:'subtitle',label:'زیرعنوان',kind:'textarea'},{key:'align',label:'تراز',kind:'select',options:['start','center','end']}],
+      hero: [{key:'title',label:'عنوان',kind:'text'},{key:'subtitle',label:'زیرعنوان',kind:'textarea'},{key:'align',label:'تراز',kind:'select',options:['start','center','end']},{key:'button.label',label:'متن دکمه',kind:'text'},{key:'button.url',label:'نشانی دکمه',kind:'text'},{key:'button.variant',label:'سبک دکمه',kind:'select',options:['primary','secondary','outline']}],
       richText: [],
       image: [{key:'caption',label:'زیرنویس',kind:'text'},{key:'linkUrl',label:'پیوند تصویر',kind:'text'}],
-      imageText: [{key:'imageSide',label:'جایگاه تصویر',kind:'select',options:['start','end']}],
+      imageText: [{key:'imageSide',label:'جایگاه تصویر',kind:'select',options:['start','end']},{key:'button.label',label:'متن دکمه',kind:'text'},{key:'button.url',label:'نشانی دکمه',kind:'text'},{key:'button.variant',label:'سبک دکمه',kind:'select',options:['primary','secondary','outline']}],
       cta: [{key:'title',label:'عنوان',kind:'text'},{key:'text',label:'متن',kind:'textarea'},{key:'button.label',label:'متن دکمه',kind:'text'},{key:'button.url',label:'نشانی دکمه',kind:'text'},{key:'button.variant',label:'سبک دکمه',kind:'select',options:['primary','secondary','outline']},{key:'background',label:'رنگ پس‌زمینه',kind:'select',options:this.config()?.palette ?? []}],
       contactInfo: [{key:'title',label:'عنوان',kind:'text'},{key:'address',label:'نشانی',kind:'textarea'},{key:'phones',label:'شماره‌ها (JSON آرایه)',kind:'json'},{key:'email',label:'ایمیل',kind:'text'},{key:'workingHours',label:'ساعات کاری',kind:'text'}],
       contactForm: [{key:'title',label:'عنوان فرم',kind:'text'},{key:'description',label:'توضیح',kind:'textarea'},{key:'submitLabel',label:'متن دکمه',kind:'text'},{key:'successMessage',label:'پیام موفقیت',kind:'text'},{key:'showPhone',label:'نمایش شماره تماس',kind:'checkbox'},{key:'showSubject',label:'نمایش موضوع',kind:'checkbox'}],
       faq: [{key:'title',label:'عنوان',kind:'text'},{key:'items',label:'سؤالات و پاسخ‌ها (JSON)',kind:'json'}],
       columns: [{key:'columns',label:'ستون‌ها و بلوک‌های داخلی (JSON)',kind:'json'}],
-      gallery: [{key:'columns',label:'تعداد ستون',kind:'number'}],
+      gallery: [{key:'columns',label:'تعداد ستون',kind:'number'},{key:'images',label:'متن جایگزین تصاویر (JSON)',kind:'json'}],
       features: [{key:'title',label:'عنوان',kind:'text'},{key:'columns',label:'تعداد ستون',kind:'number'},{key:'items',label:'ویژگی‌ها (JSON)',kind:'json'}],
       map: [{key:'title',label:'عنوان',kind:'text'},{key:'lat',label:'عرض جغرافیایی',kind:'number'},{key:'lng',label:'طول جغرافیایی',kind:'number'},{key:'zoom',label:'بزرگ‌نمایی',kind:'number'}],
       videoEmbed: [{key:'title',label:'عنوان',kind:'text'},{key:'provider',label:'سرویس ویدیو',kind:'select',options:['aparat','youtube']},{key:'videoId',label:'شناسه ویدیو',kind:'text'}],
