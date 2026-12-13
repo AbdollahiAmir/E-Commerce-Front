@@ -53,9 +53,18 @@
   --color-sky-700: var(--color-info);
 }
 
+app-storefront-root {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 html {
   min-width: 320px;
   min-height: 100%;
+  overflow-x: clip;
   direction: rtl;
   background: var(--color-background);
   color: var(--color-text);
@@ -63,6 +72,7 @@ html {
 
 body {
   min-height: 100vh;
+  overflow-x: clip;
   margin: 0;
   direction: rtl;
   background: var(--color-background);
