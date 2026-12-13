@@ -6,11 +6,12 @@ import { BlogCategory, BlogPostDetails, BlogPostListItem, BlogPostStatus, SaveBl
 import { MediaApiService } from '../../core/media/media-api.service';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { JalaliDatePickerComponent } from '../../shared/date-picker/jalali-date-picker.component';
+import { BlogRichTextEditorComponent } from './blog-rich-text-editor.component';
 
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 @Component({
   selector: 'app-blog-posts-page',
-  imports: [ReactiveFormsModule, MediaCenterComponent, JalaliDatePickerComponent, HasPermissionDirective],
+  imports: [ReactiveFormsModule, MediaCenterComponent, JalaliDatePickerComponent, BlogRichTextEditorComponent, HasPermissionDirective],
   template: `
     <section>
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="text-sm font-semibold text-indigo-600">مدیریت محتوا</p><h1 class="mt-2 text-2xl font-bold text-slate-900">مطالب بلاگ</h1><p class="mt-2 text-sm leading-7 text-slate-500">پیش‌نویس‌ها، مطالب منتشرشده و سطل زباله را مدیریت کنید.</p></div><button *appHasPermission="'blog.write'" type="button" (click)="startCreate()" [disabled]="isLoading()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50">نوشتن مطلب جدید</button></div>
@@ -34,7 +35,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
             <div class="grid gap-3 sm:grid-cols-2"><label class="block text-xs font-semibold text-slate-600">Slug (اختیاری)<input formControlName="slug"  dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"></label><label class="block text-xs font-semibold text-slate-600">دسته‌بندی<select formControlName="categoryId" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal"><option value="">بدون دسته‌بندی</option>@for (category of categories(); track category.id) { <option [value]="category.id">{{ category.name }}</option> }</select></label></div>
             <label class="block text-xs font-semibold text-slate-600">خلاصه<textarea formControlName="summary"  rows="2" class="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal"></textarea></label>
             <section class="rounded-xl border border-slate-200 p-4"><h3 class="text-sm font-bold text-slate-800">تصویر شاخص</h3><app-media-center label="انتخاب تصویر شاخص" [selectedIds]="coverMediaId() ? [coverMediaId()!] : []" (selectedIdsChange)="setCover($event)" /><label class="mt-3 block text-xs font-semibold text-slate-600">متن جایگزین تصویر (Alt)<input formControlName="coverAlt"  class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label></section>
-            <label class="block text-xs font-semibold text-slate-600">متن مطلب (HTML)<textarea formControlName="content"  rows="14" spellcheck="false" class="mt-2 w-full rounded-xl border border-slate-200 p-3 font-mono text-xs leading-6 font-normal" dir="ltr" placeholder="<h2>عنوان بخش</h2><p>متن مطلب...</p>"></textarea></label>
+            <section class="space-y-2"><label class="block text-xs font-semibold text-slate-600">متن مقاله</label><app-blog-rich-text-editor [value]="form.controls.content.value" (valueChange)="updateContent($event)" /></section>
 
             <label class="block text-xs font-semibold text-slate-600">تگ‌ها (با ویرگول جدا کنید)<input formControlName="tagNames"  placeholder="آموزش, راهنما, فروشگاه" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
             <div class="grid gap-3 sm:grid-cols-2"><label class="block text-xs font-semibold text-slate-600">عنوان سئو<input formControlName="metaTitle"  class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label><label class="block text-xs font-semibold text-slate-600">توضیحات سئو<input formControlName="metaDescription"  class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label><p class="text-[11px] leading-5 text-slate-400 sm:col-span-2">اگر این فیلدها را در ویرایش خالی بگذارید، مقدار قبلی حفظ می‌شود؛ این رفتار مطابق قرارداد فعلی سرویس است.</p></div>
@@ -153,6 +154,12 @@ export class BlogPostsPage {
         this.form.controls.coverAlt.setValidators(selected ? [Validators.required, Validators.maxLength(250)] : [Validators.maxLength(250)]);
     if (!selected) this.form.controls.coverAlt.setValue('');
     this.form.controls.coverAlt.updateValueAndValidity();
+  }
+
+  protected updateContent(value: string): void {
+    this.form.controls.content.setValue(value);
+    this.form.controls.content.markAsDirty();
+    this.form.controls.content.updateValueAndValidity();
   }
 
   protected savePost(): void {
