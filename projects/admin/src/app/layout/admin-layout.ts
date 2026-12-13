@@ -41,12 +41,16 @@ import { IconComponent } from '../shared/ui/icon.component';
               <summary><span class="flex items-center gap-3"><app-icon name="chart" size="19" /><span>گزارش‌ها</span></span><span class="admin-nav-group__indicator text-slate-400" aria-hidden="true"></span></summary>
               <div class="admin-nav-group__items">
                 @if (hasPermission(['orders.view', 'products.view', 'users.view', 'discounts.view'])) { <a routerLink="/admin/reports" routerLinkActive="active" (click)="closeMobileMenu()">نمای کلی گزارش‌ها</a> }
-                @if (hasPermission(['pages.view', 'pages.manage'])) { <a routerLink="/admin/pages" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="file" size="19" /><span>صفحه‌ساز</span></a> }
-          @if (hasPermission(['contact.view', 'contact.manage'])) { <a routerLink="/admin/contact-messages" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="message" size="19" /><span>پیام‌های تماس</span></a> }
           @if (hasPermission(['seo.manage', 'products.view', 'brands.manage', 'categories.manage', 'blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'blog.categories.manage'])) { <a routerLink="/admin/reports/views" routerLinkActive="active" (click)="closeMobileMenu()">آمار بازدید صفحات</a> }
               </div>
             </details>
           }
+          @if (hasPermission(['pages.view', 'pages.manage']) || hasPermission(['contact.view', 'contact.manage'])) {
+            <p class="mb-3 mt-8 px-3 text-xs font-semibold text-slate-400">محتوا</p>
+            @if (hasPermission(['pages.view', 'pages.manage'])) { <a routerLink="/admin/pages" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="file" size="19" /><span>صفحه‌ساز</span></a> }
+            @if (hasPermission(['contact.view', 'contact.manage'])) { <a routerLink="/admin/contact-messages" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="message" size="19" /><span>پیام‌های تماس</span></a> }
+          }
+
           @if (hasPermission(['products.view', 'discounts.manage', 'blog.write', 'seo.manage']) || hasPermission('products.view') || hasPermission(['categories.manage', 'products.view', 'seo.manage']) || hasPermission(['brands.manage', 'products.view', 'seo.manage'])) {
             <details class="admin-nav-group">
               <summary><span class="flex items-center gap-3"><app-icon name="boxes" size="19" /><span>مدیریت محصولات</span></span><span class="admin-nav-group__indicator text-slate-400" aria-hidden="true"></span></summary>
