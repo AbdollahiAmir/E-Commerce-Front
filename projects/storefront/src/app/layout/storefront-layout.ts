@@ -127,7 +127,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
   `,
   styles: [`
     :host { display: block; width: 100%; min-width: 0; max-width: 100%; }
-    :host > div { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; overflow-x: clip; }
+    :host > div { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;  }
   `],
 })
 export class StorefrontLayout {
