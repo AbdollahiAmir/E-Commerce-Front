@@ -111,7 +111,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                 <div id="page-canvas" cdkDropList [cdkDropListData]="blocks()" [cdkDropListConnectedTo]="['page-elements']" (cdkDropListDropped)="dropCanvas($event)" class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5">
                   @for (block of blocks(); track block.id; let i = $index) {
                     <article cdkDrag [cdkDragData]="block" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition">
-                      <div class="page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.!opacity-100]="selectedBlockId() === block.id">
+                      <div class="page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.page-builder-block__toolbar--active]="selectedBlockId() === block.id">
                         <div class="flex items-center gap-2"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" class="cursor-grab px-1 text-lg text-slate-400" title="برای جابه‌جایی بکشید">⠿</button><span class="text-[10px] font-semibold text-slate-500">{{ blockLabel(block.type) }}</span><span class="text-[10px] text-slate-400">{{ (i+1).toLocaleString('fa-IR') }}</span></div>
                         <div class="flex items-center gap-1"><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به بالا">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به پایین">↓</button><button type="button" (click)="duplicateBlock(block,$event)" class="size-7 rounded-md text-xs hover:bg-slate-100" title="تکثیر">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" class="size-7 rounded-md text-xs text-rose-600 hover:bg-rose-50" title="حذف">×</button></div>
                       </div>
@@ -231,6 +231,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     .page-builder-block { border-color: transparent; }
     .page-builder-block--selected { border-color: #6366f1; box-shadow: 0 0 0 3px rgb(99 102 241 / 10%); }
     .page-builder-block__toolbar { transition: opacity 120ms ease; }
+    .page-builder-block__toolbar--active { opacity: 1 !important; }
     .page-builder-canvas--preview .page-builder-block__toolbar { display: none; }
     @media (max-width: 1023px) { .page-builder-panel { border-left: 0; border-right: 0; } }
   `],
