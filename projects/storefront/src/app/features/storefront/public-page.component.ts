@@ -126,28 +126,44 @@ export class PublicPageBlockComponent implements OnChanges {
   safeHref(value:unknown):string { const url=String(value??''); return url.startsWith('https://')||url.startsWith('/')?url:'#'; }
   paletteClass(value:string):string { const map:Record<string,string>={primary:'bg-indigo-600 text-white',secondary:'bg-slate-100 text-slate-900',accent:'bg-amber-100 text-amber-950',surface:'bg-white text-slate-900 border border-slate-200',muted:'bg-slate-100 text-slate-700',dark:'bg-slate-900 text-white',none:'bg-slate-50 text-slate-900'}; return map[value]??map['none']; }
   videoUrl():string { const id=this.string('videoId'); return this.string('provider')==='youtube'?'https://www.youtube.com/watch?v='+encodeURIComponent(id):'https://www.aparat.com/v/'+encodeURIComponent(id); }
-  validVideoId(): boolean { return ['youtube', 'aparat'].includes(this.string('provider')) && /^[a-zA-Z0-9_-]{1,100}$/.test(this.string('videoId').trim()); }
+  validVideoId(): boolean {
+    const id = this.string('videoId').trim();
+    return this.string('provider') === 'youtube' ? /^[A-Za-z0-9_-]{11}$/.test(id)
+      : this.string('provider') === 'aparat' ? /^[A-Za-z0-9]{3,20}$/.test(id) : false;
+  }
   columnsCount(): number { return Math.max(2, Math.min(4, this.objectArray('columns').length || 2)); }
   videoEmbedUrl(): SafeResourceUrl {
     const id = this.validVideoId() ? encodeURIComponent(this.string('videoId').trim()) : '';
-    const url = this.string('provider') === 'youtube'
+    const backendUrl = this.string('embedUrl');
+    const allowedBackendUrl = this.string('provider') === 'youtube'
+      ? /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}$/.test(backendUrl)
+      : /^https:\/\/www\.aparat\.com\/video\/video\/embed\/videohash\/[A-Za-z0-9]{3,20}\/vt\/frame$/.test(backendUrl);
+    const url = allowedBackendUrl ? backendUrl : this.string('provider') === 'youtube'
       ? 'https://www.youtube-nocookie.com/embed/' + id
       : 'https://www.aparat.com/video/video/embed/videohash/' + id + '/vt/frame';
-    // Trust only a URL assembled here from an allowlisted provider and a validated video ID.
+    // Trust only the backend's allowlisted embed host or a URL assembled from validated IDs.
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }
   mapEmbedUrl(): SafeResourceUrl {
-    const lat = Math.max(-85, Math.min(85, this.number('lat', 35.6892)));
-    const lng = Math.max(-180, Math.min(180, this.number('lng', 51.389)));
-    const zoom = Math.max(3, Math.min(18, this.number('zoom', 14)));
-    const span = 180 / Math.pow(2, zoom - 1);
-    const bbox = [lng - span, lat - span / 2, lng + span, lat + span / 2].map(value => value.toFixed(6)).join(',');
-    const url = 'https://www.openstreetmap.org/export/embed.html?bbox=' + encodeURIComponent(bbox) + '&layer=mapnik&marker=' + lat.toFixed(6) + '%2C' + lng.toFixed(6);
-    // Trust only the fixed OpenStreetMap embed endpoint with numeric, range-limited coordinates.
+    const backendUrl = this.string('embedUrl');
+    let url = '';
+    try {
+      const parsed = new URL(backendUrl);
+      if (parsed.protocol === 'https:' && parsed.hostname === 'www.openstreetmap.org' && parsed.pathname === '/export/embed.html') url = backendUrl;
+    } catch { /* Admin preview has no backend-computed URL yet. */ }
+    if (!url) {
+      const lat = Math.max(-85, Math.min(85, this.number('lat', 35.6892)));
+      const lng = Math.max(-180, Math.min(180, this.number('lng', 51.389)));
+      const zoom = Math.max(1, Math.min(19, this.number('zoom', 14)));
+      const span = 360 / Math.pow(2, zoom);
+      const bbox = [Math.max(-180, lng - span), Math.max(-85, lat - span / 2), Math.min(180, lng + span), Math.min(85, lat + span / 2)].map(value => value.toFixed(6)).join(',');
+      url = 'https://www.openstreetmap.org/export/embed.html?bbox=' + encodeURIComponent(bbox) + '&layer=mapnik&marker=' + lat.toFixed(6) + '%2C' + lng.toFixed(6);
+    }
+    // Trust only the fixed OpenStreetMap embed endpoint after validating the returned origin and path.
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }
   featureIcon(value: unknown): string {
-    const icons: Record<string, string> = { check: '✓', star: '★', truck: '🚚', shield: '🛡', heart: '♥', users: '👥', clock: '◷', award: '🏅', leaf: '🍃', package: '▣', gift: '🎁' };
+    const icons: Record<string, string> = { truck: '🚚', shield: '🛡', star: '★', heart: '♥', clock: '◷', phone: '☎', mail: '✉', 'map-pin': '⌖', gift: '🎁', 'credit-card': '▤', headset: '🎧', check: '✓', award: '🏅', users: '👥', percent: '%', refresh: '↻', lock: '🔒', 'thumbs-up': '👍', globe: '◎', tag: '◇', zap: '⚡', leaf: '🍃', wallet: '▣' };
     return typeof value === 'string' ? icons[value] ?? '✦' : '✦';
   }
   inputValue(event:Event):string { return (event.target as HTMLInputElement|HTMLTextAreaElement).value; }
