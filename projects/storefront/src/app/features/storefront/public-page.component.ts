@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, forwardRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
@@ -83,7 +83,7 @@ export class PublicPageBlockComponent implements OnChanges {
   protected readonly storeApi = inject(StoreApiService);
   readonly products = signal<StoreProductListItem[]>([]);
   readonly productsLoading = signal(false);
-  block!: PageBlock;
+  @Input({ required: true }) block!: PageBlock;
   name=''; email=''; phone=''; subject=''; message=''; website=''; sending=false; formMessage=''; formError='';
   ngOnChanges(changes:SimpleChanges):void { if(changes['block'] && this.block?.type==='productList') this.loadProducts(); }
   private loadProducts():void {
