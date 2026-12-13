@@ -112,9 +112,10 @@ export const PAGE_BLOCK_REGISTRY: Record<string, PageBlockDefinition> = {
   },
   features: {
     type: 'features', label: 'ویژگی‌ها', icon: 'grid', category: 'content', renderer,
-    defaultProps: { title: 'ویژگی‌های ما', items: [{ icon: 'check', title: 'ویژگی اول', text: 'توضیح کوتاه ویژگی' }] },
+    defaultProps: { title: 'ویژگی‌های ما', columns: 3, items: [{ icon: 'check', title: 'ویژگی اول', text: 'توضیح کوتاه ویژگی' }] },
     fields: [
       { key: 'title', label: 'عنوان', kind: 'text' },
+      { key: 'columns', label: 'تعداد ستون‌ها', kind: 'select', options: ['2', '3', '4'] },
       { key: 'items', label: 'فهرست ویژگی‌ها', kind: 'repeater', itemFields: [
         { key: 'icon', label: 'آیکن', kind: 'select', options: ['check', 'star', 'truck', 'shield', 'heart'] },
         { key: 'title', label: 'عنوان', kind: 'text' },
@@ -148,8 +149,6 @@ export const PAGE_BLOCK_REGISTRY: Record<string, PageBlockDefinition> = {
       { key: 'title', label: 'عنوان', kind: 'text' },
       { key: 'mode', label: 'نوع نمایش', kind: 'select', options: ['latest', 'featured', 'category'] },
       { key: 'count', label: 'تعداد محصولات', kind: 'number' },
-      { key: 'categoryId', label: 'شناسه دسته‌بندی (در حالت دسته‌بندی)', kind: 'number' },
-      { key: 'productIds', label: 'شناسه محصولات منتخب (هر شناسه در یک خط)', kind: 'lines' },
     ],
   },
   divider: {
