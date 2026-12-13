@@ -300,7 +300,7 @@ export class PageBuilderPage implements OnInit {
   setMenuOrder(value: unknown): void { const parsed = Number(value); this.menuOrder.set(Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0); this.markDirty(); }
   markDirty(): void {
     this.dirty.set(true);
-    this.notice.set('تغییرات ذخیره نشده‌اند.');
+    this.notice.set('');
     this.autoSaveChanges.next();
   }
   undo(): void {
