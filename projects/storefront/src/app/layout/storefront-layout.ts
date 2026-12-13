@@ -9,6 +9,8 @@ import { ThemeToggleComponent } from '../../../../admin/src/app/core/theme/theme
 import { SiteSettingsApiService } from '../../../../admin/src/app/core/settings/site-settings-api.service';
 import { CartDrawerComponent } from './cart-drawer.component';
 import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.component';
+import { PagesApiService } from '../../../../admin/src/app/core/pages/pages-api.service';
+import { PageMenuItem } from '../../../../admin/src/app/core/pages/pages.models';
 
 @Component({
   selector: 'app-storefront-layout',
@@ -25,7 +27,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
             <a routerLink="/" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="transition hover:text-indigo-700">خانه</a>
             <a routerLink="/products" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">محصولات</a>
             <a routerLink="/blog" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">مقالات</a>
-
+            @for (page of headerPages(); track page.slug) { <a [routerLink]="'/' + page.slug" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">{{ page.title }}</a> }
           </nav>
           <div class="flex items-center gap-2">
             @if (showCart()) { <app-cart-drawer /> }
@@ -48,6 +50,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
               <a routerLink="/" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="px-3 py-3 hover:bg-slate-50">خانه</a>
               <a routerLink="/products" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" class="px-3 py-3 hover:bg-slate-50">محصولات</a>
               <a routerLink="/blog" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" class="px-3 py-3 hover:bg-slate-50">مقالات</a>
+              @for (page of headerPages(); track page.slug) { <a [routerLink]="'/' + page.slug" (click)="closeMobileMenu()" class="px-3 py-3 hover:bg-slate-50">{{ page.title }}</a> }
               @if (isCustomer()) { <a routerLink="/account" (click)="closeMobileMenu()" class="px-3 py-3 hover:bg-slate-50">حساب من</a> }
               @else if (isStaff()) { <a routerLink="/admin" (click)="closeMobileMenu()" class="px-3 py-3 hover:bg-slate-50">پنل مدیریت</a> }
               @else { <a routerLink="/login" (click)="closeMobileMenu()" class="px-3 py-3 hover:bg-slate-50">ورود / ثبت‌نام</a> }
@@ -73,6 +76,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
               <a routerLink="/" class="hover:text-indigo-700">صفحه اصلی</a>
               <a routerLink="/products" class="hover:text-indigo-700">همه محصولات</a>
               <a routerLink="/blog" class="hover:text-indigo-700">مقالات</a>
+              @for (page of footerPages(); track page.slug) { <a [routerLink]="'/' + page.slug" class="hover:text-indigo-700">{{ page.title }}</a> }
             </nav>
           </div>
           <div>
@@ -124,6 +128,9 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
 })
 export class StorefrontLayout {
   protected readonly mobileMenuOpen = signal(false);
+  protected readonly headerPages = signal<PageMenuItem[]>([]);
+  protected readonly footerPages = signal<PageMenuItem[]>([]);
+  private readonly pagesApi = inject(PagesApiService);
 
   protected closeMobileMenu(): void { this.mobileMenuOpen.set(false); }
   private readonly auth = inject(AuthService);
@@ -165,6 +172,10 @@ export class StorefrontLayout {
   protected readonly showCart = computed(() => !this.auth.isAuthenticated || this.isCustomer());
 
   constructor() {
+    this.pagesApi.getMenu().pipe(catchError(() => of([] as PageMenuItem[]))).subscribe(items => {
+      this.headerPages.set(items.filter(item => item.showInHeader).sort((a,b) => a.menuOrder-b.menuOrder));
+      this.footerPages.set(items.filter(item => item.showInFooter).sort((a,b) => a.menuOrder-b.menuOrder));
+    });
     if (this.auth.isAuthenticated) {
       this.auth.loadCurrentUser().pipe(catchError(() => { this.auth.clearSession(); return of(null); })).subscribe(user => {
         if (user?.roles.length === 1 && user.roles[0] === 'Customer') {
