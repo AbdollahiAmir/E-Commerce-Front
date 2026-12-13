@@ -52,17 +52,20 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             <div class="min-w-0"><p class="text-[11px] font-semibold text-indigo-600">صفحه‌ساز</p><h1 class="truncate text-sm font-bold text-slate-900">{{ title() || 'صفحه بدون عنوان' }}</h1></div>
             <span class="hidden rounded-full bg-slate-100 px-2.5 py-1 text-[10px] text-slate-500 sm:inline-flex">{{ dirty() ? 'ذخیره‌نشده' : 'ذخیره شده' }}</span>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" (click)="undo()" [disabled]="!canUndo() || busy()" title="واگرد" class="size-9 rounded-lg border border-slate-200 text-sm disabled:opacity-30">↶</button>
-            <button type="button" (click)="redo()" [disabled]="!canRedo() || busy()" title="از نو" class="size-9 rounded-lg border border-slate-200 text-sm disabled:opacity-30">↷</button>
-            <span class="mx-1 hidden h-6 border-r border-slate-200 sm:block"></span>
-            <button type="button" (click)="previewMode.set(false)" [class]="!previewMode() ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'border-slate-200 text-slate-600'" class="h-9 rounded-lg border px-3 text-xs font-semibold">ویرایش</button>
-            <button type="button" (click)="previewMode.set(true)" [class]="previewMode() ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'border-slate-200 text-slate-600'" class="h-9 rounded-lg border px-3 text-xs font-semibold">پیش‌نمایش</button>
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+              <button type="button" (click)="undo()" [disabled]="!canUndo() || busy()" title="واگرد" aria-label="واگرد" class="flex size-9 items-center justify-center rounded-lg text-xl text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-30">↶</button>
+              <button type="button" (click)="redo()" [disabled]="!canRedo() || busy()" title="از نو" aria-label="از نو" class="flex size-9 items-center justify-center rounded-lg text-xl text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-30">↷</button>
+            </div>
+            <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+              <button type="button" (click)="previewMode.set(false)" [class]="!previewMode() ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100' : 'text-slate-600 hover:bg-white/80'" class="h-9 rounded-lg px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">ویرایش</button>
+              <button type="button" (click)="previewMode.set(true)" [class]="previewMode() ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100' : 'text-slate-600 hover:bg-white/80'" class="h-9 rounded-lg px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">پیش‌نمایش</button>
+            </div>
             @if (previewMode()) {
-              <div class="flex items-center rounded-lg border border-slate-200 p-0.5">
-                <button type="button" (click)="previewDevice.set('desktop')" [class.bg-slate-100]="previewDevice() === 'desktop'" class="rounded-md px-2 py-2 text-[11px]">دسکتاپ</button>
-                <button type="button" (click)="previewDevice.set('tablet')" [class.bg-slate-100]="previewDevice() === 'tablet'" class="rounded-md px-2 py-2 text-[11px]">تبلت</button>
-                <button type="button" (click)="previewDevice.set('mobile')" [class.bg-slate-100]="previewDevice() === 'mobile'" class="rounded-md px-2 py-2 text-[11px]">موبایل</button>
+              <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+                <button type="button" (click)="previewDevice.set('desktop')" [attr.aria-pressed]="previewDevice() === 'desktop'" [class]="previewDevice() === 'desktop' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><span aria-hidden="true" class="text-sm">▣</span><span>دسکتاپ</span></button>
+                <button type="button" (click)="previewDevice.set('tablet')" [attr.aria-pressed]="previewDevice() === 'tablet'" [class]="previewDevice() === 'tablet' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><span aria-hidden="true" class="text-sm">▤</span><span>تبلت</span></button>
+                <button type="button" (click)="previewDevice.set('mobile')" [attr.aria-pressed]="previewDevice() === 'mobile'" [class]="previewDevice() === 'mobile' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><span aria-hidden="true" class="text-sm">▯</span><span>موبایل</span></button>
               </div>
             }
             @if (pageId() && currentDetails()?.status === 'published' && canManage()) { <button type="button" (click)="changeStatus(pageId()!, false)" [disabled]="busy()" class="h-9 rounded-lg border border-amber-200 px-3 text-xs font-semibold text-amber-700">لغو انتشار</button> }
@@ -228,6 +231,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     .page-builder-shell { color: #334155; isolation: isolate; }
     .page-builder-topbar { box-shadow: 0 1px 3px rgb(15 23 42 / 4%); }
     .page-builder-panel { min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .page-builder-canvas { width: 100%; transition: max-width 240ms cubic-bezier(0.2, 0.7, 0.2, 1); }
     .page-builder-canvas__dropzone { background-image: radial-gradient(#dbe2ec 0.8px, transparent 0.8px); background-size: 18px 18px; }
     .page-builder-block { border-color: transparent; }
     .page-builder-block--selected { border-color: #6366f1; box-shadow: 0 0 0 3px rgb(99 102 241 / 10%); }
@@ -330,7 +334,7 @@ export class PageBuilderPage implements OnInit {
     event.preventDefault();
     event.returnValue = '';
   }
-  previewWidth(): number { return this.previewDevice() === 'mobile' ? 390 : this.previewDevice() === 'tablet' ? 768 : 1280; }
+  previewWidth(): number { return this.previewDevice() === 'mobile' ? 375 : this.previewDevice() === 'tablet' ? 820 : 1440; }
   private cloneBlocks(value: PageBlock[]): PageBlock[] { return JSON.parse(JSON.stringify(value)) as PageBlock[]; }
   private syncHistoryControls(): void { this.canUndo.set(this.blockHistory.canUndo); this.canRedo.set(this.blockHistory.canRedo); }
   private resetHistory(): void { this.blockHistory.clear(); this.syncHistoryControls(); }
