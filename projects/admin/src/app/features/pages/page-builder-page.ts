@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { OverlayModule } from '@angular/cdk/overlay';
 import { DestroyRef, Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, Subject } from 'rxjs';
@@ -14,7 +15,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
 
 @Component({
   selector: 'app-page-builder-page',
-  imports: [FormsModule, MediaCenterComponent, BlogRichTextEditorComponent, PublicPageBlockComponent, CdkDropList, CdkDrag, CdkDragHandle],
+  imports: [FormsModule, MediaCenterComponent, BlogRichTextEditorComponent, PublicPageBlockComponent, CdkDropList, CdkDrag, CdkDragHandle, OverlayModule],
   template: `
     @if (!editing()) {
       <section class="space-y-6" dir="rtl">
@@ -79,8 +80,20 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             } @else {
             <section class="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
               <div class="mb-3 flex items-center justify-between"><h2 class="font-bold text-slate-800">چیدمان صفحه</h2><span class="text-xs text-slate-500">{{ blocks().length }} بلوک</span></div>
-              @if (blocks().length) { <div cdkDropList [cdkDropListData]="blocks()" (cdkDropListDropped)="dropBlock($event)" class="space-y-3">@for (block of blocks(); track block.id; let i = $index) { <article cdkDrag [cdkDragDisabled]="previewMode()" (click)="selectedBlockId.set(block.id)" [class]="selectedBlockId() === block.id ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-slate-200'" class="cursor-pointer rounded-lg border bg-white p-4 transition"><div class="flex items-center justify-between gap-3"><div class="flex min-w-0 items-center gap-3"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" aria-label="گرفتن و جابه‌جایی بلوک" title="برای جابه‌جایی بکشید" class="flex size-8 shrink-0 cursor-grab items-center justify-center rounded-md border border-slate-200 text-lg text-slate-500 active:cursor-grabbing">⠿</button><span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-bold text-slate-600">{{ i + 1 }}</span><div class="min-w-0"><p class="text-sm font-bold text-slate-800">{{ blockLabel(block.type) }}</p><p class="mt-1 truncate text-xs text-slate-400">{{ blockSummary(block) }}</p></div></div><div class="flex shrink-0 gap-1"><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" aria-label="انتقال به بالا" class="size-8 rounded-md border border-slate-200 text-xs disabled:opacity-30">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" aria-label="انتقال به پایین" class="size-8 rounded-md border border-slate-200 text-xs disabled:opacity-30">↓</button><button type="button" (click)="duplicateBlock(block,$event)" aria-label="تکثیر بلوک" class="size-8 rounded-md border border-slate-200 text-xs">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" aria-label="حذف بلوک" class="size-8 rounded-md border border-rose-200 text-xs text-rose-600">×</button></div></div></article> }</div> } @else { <div class="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">برای شروع، یکی از بلوک‌ها را از فهرست پایین اضافه کنید.</div> }
-              <div class="mt-4 border-t border-slate-200 pt-4"><p class="mb-3 text-xs font-bold text-slate-600">افزودن بلوک</p><div class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">@for (type of availableBlockTypes(); track type) { <button type="button" (click)="addBlock(type)" class="min-h-10 rounded-md border border-slate-200 bg-white px-2 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50">{{ blockLabel(type) }} <span class="text-indigo-600">+</span></button> }</div></div>
+              @if (blocks().length) { <div cdkDropList [cdkDropListData]="blocks()" (cdkDropListDropped)="dropBlock($event)" class="space-y-3">@for (block of blocks(); track block.id; let i = $index) { <article cdkDrag [cdkDragDisabled]="previewMode()" (click)="selectedBlockId.set(block.id)" [class]="selectedBlockId() === block.id ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-slate-200'" class="cursor-pointer rounded-lg border bg-white p-4 transition"><div class="flex items-center justify-between gap-3"><div class="flex min-w-0 items-center gap-3"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" aria-label="گرفتن و جابه‌جایی بلوک" title="برای جابه‌جایی بکشید" class="flex size-8 shrink-0 cursor-grab items-center justify-center rounded-md border border-slate-200 text-lg text-slate-500 active:cursor-grabbing">⠿</button><span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-bold text-slate-600">{{ i + 1 }}</span><div class="min-w-0"><p class="text-sm font-bold text-slate-800">{{ blockLabel(block.type) }}</p><p class="mt-1 truncate text-xs text-slate-400">{{ blockSummary(block) }}</p></div></div><div class="flex shrink-0 gap-1"><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" aria-label="انتقال به بالا" class="size-8 rounded-md border border-slate-200 text-xs disabled:opacity-30">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" aria-label="انتقال به پایین" class="size-8 rounded-md border border-slate-200 text-xs disabled:opacity-30">↓</button><button type="button" (click)="duplicateBlock(block,$event)" aria-label="تکثیر بلوک" class="size-8 rounded-md border border-slate-200 text-xs">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" aria-label="حذف بلوک" class="size-8 rounded-md border border-rose-200 text-xs text-rose-600">×</button></div></div></article>
+                  <div class="flex justify-center">
+                    <button type="button" cdkOverlayOrigin #insertOrigin="cdkOverlayOrigin" (click)="openInsert(i + 1)" aria-label="افزودن بلوک در این جایگاه" class="flex size-7 items-center justify-center rounded-full border border-dashed border-slate-300 text-sm text-slate-500 hover:border-indigo-400 hover:text-indigo-700">+</button>
+                    <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="insertOrigin" [cdkConnectedOverlayOpen]="insertIndex() === i + 1" (overlayOutsideClick)="insertIndex.set(null)">
+                      <div class="grid w-64 grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">@for (type of availableBlockTypes(); track type) { <button type="button" (click)="addBlock(type, i + 1)" class="rounded-lg border border-slate-200 px-2 py-3 text-xs font-semibold hover:border-indigo-300 hover:bg-indigo-50">{{ blockLabel(type) }}</button> }</div>
+                    </ng-template>
+                  </div>
+                } </div> } @else { <div class="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">برای شروع، از دکمه افزودن بلوک استفاده کنید.</div> }
+              <div class="mt-4 flex justify-center border-t border-slate-200 pt-4">
+                <button type="button" cdkOverlayOrigin #endInsertOrigin="cdkOverlayOrigin" (click)="openInsert(blocks().length)" class="h-10 rounded-lg border border-dashed border-indigo-300 px-5 text-xs font-bold text-indigo-700 hover:bg-indigo-50">افزودن بلوک +</button>
+                <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="endInsertOrigin" [cdkConnectedOverlayOpen]="insertIndex() === blocks().length" (overlayOutsideClick)="insertIndex.set(null)">
+                  <div class="grid w-64 grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">@for (type of availableBlockTypes(); track type) { <button type="button" (click)="addBlock(type, blocks().length)" class="rounded-lg border border-slate-200 px-2 py-3 text-xs font-semibold hover:border-indigo-300 hover:bg-indigo-50">{{ blockLabel(type) }}</button> }</div>
+                </ng-template>
+              </div>
             </section>
             }
           </div>
@@ -90,8 +103,29 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               @if (selectedBlock(); as block) {
                 <p class="mb-4 text-sm font-semibold text-indigo-700">{{ blockLabel(block.type) }}</p>
                 @if (block.type === 'richText' || block.type === 'imageText') {
-                  @if (block.type === 'richText') { <app-blog-rich-text-editor [compact]="true" [value]="stringValue(block,'html')" (valueChange)="updateField('html',$event)" /> }
-                  @else { <app-blog-rich-text-editor [compact]="true" [value]="stringValue(block,'html')" (valueChange)="updateField('html',$event)" /> }
+                  <app-blog-rich-text-editor [compact]="true" [value]="stringValue(block,'html')" (valueChange)="updateField('html',$event)" />
+                }
+                @if (block.type === 'columns') {
+                  <div class="mb-4 space-y-3">
+                    <p class="text-xs leading-6 text-slate-500">هر ستون می‌تواند متن، تصویر یا فراخوان اقدام داشته باشد.</p>
+                    @for (column of columnsFor(block); track $index; let columnIndex = $index) {
+                      <section class="space-y-3 rounded-lg border border-slate-200 p-3">
+                        <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-700">ستون {{ (columnIndex + 1).toLocaleString('fa-IR') }}</span><button type="button" (click)="removeColumn(block,columnIndex)" [disabled]="columnsFor(block).length <= 2" class="text-xs text-rose-600 disabled:opacity-30">حذف ستون</button></div>
+                        <select [value]="columnChildType(column)" (change)="setColumnType(block,columnIndex,eventValue($event))" aria-label="نوع محتوای ستون" class="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm">
+                          <option value="richText">متن غنی</option><option value="image">تصویر</option><option value="cta">فراخوان اقدام</option>
+                        </select>
+                        @if (columnChild(column); as child) {
+                          @if (child.type === 'richText') { <app-blog-rich-text-editor [compact]="true" [value]="columnHtml(column)" (valueChange)="updateColumnHtml(block,columnIndex,$event)" /> }
+                          @else if (child.type === 'image') { <app-media-center label="تصویر ستون" [selectedIds]="columnImageIds(column)" (selectedIdsChange)="setColumnImage(block,columnIndex,$event)" /> }
+                          @else {
+                            <label class="block text-xs font-semibold text-slate-600">عنوان دکمه<input [value]="columnCtaValue(column,'label')" (input)="updateColumnCta(block,columnIndex,'label',eventValue($event))" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
+                            <label class="block text-xs font-semibold text-slate-600">نشانی دکمه<input [value]="columnCtaValue(column,'url')" (input)="updateColumnCta(block,columnIndex,'url',eventValue($event))" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
+                          }
+                        }
+                      </section>
+                    }
+                    <button type="button" (click)="addColumn(block)" [disabled]="columnsFor(block).length >= 4" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 disabled:opacity-40">افزودن ستون +</button>
+                  </div>
                 }
                 @for (field of fieldsFor(block); track field.key) {
                   <label class="mb-3 block text-xs font-semibold text-slate-600">{{ field.label }}
@@ -100,7 +134,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                     @else if (field.kind === 'checkbox') { <input type="checkbox" [ngModel]="readField(block,field.key)" (ngModelChange)="updateField(field.key,$event)" class="ms-2 size-4 accent-indigo-600"> }
                     @else if (field.kind === 'select') { <select [ngModel]="readField(block,field.key)" (ngModelChange)="updateField(field.key,$event)" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal">@for (option of field.options ?? []; track option) { <option [value]="option">{{ option }}</option> }</select> }
                     @else if (field.kind === 'lines') { <textarea [ngModel]="linesField(block,field.key)" (ngModelChange)="updateLinesField(field.key,$event)" rows="3" class="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm font-normal"></textarea> }
-                    @else if (field.kind === 'repeater') { <div class="mt-2 space-y-3">@for (item of repeaterItems(block,field.key); track $index; let i = $index) { <div class="rounded-lg border border-slate-200 p-3">@for (itemField of field.itemFields ?? []; track itemField.key) { <label class="mb-2 block text-xs font-medium text-slate-600">{{ itemField.label }}@if (itemField.kind === 'textarea') { <textarea [ngModel]="item[itemField.key]" (ngModelChange)="updateRepeaterItem(field.key,i,itemField.key,$event)" rows="3" class="mt-1 w-full rounded-md border border-slate-200 p-2 text-sm font-normal"></textarea> } @else { <input [ngModel]="item[itemField.key]" (ngModelChange)="updateRepeaterItem(field.key,i,itemField.key,$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-sm font-normal"> }</label> }<button type="button" (click)="removeRepeaterItem(field.key,i)" class="text-xs font-semibold text-rose-600">حذف این مورد</button></div> }<button type="button" (click)="addRepeaterItem(field.key)" class="rounded-md border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700">افزودن مورد +</button></div> }
+                    @else if (field.kind === 'repeater') { <div class="mt-2 space-y-3">@for (item of repeaterItems(block,field.key); track $index; let i = $index) { <div class="rounded-lg border border-slate-200 p-3">@for (itemField of field.itemFields ?? []; track itemField.key) { <label class="mb-2 block text-xs font-medium text-slate-600">{{ itemField.label }}@if (itemField.kind === 'textarea') { <textarea [ngModel]="item[itemField.key]" (ngModelChange)="updateRepeaterItem(field.key,i,itemField.key,$event)" rows="3" class="mt-1 w-full rounded-md border border-slate-200 p-2 text-sm font-normal"></textarea> } @else if (itemField.kind === 'select') { <select [ngModel]="item[itemField.key]" (ngModelChange)="updateRepeaterItem(field.key,i,itemField.key,$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-sm font-normal">@for (option of itemField.options ?? []; track option) { <option [value]="option">{{ option }}</option> }</select> } @else { <input [ngModel]="item[itemField.key]" (ngModelChange)="updateRepeaterItem(field.key,i,itemField.key,$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-sm font-normal"> }</label> }<button type="button" (click)="removeRepeaterItem(field.key,i)" class="text-xs font-semibold text-rose-600">حذف این مورد</button></div> }<button type="button" (click)="addRepeaterItem(field.key)" class="rounded-md border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700">افزودن مورد +</button></div> }
                     @else { <input type="text" [ngModel]="readField(block,field.key)" (ngModelChange)="updateField(field.key,$event)" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"> }
                   </label>
                 }
@@ -148,6 +182,7 @@ export class PageBuilderPage implements OnInit {
   readonly canManage = computed(() => this.auth.hasPermission('pages.manage'));
   readonly previewMode = signal(false);
   readonly previewDevice = signal<'desktop' | 'tablet' | 'mobile'>('desktop');
+  readonly insertIndex = signal<number | null>(null);
   readonly dirty = signal(false);
   private readonly history = signal<PageBlock[][]>([]);
   private readonly future = signal<PageBlock[][]>([]);
@@ -237,10 +272,12 @@ export class PageBuilderPage implements OnInit {
   }
   availableBlockTypes(): string[] { const supported = this.config()?.blockTypes ?? Object.keys(PAGE_BLOCK_REGISTRY); return supported.filter(type => !!PAGE_BLOCK_REGISTRY[type]); }
   blockLabel(type: string): string { return PAGE_BLOCK_REGISTRY[type]?.label ?? type; }
-  addBlock(type: string): void {
+  openInsert(index: number): void { this.insertIndex.set(index); }
+  addBlock(type: string, index = this.blocks().length): void {
     const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition || this.blocks().length >= (this.config()?.maxBlocks ?? 100)) return;
     const block: PageBlock = { id: 'b' + Math.random().toString(36).slice(2, 13), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
-    this.commitBlocks([...this.blocks(), block]); this.selectedBlockId.set(block.id);
+    const next = [...this.blocks()]; next.splice(Math.max(0, Math.min(index, next.length)), 0, block);
+    this.commitBlocks(next); this.selectedBlockId.set(block.id); this.insertIndex.set(null);
   }
   selectedBlock(): PageBlock | null { return this.blocks().find(block => block.id === this.selectedBlockId()) ?? null; }
   blockSummary(block: PageBlock): string { const p = block.props; const text = p['title'] ?? p['caption'] ?? p['size'] ?? ''; return String(text || block.id); }
@@ -252,7 +289,11 @@ export class PageBuilderPage implements OnInit {
   removeBlock(id: string, event: Event): void { event.stopPropagation(); this.commitBlocks(this.blocks().filter(block => block.id !== id)); if (this.selectedBlockId() === id) this.selectedBlockId.set(null); }
   fieldsFor(block: PageBlock): BlockFieldSchema[] {
     const fields = PAGE_BLOCK_REGISTRY[block.type]?.fields ?? [];
-    return fields.map(field => field.key === 'background' ? { ...field, options: this.config()?.palette ?? [] } : field);
+    return fields.map(field => ({
+      ...field,
+      options: field.key === 'background' ? this.config()?.palette ?? [] : field.options,
+      itemFields: field.itemFields?.map(item => item.key === 'icon' ? { ...item, options: this.config()?.icons ?? item.options } : item),
+    }));
   }
   readField(block: PageBlock, path: string): unknown { return path.split('.').reduce<unknown>((value,key) => value && typeof value === 'object' ? (value as Record<string,unknown>)[key] : undefined, block.props); }
   updateField(path: string, value: unknown): void { const block=this.selectedBlock(); if(!block)return; const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>; const keys=path.split('.'); let target=props; for(const key of keys.slice(0,-1)){ if(!target[key] || typeof target[key] !== 'object') target[key]={}; target=target[key] as Record<string,unknown>; } target[keys[keys.length-1]]=value; this.replaceSelected(props); }
@@ -264,11 +305,56 @@ export class PageBuilderPage implements OnInit {
   removeRepeaterItem(path:string,index:number):void { const block=this.selectedBlock();if(!block)return;this.updateField(path,this.repeaterItems(block,path).filter((_,itemIndex)=>itemIndex!==index)); }
   stringValue(block:PageBlock,key:string):string { const value=this.readField(block,key); return typeof value==='string'?value:''; }
   private replaceSelected(props:Record<string,unknown>):void { const id=this.selectedBlockId(); if(!id)return; this.commitBlocks(this.blocks().map(block=>block.id===id?{...block,props}:block)); }
-  hasImage(type:string):boolean { return ['hero','image','imageText'].includes(type); }
-  imageIds(block:PageBlock):string[] { const image=block.props['image']; return image&&typeof image==='object'&&'mediaId' in image?[String((image as Record<string,unknown>)['mediaId'])]:[]; }
-  setBlockImages(block:PageBlock,ids:string[]):void { const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>;const old=props['image'] as Record<string,unknown>|null;props['image']=ids[0]?{mediaId:ids[0],alt:old?.['alt']??''}:null;this.commitBlocks(this.blocks().map(item=>item.id===block.id?{...item,props}:item)); }
+  hasImage(type:string):boolean { return ['hero','image','imageText','gallery'].includes(type); }
+  imageIds(block:PageBlock):string[] {
+    if (block.type === 'gallery') return Array.isArray(block.props['images']) ? (block.props['images'] as Array<Record<string,unknown>>).filter(item => typeof item['mediaId'] === 'string').map(item => String(item['mediaId'])) : [];
+    const image=block.props['image']; return image&&typeof image==='object'&&'mediaId' in image?[String((image as Record<string,unknown>)['mediaId'])]:[];
+  }
+  setBlockImages(block:PageBlock,ids:string[]):void {
+    const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>;
+    if (block.type === 'gallery') props['images'] = ids.map(mediaId => ({ mediaId, alt: '' }));
+    else { const old=props['image'] as Record<string,unknown>|null; props['image']=ids[0]?{mediaId:ids[0],alt:old?.['alt']??''}:null; }
+    this.commitBlocks(this.blocks().map(item=>item.id===block.id?{...item,props}:item));
+  }
   imageAlt(block:PageBlock):string { const image=block.props['image']; return image&&typeof image==='object'?String((image as Record<string,unknown>)['alt']??''):''; }
-  setImageAlt(block:PageBlock,value:string):void { const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>; const image=props['image'] as Record<string,unknown>|null; if(image)image['alt']=value; this.blocks.update(items=>items.map(item=>item.id===block.id?{...item,props}:item)); }
+  setImageAlt(block:PageBlock,value:string):void { const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>; const image=props['image'] as Record<string,unknown>|null; if(image)image['alt']=value; this.commitBlocks(this.blocks().map(item=>item.id===block.id?{...item,props}:item)); }
+  eventValue(event: Event): string { return (event.target as HTMLInputElement | HTMLSelectElement).value; }
+  columnsFor(block: PageBlock): Array<Record<string, unknown>> { const value = block.props['columns']; return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') as Array<Record<string, unknown>> : []; }
+  columnChild(column: Record<string, unknown>): PageBlock | null { const blocks = column['blocks']; return Array.isArray(blocks) && blocks[0] && typeof blocks[0] === 'object' ? blocks[0] as PageBlock : null; }
+  columnChildType(column: Record<string, unknown>): string { return this.columnChild(column)?.type ?? 'richText'; }
+  columnHtml(column: Record<string, unknown>): string { const child = this.columnChild(column); return typeof child?.props?.['html'] === 'string' ? child.props['html'] as string : ''; }
+  columnImageIds(column: Record<string, unknown>): string[] { const image = this.columnChild(column)?.props?.['image']; return image && typeof image === 'object' && typeof (image as Record<string, unknown>)['mediaId'] === 'string' ? [String((image as Record<string, unknown>)['mediaId'])] : []; }
+  columnCtaValue(column: Record<string, unknown>, key: string): string { const button = this.columnChild(column)?.props?.['button']; return button && typeof button === 'object' ? String((button as Record<string, unknown>)[key] ?? '') : ''; }
+  private updateColumns(block: PageBlock, columns: Array<Record<string, unknown>>): void { const props = { ...block.props, columns }; this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, props } : item)); }
+  setColumnType(block: PageBlock, index: number, type: string): void {
+    if (!['richText', 'image', 'cta'].includes(type)) return;
+    const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition) return;
+    const columns = this.columnsFor(block).map(item => ({ ...item })); if (!columns[index]) return;
+    const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
+    columns[index] = { ...columns[index], blocks: [child] }; this.updateColumns(block, columns);
+  }
+  updateColumnHtml(block: PageBlock, index: number, html: string): void {
+    const columns = this.columnsFor(block).map(item => ({ ...item })); const child = this.columnChild(columns[index] ?? {});
+    if (!child) return; columns[index] = { ...columns[index], blocks: [{ ...child, props: { ...child.props, html } }] }; this.updateColumns(block, columns);
+  }
+  setColumnImage(block: PageBlock, index: number, ids: string[]): void {
+    const columns = this.columnsFor(block).map(item => ({ ...item })); const child = this.columnChild(columns[index] ?? {});
+    if (!child) return; columns[index] = { ...columns[index], blocks: [{ ...child, props: { ...child.props, image: ids[0] ? { mediaId: ids[0], alt: '' } : null } }] }; this.updateColumns(block, columns);
+  }
+  updateColumnCta(block: PageBlock, index: number, key: string, value: string): void {
+    const columns = this.columnsFor(block).map(item => ({ ...item })); const child = this.columnChild(columns[index] ?? {});
+    if (!child) return; const button = child.props['button'] && typeof child.props['button'] === 'object' ? child.props['button'] as Record<string, unknown> : {};
+    columns[index] = { ...columns[index], blocks: [{ ...child, props: { ...child.props, button: { ...button, [key]: value } } }] }; this.updateColumns(block, columns);
+  }
+  addColumn(block: PageBlock): void {
+    const columns = this.columnsFor(block); if (columns.length >= 4) return;
+    const id = 'c' + Math.random().toString(36).slice(2, 11);
+    this.updateColumns(block, [...columns, { blocks: [{ id, type: 'richText', props: { html: '<p>محتوای ستون جدید</p>' } }] }]);
+  }
+  removeColumn(block: PageBlock, index: number): void {
+    const columns = this.columnsFor(block); if (columns.length <= 2) return;
+    this.updateColumns(block, columns.filter((_, itemIndex) => itemIndex !== index));
+  }
   requestDelete(page:PageListItem):void { if(this.deleteId()!==page.id){this.deleteId.set(page.id);return;} this.busy.set(true); this.api.delete(page.id).subscribe({next:()=>{this.busy.set(false);this.deleteId.set(null);this.loadPages();},error:error=>{this.busy.set(false);this.error.set(this.errorText(error,'حذف صفحه انجام نشد.'));}}); }
   private requestBody():SavePageRequest { return {title:this.title().trim(),slug:this.slug().trim()||null,seoTitle:this.seoTitle().trim()||null,seoDescription:this.seoDescription().trim()||null,ogImageMediaId:this.ogImageId(),showInHeader:this.showInHeader(),showInFooter:this.showInFooter(),menuOrder:this.menuOrder(),content:{version:1,blocks:this.blocks().map(block=>({...block,props:this.stripMediaUrls(block.props) as Record<string,unknown>}))}}; }
   private stripMediaUrls(value:unknown):unknown { if(Array.isArray(value))return value.map(item=>this.stripMediaUrls(item)); if(value&&typeof value==='object'){const source=value as Record<string,unknown>;const result:Record<string,unknown>={};for(const [key,item] of Object.entries(source)){if(key==='url'&&'mediaId' in source)continue;result[key]=this.stripMediaUrls(item);}return result;}return value; }
