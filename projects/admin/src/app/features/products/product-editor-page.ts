@@ -14,7 +14,7 @@ import { AuthService } from '../../core/auth/auth.service';
 
 type AttributeValueDraft = { value: string; colorCode: string };
 type AttributeDraft = { attributeId: number; values: AttributeValueDraft[] };
-type VariantDraft = { label: string; sku: string; price: number; costPrice: number | null; stockQuantity: number; attributes: VariantAttributeInput[] };
+type VariantDraft = { label: string; sku: string; price: number | null; costPrice: number | null; stockQuantity: number | null; attributes: VariantAttributeInput[] };
 type CategoryOption = CategoryTreeItem & { depth: number };
 
 import { IconComponent } from '../../shared/ui/icon.component';
@@ -116,14 +116,6 @@ import { IconComponent } from '../../shared/ui/icon.component';
                     </div>
                   }
                 </div>
-                <div class="mt-5 rounded-xl bg-slate-50 p-4">
-                  <p class="text-xs leading-6 text-slate-600">مقادیر زیر فقط مقدار اولیه هستند؛ هنگام ساخت ترکیب‌ها روی همه تنوع‌ها کپی می‌شوند و بعداً می‌توانید مقدار هر تنوع را جداگانه تغییر دهید.</p>
-                  <div class="mt-3 grid gap-3 sm:grid-cols-3">
-                  <label class="text-xs font-semibold text-slate-600">قیمت پیش‌فرض همه تنوع‌ها<input [value]="basePrice()" (input)="basePrice.set(+$any($event.target).value)" type="number" step="any"   dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
-                  <label class="text-xs font-semibold text-slate-600">بهای تمام‌شده پیش‌فرض<input [value]="baseCostPrice() ?? ''" (input)="baseCostPrice.set($any($event.target).value === '' ? null : +$any($event.target).value)" type="number" step="any"   dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
-                  <label class="text-xs font-semibold text-slate-600">موجودی پیش‌فرض<input [value]="baseStockQuantity()" (input)="baseStockQuantity.set(+$any($event.target).value)" type="number" step="any"  dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal"></label>
-                  </div>
-                </div>
                 <div class="mt-4 flex flex-wrap gap-2">
                   <button type="button" (click)="addAttributeRow()" [disabled]="attributeRows().length >= attributeOptions().length" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">+ افزودن ویژگی</button>
                   <label class="flex items-center gap-2 text-sm text-slate-600">پیشوند SKU <input [value]="skuPrefix()" (input)="skuPrefix.set($any($event.target).value)" dir="ltr"  class="h-10 w-36 rounded-lg border border-slate-200 px-3 text-sm"></label>
@@ -139,9 +131,9 @@ import { IconComponent } from '../../shared/ui/icon.component';
                           <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-bold text-slate-800">{{ draft.label }}</p><span class="text-xs text-slate-400">تنوع {{ i + 1 }}</span></div>
                           <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                             <label class="text-xs font-semibold text-slate-600">SKU<input [value]="draft.sku" (input)="updateDraftSku(i, $any($event.target).value)" dir="ltr"  class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
-                            <label class="text-xs font-semibold text-slate-600">قیمت فروش<input [value]="draft.price" (input)="updateDraftPrice(i, $any($event.target).value)" type="number" step="any"   dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
-                            <label class="text-xs font-semibold text-slate-600">قیمت تمام‌شده<input [value]="draft.costPrice ?? ''" (input)="updateDraftCost(i, $any($event.target).value)" type="number" step="any"   dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
-                            <label class="text-xs font-semibold text-slate-600">موجودی اولیه<input [value]="draft.stockQuantity" (input)="updateDraftStock(i, $any($event.target).value)" type="number" step="any"  dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
+                            <label class="text-xs font-semibold text-slate-600">قیمت فروش<input [value]="draft.price ?? ''" (input)="updateDraftPrice(i, $any($event.target).value)" type="number" min="0" step="any" required dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
+                            <label class="text-xs font-semibold text-slate-600">قیمت تمام‌شده<input [value]="draft.costPrice ?? ''" (input)="updateDraftCost(i, $any($event.target).value)" type="number" min="0" step="any" dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
+                            <label class="text-xs font-semibold text-slate-600">موجودی اولیه<input [value]="draft.stockQuantity ?? ''" (input)="updateDraftStock(i, $any($event.target).value)" type="number" min="0" step="1" required dir="ltr" class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-2 text-sm font-normal"></label>
                           </div>
                         </div>
                       }
@@ -226,9 +218,6 @@ export class ProductEditorPage {
   protected readonly variantDrafts = signal<VariantDraft[]>([]);
   protected readonly variantDraftError = signal('');
   protected readonly skuPrefix = signal('VAR');
-  protected readonly basePrice = signal(0);
-  protected readonly baseCostPrice = signal<number | null>(null);
-  protected readonly baseStockQuantity = signal(0);
   protected readonly categories = signal<CategoryOption[]>([]);
   protected readonly selectedCategoryIds = signal<number[]>([]);
   protected readonly selectedImageIds = signal<string[]>([]);
@@ -373,18 +362,18 @@ export class ProductEditorPage {
     const drafts = combinations.map((attributes, index) => ({
       label: attributes.map(item => `${this.attributeById(item.attributeId)?.name}: ${item.value}`).join(' / '),
       sku: `${prefix}-${String(index + 1).padStart(3, '0')}`,
-      price: this.basePrice(),
-      costPrice: this.baseCostPrice(),
-      stockQuantity: this.baseStockQuantity(),
+      price: null,
+      costPrice: null,
+      stockQuantity: null,
       attributes,
     }));
     this.variantDrafts.set(drafts);
     this.variantDraftError.set('');
   }
   protected updateDraftSku(index: number, sku: string): void { this.updateDraft(index, { sku }); }
-  protected updateDraftPrice(index: number, value: string): void { this.updateDraft(index, { price: Number(value) }); }
+  protected updateDraftPrice(index: number, value: string): void { this.updateDraft(index, { price: value === '' ? null : Number(value) }); }
   protected updateDraftCost(index: number, value: string): void { this.updateDraft(index, { costPrice: value === '' ? null : Number(value) }); }
-  protected updateDraftStock(index: number, value: string): void { this.updateDraft(index, { stockQuantity: Number(value) }); }
+  protected updateDraftStock(index: number, value: string): void { this.updateDraft(index, { stockQuantity: value === '' ? null : Number(value) }); }
   private updateDraft(index: number, patch: Partial<VariantDraft>): void {
     const drafts = [...this.variantDrafts()];
     drafts[index] = { ...drafts[index], ...patch };
@@ -403,9 +392,9 @@ export class ProductEditorPage {
       description: null,
       useProductDescription: true,
       useProductImages: true,
-      price: Number(draft.price),
+      price: draft.price!,
       ...(draft.costPrice === null ? {} : { costPrice: Number(draft.costPrice) }),
-      stockQuantity: Number(draft.stockQuantity),
+      stockQuantity: draft.stockQuantity!,
       isActive: false,
       attributes: draft.attributes,
     }).subscribe({
@@ -427,6 +416,19 @@ export class ProductEditorPage {
   protected save(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
+
+    if (!this.productId && this.form.controls.type.value === 'Variable') {
+      const drafts = this.variantDrafts();
+      if (!drafts.length) {
+        this.variantDraftError.set('ابتدا ترکیب‌های تنوع را بسازید.');
+        return;
+      }
+      if (drafts.some((draft) => draft.price === null || !Number.isFinite(draft.price) || draft.price < 0 || draft.stockQuantity === null || !Number.isFinite(draft.stockQuantity) || draft.stockQuantity < 0 || !draft.sku.trim())) {
+        this.variantDraftError.set('برای هر تنوع، SKU، قیمت فروش و موجودی معتبر وارد کنید. بهای تمام‌شده اختیاری است.');
+        return;
+      }
+      this.variantDraftError.set('');
+    }
 
     const value = this.form.getRawValue();
     const brandId = value.brandId ? Number(value.brandId) : null;
