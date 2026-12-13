@@ -108,7 +108,7 @@ export class PublicPageBlockComponent implements OnChanges {
       },error:()=>{this.products.set([]);this.productsLoading.set(false);}});
       return;
     }
-    this.storeApi.getProducts(1,Math.min(100,Math.max(count,selectedIds.length))).subscribe({
+    this.storeApi.getProducts(1,mode === 'featured' ? 100 : count).subscribe({
       next:result=>{const items=mode==='featured'&&selectedIds.length?result.items.filter(item=>selectedIds.includes(item.id)):result.items;this.products.set(items.slice(0,count));this.productsLoading.set(false);},
       error:()=>{this.products.set([]);this.productsLoading.set(false);},
     });
