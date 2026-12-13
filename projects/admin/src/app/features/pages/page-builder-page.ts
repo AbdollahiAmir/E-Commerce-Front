@@ -326,7 +326,7 @@ export class PageBuilderPage implements OnInit {
     const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition || this.blocks().length >= (this.config()?.maxBlocks ?? 100)) return;
     const block: PageBlock = { id: 'b' + Math.random().toString(36).slice(2, 13), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
     const next = [...this.blocks()]; next.splice(Math.max(0, Math.min(index, next.length)), 0, block);
-    this.commitBlocks(next); this.selectedBlockId.set(block.id); this.insertIndex.set(null);
+    this.commitBlocks(next); this.selectBlock(block.id); this.insertIndex.set(null);
   }
   selectBlock(id: string): void {
     this.selectedBlockId.set(id);
@@ -375,7 +375,7 @@ export class PageBuilderPage implements OnInit {
     event.stopPropagation(); const target = index + direction; if (target < 0 || target >= this.blocks().length) return;
     const next = this.cloneBlocks(this.blocks()); moveItemInArray(next, index, target); this.commitBlocks(next);
   }
-  duplicateBlock(block:PageBlock,event:Event):void { event.stopPropagation();if(this.blocks().length >= (this.config()?.maxBlocks ?? 100))return;const copy=JSON.parse(JSON.stringify(block)) as PageBlock;copy.id='b'+Math.random().toString(36).slice(2,13);const index=this.blocks().findIndex(item=>item.id===block.id);this.commitBlocks([...this.blocks().slice(0,index+1),copy,...this.blocks().slice(index+1)]);this.selectedBlockId.set(copy.id); }
+  duplicateBlock(block:PageBlock,event:Event):void { event.stopPropagation();if(this.blocks().length >= (this.config()?.maxBlocks ?? 100))return;const copy=JSON.parse(JSON.stringify(block)) as PageBlock;copy.id='b'+Math.random().toString(36).slice(2,13);const index=this.blocks().findIndex(item=>item.id===block.id);this.commitBlocks([...this.blocks().slice(0,index+1),copy,...this.blocks().slice(index+1)]);this.selectBlock(copy.id); }
   removeBlock(id: string, event: Event): void { event.stopPropagation(); this.commitBlocks(this.blocks().filter(block => block.id !== id)); if (this.selectedBlockId() === id) this.selectedBlockId.set(null); }
   fieldsFor(block: PageBlock): BlockFieldSchema[] {
     const fields = PAGE_BLOCK_REGISTRY[block.type]?.fields ?? [];
