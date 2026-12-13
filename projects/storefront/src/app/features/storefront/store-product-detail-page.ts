@@ -53,7 +53,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
                     <span class="flex w-full items-start justify-between gap-2">
                       <span class="min-w-0 text-sm font-semibold leading-6 text-slate-800">{{ variantLabel(variant) }}</span>
                       @if (selectedVariant()?.id === variant.id) {
-                        <app-icon name="check-circle" size="18" class="shrink-0 text-indigo-600" />
+                        <app-icon name="check" size="18" class="shrink-0 text-indigo-600" />
                       }
                     </span>
                     <span class="mt-2 flex w-full items-center justify-between gap-2">
