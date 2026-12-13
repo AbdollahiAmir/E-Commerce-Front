@@ -11,6 +11,7 @@ import { PageBlock, PageConfig, PageDetails, PageListItem, PageStatus, SavePageR
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { BlogRichTextEditorComponent } from '../blog/blog-rich-text-editor.component';
 import { PAGE_BLOCK_REGISTRY, BlockFieldSchema } from './page-blocks.registry';
+import { PageBuilderHistory } from './page-builder-history';
 import { PublicPageBlockComponent } from '../../../../../storefront/src/app/features/storefront/public-page.component';
 
 @Component({
@@ -186,10 +187,9 @@ export class PageBuilderPage implements OnInit {
   readonly previewDevice = signal<'desktop' | 'tablet' | 'mobile'>('desktop');
   readonly insertIndex = signal<number | null>(null);
   readonly dirty = signal(false);
-  private readonly history = signal<PageBlock[][]>([]);
-  private readonly future = signal<PageBlock[][]>([]);
-  readonly canUndo = computed(() => this.history().length > 0);
-  readonly canRedo = computed(() => this.future().length > 0);
+  private readonly blockHistory = new PageBuilderHistory<PageBlock>(50, value => JSON.parse(JSON.stringify(value)) as PageBlock[]);
+  readonly canUndo = signal(false);
+  readonly canRedo = signal(false);
   private readonly autoSaveChanges = new Subject<void>();
   private readonly destroyRef = inject(DestroyRef);
 
@@ -236,12 +236,13 @@ export class PageBuilderPage implements OnInit {
   }
   previewWidth(): number { return this.previewDevice() === 'mobile' ? 390 : this.previewDevice() === 'tablet' ? 768 : 1280; }
   private cloneBlocks(value: PageBlock[]): PageBlock[] { return JSON.parse(JSON.stringify(value)) as PageBlock[]; }
-  private resetHistory(): void { this.history.set([]); this.future.set([]); }
+  private syncHistoryControls(): void { this.canUndo.set(this.blockHistory.canUndo); this.canRedo.set(this.blockHistory.canRedo); }
+  private resetHistory(): void { this.blockHistory.clear(); this.syncHistoryControls(); }
   private commitBlocks(next: PageBlock[]): void {
     const current = this.blocks();
     if (JSON.stringify(current) === JSON.stringify(next)) return;
-    this.history.update(items => [...items, this.cloneBlocks(current)].slice(-50));
-    this.future.set([]);
+    this.blockHistory.record(current);
+    this.syncHistoryControls();
     this.blocks.set(next);
     this.markDirty();
   }
@@ -252,20 +253,14 @@ export class PageBuilderPage implements OnInit {
     this.autoSaveChanges.next();
   }
   undo(): void {
-    const previous = this.history();
-    if (!previous.length) return;
-    this.future.update(items => [...items, this.cloneBlocks(this.blocks())].slice(-50));
-    this.history.set(previous.slice(0, -1));
-    this.blocks.set(this.cloneBlocks(previous[previous.length - 1]));
-    this.markDirty();
+    const previous = this.blockHistory.undo(this.blocks());
+    if (!previous) return;
+    this.blocks.set(previous); this.syncHistoryControls(); this.markDirty();
   }
   redo(): void {
-    const next = this.future();
-    if (!next.length) return;
-    this.history.update(items => [...items, this.cloneBlocks(this.blocks())].slice(-50));
-    this.future.set(next.slice(0, -1));
-    this.blocks.set(this.cloneBlocks(next[next.length - 1]));
-    this.markDirty();
+    const next = this.blockHistory.redo(this.blocks());
+    if (!next) return;
+    this.blocks.set(next); this.syncHistoryControls(); this.markDirty();
   }
   dropBlock(event: CdkDragDrop<PageBlock[]>): void {
     if (event.previousIndex === event.currentIndex) return;
