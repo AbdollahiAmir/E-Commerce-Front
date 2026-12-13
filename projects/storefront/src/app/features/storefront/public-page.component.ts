@@ -112,7 +112,7 @@ export class PublicPageBlockComponent implements OnChanges {
   ngOnChanges(changes:SimpleChanges):void { if(changes['block'] && this.block?.type==='productList') this.loadProducts(); }
   private loadProducts():void {
     const mode=String(this.block.props['mode']??'latest');
-    const count=Math.max(1,Math.min(24,Number(this.block.props['count'])||8));
+    const count=Number(this.block.props['count'] ?? 8);
     const selectedIds=Array.isArray(this.block.props['productIds'])?(this.block.props['productIds'] as unknown[]).map(Number).filter(Number.isFinite):[];
     this.productsLoading.set(true);
     if (mode === 'featured' && !selectedIds.length) { this.products.set([]); this.productsLoading.set(false); return; }
@@ -148,7 +148,7 @@ export class PublicPageBlockComponent implements OnChanges {
     return this.string('provider') === 'youtube' ? /^[A-Za-z0-9_-]{11}$/.test(id)
       : this.string('provider') === 'aparat' ? /^[A-Za-z0-9]{3,20}$/.test(id) : false;
   }
-  columnsCount(): number { return Math.max(2, Math.min(4, this.objectArray('columns').length || 2)); }
+  columnsCount(): number { return this.objectArray('columns').length || 2; }
   videoEmbedUrl(): SafeResourceUrl {
     const id = this.validVideoId() ? encodeURIComponent(this.string('videoId').trim()) : '';
     const backendUrl = this.string('embedUrl');
