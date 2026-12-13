@@ -430,7 +430,7 @@ export class PageBuilderPage implements OnInit {
   private updateColumnChild(block: PageBlock, columnIndex: number, childIndex: number, update: (child: PageBlock) => PageBlock): void {
     const columns = this.columnsFor(block).map(item => ({ ...item }));
     if (!columns[columnIndex]) return;
-    const children = this.columnBlocks(columns[columnIndex]).map(child => ({ ...child, props: { ...child.props } }));
+    const children = this.columnBlocks(columns[columnIndex]).map(child => ({ ...child, props: JSON.parse(JSON.stringify(child.props)) as Record<string, unknown> }));
     if (!children[childIndex]) return;
     children[childIndex] = update(children[childIndex]);
     columns[columnIndex] = { ...columns[columnIndex], blocks: children };
