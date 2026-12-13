@@ -25,7 +25,6 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
             <a routerLink="/" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="transition hover:text-indigo-700">خانه</a>
             <a routerLink="/products" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">محصولات</a>
             <a routerLink="/blog" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">مقالات</a>
-
           </nav>
           <div class="flex items-center gap-2">
             @if (showCart()) { <app-cart-drawer /> }
