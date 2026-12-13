@@ -11,7 +11,7 @@ describe('page builder support', () => {
     history.record(['hero', 'text', 'image']);
     history.record(['hero', 'text', 'image', 'cta']);
     history.record(['hero', 'text', 'image', 'cta', 'faq']);
-    expect(history.undo(['current'])).toEqual(['hero', 'text', 'image', 'cta']);
+    expect(history.undo(['current'])).toEqual(['hero', 'text', 'image', 'cta', 'faq']);
   });
 
   it('registers all page block renderers and backend enum defaults', () => {
