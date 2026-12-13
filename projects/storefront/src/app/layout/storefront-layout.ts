@@ -23,7 +23,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
             @if (logoUrl()) { <img [src]="logoUrl()" [alt]="publicSite()?.logoAlt || publicSite()?.profile?.shortName || publicSite()?.profile?.name || 'لوگوی سایت'" class="max-h-10 max-w-40 object-contain"> }
             @else { <span>{{ publicSite()?.profile?.shortName || publicSite()?.profile?.name || 'فروشگاه' }}</span> }
           </a>
-          <nav class="hidden items-center gap-5 text-sm font-semibold text-slate-600 md:flex">
+          <nav class="hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-semibold text-slate-600 md:flex">
             <a routerLink="/" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="transition hover:text-indigo-700">خانه</a>
             <a routerLink="/products" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">محصولات</a>
             <a routerLink="/blog" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">مقالات</a>
