@@ -27,17 +27,9 @@ export class AuthService {
   hasPermission(required: string | readonly string[]): boolean {
     const permissions = this.currentUser()?.permissions ?? [];
     const requested = typeof required === 'string' ? [required] : required;
-    const impliedBy: Record<string, readonly string[]> = {
-      'products.view': ['products.create', 'products.edit', 'products.activate', 'products.delete', 'seo.manage'],
-      'products.edit': ['products.create'],
-      'orders.view': ['orders.manage'],
-      'discounts.view': ['discounts.manage'],
-      'users.view': ['users.manage'],
-      'security.view': ['security.sessions'],
-    };
-    return requested.some((permission) =>
-      permissions.includes(permission) || (impliedBy[permission] ?? []).some((grant) => permissions.includes(grant)),
-    );
+    // The /auth/me endpoint already returns the server-expanded effective permission set.
+    // Keep the client as a consumer of that contract; do not duplicate backend implication rules here.
+    return requested.some((permission) => permissions.includes(permission));
   }
 
   login(credentials: LoginRequest): Observable<AuthResponse> {
