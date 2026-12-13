@@ -49,6 +49,7 @@ export const routes: Routes = [
       { path: 'seo', canActivate: [permissionGuard], data: { permission: ['seo.manage', 'products.view', 'brands.manage', 'categories.manage', 'blog.write', 'blog.publish', 'blog.delete', 'blog.manage_all', 'blog.categories.manage'] }, loadComponent: () => import('./features/seo/seo-page').then((m) => m.SeoPage) },
       { path: 'shipping', canActivate: [permissionGuard], data: { permission: 'shipping.manage' }, loadComponent: () => import('./features/shipping/shipping-page').then((m) => m.ShippingPage) },
       { path: 'settings', canActivate: [permissionGuard], data: { permission: 'settings.manage' }, loadComponent: () => import('./features/settings/settings-page').then((m) => m.SettingsPage) },
+      { path: 'pages', canActivate: [permissionGuard], data: { permission: ['pages.view', 'pages.manage'] }, loadComponent: () => import('./features/pages/page-builder-page').then((m) => m.PageBuilderPage) },
     ],
   },
   { path: '**', redirectTo: '/admin' },
