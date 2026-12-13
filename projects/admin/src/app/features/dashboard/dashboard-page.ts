@@ -90,7 +90,11 @@ import { DashboardShortcut, DashboardShortcutsApiService } from '../../core/dash
                 @if (loading()) { <p class="py-6 text-center text-sm text-slate-400">در حال دریافت گزارش...</p> }
                 @else { <div class="space-y-2">@for (entry of topPageViews(); track entry.id) { <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs"><span class="truncate">{{ entry.name }}</span><b class="shrink-0">{{ number(entry.views) }}</b></div> } @empty { <p class="py-6 text-center text-xs text-slate-400">بازدیدی ثبت نشده است.</p> }</div> }
               } @else if (item.kind === 'menu') {
-                <a [routerLink]="shortcutRoute(item)" class="flex min-h-24 flex-col items-start"><app-icon [name]="shortcutIcon(item)" size="20" class="text-indigo-600" /><h2 class="mt-2 text-xs font-bold text-slate-800">{{ item.title }}</h2><span class="mt-1 text-xs text-slate-400">{{ item.group }}</span><span class="mt-auto pt-4 text-xs font-semibold text-indigo-600">ورود به بخش ←</span></a>
+                @if (shortcutRoute(item); as route) {
+                  <a [routerLink]="route" class="flex min-h-24 flex-col items-start"><app-icon [name]="shortcutIcon(item)" size="20" class="text-indigo-600" /><h2 class="mt-2 text-xs font-bold text-slate-800">{{ item.title }}</h2><span class="mt-1 text-xs text-slate-400">{{ item.group }}</span><span class="mt-auto pt-4 text-xs font-semibold text-indigo-600">ورود به بخش ←</span></a>
+                } @else {
+                  <div class="flex min-h-24 flex-col items-start opacity-60"><app-icon [name]="shortcutIcon(item)" size="20" /><h2 class="mt-2 text-xs font-bold">{{ item.title }}</h2><span class="mt-1 text-xs">{{ item.group }}</span><span class="mt-auto pt-4 text-xs">مسیر این بخش تعریف نشده است.</span></div>
+                }
               } @else {
                 <p class="py-8 text-center text-xs text-slate-400">نمایش این گزارش هنوز پیاده‌سازی نشده است.</p>
               }
@@ -413,11 +417,11 @@ export class DashboardPage {
       'menu.returns': '/admin/returns', 'menu.blog.posts': '/admin/blog',
       'menu.blog.taxonomy': '/admin/blog/categories', 'menu.blog.comments': '/admin/blog/comments',
       'menu.media': '/admin/media', 'menu.files': '/admin/media', 'menu.seo': '/admin/seo',
+      'menu.pages': '/admin/pages', 'menu.contact-messages': '/admin/contact-messages',
       'menu.users': '/admin/users', 'menu.roles': '/admin/roles',
       'menu.security': '/admin/security', 'menu.settings': '/admin/settings',
     };
-    if (routes[item.key]) return routes[item.key];
-    return '/admin';
+    return routes[item.key] ?? null;
   }
   protected shortcutIcon(item: DashboardShortcut): string {
     if (item.key.includes('products')) return 'boxes';
