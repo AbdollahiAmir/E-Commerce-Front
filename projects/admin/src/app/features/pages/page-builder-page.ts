@@ -71,8 +71,8 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               @if (selectedBlock(); as block) {
                 <p class="mb-4 text-sm font-semibold text-indigo-700">{{ blockLabel(block.type) }}</p>
                 @if (block.type === 'richText' || block.type === 'imageText') {
-                  @if (block.type === 'richText') { <app-blog-rich-text-editor [value]="stringValue(block,'html')" (valueChange)="updateField('html',$event)" /> }
-                  @else { <app-blog-rich-text-editor [value]="stringValue(block,'html')" (valueChange)="updateField('html',$event)" /> }
+                  @if (block.type === 'richText') { <app-blog-rich-text-editor [compact]="true" [value]="stringValue(block,'html')" (valueChange)="updateField('html',$event)" /> }
+                  @else { <app-blog-rich-text-editor [compact]="true" [value]="stringValue(block,'html')" (valueChange)="updateField('html',$event)" /> }
                 }
                 @for (field of fieldsFor(block); track field.key) {
                   <label class="mb-3 block text-xs font-semibold text-slate-600">{{ field.label }}
