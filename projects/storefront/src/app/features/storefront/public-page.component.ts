@@ -4,12 +4,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { PagesApiService } from '../../core/pages/pages-api.service';
 import { PageBlock, PublicPage } from '../../core/pages/pages.models';
-import { StoreApiService } from '../../../../admin/src/app/core/store/store-api.service';
-import { StoreProductListItem } from '../../../../admin/src/app/core/store/store.models';
+import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
+import { StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 
 @Component({
   selector: 'app-public-page',
-  imports: [PublicPageBlockComponent, RouterLink],
+  imports: [forwardRef(() => PublicPageBlockComponent), RouterLink],
   template: `
     <section class="mx-auto max-w-6xl" dir="rtl">
       @if (loading()) { <div class="py-24 text-center text-sm text-slate-500">در حال دریافت صفحه...</div> }
