@@ -58,7 +58,6 @@ export class PublicPageComponent implements OnInit {
 
 @Component({
   selector: 'app-public-page-block',
-  imports: [RouterLink],
   template: `
     @switch (block.type) {
       @case ('hero') {
