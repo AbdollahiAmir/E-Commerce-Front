@@ -20,6 +20,12 @@ describe('page block registry', () => {
     }
   });
 
+  it('uses backend enum values and numeric defaults for phase two blocks', () => {
+    expect(PAGE_BLOCK_REGISTRY['features'].defaultProps['columns']).toBe(3);
+    expect(PAGE_BLOCK_REGISTRY['divider'].defaultProps['style']).toBe('line');
+    expect(PAGE_BLOCK_REGISTRY['spacer'].defaultProps['size']).toBe('medium');
+  });
+
   it('uses supported product list modes and a bounded default count', () => {
     const productList = PAGE_BLOCK_REGISTRY['productList'];
     expect(productList.defaultProps['count']).toBe(8);
