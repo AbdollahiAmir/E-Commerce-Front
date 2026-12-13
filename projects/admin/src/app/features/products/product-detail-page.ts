@@ -1,17 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { ProductApiService } from '../../core/products/product-api.service';
 import { ProductDetails, ProductImage } from '../../core/products/product.models';
-import { SeoApiService } from '../../core/seo/seo-api.service';
-
-import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
+import { VariantApiService } from '../../core/products/variant-api.service';
+import { ProductVariant } from '../../core/products/variant.models';
 import { IconComponent } from '../../shared/ui/icon.component';
 
 @Component({
   selector: 'app-product-detail',
-  imports: [IconComponent, RouterLink, MediaCenterComponent, HasPermissionDirective],
+  imports: [IconComponent, RouterLink],
   template: `
     <section class="mx-auto max-w-5xl">
       <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -65,43 +64,55 @@ import { IconComponent } from '../../shared/ui/icon.component';
               }
             </article>
             <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div><h2 class="font-bold text-slate-900">گالری تصاویر محصول</h2><p class="mt-1 text-xs text-slate-500">تصاویر گالری محصول را مدیریت کنید و تصویر اصلی را انتخاب کنید.</p></div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 class="font-bold text-slate-900">گالری تصاویر محصول</h2><p class="mt-1 text-xs text-slate-500">تصاویر ثبت‌شده برای این محصول</p></div>
                 <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{{ productImages().length.toLocaleString('fa-IR') }} تصویر</span>
               </div>
-              @if (imageError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-xs leading-6 text-rose-700">{{ imageError() }}</p> }
-              @if (imagesLoading()) { <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">@for (n of [1,2,3]; track n) { <div class="aspect-square animate-pulse rounded-xl bg-slate-100"></div> }</div> }
-              @else if (productImages().length) {
+              @if (imagesLoading()) {
+                <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">@for (n of [1,2,3]; track n) { <div class="aspect-square animate-pulse rounded-xl bg-slate-100"></div> }</div>
+              } @else if (imageError()) {
+                <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-xs leading-6 text-rose-700">{{ imageError() }}</p>
+              } @else if (productImages().length) {
                 <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   @for (image of productImages(); track image.id) {
                     <article class="overflow-hidden rounded-xl border border-slate-200">
                       <img [src]="mediaUrl(image.mediaId)" [alt]="image.altText || item.name" class="aspect-square w-full bg-slate-50 object-contain">
-                      <div class="space-y-2 p-3">
-                        @if (image.isMain) { <span class="inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">تصویر اصلی</span> }
-                        @else { <button *appHasPermission="'products.edit'" type="button" (click)="setMainImage(image)" [disabled]="imagesBusy()" class="text-xs font-semibold text-indigo-700 disabled:opacity-50">انتخاب به‌عنوان تصویر اصلی</button> }
-                        @if (editingAltImageId() === image.id) {
-                          <label class="block text-[11px] font-semibold text-slate-600">متن جایگزین تصویر (Alt)
-                            <input [value]="altTextDraft()" (input)="altTextDraft.set($any($event.target).value)"  [disabled]="imagesBusy()" class="mt-1 h-9 w-full rounded-lg border border-slate-200 px-2 text-xs">
-                          </label>
-                          <div class="flex gap-2"><button *appHasPermission="'products.edit'" type="button" (click)="saveImageAlt(image)" [disabled]="imagesBusy()" class="rounded-lg bg-indigo-600 px-3 py-2 text-[11px] font-bold text-white">ذخیره Alt</button><button type="button" (click)="editingAltImageId.set(null)" [disabled]="imagesBusy()" class="rounded-lg border border-slate-200 px-3 py-2 text-[11px]">انصراف</button></div>
-                        } @else {
-                          <p class="line-clamp-2 text-[10px] text-slate-500">{{ image.altText || 'متن جایگزین ثبت نشده است.' }}</p>
-                          <button *appHasPermission="'products.edit'" type="button" (click)="editImageAlt(image)" [disabled]="imagesBusy()" class="text-xs font-semibold text-indigo-700 disabled:opacity-50">ویرایش متن جایگزین</button>
-                        }
-                        <div class="flex items-center justify-between gap-2"><span class="text-[10px] text-slate-400">ترتیب {{ image.displayOrder }}</span><button *appHasPermission="'products.edit'" type="button" (click)="deleteImage(image)" [disabled]="imagesBusy()" class="text-xs font-semibold text-rose-600 disabled:opacity-50">{{ deletingImageId() === image.id ? 'تأیید حذف؟' : 'حذف' }}</button></div>
-                        @if (deletingImageId() === image.id) { <button type="button" (click)="deletingImageId.set(null)" class="text-[10px] text-slate-500">لغو</button> }
-                      </div>
+                      @if (image.isMain) { <div class="p-2"><span class="inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">تصویر اصلی</span></div> }
                     </article>
                   }
                 </div>
-              } @else { <div class="mt-5 rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">هنوز تصویری برای این محصول ثبت نشده است.</div> }
-              @if (!imagesLoading() && !imagesBusy()) {
-                <div class="mt-5 border-t border-slate-100 pt-5">
-                  <app-media-center *appHasPermission="'products.edit'" label="افزودن تصویر به گالری محصول" [multiple]="true" (selectedIdsChange)="attachImages($event)" />
-                </div>
-              }
+              } @else { <div class="mt-5 rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">تصویری برای این محصول ثبت نشده است.</div> }
             </article>
-          </section>
+            @if (item.type === 'Variable') {
+              <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div><h2 class="font-bold text-slate-900">تنوع‌های محصول</h2><p class="mt-1 text-xs text-slate-500">فهرست تنوع‌های ثبت‌شده؛ این بخش فقط برای مشاهده است.</p></div>
+                  <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{{ variants().length.toLocaleString('fa-IR') }} تنوع</span>
+                </div>
+                @if (variantsLoading()) {
+                  <p class="mt-5 text-sm text-slate-500">در حال دریافت تنوع‌ها...</p>
+                } @else if (variantsError()) {
+                  <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-xs leading-6 text-rose-700">{{ variantsError() }}</p>
+                } @else if (variants().length) {
+                  <div class="mt-5 overflow-x-auto">
+                    <table class="w-full min-w-[680px] text-right text-sm">
+                      <thead><tr class="border-b border-slate-200 text-xs text-slate-500"><th class="px-3 py-3 font-semibold">SKU</th><th class="px-3 py-3 font-semibold">ویژگی‌ها</th><th class="px-3 py-3 font-semibold">قیمت فروش</th><th class="px-3 py-3 font-semibold">موجودی</th><th class="px-3 py-3 font-semibold">وضعیت</th></tr></thead>
+                      <tbody>
+                        @for (variant of variants(); track variant.id) {
+                          <tr class="border-b border-slate-100 last:border-0">
+                            <td class="px-3 py-3 font-medium text-slate-700" dir="ltr">{{ variant.sku || '—' }}</td>
+                            <td class="px-3 py-3 text-slate-600">{{ variant.attributes.length ? variant.attributes.map(attribute => attribute.attributeName + ': ' + attribute.value).join('، ') : '—' }}</td>
+                            <td class="px-3 py-3 text-slate-700">{{ formatMoney(variant.price) }}</td>
+                            <td class="px-3 py-3 text-slate-700">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</td>
+                            <td class="px-3 py-3"><span [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-2.5 py-1 text-xs font-semibold">{{ variant.isActive ? 'فعال' : 'غیرفعال' }}</span></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                } @else { <p class="mt-5 text-sm text-slate-500">هنوز تنوعی برای این محصول ثبت نشده است.</p> }
+              </article>
+            }
           <aside class="space-y-5">
             <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 class="font-bold text-slate-900">مشخصات</h2>
@@ -114,11 +125,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
                 <div><dt class="text-xs text-slate-400">آخرین ویرایش</dt><dd class="mt-1 font-semibold text-slate-700">{{ item.updatedAt ? formatDate(item.updatedAt) : '—' }}</dd></div>
               </dl>
             </article>
-            <article class="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
-              <h3 class="text-sm font-bold text-indigo-900">{{ item.type === 'Variable' ? 'تنوع‌های محصول' : 'قیمت و موجودی' }}</h3>
-              <p class="mt-2 text-xs leading-7 text-indigo-800">{{ item.type === 'Variable' ? 'SKU، قیمت، موجودی، ویژگی‌ها و تصاویر هر تنوع را مدیریت کنید.' : item.type === 'Downloadable' ? 'SKU و قیمت نسخه اصلی را مدیریت کنید؛ این محصول موجودی فیزیکی ندارد.' : 'SKU، قیمت و موجودی نسخه اصلی این محصول را مدیریت کنید.' }}</p>
-              <a [routerLink]="['/admin/products', item.id, 'variants']" class="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700">{{ item.type === 'Variable' ? 'مدیریت تنوع‌ها' : item.type === 'Downloadable' ? 'مدیریت قیمت' : 'مدیریت قیمت و موجودی' }}</a>
-            </article>
+
           </aside>
         </div>
       }
@@ -127,18 +134,17 @@ import { IconComponent } from '../../shared/ui/icon.component';
 })
 export class ProductDetailPage {
   private readonly api = inject(ProductApiService);
-  private readonly seoApi = inject(SeoApiService);
+  private readonly variantsApi = inject(VariantApiService);
   private readonly route = inject(ActivatedRoute);
   protected readonly product = signal<ProductDetails | null>(null);
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal('');
   protected readonly productImages = signal<ProductImage[]>([]);
   protected readonly imagesLoading = signal(false);
-  protected readonly imagesBusy = signal(false);
   protected readonly imageError = signal('');
-  protected readonly deletingImageId = signal<number | null>(null);
-  protected readonly editingAltImageId = signal<number | null>(null);
-  protected readonly altTextDraft = signal('');
+  protected readonly variants = signal<ProductVariant[]>([]);
+  protected readonly variantsLoading = signal(false);
+  protected readonly variantsError = signal('');
 
   constructor() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -148,7 +154,7 @@ export class ProductDetailPage {
       return;
     }
     this.api.getById(id).subscribe({
-      next: (item) => { this.product.set(item); this.isLoading.set(false); this.loadImages(item.id); },
+      next: (item) => { this.product.set(item); this.isLoading.set(false); this.loadImages(item.id); if (item.type === 'Variable') this.loadVariants(item.id); },
       error: (error: unknown) => {
         this.isLoading.set(false);
         if (error instanceof HttpErrorResponse && error.status === 403) {
@@ -179,72 +185,23 @@ export class ProductDetailPage {
     });
   }
 
-  protected attachImages(mediaIds: string[]): void {
-    const product = this.product();
-    if (!product || this.imagesBusy() || !mediaIds.length) return;
-    const existing = new Set(this.productImages().map((image) => image.mediaId));
-    const ids = mediaIds.filter((id) => !existing.has(id));
-    if (!ids.length) { this.imageError.set('تصاویر انتخاب‌شده از قبل در گالری محصول ثبت شده‌اند.'); return; }
-    this.imageError.set('');
-    this.imagesBusy.set(true);
-    const attachNext = (index: number): void => {
-      if (index >= ids.length) { this.loadImages(product.id); this.imagesBusy.set(false); return; }
-      this.api.addImage(product.id, { mediaId: ids[index], isMain: this.productImages().length === 0 && index === 0 }).subscribe({
-        next: () => attachNext(index + 1),
-        error: (error: unknown) => { this.imagesBusy.set(false); this.imageError.set(error instanceof HttpErrorResponse && error.status === 409 ? (error.error?.detail ?? 'این تصویر قبلاً اضافه شده یا ظرفیت گالری تکمیل است.') : 'افزودن تصویر به محصول انجام نشد.'); this.loadImages(product.id); },
-      });
-    };
-    attachNext(0);
-  }
-
-  protected editImageAlt(image: ProductImage): void {
-    if (this.imagesBusy()) return;
-    this.editingAltImageId.set(image.id);
-    this.altTextDraft.set(image.altText ?? '');
-  }
-
-  protected saveImageAlt(image: ProductImage): void {
-    const product = this.product();
-    if (!product || this.imagesBusy() || this.editingAltImageId() !== image.id) return;
-    this.imagesBusy.set(true);
-    this.imageError.set('');
-    this.seoApi.updateProductImageAlt(image.id, {
-      altText: this.altTextDraft().trim() || null,
-      rowVersion: image.rowVersion,
-    }).subscribe({
-      next: () => {
-        this.editingAltImageId.set(null);
-        this.imagesBusy.set(false);
-        this.loadImages(product.id);
+  private loadVariants(productId: number): void {
+    this.variantsLoading.set(true);
+    this.variantsError.set('');
+    this.variantsApi.getForProduct(productId).subscribe({
+      next: (result) => {
+        if (!result.items.length) { this.variants.set([]); this.variantsLoading.set(false); return; }
+        forkJoin(result.items.map((variant) => this.variantsApi.getById(variant.id))).subscribe({
+          next: (details) => { this.variants.set(details); this.variantsLoading.set(false); },
+          error: () => { this.variantsLoading.set(false); this.variantsError.set('دریافت جزئیات تنوع‌ها انجام نشد.'); },
+        });
       },
-      error: (error: unknown) => {
-        this.imagesBusy.set(false);
-        this.imageError.set(error instanceof HttpErrorResponse && error.status === 409
-          ? (error.error?.detail ?? 'تصویر هم‌زمان تغییر کرده است؛ دوباره اطلاعات را تازه کنید.')
-          : 'ذخیره متن جایگزین تصویر انجام نشد.');
-      },
+      error: () => { this.variantsLoading.set(false); this.variantsError.set('دریافت فهرست تنوع‌ها انجام نشد.'); },
     });
   }
 
-  protected setMainImage(image: ProductImage): void {
-    const product = this.product();
-    if (!product || this.imagesBusy() || image.isMain) return;
-    this.imagesBusy.set(true);
-    this.api.editImage(product.id, image.id, { isMain: true, rowVersion: image.rowVersion }).subscribe({
-      next: () => { this.imagesBusy.set(false); this.loadImages(product.id); },
-      error: (error: unknown) => { this.imagesBusy.set(false); this.imageError.set(error instanceof HttpErrorResponse && error.status === 409 ? (error.error?.detail ?? 'تصویر هم‌زمان تغییر کرده است؛ دوباره تلاش کنید.') : 'تغییر تصویر اصلی انجام نشد.'); },
-    });
-  }
-
-  protected deleteImage(image: ProductImage): void {
-    const product = this.product();
-    if (!product || this.imagesBusy()) return;
-    if (this.deletingImageId() !== image.id) { this.deletingImageId.set(image.id); return; }
-    this.imagesBusy.set(true);
-    this.api.deleteImage(product.id, image.id).subscribe({
-      next: () => { this.deletingImageId.set(null); this.imagesBusy.set(false); this.loadImages(product.id); },
-      error: () => { this.deletingImageId.set(null); this.imagesBusy.set(false); this.imageError.set('حذف تصویر انجام نشد.'); },
-    });
+  protected formatMoney(value: number): string {
+    return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(value);
   }
 
   protected formatDate(value: string): string {
