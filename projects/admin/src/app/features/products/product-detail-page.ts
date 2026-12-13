@@ -101,7 +101,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
                         @for (variant of variants(); track variant.id) {
                           <tr class="border-b border-slate-100 last:border-0">
                             <td class="px-3 py-3 font-medium text-slate-700" dir="ltr">{{ variant.sku || '—' }}</td>
-                            <td class="px-3 py-3 text-slate-600">{{ variant.attributes.length ? variant.attributes.map(attribute => attribute.attributeName + ': ' + attribute.value).join('، ') : '—' }}</td>
+                            <td class="px-3 py-3 text-slate-600">{{ formatAttributes(variant) }}</td>
                             <td class="px-3 py-3 text-slate-700">{{ formatMoney(variant.price) }}</td>
                             <td class="px-3 py-3 text-slate-700">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</td>
                             <td class="px-3 py-3"><span [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-2.5 py-1 text-xs font-semibold">{{ variant.isActive ? 'فعال' : 'غیرفعال' }}</span></td>
@@ -202,6 +202,12 @@ export class ProductDetailPage {
 
   protected formatMoney(value: number): string {
     return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(value);
+  }
+
+  protected formatAttributes(variant: ProductVariant): string {
+    return variant.attributes.length
+      ? variant.attributes.map((attribute) => `${attribute.attributeName}: ${attribute.value}`).join('، ')
+      : '—';
   }
 
   protected formatDate(value: string): string {
