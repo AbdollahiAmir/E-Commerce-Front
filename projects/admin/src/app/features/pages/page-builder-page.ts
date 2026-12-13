@@ -389,7 +389,7 @@ export class PageBuilderPage implements OnInit {
     }
   }
   duplicateBlock(block: PageBlock, event: Event): void {
-    event.stopPropagation(); if (this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
+    event.stopPropagation(); if (this.blockCount() + this.blockCount([block]) > (this.config()?.maxBlocks ?? 100)) return;
     const copy = this.cloneBlocks([block])[0]; this.rekeyBlockIds(copy, 'b');
     const index = this.blocks().findIndex(item => item.id === block.id);
     this.commitBlocks([...this.blocks().slice(0, index + 1), copy, ...this.blocks().slice(index + 1)]);
