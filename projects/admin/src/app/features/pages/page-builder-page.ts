@@ -89,7 +89,8 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
           </div>
         </details>
         @if (config()) { <p class="px-4 pt-2 text-[10px] text-slate-400">محدودیت سرور: حداکثر {{ config()!.maxBlocks }} بلوک، {{ (config()!.maxContentBytes / 1024).toFixed(0) }} کیلوبایت محتوا.</p> }
-        <div class="page-builder-workspace grid min-h-0 flex-1 grid-cols-1 overflow-y-auto border-y border-slate-200 bg-slate-100 lg:grid-cols-[230px_minmax(0,1fr)_310px]">
+        <div class="page-builder-workspace grid min-h-0 flex-1 grid-cols-1 overflow-y-auto border-y border-slate-200 bg-slate-100 lg:grid-cols-[230px_minmax(0,1fr)_310px]" [class.page-builder-workspace--preview]="previewMode()">
+          @if (!previewMode()) {
           <aside class="page-builder-panel order-2 border-b border-slate-200 bg-white lg:order-1 lg:border-b-0 lg:border-l">
             <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">المان‌ها</h2><p class="mt-1 text-[11px] text-slate-400">برای افزودن، انتخاب کنید.</p></div>
             <div  class="grid grid-cols-2 gap-2 p-3 lg:grid-cols-1">
@@ -104,6 +105,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               }
             </div>
           </aside>
+          }
           <main class="order-1 min-w-0 p-3 sm:p-5 lg:order-2">
             <div class="mb-3 flex items-center justify-between gap-2"><div><p class="text-xs font-bold text-slate-700">بوم طراحی</p><p class="mt-1 text-[10px] text-slate-400">{{ blockCount() }} المان در صفحه</p></div><span class="rounded-full bg-white px-3 py-1 text-[10px] text-slate-500">{{ previewMode() ? 'حالت مشاهده' : 'حالت ویرایش' }}</span></div>
             <div class="page-builder-canvas mx-auto min-h-[590px] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" [style.max-width.px]="previewMode() ? previewWidth() : 1440" [class.page-builder-canvas--preview]="previewMode()">
@@ -127,6 +129,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               }
             </div>
           </main>
+          @if (!previewMode()) {
           <aside class="page-builder-panel order-3 border-t border-slate-200 bg-white lg:border-t-0 lg:border-r">
             <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">ویرایشگر</h2><p class="mt-1 text-[11px] text-slate-400">تنظیمات المان انتخاب‌شده</p></div>
             <div class="space-y-4 p-3">
@@ -223,6 +226,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               @if (config()) { <section class="rounded-xl bg-slate-50 p-3"><h3 class="text-[11px] font-bold text-slate-700">قوانین صفحه‌ساز</h3><p class="mt-2 text-[10px] leading-5 text-slate-500">نوع المان‌ها و رنگ‌های قابل استفاده از تنظیمات سرور دریافت می‌شوند. اعتبارسنجی نهایی سمت سرور انجام می‌شود.</p></section> }
             </div>
           </aside>
+          }
         </div>
       </section>
     }
@@ -231,6 +235,8 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     .page-builder-shell { color: #334155; isolation: isolate; }
     .page-builder-topbar { box-shadow: 0 1px 3px rgb(15 23 42 / 4%); }
     .page-builder-panel { min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .page-builder-workspace--preview { grid-template-columns: minmax(0, 1fr); }
+    .page-builder-workspace--preview > main { order: 1; width: 100%; max-width: none; padding: 20px; }
     .page-builder-canvas { width: 100%; transition: max-width 240ms cubic-bezier(0.2, 0.7, 0.2, 1); }
     .page-builder-canvas__dropzone { background-image: radial-gradient(#dbe2ec 0.8px, transparent 0.8px); background-size: 18px 18px; }
     .page-builder-block { border-color: transparent; }
