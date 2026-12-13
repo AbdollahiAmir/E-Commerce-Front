@@ -1,10 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { PagesApiService } from '../../core/pages/pages-api.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { PageBlock, PageConfig, PageDetails, PageDocument, PageListItem, PageStatus, SavePageRequest } from '../../core/pages/pages.models';
+import { PageBlock, PageConfig, PageDetails, PageListItem, PageStatus, SavePageRequest } from '../../core/pages/pages.models';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { BlogRichTextEditorComponent } from '../blog/blog-rich-text-editor.component';
 
@@ -32,7 +31,7 @@ const BLOCKS: Record<string, { label: string; props: Record<string, unknown> }> 
 
 @Component({
   selector: 'app-page-builder-page',
-  imports: [FormsModule, RouterLink, MediaCenterComponent, BlogRichTextEditorComponent],
+  imports: [FormsModule, MediaCenterComponent, BlogRichTextEditorComponent],
   template: `
     @if (!editing()) {
       <section class="space-y-6" dir="rtl">
