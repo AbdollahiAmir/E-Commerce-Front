@@ -55,7 +55,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             @if (previewMode()) {
               <section class="space-y-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
                 <h1 class="text-3xl font-extrabold text-slate-900">{{ title() }}</h1>
-                @for (block of blocks(); track block.id) { <app-public-page-block [block]="block" /> }
+                @for (block of blocks(); track block.id) { <app-public-page-block [block]="block" [preview]="true" /> }
               </section>
             } @else {
             <section class="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
