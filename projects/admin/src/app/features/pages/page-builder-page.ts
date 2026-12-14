@@ -689,6 +689,7 @@ export class PageBuilderPage implements OnInit {
   }
   blockBackgroundImageId(block: PageBlock): string | null { return block.style?.backgroundImage?.mediaId ?? null; }
   setBlockBackgroundImage(block: PageBlock, ids: string[]): void {
+    if (this.isLocked()) return;
     const style: PageBlockStyle = { ...(block.style ?? {}), backgroundImage: ids[0] ? { mediaId: ids[0] } : null };
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, style })));
   }
@@ -1033,6 +1034,7 @@ export class PageBuilderPage implements OnInit {
   readField(block: PageBlock, path: string): unknown { return path.split('.').reduce<unknown>((value,key) => value && typeof value === 'object' ? (value as Record<string,unknown>)[key] : undefined, block.props); }
   updateField(path: string, value: unknown): void {
     const block = this.selectedBlock(); if (!block) return;
+    if (this.isLocked() && !this.fieldsFor(block).some(field => field.key === path)) return;
     if (['columns', 'count', 'zoom'].includes(path) && typeof value === 'string') value = Number(value);
     const props = JSON.parse(JSON.stringify(block.props)) as Record<string, unknown>;
     const keys = path.split('.'); let target = props;
@@ -1082,6 +1084,7 @@ export class PageBuilderPage implements OnInit {
     this.updateColumns(block, columns);
   }
   setColumnChildType(block: PageBlock, columnIndex: number, childIndex: number, type: string): void {
+    if (this.isLocked()) return;
     if (!this.nestedBlockTypes().includes(type) || !this.canAddNestedBlock(block, type)) return;
     const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition) return;
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
@@ -1203,6 +1206,7 @@ export class PageBuilderPage implements OnInit {
     this.selectBlock(child.id);
   }
   removeColumn(block: PageBlock, index: number): void {
+    if (this.isLocked()) return;
     const columns = this.columnsFor(block); if (columns.length <= (this.config()?.minColumns ?? 2)) return;
     this.updateColumns(block, columns.filter((_, itemIndex) => itemIndex !== index));
     const selected = this.selectedColumn(); if (selected?.blockId === block.id && selected.index === index) this.selectedColumn.set(null); else if (selected?.blockId === block.id && selected.index > index) this.selectedColumn.set({ ...selected, index: selected.index - 1 });
