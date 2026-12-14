@@ -97,3 +97,16 @@ export interface StoreBrand {
   canonicalUrl: string | null;
   noIndex: boolean;
 }
+
+
+export interface StoreFilters {
+  minPrice: number | null;
+  maxPrice: number | null;
+  brands: Array<{ name: string; slug: string; count: number }>;
+  attributes: Array<{
+    code: string;
+    name: string;
+    isColor: boolean;
+    values: Array<{ value: string; colorCode: string | null; count: number }>;
+  }>;
+}
