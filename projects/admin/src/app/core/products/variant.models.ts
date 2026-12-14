@@ -44,7 +44,7 @@ export interface ProductVariant extends VariantListItem {
 
 export interface CreateVariantRequest {
   productId: number;
-  sku: string;
+  sku?: string | null;
   description: string | null;
   useProductDescription: boolean;
   useProductImages: boolean;
