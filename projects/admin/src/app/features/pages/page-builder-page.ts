@@ -389,7 +389,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             </div>
           </div>
         }
-      </section>
+        }\n      </section>
     }
   `,
   styles: [`
@@ -1245,11 +1245,24 @@ export class PageBuilderPage implements OnInit {
     const id = this.pageId();
     const detail = this.currentDetails();
     const request = this.requestBody();
-    const operation = id && detail
-      ? this.isLocked()
-        ? this.api.saveLockedContent(id, { rowVersion: detail.rowVersion, seoTitle: request.seoTitle, seoDescription: request.seoDescription, ogImageMediaId: request.ogImageMediaId, content: request.content })
-        : this.api.edit(id, { ...request, rowVersion: detail.rowVersion })
-      : this.api.create(request);
+    if (id && detail && this.isLocked()) {
+      if (!this.canEditSeo()) { this.busy.set(false); return; }
+      this.api.saveLockedContent(id, { rowVersion: detail.rowVersion, seoTitle: request.seoTitle, seoDescription: request.seoDescription, ogImageMediaId: request.ogImageMediaId, content: detail.content }).subscribe({
+        next: updated => {
+          this.busy.set(false);
+          this.currentDetails.set(updated);
+          this.seoTitle.set(updated.seoTitle ?? '');
+          this.seoDescription.set(updated.seoDescription ?? '');
+          this.ogImageId.set(updated.ogImageMediaId);
+          this.dirty.set(false);
+          this.notice.set('تنظیمات سئو ذخیره شد.');
+          this.error.set('');
+        },
+        error: error => { this.busy.set(false); this.error.set(this.errorText(error, 'ذخیره تنظیمات سئو انجام نشد.')); },
+      });
+      return;
+    }
+    const operation = id && detail ? this.api.edit(id, { ...request, rowVersion: detail.rowVersion }) : this.api.create(request);
     operation.subscribe({
       next: detail => {
         this.busy.set(false); this.pageId.set(detail.id); this.currentDetails.set(detail); this.editing.set(true);
