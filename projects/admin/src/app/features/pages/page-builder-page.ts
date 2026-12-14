@@ -702,21 +702,56 @@ export class PageBuilderPage implements OnInit {
     if (target && this.containsBlock(source, target.id)) return;
     if (target && target.type !== 'container' && target.type !== 'columns') return;
     if (target && !this.canAddNestedBlock(target, source.type)) return;
+    const sourceLocation = this.findBlockLocation(move.sourceId);
+    if (!sourceLocation) return;
+    const sameList = sourceLocation.parentId === move.targetBlockId && sourceLocation.columnIndex === move.targetColumnIndex;
+    const requestedIndex = move.targetIndex ?? Number.MAX_SAFE_INTEGER;
+    const insertIndex = sameList && sourceLocation.index < requestedIndex ? Math.max(0, requestedIndex - 1) : requestedIndex;
     const detached = this.detachBlock(this.blocks(), move.sourceId);
     if (!detached.block) return;
     let next = detached.blocks;
-    if (!target) next = [...next, detached.block];
-    else if (target.type === 'container') {
-      next = this.replaceBlockInTree(next, target.id, item => ({ ...item, props: { ...item.props, blocks: [...this.containerBlocks(item), detached.block!] } }));
+    if (!target) {
+      const index = Math.max(0, Math.min(insertIndex, next.length));
+      next.splice(index, 0, detached.block);
+    } else if (target.type === 'container') {
+      next = this.replaceBlockInTree(next, target.id, item => {
+        const children = [...this.containerBlocks(item)];
+        const index = Math.max(0, Math.min(insertIndex, children.length));
+        children.splice(index, 0, detached.block!);
+        return { ...item, props: { ...item.props, blocks: children } };
+      });
     } else {
-      const columns = this.columnsFor(target).map(column => ({ ...column }));
-      const index = move.targetColumnIndex;
-      if (index === null || !columns[index]) return;
-      const children = [...this.columnBlocks(columns[index])]; const insertAt = Math.max(0, Math.min(move.targetIndex ?? children.length, children.length)); children.splice(insertAt, 0, detached.block); columns[index] = { ...columns[index], blocks: children };
+      const currentTarget = this.findBlock(target.id, next);
+      if (!currentTarget) return;
+      const columns = this.columnsFor(currentTarget).map(column => ({ ...column }));
+      const columnIndex = move.targetColumnIndex;
+      if (columnIndex === null || !columns[columnIndex]) return;
+      const children = [...this.columnBlocks(columns[columnIndex])];
+      const index = Math.max(0, Math.min(insertIndex, children.length));
+      children.splice(index, 0, detached.block);
+      columns[columnIndex] = { ...columns[columnIndex], blocks: children };
       next = this.replaceBlockInTree(next, target.id, item => ({ ...item, props: { ...item.props, columns } }));
     }
     this.commitBlocks(next);
     this.selectBlock(detached.block.id);
+  }
+  private findBlockLocation(id: string, items: PageBlock[] = this.blocks(), parentId: string | null = null, columnIndex: number | null = null): { parentId: string | null; columnIndex: number | null; index: number } | null {
+    for (let index = 0; index < items.length; index++) {
+      const block = items[index];
+      if (block.id === id) return { parentId, columnIndex, index };
+      if (block.type === 'container') {
+        const found = this.findBlockLocation(id, this.containerBlocks(block), block.id, null);
+        if (found) return found;
+      }
+      if (block.type === 'columns') {
+        const columns = this.columnsFor(block);
+        for (let childColumnIndex = 0; childColumnIndex < columns.length; childColumnIndex++) {
+          const found = this.findBlockLocation(id, this.columnBlocks(columns[childColumnIndex]), block.id, childColumnIndex);
+          if (found) return found;
+        }
+      }
+    }
+    return null;
   }
   private detachBlock(items: PageBlock[], id: string): { blocks: PageBlock[]; block: PageBlock | null } {
     let found: PageBlock | null = null;
