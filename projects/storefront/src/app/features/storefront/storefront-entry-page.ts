@@ -34,8 +34,8 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           <h1>{{ staticText('hero.title', 'انتخابی دقیق، خریدی آسان.') }}</h1>
           <p class="home-hero__description">{{ staticText('hero.subtitle', 'محصولات فروشگاه را بررسی کنید، جزئیات را مقایسه کنید و انتخابی متناسب با نیازتان داشته باشید.') }}</p>
           <div class="home-hero__actions">
-            <a [routerLink]="staticUrl('hero.primaryLink', '/products')" class="home-button home-button--primary">{{ staticText('hero.primaryLabel', 'مشاهده محصولات') }} <app-icon name="arrow-left" size="16" /></a>
-            <a [routerLink]="staticUrl('hero.secondaryLink', '/blog')" class="home-button home-button--quiet">{{ staticText('hero.secondaryLabel', 'راهنمای خرید') }}</a>
+            <a [href]="staticUrl('hero.primaryLink', '/products')" class="home-button home-button--primary">{{ staticText('hero.primaryLabel', 'مشاهده محصولات') }} <app-icon name="arrow-left" size="16" /></a>
+            <a [href]="staticUrl('hero.secondaryLink', '/blog')" class="home-button home-button--quiet">{{ staticText('hero.secondaryLabel', 'راهنمای خرید') }}</a>
           </div>
           <div class="home-hero__meta">
             <span>{{ staticText('hero.metaPrimary', 'تنوع محصولات') }}</span><span class="home-meta-separator"></span><span>{{ staticText('hero.metaSecondary', 'خرید آسان و مطمئن') }}</span>
@@ -142,7 +142,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           <p class="home-section-kicker">{{ staticText('editorial.eyebrow', 'مقالات فروشگاه') }}</p>
           <h2>{{ staticText('editorial.title', 'قبل از خرید، بیشتر بدانید.') }}</h2>
           <p>{{ staticText('editorial.description', 'راهنماها و مطالب کاربردی را بخوانید تا با اطلاعات کامل‌تری انتخاب کنید.') }}</p>
-          <a [routerLink]="staticUrl('editorial.buttonLink', '/blog')" class="home-button home-button--outline">{{ staticText('editorial.buttonLabel', 'رفتن به مقالات') }} <app-icon name="arrow-left" size="16" /></a>
+          <a [href]="staticUrl('editorial.buttonLink', '/blog')" class="home-button home-button--outline">{{ staticText('editorial.buttonLabel', 'رفتن به مقالات') }} <app-icon name="arrow-left" size="16" /></a>
         </div>
         <div class="home-editorial__posts">
           @if (blogLoading()) {
