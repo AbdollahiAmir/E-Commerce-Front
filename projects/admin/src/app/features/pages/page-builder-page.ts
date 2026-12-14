@@ -23,8 +23,8 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     @if (!editing()) {
       <section class="space-y-6" dir="rtl">
         <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div><p class="text-sm font-semibold text-indigo-600">مدیریت محتوا</p><h1 class="mt-2 text-2xl font-bold text-slate-900">صفحه‌ساز</h1><p class="mt-2 text-sm text-slate-500">صفحات مستقل فروشگاه را بسازید، ویرایش کنید و منتشر کنید.</p></div>
-          @if (canManage()) { <button type="button" (click)="startCreate()" class="h-11 rounded-lg bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">ایجاد صفحه جدید</button> }
+          <div><p class="text-sm font-semibold text-indigo-600">مدیریت محتوا</p><h1 class="mt-2 text-2xl font-bold text-slate-900">صفحه‌ساز</h1><p class="mt-2 text-sm text-slate-500">صفحات ثابت فروشگاه را ویرایش و منتشر کنید.</p></div>
+
         </header>
         @if (error()) { <p role="alert" class="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ error() }}</p> }
         <section class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row">
@@ -69,7 +69,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               </div>
             }
             @if (pageId() && currentDetails()?.status === 'published' && canManage()) { <button type="button" (click)="changeStatus(pageId()!, false)" [disabled]="busy()" class="h-9 rounded-lg border border-amber-200 px-3 text-xs font-semibold text-amber-700">لغو انتشار</button> }
-            <button type="button" (click)="savePage()" [disabled]="busy() || !title().trim() || !canManage()" class="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : 'ذخیره' }}</button>
+            <button type="button" (click)="savePage()" [disabled]="busy() || !pageId() || !title().trim() || !canManage()" class="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : 'ذخیره' }}</button>
             @if (pageId() && currentDetails()?.status !== 'published' && canManage()) { <button type="button" (click)="publishCurrent()" [disabled]="busy() || dirty()" class="h-9 rounded-lg border border-emerald-200 px-3 text-xs font-semibold text-emerald-700 disabled:opacity-40">انتشار</button> }
           </div>
         </header>
@@ -421,7 +421,6 @@ export class PageBuilderPage implements OnInit {
   }
 
   changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.loading()) return; this.currentPage.set(page); this.loadPages(); }
-  startCreate(): void {
     this.pageId.set(null); this.currentDetails.set(null); this.title.set(''); this.slug.set(''); this.seoTitle.set(''); this.seoDescription.set('');
     this.ogImageId.set(null); this.showInHeader.set(false); this.showInFooter.set(false); this.menuOrder.set(0); this.pageSettings.set({ contentWidth: 'normal', background: 'none' }); this.blocks.set([]); this.selectedBlockId.set(null); this.error.set(''); this.notice.set(''); this.dirty.set(false); this.resetHistory(); this.previewMode.set(false); this.editing.set(true);
   }
@@ -830,9 +829,11 @@ export class PageBuilderPage implements OnInit {
   savePage(silent = false): void {
     if (this.busy() || !this.canManage() || !this.title().trim()) return;
     this.busy.set(true); this.error.set('');
-    const id = this.pageId(); const request = this.requestBody();
-    const operation = id ? this.api.edit(id, { ...request, rowVersion: this.currentDetails()!.rowVersion }) : this.api.create(request);
-    operation.subscribe({
+    const id = this.pageId();
+    const detail = this.currentDetails();
+    if (!id || !detail) { this.busy.set(false); return; }
+    const request = this.requestBody();
+    this.api.edit(id, { ...request, rowVersion: detail.rowVersion }).subscribe({
       next: detail => {
         this.busy.set(false); this.pageId.set(detail.id); this.currentDetails.set(detail); this.editing.set(true);
         const unchanged = JSON.stringify(this.requestBody()) === JSON.stringify(request);
