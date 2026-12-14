@@ -156,7 +156,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                   @for (field of fieldsFor(block); track field.key) {
                                     @if (field.kind !== 'repeater') {
-                                      <label class="block min-w-0 text-[11px] font-bold text-slate-700" [class.sm:col-span-2]="field.kind === 'textarea' || field.kind === 'lines'">
+                                      <label class="block min-w-0 text-[11px] font-bold text-slate-700" [style.grid-column]="field.kind === 'textarea' || field.kind === 'lines' ? '1 / -1' : null">
                                         {{ field.label }}
                                         @if (field.kind === 'textarea' || field.kind === 'lines') {
                                           <textarea [ngModel]="field.kind === 'lines' ? linesField(block,field.key) : readField(block,field.key)" (ngModelChange)="updateBlockField(block.id,field.key,field.kind === 'lines' ? linesToArray($event) : $event)" rows="2" class="mt-1.5 w-full rounded-lg border border-indigo-200 bg-white p-2.5 text-xs font-normal outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"></textarea>
@@ -624,7 +624,7 @@ export class PageBuilderPage implements OnInit {
     const normalized = ['columns', 'count', 'zoom', 'lat', 'lng'].includes(path) && typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
     this.commitBlocks(this.blocks().map(item => item.id === id ? { ...item, props: this.updateNestedProps(item.props, path, normalized) } : item));
   }
-  linesToArray(value: string): string[] { return value.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean); }
+  linesToArray(value: string): string[] { return value.split(/\r?\n/).map(line => line.trim()).filter(Boolean); }
   selectedBlock(): PageBlock | null { return this.blocks().find(block => block.id === this.selectedBlockId()) ?? null; }
   private loadProductPickerData(block: PageBlock): void {
     const mode = String(block.props['mode'] ?? 'latest');
