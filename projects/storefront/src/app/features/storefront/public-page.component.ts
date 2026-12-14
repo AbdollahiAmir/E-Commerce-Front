@@ -64,13 +64,13 @@ export class PublicPageComponent implements OnInit {
 @Component({
   selector: 'app-public-page-block',
   template: `
-    <div (dragover)="editMode && !lockedMode && allowBlockDrop($event)" (dragleave)="editMode && !lockedMode && clearBlockDrop($event)" (drop)="editMode && !lockedMode && dropBeforeSelf($event)" [style.width.%]="parentInlineLayout ? null : (editMode && selectedBlockId === block.id ? (resizePreviewWidth ?? number('canvasWidth',100)) : number('canvasWidth',100))" [style.min-height.px]="resizePreviewHeight ?? (number('canvasHeight',0) || null)" [attr.draggable]="editMode && !lockedMode ? 'true' : null" (dragstart)="editMode && !lockedMode && startBlockDrag($event)" [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
+    <div (dragover)="editMode && !lockedMode && allowBlockDrop($event)" (dragleave)="editMode && !lockedMode && clearBlockDrop($event)" (drop)="editMode && !lockedMode && dropBeforeSelf($event)" [style.width.%]="parentInlineLayout ? null : (editMode && selectedBlockId === block.id ? (resizePreviewWidth ?? number('canvasWidth',100)) : number('canvasWidth',100))" [style.min-height.px]="resizePreviewHeight ?? (number('canvasHeight',0) || null)"  [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
       @if (editMode && !lockedMode && selectedBlockId === block.id) {
-        <div class="page-builder-floating-tools" (click)="$event.stopPropagation()">
+        @if (parentBlockId) { <div class="page-builder-floating-tools" (click)="$event.stopPropagation()">
           <button type="button" draggable="true" (dragstart)="startBlockDrag($event)" class="cursor-grab rounded px-2 text-base text-slate-500 hover:bg-indigo-50" title="برای جابه‌جایی داخل بوم بکشید" aria-label="دسته جابه‌جایی المان">⠿</button><span class="page-builder-floating-tools__label">{{ block.type }}</span>
           <button type="button" (click)="blockAction.emit({id:block.id,action:'duplicate'})" aria-label="تکثیر المان" title="تکثیر">⧉</button>
           <button type="button" (click)="blockAction.emit({id:block.id,action:'delete'})" aria-label="حذف المان" title="حذف" class="page-builder-floating-tools__delete">×</button>
-        </div>
+        </div> }
         <button type="button" class="page-builder-resize-handle page-builder-resize-handle--width" (pointerdown)="startResize($event)" aria-label="تغییر عرض المان" title="برای تغییر عرض بکشید"></button>
         <button type="button" class="page-builder-resize-handle page-builder-resize-handle--height" (pointerdown)="startHeightResize($event)" aria-label="تغییر ارتفاع المان" title="برای تغییر ارتفاع بکشید"></button>
       }
