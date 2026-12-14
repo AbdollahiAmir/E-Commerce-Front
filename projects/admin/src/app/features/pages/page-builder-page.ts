@@ -210,6 +210,8 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                     <div class="grid grid-cols-2 gap-2">
                       <label class="text-xs font-semibold text-slate-600">فاصله ستون‌ها<select [ngModel]="block.props['gap'] ?? 'md'" (ngModelChange)="updateField('gap',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">@for (option of styleOptions('spacing'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
                       <label class="text-xs font-semibold text-slate-600">زیرهم‌شدن در<select [ngModel]="block.props['stackOn'] ?? 'mobile'" (ngModelChange)="updateField('stackOn',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">@for (option of styleOptions('stackOn'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                      <label class="text-xs font-semibold text-slate-600">حداکثر عرض<select [ngModel]="block.props['maxWidth'] ?? 'full'" (ngModelChange)="updateField('maxWidth',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">@for (option of styleOptions('contentWidth'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                      <label class="text-xs font-semibold text-slate-600">تراز عمودی<select [ngModel]="block.props['verticalAlign'] ?? 'stretch'" (ngModelChange)="updateField('verticalAlign',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">@for (option of styleOptions('verticalAlign'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
                     </div>
                     <p class="text-xs leading-6 text-slate-500">هر ستون می‌تواند چند بلوک متن، تصویر یا فراخوان اقدام داشته باشد.</p>
                     @for (column of columnsFor(block); track $index; let columnIndex = $index) {
@@ -760,7 +762,14 @@ export class PageBuilderPage implements OnInit {
   }
   setColumnSpan(block: PageBlock, index: number, key: 'span'|'tabletSpan'|'mobileSpan', value: unknown): void {
     const parsed = value === '' || value === null ? null : Number(value);
-    const columns = this.columnsFor(block).map((column, i) => i === index ? { ...column, [key]: parsed !== null && Number.isInteger(parsed) && parsed >= 1 && parsed <= 12 ? parsed : null } : column);
+    const maxSpan = this.config()?.maxColumnSpan ?? 12;
+    if (parsed !== null && (!Number.isInteger(parsed) || parsed < 1 || parsed > maxSpan)) return;
+    const columns = this.columnsFor(block).map((column, i) => i === index ? { ...column, [key]: parsed } : column);
+    const values = columns.map(column => column[key] as number | null | undefined);
+    if (values.some(value => value !== null && value !== undefined) && values.reduce<number>((sum,value) => sum + (value ?? 0),0) > maxSpan) {
+      this.error.set('مجموع عرض ستون‌ها نمی‌تواند از ۱۲ بیشتر باشد.');
+      return;
+    }
     this.updateColumns(block, columns);
   }
   addColumn(block: PageBlock): void {
