@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { DestroyRef, Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,7 +18,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
 
 @Component({
   selector: 'app-page-builder-page',
-  imports: [FormsModule, MediaCenterComponent, BlogRichTextEditorComponent, PublicPageBlockComponent, OverlayModule],
+  imports: [FormsModule, MediaCenterComponent, BlogRichTextEditorComponent, PublicPageBlockComponent, OverlayModule, DragDropModule],
   template: `
     @if (!editing()) {
       <section class="space-y-6" dir="rtl">
@@ -129,11 +129,11 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   <div class="p-8 text-center text-sm text-slate-500">پیش‌نمایش سرور در دسترس نیست.</div>
                 }
               } @else {
-                <div class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5">
+                <div cdkDropList [cdkDropListData]="blocks()" (cdkDropListDropped)="dropCanvas($event)" cdkDropListOrientation="vertical" class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5">
                   @for (block of blocks(); track block.id; let i = $index) {
-                    <article (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
+                    <article cdkDrag [cdkDragData]="block" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
                       <div class="page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.page-builder-block__toolbar--active]="selectedBlockId() === block.id">
-                        <div class="flex items-center gap-2"><span class="flex size-6 items-center justify-center rounded-md bg-indigo-50 text-xs font-bold text-indigo-600">{{ (i+1).toLocaleString('fa-IR') }}</span><span class="text-[10px] font-semibold text-slate-600">{{ blockLabel(block.type) }}</span></div>
+                        <div class="flex items-center gap-2"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" class="flex size-7 cursor-grab touch-none items-center justify-center rounded-md text-base text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 active:cursor-grabbing" title="برای جابه‌جایی داخل بوم بکشید" aria-label="دسته جابه‌جایی بلوک">⠿</button><span class="flex size-6 items-center justify-center rounded-md bg-indigo-50 text-xs font-bold text-indigo-600">{{ (i+1).toLocaleString('fa-IR') }}</span><span class="text-[10px] font-semibold text-slate-600">{{ blockLabel(block.type) }}</span></div>
                         <div class="flex flex-wrap items-center justify-end gap-1">
                           <select [ngModel]="blockStyleValue(block,'textAlign')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'textAlign',$event)" aria-label="تراز محتوا" title="تراز محتوا" class="h-7 max-w-20 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">تراز</option>@for (option of styleOptions('textAlign'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select>
                           <select [ngModel]="blockStyleValue(block,'background')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'background',$event)" aria-label="پس‌زمینه بلوک" title="پس‌زمینه" class="h-7 max-w-24 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">پس‌زمینه</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به بالا">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به پایین">↓</button><button type="button" (click)="duplicateBlock(block,$event)" class="size-7 rounded-md text-xs hover:bg-slate-100" title="تکثیر">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" class="size-7 rounded-md text-xs text-rose-600 hover:bg-rose-50" title="حذف">×</button></div>
@@ -615,6 +615,12 @@ export class PageBuilderPage implements OnInit {
     this.updateField('categoryId', id !== null && Number.isInteger(id) && id > 0 ? id : null);
   }
   blockSummary(block: PageBlock): string { const p = block.props; const text = p['title'] ?? p['caption'] ?? p['size'] ?? ''; return String(text || block.id); }
+  dropCanvas(event: CdkDragDrop<PageBlock[]>): void {
+    if (event.previousContainer !== event.container || event.previousIndex === event.currentIndex) return;
+    const next = this.cloneBlocks(this.blocks());
+    moveItemInArray(next, event.previousIndex, event.currentIndex);
+    this.commitBlocks(next);
+  }
   moveBlock(index: number, direction: number, event: Event): void {
     event.stopPropagation(); const target = index + direction; if (target < 0 || target >= this.blocks().length) return;
     const next = this.cloneBlocks(this.blocks()); moveItemInArray(next, index, target); this.commitBlocks(next);
