@@ -100,7 +100,7 @@ export class PublicPageComponent implements OnInit {
       }
       @case ('container') {
         <section class="page-container" [class.page-container--editing]="editMode" [class.page-container--row]="string('direction') === 'row'" [class.page-container--wrap]="string('wrap') !== 'nowrap'" [class.page-container--stack-mobile]="bool('stackOnMobile',true)" (dragover)="editMode && allowBlockDrop($event)" (drop)="editMode && dropIntoContainer($event)" [style.max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.gap]="tokenValue('spacing', string('gap'))" [style.justify-content]="string('justify') || 'flex-start'" [style.align-items]="string('align') || 'stretch'">
-          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" [parentInlineLayout]="string('direction') === 'row'" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" [parentBlockId]="block.id" [parentColumnIndex]="null" [siblingIndex]="$index" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
+          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [class.page-block-inline-host]="string('direction') === 'row'" [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" [parentInlineLayout]="string('direction') === 'row'" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" [parentBlockId]="block.id" [parentColumnIndex]="null" [siblingIndex]="$index" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
           @if (editMode && !objectArray('blocks').length) {
             <div class="page-container__empty" (click)="$event.stopPropagation(); onBlockClick($event)">
               <span class="text-2xl">＋</span><strong>کانتینر خالی است</strong><span>کانتینر را انتخاب کن، سپس از پنل المان‌ها یک بلوک اضافه کن تا همین‌جا قرار بگیرد.</span>
@@ -144,7 +144,8 @@ export class PublicPageComponent implements OnInit {
     </div>
   `,
   styles: [`
-    :host { display: contents; }
+    :host { display: block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    :host(.page-block-inline-host) { display: contents; }
     
     
     
