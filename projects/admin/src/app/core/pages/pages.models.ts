@@ -8,8 +8,21 @@ export interface PagedResult<T> {
   totalPages: number;
 }
 
+export interface PageCapabilities {
+  canEditContent: boolean;
+  canAddBlocks: boolean;
+  canDeleteBlocks: boolean;
+  canMoveBlocks: boolean;
+  canEditStyles: boolean;
+  canEditLayout: boolean;
+  canEditSlug: boolean;
+  canDelete: boolean;
+}
+
 export interface PageListItem {
   id: number;
+  kind: 'builder' | 'locked';
+  capabilities: PageCapabilities;
   slug: string;
   title: string;
   status: PageStatus;
@@ -49,11 +62,33 @@ export interface PageBlockStyle {
   shadow?: string | null;
   textAlign?: string | null;
   maxWidth?: string | null;
+  width?: string | null;
+  height?: string | null;
+  minWidth?: string | null;
+  minHeight?: string | null;
+  maxHeight?: string | null;
+  flexBasis?: string | null;
+  flexGrow?: number | null;
+  flexShrink?: number | null;
+  alignSelf?: string | null;
+  order?: number | null;
+}
+
+export interface PageLayoutSettings {
+  direction?: string | null;
+  wrap?: string | null;
+  justifyContent?: string | null;
+  alignItems?: string | null;
+  alignContent?: string | null;
+  gap?: string | null;
+  rowGap?: string | null;
+  columnGap?: string | null;
 }
 
 export interface PageDeviceOverride {
   hidden?: boolean | null;
   style?: Omit<PageBlockStyle, 'backgroundImage'> | null;
+  layout?: PageLayoutSettings | null;
 }
 
 export interface PageResponsiveSettings {
