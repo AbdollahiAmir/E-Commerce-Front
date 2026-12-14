@@ -115,6 +115,7 @@ export interface EditStoreProfileRequest {
 }
 
 export interface PublicSite {
+  version: string;
   profile: PublicStoreProfile | null;
   logoMediaId: string | null;
   logoAlt: string | null;
