@@ -21,11 +21,12 @@ export class PagesApiService {
   getPaged(
     page: number,
     pageSize: number,
-    options: { search?: string; status?: 'draft' | 'published' } = {},
+    options: { search?: string; status?: 'draft' | 'published'; kind?: 'builder' | 'locked' } = {},
   ): Observable<PagedResult<PageListItem>> {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
     if (options.search?.trim()) params = params.set('search', options.search.trim());
     if (options.status) params = params.set('status', options.status);
+    if (options.kind) params = params.set('kind', options.kind);
     return this.http.get<PagedResult<PageListItem>>(this.adminUrl, { params });
   }
 
@@ -43,6 +44,10 @@ export class PagesApiService {
 
   edit(id: number, request: EditPageRequest): Observable<PageDetails> {
     return this.http.put<PageDetails>(`${this.adminUrl}/${id}`, request);
+  }
+
+  saveLockedContent(id: number, request: { rowVersion: string; seoTitle: string | null; seoDescription: string | null; ogImageMediaId: string | null; content: PageDocument }): Observable<PageDetails> {
+    return this.http.put<PageDetails>(`${this.adminUrl}/${id}/content`, request);
   }
 
   publish(id: number, rowVersion: string): Observable<PageDetails> {
