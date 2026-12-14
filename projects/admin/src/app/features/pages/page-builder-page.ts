@@ -129,9 +129,9 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   <div class="p-8 text-center text-sm text-slate-500">پیش‌نمایش سرور در دسترس نیست.</div>
                 }
               } @else {
-                <div class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5" (dragover)="allowBlockDrop($event)" (drop)="dropBlockToRoot($event)">
+                <div class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5" (dragover)="allowBlockDrop($event)" (dragleave)="clearBlockDrop($event)" (drop)="dropBlockToRoot($event)">
                   @for (block of blocks(); track block.id; let i = $index) {
-                    <article (dragover)="allowBlockDrop($event)" (drop)="dropBlockBefore($event,i)" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
+                    <article (dragover)="allowBlockDrop($event)" (dragleave)="clearBlockDrop($event)" (drop)="dropBlockBefore($event,i)" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
                       <div class="hidden page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.page-builder-block__toolbar--active]="selectedBlockId() === block.id">
                         <div class="flex items-center gap-2"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" class="flex size-7 cursor-grab touch-none items-center justify-center rounded-md text-base text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 active:cursor-grabbing" title="برای جابه‌جایی داخل بوم بکشید" aria-label="دسته جابه‌جایی بلوک">⠿</button><span class="flex size-6 items-center justify-center rounded-md bg-indigo-50 text-xs font-bold text-indigo-600">{{ (i+1).toLocaleString('fa-IR') }}</span><span class="text-[10px] font-semibold text-slate-600">{{ blockLabel(block.type) }}</span></div>
                         <div class="flex flex-wrap items-center justify-end gap-1">
@@ -708,7 +708,8 @@ export class PageBuilderPage implements OnInit {
   blockSummary(block: PageBlock): string { const p = block.props; const text = p['title'] ?? p['caption'] ?? p['size'] ?? ''; return String(text || block.id); }
   allowBlockDrop(event: DragEvent): void { event.preventDefault(); event.stopPropagation(); (event.currentTarget as HTMLElement | null)?.classList.add('page-builder-drop-active'); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; }
   startBlockDrag(event: DragEvent, id: string): void { event.dataTransfer?.setData('text/plain', id); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; }
-  dropBlockBefore(event: DragEvent,index: number): void { event.preventDefault(); event.stopPropagation(); const id = event.dataTransfer?.getData('text/plain'); if (id) this.moveBlockAcrossTree({ sourceId:id,targetBlockId:null,targetColumnIndex:null,targetIndex:index }); }
+  clearBlockDrop(event: DragEvent): void { (event.currentTarget as HTMLElement | null)?.classList.remove('page-builder-drop-active'); }
+  dropBlockBefore(event: DragEvent,index: number): void { event.preventDefault(); event.stopPropagation(); this.clearBlockDrop(event); const id = event.dataTransfer?.getData('text/plain'); if (id) this.moveBlockAcrossTree({ sourceId:id,targetBlockId:null,targetColumnIndex:null,targetIndex:index }); }
   dropBlockToRoot(event: DragEvent): void {
     event.preventDefault();
     (event.currentTarget as HTMLElement | null)?.classList.remove('page-builder-drop-active');
