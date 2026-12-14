@@ -177,6 +177,7 @@ export class StorefrontLayout {
   protected readonly showCart = computed(() => !this.auth.isAuthenticated || this.isCustomer());
 
   constructor() {
+    this.siteSettings.getPublicSite().subscribe({ error: () => undefined });
     this.pagesApi.getMenu().pipe(catchError(() => of([] as PageMenuItem[]))).subscribe(items => this.pageMenu.set(items));
     if (this.auth.isAuthenticated) {
       this.auth.loadCurrentUser().pipe(catchError(() => { this.auth.clearSession(); return of(null); })).subscribe(user => {
