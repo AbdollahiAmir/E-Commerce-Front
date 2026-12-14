@@ -51,6 +51,10 @@ export class PagesApiService {
     return this.http.put<PageDetails>(`${this.adminUrl}/${id}/content`, request);
   }
 
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.adminUrl}/${id}`);
+  }
+
   publish(id: number, rowVersion: string): Observable<PageDetails> {
     return this.http.post<PageDetails>(`${this.adminUrl}/${id}/publish`, { rowVersion });
   }
