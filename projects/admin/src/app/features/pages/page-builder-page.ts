@@ -198,7 +198,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                     }
                     <div class="flex gap-2">
                       <select #containerType class="h-9 min-w-0 flex-1 rounded-md border border-slate-200 px-2 text-xs">
-                        @for (type of availableBlockTypes(); track type) { <option [value]="type">{{ blockLabel(type) }}</option> }
+                        @for (type of nestedBlockTypes(); track type) { <option [value]="type">{{ blockLabel(type) }}</option> }
                       </select>
                       <button type="button" (click)="addContainerChild(block,containerType.value)" [disabled]="containerBlocks(block).length >= (config()?.maxChildren ?? 20)" class="rounded-md bg-indigo-600 px-3 text-xs font-semibold text-white disabled:opacity-40">افزودن</button>
                     </div>
@@ -216,7 +216,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                     <p class="text-xs leading-6 text-slate-500">هر ستون می‌تواند چند بلوک متن، تصویر یا فراخوان اقدام داشته باشد.</p>
                     @for (column of columnsFor(block); track $index; let columnIndex = $index) {
                       <section class="space-y-3 rounded-lg border border-slate-200 p-3">
-                        <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-700">ستون {{ (columnIndex + 1).toLocaleString('fa-IR') }}</span><div class="flex gap-1"><label class="text-[10px] text-slate-500">عرض دسکتاپ<input type="number" min="1" max="12" [ngModel]="column['span'] ?? null" (ngModelChange)="setColumnSpan(block,columnIndex,'span',$event)" class="mt-1 h-8 w-12 rounded border border-slate-200 px-1 text-xs"></label><label class="text-[10px] text-slate-500">تبلت<input type="number" min="1" max="12" [ngModel]="column['tabletSpan'] ?? null" (ngModelChange)="setColumnSpan(block,columnIndex,'tabletSpan',$event)" class="mt-1 h-8 w-12 rounded border border-slate-200 px-1 text-xs"></label><label class="text-[10px] text-slate-500">موبایل<input type="number" min="1" max="12" [ngModel]="column['mobileSpan'] ?? null" (ngModelChange)="setColumnSpan(block,columnIndex,'mobileSpan',$event)" class="mt-1 h-8 w-12 rounded border border-slate-200 px-1 text-xs"></label></div><button type="button" (click)="removeColumn(block,columnIndex)" [disabled]="columnsFor(block).length <= 2" class="text-xs text-rose-600 disabled:opacity-30">حذف ستون</button></div>
+                        <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-700">ستون {{ (columnIndex + 1).toLocaleString('fa-IR') }}</span><div class="flex gap-1"><label class="text-[10px] text-slate-500">عرض دسکتاپ<input type="number" min="1" max="12" [ngModel]="column['span'] ?? null" (ngModelChange)="setColumnSpan(block,columnIndex,'span',$event)" class="mt-1 h-8 w-12 rounded border border-slate-200 px-1 text-xs"></label><label class="text-[10px] text-slate-500">تبلت<input type="number" min="1" max="12" [ngModel]="column['tabletSpan'] ?? null" (ngModelChange)="setColumnSpan(block,columnIndex,'tabletSpan',$event)" class="mt-1 h-8 w-12 rounded border border-slate-200 px-1 text-xs"></label><label class="text-[10px] text-slate-500">موبایل<input type="number" min="1" max="12" [ngModel]="column['mobileSpan'] ?? null" (ngModelChange)="setColumnSpan(block,columnIndex,'mobileSpan',$event)" class="mt-1 h-8 w-12 rounded border border-slate-200 px-1 text-xs"></label></div><button type="button" (click)="removeColumn(block,columnIndex)" [disabled]="columnsFor(block).length <= (config()?.minColumns ?? 2)" class="text-xs text-rose-600 disabled:opacity-30">حذف ستون</button></div>
                         @for (child of columnBlocks(column); track child.id; let childIndex = $index) {
                           <div class="space-y-3 rounded-lg bg-slate-50 p-3">
                             <div class="flex items-center justify-between gap-2">
@@ -255,7 +255,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                         </div>
                       </section>
                     }
-                    <button type="button" (click)="addColumn(block)" [disabled]="columnsFor(block).length >= 4" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 disabled:opacity-40">افزودن ستون +</button>
+                    <button type="button" (click)="addColumn(block)" [disabled]="columnsFor(block).length >= (config()?.maxColumns ?? 4)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 disabled:opacity-40">افزودن ستون +</button>
                   </div>
                 }
                 @for (field of fieldsFor(block); track field.key) {
@@ -501,6 +501,7 @@ export class PageBuilderPage implements OnInit {
     }, 0);
   }
   availableBlockTypes(): string[] { const supported = this.config()?.blockTypes ?? []; return supported.filter(type => !!PAGE_BLOCK_REGISTRY[type]); }
+  nestedBlockTypes(): string[] { const config = this.config(); const supported = config?.nestedBlockTypes ?? this.availableBlockTypes(); return supported.filter(type => !!PAGE_BLOCK_REGISTRY[type]); }
   styleOptions(group: string): string[] {
     const config = this.config();
     if (group === 'palette') return config?.palette ?? [];
@@ -683,7 +684,7 @@ export class PageBuilderPage implements OnInit {
     this.updateColumns(block, columns);
   }
   setColumnChildType(block: PageBlock, columnIndex: number, childIndex: number, type: string): void {
-    if (!this.availableBlockTypes().includes(type)) return;
+    if (!this.nestedBlockTypes().includes(type)) return;
     const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition) return;
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
     this.updateColumnChild(block, columnIndex, childIndex, () => child);
