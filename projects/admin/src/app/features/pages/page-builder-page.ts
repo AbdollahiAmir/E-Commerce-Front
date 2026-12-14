@@ -343,13 +343,22 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                           <label class="text-[10px] text-slate-500">تراز متن<select [ngModel]="responsiveStyleValue(block,device.key,'textAlign')" (ngModelChange)="updateResponsiveStyle(block,device.key,'textAlign',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('textAlign'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
                           <label class="text-[10px] text-slate-500">پس‌زمینه<select [ngModel]="responsiveStyleValue(block,device.key,'background')" (ngModelChange)="updateResponsiveStyle(block,device.key,'background',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
                         </div>
+                        <div class="mt-2 grid grid-cols-2 gap-2 border-t border-slate-200 pt-2">
+                          <label class="text-[10px] text-slate-500">عرض المان<input [ngModel]="responsiveStyleValue(block,device.key,'width')" (ngModelChange)="updateResponsiveStyle(block,device.key,'width',$event)" placeholder="مثلاً 100%" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
+                          <label class="text-[10px] text-slate-500">اندازه پایه Flex<input [ngModel]="responsiveStyleValue(block,device.key,'flexBasis')" (ngModelChange)="updateResponsiveStyle(block,device.key,'flexBasis',$event)" placeholder="مثلاً 50%" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
+                          <label class="text-[10px] text-slate-500">رشد Flex<input type="number" min="0" max="12" [ngModel]="responsiveStyleValue(block,device.key,'flexGrow')" (ngModelChange)="updateResponsiveStyle(block,device.key,'flexGrow',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
+                          <label class="text-[10px] text-slate-500">تراز مستقل<select [ngModel]="responsiveStyleValue(block,device.key,'alignSelf')" (ngModelChange)="updateResponsiveStyle(block,device.key,'alignSelf',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('alignSelf'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                        </div>
                         @if (block.type === 'container') {
                           <div class="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3">
                             <label class="text-[10px] text-slate-500">جهت چیدمان<select [ngModel]="responsiveLayoutValue(block,device.key,'direction')" (ngModelChange)="updateResponsiveLayout(block,device.key,'direction',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('direction'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
                             <label class="text-[10px] text-slate-500">شکستن المان‌ها<select [ngModel]="responsiveLayoutValue(block,device.key,'wrap')" (ngModelChange)="updateResponsiveLayout(block,device.key,'wrap',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('wrap'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
                             <label class="text-[10px] text-slate-500">توزیع افقی<select [ngModel]="responsiveLayoutValue(block,device.key,'justifyContent')" (ngModelChange)="updateResponsiveLayout(block,device.key,'justifyContent',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('justifyContent'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
                             <label class="text-[10px] text-slate-500">تراز عمودی<select [ngModel]="responsiveLayoutValue(block,device.key,'alignItems')" (ngModelChange)="updateResponsiveLayout(block,device.key,'alignItems',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('alignItems'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                            <label class="col-span-2 text-[10px] text-slate-500">فاصله المان‌ها<select [ngModel]="responsiveLayoutValue(block,device.key,'gap')" (ngModelChange)="updateResponsiveLayout(block,device.key,'gap',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('spacing'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                            <label class="text-[10px] text-slate-500">تراز ردیف‌ها<select [ngModel]="responsiveLayoutValue(block,device.key,'alignContent')" (ngModelChange)="updateResponsiveLayout(block,device.key,'alignContent',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('alignContent'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                            <label class="text-[10px] text-slate-500">فاصله کلی<select [ngModel]="responsiveLayoutValue(block,device.key,'gap')" (ngModelChange)="updateResponsiveLayout(block,device.key,'gap',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('spacing'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                            <label class="text-[10px] text-slate-500">فاصله ردیف‌ها<select [ngModel]="responsiveLayoutValue(block,device.key,'rowGap')" (ngModelChange)="updateResponsiveLayout(block,device.key,'rowGap',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('spacing'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                            <label class="text-[10px] text-slate-500">فاصله ستون‌ها<select [ngModel]="responsiveLayoutValue(block,device.key,'columnGap')" (ngModelChange)="updateResponsiveLayout(block,device.key,'columnGap',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('spacing'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
                           </div>
                         } 
                       </div>
@@ -382,7 +391,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     .page-builder-workspace--preview { grid-template-columns: minmax(0, 1fr); }
     @media (min-width: 1024px) { .page-builder-workspace--locked { grid-template-columns: minmax(0, 1fr) 310px; } }
     .page-builder-workspace--preview > main { order: 1; width: 100%; max-width: none; padding: 20px; }
-    .page-builder-canvas { width: 100%; transition: max-width 240ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .page-builder-canvas { width: 100%; container-type: inline-size; transition: max-width 240ms cubic-bezier(0.2, 0.7, 0.2, 1); }
     .page-builder-canvas__dropzone { background-image: radial-gradient(#dbe2ec 0.8px, transparent 0.8px); background-size: 18px 18px; transition: background-color 140ms ease, box-shadow 140ms ease; }
     .page-builder-drop-active { outline:2px dashed #6366f1 !important; outline-offset:-3px; background-color:rgb(224 231 255 / .55) !important; }
     .page-builder-block { border-color: transparent; }
@@ -671,13 +680,14 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, style })));
   }
     blockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop'): boolean { return !!block.responsive?.[device]?.hidden; }
-  responsiveStyleValue(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: 'textAlign'|'background'): string {
+  responsiveStyleValue(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: string): string {
     return String(block.responsive?.[device]?.style?.[key] ?? '');
   }
-  updateResponsiveStyle(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: 'textAlign'|'background', value: string): void {
+  updateResponsiveStyle(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: string, value: string): void {
     if (this.isLocked()) return;
     const current = block.responsive?.[device] ?? {};
-    const style = { ...(current.style ?? {}), [key]: value || null };
+    const parsed: unknown = ['flexGrow','flexShrink','order'].includes(key) && value !== '' ? Number(value) : value || null;
+    const style = { ...(current.style ?? {}), [key]: parsed };
     const responsive = { ...(block.responsive ?? {}), [device]: { ...current, style } };
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, responsive })));
   }
