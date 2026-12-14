@@ -495,7 +495,7 @@ export class PageBuilderPage implements OnInit {
     const icons: Record<string, string> = { image: '▧', file: '¶', columns: '▥', message: '✉', pin: '⌖', newspaper: '☷', grid: '▦', 'map-pin': '⌖', video: '▷', 'shopping-bag': '▣', layout: '▦', minus: '—', 'move-vertical': '↕' };
     return icons[PAGE_BLOCK_REGISTRY[type]?.icon ?? ''] ?? '＋';
   }
-  dropCanvas(event: CdkDragDrop<unknown, unknown>): void {
+  dropCanvas(event: CdkDragDrop<PageBlock[], any, any>): void {
     if (event.previousContainer.id === 'page-palette') {
       const type = String(event.item.data ?? '');
       this.addBlock(type, event.currentIndex);
