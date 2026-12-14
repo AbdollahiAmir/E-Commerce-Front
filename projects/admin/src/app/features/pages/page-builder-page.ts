@@ -146,6 +146,43 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                           </div>
                         } @else {
                           <app-public-page-block [block]="block" [preview]="true" />
+                          @if (selectedBlockId() === block.id) {
+                            <section class="page-builder-inline-editor mt-3 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 sm:p-4" (click)="$event.stopPropagation()">
+                              <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                <div><p class="text-xs font-extrabold text-indigo-900">ویرایش مستقیم این المان</p><p class="mt-1 text-[10px] text-indigo-700/80">مقادیر را همین‌جا تغییر بده؛ نتیجه هم‌زمان روی بوم دیده می‌شود.</p></div>
+                                <span class="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-indigo-700">ویرایش زنده</span>
+                              </div>
+                              @if (fieldsFor(block).length) {
+                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                  @for (field of fieldsFor(block); track field.key) {
+                                    @if (field.kind !== 'repeater') {
+                                      <label class="block min-w-0 text-[11px] font-bold text-slate-700" [class.sm:col-span-2]="field.kind === 'textarea' || field.kind === 'lines'">
+                                        {{ field.label }}
+                                        @if (field.kind === 'textarea' || field.kind === 'lines') {
+                                          <textarea [ngModel]="field.kind === 'lines' ? linesField(block,field.key) : readField(block,field.key)" (ngModelChange)="updateBlockField(block.id,field.key,field.kind === 'lines' ? linesToArray($event) : $event)" rows="2" class="mt-1.5 w-full rounded-lg border border-indigo-200 bg-white p-2.5 text-xs font-normal outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"></textarea>
+                                        } @else if (field.kind === 'select') {
+                                          <select [ngModel]="readField(block,field.key)" (ngModelChange)="updateBlockField(block.id,field.key,$event)" class="mt-1.5 h-9 w-full rounded-lg border border-indigo-200 bg-white px-2.5 text-xs font-normal outline-none focus:border-indigo-500">
+                                            @for (option of field.options ?? []; track option) { <option [value]="option">{{ styleLabel(option) }}</option> }
+                                          </select>
+                                        } @else if (field.kind === 'checkbox') {
+                                          <input type="checkbox" [ngModel]="readField(block,field.key)" (ngModelChange)="updateBlockField(block.id,field.key,$event)" class="ms-2 size-4 accent-indigo-600">
+                                        } @else {
+                                          <input [type]="field.kind === 'number' ? 'number' : 'text'" [ngModel]="readField(block,field.key)" (ngModelChange)="updateBlockField(block.id,field.key,$event)" class="mt-1.5 h-9 w-full rounded-lg border border-indigo-200 bg-white px-2.5 text-xs font-normal outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                                        }
+                                      </label>
+                                    }
+                                  }
+                                </div>
+                              } @else if (block.type === 'richText' || block.type === 'imageText') {
+                                <p class="text-[11px] text-indigo-800">محتوای متنی این بلوک با ویرایشگر بالای همین بخش تغییر می‌کند.</p>
+                              } @else {
+                                <p class="text-[11px] text-indigo-800">برای این نوع المان تنظیمات پیشرفته در پنل کناری قرار دارد.</p>
+                              }
+                              @if (hasImage(block.type)) {
+                                <div class="mt-3 border-t border-indigo-200 pt-3"><app-media-center label="تصویر این المان" [selectedIds]="imageIds(block)" [multiple]="block.type === 'gallery'" (selectedIdsChange)="setBlockImages(block,$event)" /></div>
+                              }
+                            </section>
+                          }
                         }
                       </div>
                     </article>
@@ -341,6 +378,10 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     .page-builder-block--selected { border-color: #6366f1; box-shadow: 0 0 0 3px rgb(99 102 241 / 10%); }
     .page-builder-block__toolbar { transition: opacity 120ms ease; }
     .page-builder-block__toolbar--active { opacity: 1 !important; }
+    .page-builder-inline-editor { position: relative; z-index: 2; animation: page-builder-editor-in 140ms ease-out; }
+    .page-builder-inline-editor input, .page-builder-inline-editor textarea, .page-builder-inline-editor select { cursor: text; }
+    .page-builder-inline-editor select, .page-builder-inline-editor input[type="checkbox"] { cursor: pointer; }
+    @keyframes page-builder-editor-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
     .page-builder-canvas--preview .page-builder-block__toolbar { display: none; }
     @media (max-width: 1023px) { .page-builder-panel { border-left: 0; border-right: 0; } }
   `],
@@ -577,6 +618,13 @@ export class PageBuilderPage implements OnInit {
   updateBlockHtml(id: string, html: string): void {
     this.commitBlocks(this.blocks().map(block => block.id === id ? { ...block, props: { ...block.props, html } } : block));
   }
+  updateBlockField(id: string, path: string, value: unknown): void {
+    const block = this.blocks().find(item => item.id === id);
+    if (!block) return;
+    const normalized = ['columns', 'count', 'zoom', 'lat', 'lng'].includes(path) && typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+    this.commitBlocks(this.blocks().map(item => item.id === id ? { ...item, props: this.updateNestedProps(item.props, path, normalized) } : item));
+  }
+  linesToArray(value: string): string[] { return value.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean); }
   selectedBlock(): PageBlock | null { return this.blocks().find(block => block.id === this.selectedBlockId()) ?? null; }
   private loadProductPickerData(block: PageBlock): void {
     const mode = String(block.props['mode'] ?? 'latest');
