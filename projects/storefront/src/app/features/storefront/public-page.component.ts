@@ -316,7 +316,7 @@ export class PublicPageBlockComponent {
     const colors: Record<string,string> = { primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a', none:'transparent' };
     return colors[token] ?? 'transparent';
   }
-  safeSize(value: unknown): string { if (typeof value !== 'string' && typeof value !== 'number') return ''; const raw = String(value).trim(); if (/^(0|\d+(?:\.\d+)?(?:px|rem|%|vh))$/.test(raw)) return raw; return this.tokenValue('spacing', raw) || this.tokenValue('contentWidth', raw); }
+  safeSize(value: unknown): string { if (typeof value !== 'string' && typeof value !== 'number') return ''; const raw = String(value).trim(); if (/^(auto|0|\d+(?:px|rem|%|vh))$/.test(raw)) return raw; return this.tokenValue('spacing', raw) || this.tokenValue('contentWidth', raw); }
   flexDirection(value: string): string { const map: Record<string,string> = { row:'row', column:'column', rowReverse:'row-reverse', columnReverse:'column-reverse', 'row-reverse':'row-reverse', 'column-reverse':'column-reverse' }; return map[value] ?? 'column'; }
   flexWrap(value: string): string { return value === 'wrapReverse' ? 'wrap-reverse' : value === 'nowrap' ? 'nowrap' : 'wrap'; }
   flexAlignment(value: string): string { const map: Record<string,string> = { start:'flex-start', end:'flex-end', spaceBetween:'space-between', spaceAround:'space-around', spaceEvenly:'space-evenly', center:'center', stretch:'stretch', baseline:'baseline', auto:'auto' }; return map[value] ?? value; }
