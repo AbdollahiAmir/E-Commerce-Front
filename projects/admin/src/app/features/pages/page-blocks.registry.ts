@@ -105,6 +105,14 @@ export const PAGE_BLOCK_REGISTRY: Record<string, PageBlockDefinition> = {
     ] },
     fields: [],
   },
+  container: {
+    type: 'container', label: 'کانتینر', icon: 'layout', category: 'content', renderer,
+    defaultProps: { blocks: [], maxWidth: 'normal', gap: 'md' },
+    fields: [
+      { key: 'maxWidth', label: 'حداکثر عرض', kind: 'select', options: ['narrow', 'normal', 'wide', 'full'] },
+      { key: 'gap', label: 'فاصله بلوک‌ها', kind: 'select', options: ['none', 'xs', 'sm', 'md', 'lg', 'xl'] },
+    ],
+  },
   gallery: {
     type: 'gallery', label: 'گالری تصاویر', icon: 'image', category: 'media', renderer,
     defaultProps: { columns: 3, images: [] },
