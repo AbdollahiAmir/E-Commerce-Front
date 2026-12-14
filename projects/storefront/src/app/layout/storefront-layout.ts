@@ -16,8 +16,8 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
   selector: 'app-storefront-layout',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent, CartDrawerComponent, IconComponent],
   template: `
-    <div class="min-h-screen w-full min-w-0 max-w-full bg-slate-50 text-slate-900" dir="rtl">
-      <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+    <div class="storefront-shell min-h-screen w-full min-w-0 max-w-full" dir="rtl">
+      <header class="storefront-header sticky top-0 z-40 border-b shadow-sm backdrop-blur">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a routerLink="/" class="flex min-h-10 max-w-40 shrink-0 items-center gap-2 font-bold text-slate-900" aria-label="صفحه اصلی">
             @if (logoUrl()) { <img [src]="logoUrl()" [alt]="publicSite()?.logoAlt || publicSite()?.profile?.shortName || publicSite()?.profile?.name || 'لوگوی سایت'" class="max-h-10 max-w-40 object-contain"> }
@@ -45,7 +45,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
           </div>
         </div>
         @if (mobileMenuOpen()) {
-          <nav id="storefront-mobile-menu" class="absolute inset-x-0 top-full z-50 border-t border-slate-200 bg-white px-4 py-3 shadow-lg md:hidden" aria-label="ناوبری فروشگاه">
+          <nav id="storefront-mobile-menu" class="storefront-header absolute inset-x-0 top-full z-50 border-t px-4 py-3 shadow-lg md:hidden" aria-label="ناوبری فروشگاه">
             <div class="mx-auto grid max-w-7xl gap-1 text-sm font-semibold text-slate-700">
               <a routerLink="/" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="px-3 py-3 hover:bg-slate-50">خانه</a>
               <a routerLink="/products" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" class="px-3 py-3 hover:bg-slate-50">محصولات</a>
@@ -61,7 +61,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
       <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         <router-outlet />
       </main>
-      <footer class="mt-16 border-t border-slate-200 bg-white">
+      <footer class="storefront-footer mt-16 border-t">
         <div class="mx-auto grid max-w-7xl gap-9 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.2fr] md:py-12">
           <div class="max-w-sm">
             <a routerLink="/" aria-label="صفحه اصلی" class="inline-flex min-h-10 items-center">
@@ -127,7 +127,14 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
   `,
   styles: [`
     :host { display: block; width: 100%; min-width: 0; max-width: 100%; }
-    :host > div { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;  }
+    :host > .storefront-shell { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; background: var(--color-background, #f8fafc); color: var(--color-text, #0f172a); }
+    .storefront-header { background: var(--color-header-background, #fff); border-color: var(--color-border, #e2e8f0); color: var(--color-header-text, var(--color-text, #0f172a)); }
+    .storefront-header nav { color: var(--color-header-text, var(--color-text-muted, #475569)); }
+    .storefront-header a:hover { color: var(--color-link-hover, #1d4ed8); }
+    .storefront-footer { background: var(--color-footer-background, #111827); border-color: var(--color-border, #e2e8f0); color: var(--color-footer-text, #d1d5db); }
+    .storefront-footer h2, .storefront-footer p, .storefront-footer nav, .storefront-footer > div > div > p { color: var(--color-footer-text, #d1d5db); }
+    .storefront-footer a:hover { color: var(--color-link-hover, #8ab4ff); }
+    .storefront-footer .border-t { border-color: var(--color-border, #2e3440); }
   `],
 })
 export class StorefrontLayout {
