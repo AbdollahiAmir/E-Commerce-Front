@@ -133,9 +133,9 @@ export class PublicPageComponent implements OnInit {
       .page-block-hidden-tablet { display: none !important; }
     }
     @media (min-width: 1024px) { .page-block-hidden-desktop { display: none !important; } }
-    @media (max-width: 767px) { .page-block-responsive { padding: var(--mobile-padding, inherit) !important; margin: var(--mobile-margin, inherit) !important; text-align: var(--mobile-align, inherit) !important; } }
-    @media (min-width: 768px) and (max-width: 1023px) { .page-block-responsive { padding: var(--tablet-padding, inherit) !important; margin: var(--tablet-margin, inherit) !important; text-align: var(--tablet-align, inherit) !important; } }
-    @media (min-width: 1024px) { .page-block-responsive { padding: var(--desktop-padding, inherit) !important; margin: var(--desktop-margin, inherit) !important; text-align: var(--desktop-align, inherit) !important; } }
+    @media (max-width: 767px) { .page-block-responsive { text-align: var(--mobile-align, inherit) !important; background-color: var(--mobile-background, inherit) !important; } }
+    @media (min-width: 768px) and (max-width: 1023px) { .page-block-responsive { text-align: var(--tablet-align, inherit) !important; background-color: var(--tablet-background, inherit) !important; } }
+    @media (min-width: 1024px) { .page-block-responsive { text-align: var(--desktop-align, inherit) !important; background-color: var(--desktop-background, inherit) !important; } }
   `],
 })
 export class PublicPageBlockComponent {
@@ -221,11 +221,8 @@ export class PublicPageBlockComponent {
     for (const device of ['mobile','tablet','desktop']) {
       const override = responsive?.[device]?.style;
       if (!override) continue;
-      const box = override['padding'] as Record<string,unknown>|undefined;
-      if (box) for (const [key, cssKey] of Object.entries({top:'block-start',bottom:'block-end',start:'inline-start',end:'inline-end'})) if (typeof box[key] === 'string') css.push(`--${device}-padding:${this.tokenValue('spacing',String(box[key]))}`);
-      const margin = override['margin'] as Record<string,unknown>|undefined;
-      if (margin) for (const [key, cssKey] of Object.entries({top:'block-start',bottom:'block-end',start:'inline-start',end:'inline-end'})) if (typeof margin[key] === 'string') css.push(`--${device}-margin:${this.tokenValue('spacing',String(margin[key]))}`);
       if (typeof override['textAlign'] === 'string') css.push(`--${device}-align:${override['textAlign']}`);
+      if (typeof override['background'] === 'string') css.push(`--${device}-background:${this.paletteColor(String(override['background']))}`);
     }
     return css.join(';');
   }
