@@ -28,16 +28,12 @@ import { PublicPageBlockComponent } from './public-page.component';
 
       @if (homePageLoading()) {
         <div class="flex min-h-[50vh] items-center justify-center text-sm text-slate-500">در حال بارگذاری صفحه اصلی...</div>
-      } @else if (homePage(); as home) {
-        <div class="public-page-content mx-auto w-full min-w-0" dir="rtl" style="container-type:inline-size;margin-inline:auto" [style.max-width]="pageContentWidth(home.content.settings?.contentWidth)" [style.background-color]="pageBackground(home.content.settings?.background)">
-          @for (block of home.content.blocks; track block.id) { <app-public-page-block [block]="block" /> }
-        </div>
       } @else {
       <section class="home-hero">
         <div class="home-hero__copy">
           <p class="home-eyebrow"><span class="home-eyebrow__dot"></span> فروشگاه آنلاین</p>
-          <h1>انتخابی دقیق،<br><span>خریدی آسان.</span></h1>
-          <p class="home-hero__description">محصولات فروشگاه را بررسی کنید، جزئیات را مقایسه کنید و انتخابی متناسب با نیازتان داشته باشید.</p>
+          <h1>{{ homeBlockText('home-hero', 'title', 'انتخابی دقیق، خریدی آسان.') }}</h1>
+          <p class="home-hero__description">{{ homeBlockText('home-hero', 'subtitle', 'محصولات فروشگاه را بررسی کنید، جزئیات را مقایسه کنید و انتخابی متناسب با نیازتان داشته باشید.') }}</p>
           <div class="home-hero__actions">
             <a routerLink="/products" class="home-button home-button--primary">مشاهده محصولات <app-icon name="arrow-left" size="16" /></a>
             <a routerLink="/blog" class="home-button home-button--quiet">راهنمای خرید</a>
@@ -79,7 +75,7 @@ import { PublicPageBlockComponent } from './public-page.component';
         <div class="home-section-heading">
           <div>
             <p class="home-section-kicker">برای انتخاب بهتر</p>
-            <h2 id="home-products-title">تازه‌های فروشگاه</h2>
+            <h2 id="home-products-title">{{ homeBlockText('home-latest', 'title', 'تازه‌های فروشگاه') }}</h2>
           </div>
           <a routerLink="/products" class="home-text-link">همه محصولات <app-icon name="arrow-left" size="16" /></a>
         </div>
@@ -210,8 +206,15 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadPublicSite();
     this.pagesApi.getPublic('home').subscribe({
-      next: page => { this.homePage.set(page); this.homePageLoading.set(false); },
-      error: () => { this.homePageLoading.set(false); this.loadLegacyHomeData(); },
+      next: page => {
+        this.homePage.set(page);
+        this.homePageLoading.set(false);
+        this.loadLegacyHomeData();
+      },
+      error: () => {
+        this.homePageLoading.set(false);
+        this.loadLegacyHomeData();
+      },
     });
   }
 
@@ -228,6 +231,12 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
       next: result => { this.latestPosts.set(result.items); this.blogLoading.set(false); },
       error: () => this.blogLoading.set(false),
     });
+  }
+
+  protected homeBlockText(blockId: string, property: string, fallback: string): string {
+    const block = this.homePage()?.content.blocks.find(item => item.id === blockId);
+    const value = block?.props[property];
+    return typeof value === 'string' && value.trim() ? value : fallback;
   }
 
   protected pageContentWidth(token: string | null | undefined): string {
