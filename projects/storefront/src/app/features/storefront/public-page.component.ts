@@ -64,7 +64,7 @@ export class PublicPageComponent implements OnInit {
 @Component({
   selector: 'app-public-page-block',
   template: `
-    <div [style.width.%]="editMode && selectedBlockId === block.id ? (resizePreviewWidth ?? number('canvasWidth',100)) : number('canvasWidth',100)" [attr.draggable]="editMode ? 'true' : null" (dragstart)="editMode && startBlockDrag($event)" [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
+    <div (dragover)="editMode && allowBlockDrop($event)" (drop)="editMode && dropBeforeSelf($event)" [style.width.%]="editMode && selectedBlockId === block.id ? (resizePreviewWidth ?? number('canvasWidth',100)) : number('canvasWidth',100)" [attr.draggable]="editMode ? 'true' : null" (dragstart)="editMode && startBlockDrag($event)" [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
       @if (editMode && selectedBlockId === block.id) {
         <div class="page-builder-floating-tools" (click)="$event.stopPropagation()">
           <span class="page-builder-floating-tools__label">{{ block.type }}</span>
@@ -92,14 +92,14 @@ export class PublicPageComponent implements OnInit {
           @for (column of objectArray('columns'); track $index) {
             <div class="page-column min-w-0 space-y-6" [class.page-column--selected]="editMode && selectedColumnKey === block.id + ':' + $index" (click)="editMode && selectColumnAt($event,$index)" (dragover)="editMode && allowBlockDrop($event)" (drop)="editMode && dropIntoColumn($event,$index)" [style.grid-column]="'span ' + columnSpan(column,'desktop')" [style.--tablet-span]="columnSpan(column,'tablet')" [style.--mobile-span]="columnSpan(column,'mobile')" [style.background-color]="columnStyleColor(column['style'],'background')" [style.color]="columnStyleColor(column['style'],'textColor')" [style.border-radius]="columnStyleRadius(column['style'])">
               @if (editMode && !blocksFrom(column).length) { <div class="page-column__empty">ستون خالی · المان را انتخاب کنید یا اینجا رها کنید</div> }
-              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" [editMode]="editMode" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
+              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" [editMode]="editMode" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" [parentBlockId]="block.id" [parentColumnIndex]="$index" [siblingIndex]="$index" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
             </div>
           }
         </section>
       }
       @case ('container') {
         <section class="page-container" [class.page-container--editing]="editMode" (dragover)="editMode && allowBlockDrop($event)" (drop)="editMode && dropIntoContainer($event)" [style.max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.gap]="tokenValue('spacing', string('gap'))">
-          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
+          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" [parentBlockId]="block.id" [parentColumnIndex]="null" [siblingIndex]="$index" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
           @if (editMode && !objectArray('blocks').length) {
             <div class="page-container__empty" (click)="$event.stopPropagation(); onBlockClick($event)">
               <span class="text-2xl">＋</span><strong>کانتینر خالی است</strong><span>کانتینر را انتخاب کن، سپس از پنل المان‌ها یک بلوک اضافه کن تا همین‌جا قرار بگیرد.</span>
@@ -144,7 +144,7 @@ export class PublicPageComponent implements OnInit {
   `,
   styles: [`
     :host { display: block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-    .page-builder-floating-tools { position:absolute; z-index:40; inset-inline-end:.5rem; top:-2.5rem; display:flex; align-items:center; gap:.25rem; border:1px solid #c7d2fe; border-radius:.65rem; background:white; padding:.25rem; box-shadow:0 6px 20px rgb(15 23 42 / .12); }
+    .page-builder-floating-tools { position:absolute; z-index:40; inset-inline-end:.5rem; top:.35rem; display:flex; align-items:center; gap:.25rem; border:1px solid #c7d2fe; border-radius:.65rem; background:white; padding:.25rem; box-shadow:0 6px 20px rgb(15 23 42 / .12); }
     .page-builder-floating-tools button { display:flex; width:1.8rem; height:1.8rem; align-items:center; justify-content:center; border-radius:.35rem; color:#475569; }
     .page-builder-floating-tools button:hover { background:#eef2ff; color:#4338ca; }
     .page-builder-floating-tools .page-builder-floating-tools__delete:hover { background:#fff1f2; color:#e11d48; }
@@ -200,6 +200,9 @@ export class PublicPageBlockComponent {
   @Input() editMode = false;
   @Input() selectedBlockId: string | null = null;
   @Input() selectedColumnKey: string | null = null;
+  @Input() parentBlockId: string | null = null;
+  @Input() parentColumnIndex: number | null = null;
+  @Input() siblingIndex: number | null = null;
   @Output() blockMove = new EventEmitter<{ sourceId: string; targetBlockId: string | null; targetColumnIndex: number | null }>();
   @Output() columnSelect = new EventEmitter<{ blockId: string; index: number }>();
   @Output() imageRequest = new EventEmitter<string>();
@@ -210,6 +213,7 @@ export class PublicPageBlockComponent {
   onBlockClick(event: Event): void { event.stopPropagation(); this.blockSelect.emit(this.block.id); }
   startBlockDrag(event: DragEvent): void { event.stopPropagation(); event.dataTransfer?.setData('text/plain', this.block.id); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; }
   allowBlockDrop(event: DragEvent): void { event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; }
+  dropBeforeSelf(event: DragEvent): void { event.preventDefault(); event.stopPropagation(); const sourceId=event.dataTransfer?.getData('text/plain'); if(sourceId && this.parentBlockId) this.blockMove.emit({sourceId,targetBlockId:this.parentBlockId,targetColumnIndex:this.parentColumnIndex,targetIndex:this.siblingIndex ?? 0}); }
   dropIntoContainer(event: DragEvent): void { event.preventDefault(); event.stopPropagation(); const sourceId = event.dataTransfer?.getData('text/plain'); if (sourceId) this.blockMove.emit({ sourceId, targetBlockId: this.block.id, targetColumnIndex: null }); }
   dropIntoColumn(event: DragEvent,index: number): void { event.preventDefault(); event.stopPropagation(); const sourceId = event.dataTransfer?.getData('text/plain'); if (sourceId) this.blockMove.emit({ sourceId, targetBlockId: this.block.id, targetColumnIndex: index }); }
   selectColumnAt(event: Event,index: number): void { event.stopPropagation(); this.columnSelect.emit({ blockId: this.block.id, index }); }
