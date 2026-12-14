@@ -64,7 +64,7 @@ export class PublicPageComponent implements OnInit {
 @Component({
   selector: 'app-public-page-block',
   template: `
-    <div [class]="blockStyleClasses()" [style]="blockStyleInline()">
+    <div [class]="blockStyleClasses()" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
     @switch (block.type) {
       @case ('hero') {
         <section class="relative overflow-hidden rounded-2xl bg-slate-900 px-6 py-14 text-white sm:px-12 sm:py-20" [class.text-right]="string('align') === 'start'" [class.text-left]="string('align') === 'end'" [class.text-center]="string('align') === 'center'">
@@ -83,14 +83,19 @@ export class PublicPageComponent implements OnInit {
         <section class="page-columns-grid" [style.--page-columns]="columnsCount()" [style.--column-gap]="tokenValue('spacing', string('gap'))" [style.--column-max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.--column-stack]="stackBreakpoint(string('stackOn'))" [class.page-columns-grid--center]="string('verticalAlign') === 'center'" [class.page-columns-grid--end]="string('verticalAlign') === 'end'" [class.page-columns-grid--stretch]="string('verticalAlign') === 'stretch'">
           @for (column of objectArray('columns'); track $index) {
             <div class="page-column min-w-0 space-y-6" [style.grid-column]="'span ' + columnSpan(column,'desktop')" [style.--tablet-span]="columnSpan(column,'tablet')" [style.--mobile-span]="columnSpan(column,'mobile')" [style.background-color]="columnStyleColor(column['style'],'background')" [style.color]="columnStyleColor(column['style'],'textColor')" [style.border-radius]="columnStyleRadius(column['style'])">
-              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" [editMode]="editMode" (blockChange)="blockChange.emit($event)" /> }
+              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" [editMode]="editMode" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" /> }
             </div>
           }
         </section>
       }
       @case ('container') {
-        <section class="page-container" [style.max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.gap]="tokenValue('spacing', string('gap'))">
-          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" (blockChange)="blockChange.emit($event)" /> }
+        <section class="page-container" [class.page-container--editing]="editMode" [style.max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.gap]="tokenValue('spacing', string('gap'))">
+          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" /> }
+          @if (editMode && !objectArray('blocks').length) {
+            <div class="page-container__empty" (click)="$event.stopPropagation(); onBlockClick($event)">
+              <span class="text-2xl">＋</span><strong>کانتینر خالی است</strong><span>کانتینر را انتخاب کن، سپس از پنل المان‌ها یک بلوک اضافه کن تا همین‌جا قرار بگیرد.</span>
+            </div>
+          }
         </section>
       }
       @case ('gallery') { <section class="page-gallery-grid" [style.--page-columns]="number('columns',3)">@for (img of objectArray('images'); track $index) { <img [src]="img['url']" [alt]="img['alt'] || ''" loading="lazy" class="aspect-square size-full rounded-lg object-cover"> }</section> }
@@ -145,6 +150,9 @@ export class PublicPageComponent implements OnInit {
     .page-columns-grid--end { align-items: end; }
     .page-columns-grid--stretch { align-items: stretch; }
     .page-container { display: flex; flex-direction: column; min-width: 0; gap: 1rem; margin-inline: auto; }
+    .page-container--editing { min-height: 5rem; outline: 1px dashed rgb(99 102 241 / .45); outline-offset: 5px; border-radius: .5rem; padding: .75rem; }
+    .page-container__empty { display:flex; min-height:6rem; flex-direction:column; align-items:center; justify-content:center; gap:.35rem; border:1px dashed rgb(99 102 241 / .55); border-radius:.5rem; background:rgb(238 242 255 / .55); color:#6366f1; text-align:center; cursor:pointer; padding:1rem; }
+    .page-container__empty span:last-child { color:#64748b; font-size:.75rem; line-height:1.5; }
     .page-container > :first-child { margin-top: 0; }
     .page-container > :last-child { margin-bottom: 0; }
     .page-gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
@@ -173,6 +181,8 @@ export class PublicPageBlockComponent {
   @Input() preview = false;
   @Input() editMode = false;
   @Output() blockChange = new EventEmitter<PageBlock>();
+  @Output() blockSelect = new EventEmitter<string>();
+  onBlockClick(event: Event): void { event.stopPropagation(); this.blockSelect.emit(this.block.id); }
   commitEditable(key: string, event: Event): void {
     const element = event.target as HTMLElement;
     const props = { ...this.block.props, [key]: element.innerText };
