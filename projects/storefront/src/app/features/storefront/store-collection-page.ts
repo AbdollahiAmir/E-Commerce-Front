@@ -6,7 +6,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
-import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
+import { StoreBrand, StoreCategory, StoreFilters, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
 
 type Collection = StoreBrand | StoreCategory;
@@ -59,6 +59,25 @@ type Collection = StoreBrand | StoreCategory;
           @if (priceFilterError()) { <p role="alert" class="text-xs text-rose-600 sm:col-span-3">{{ priceFilterError() }}</p> }
         </form>
 
+        @if (filterOptions()?.attributes?.length) {
+          <details class="mt-4 border border-slate-200 bg-white p-4" open>
+            <summary class="cursor-pointer text-sm font-bold text-slate-800">فیلتر بر اساس ویژگی‌ها</summary>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              @for (attribute of filterOptions()!.attributes; track attribute.code) {
+                <fieldset class="min-w-0"><legend class="mb-2 text-xs font-bold text-slate-700">{{ attribute.name }}</legend><div class="flex flex-wrap gap-2">
+                  @for (option of attribute.values; track option.value) {
+                    <label class="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 px-2.5 py-2 text-xs text-slate-700">
+                      <input type="checkbox" [checked]="isAttributeSelected(attribute.code,option.value)" (change)="toggleAttributeFilter(attribute.code,option.value,$any($event.target).checked)" class="accent-indigo-600">
+                      @if (attribute.isColor && option.colorCode) { <span class="size-3 rounded-full border border-black/10" [style.background-color]="option.colorCode"></span> }
+                      <span>{{ option.value }}</span><span class="text-[10px] text-slate-400">({{ option.count }})</span>
+                    </label>
+                  }
+                </div></fieldset>
+              }
+            </div>
+          </details>
+        }
+
         <div class="mt-8 flex items-center justify-between gap-3">
           <h2 class="text-lg font-bold text-slate-900">محصولات {{ isBrand ? 'این برند' : 'این دسته‌بندی' }}</h2>
           <span class="text-xs text-slate-500">{{ totalCount().toLocaleString('fa-IR') }} محصول</span>
@@ -102,6 +121,8 @@ export class StoreCollectionPage implements OnDestroy {
   protected readonly isBrand = this.route.snapshot.data['collectionType'] === 'brand';
   protected readonly collection = signal<Collection | null>(null);
   protected readonly products = signal<StoreProductListItem[]>([]);
+  protected readonly filterOptions = signal<StoreFilters | null>(null);
+  protected readonly selectedAttributeFilters = signal<string[]>([]);
   protected readonly loadingDetails = signal(true);
   protected readonly loadingProducts = signal(false);
   protected readonly error = signal('');
@@ -140,6 +161,14 @@ export class StoreCollectionPage implements OnDestroy {
 
   protected minPricePercent(): number { return (this.minPrice() ?? 0) / 100000000 * 100; }
   protected maxPricePercent(): number { return (this.maxPrice() ?? 100000000) / 100000000 * 100; }
+
+  protected isAttributeSelected(code: string, value: string): boolean { return this.selectedAttributeFilters().includes(`${code}:${value}`); }
+  protected toggleAttributeFilter(code: string, value: string, checked: boolean): void {
+    const key = `${code}:${value}`;
+    this.selectedAttributeFilters.update(items => checked ? [...new Set([...items, key])] : items.filter(item => item !== key));
+    this.page.set(1);
+    this.loadProducts();
+  }
 
   protected applyPriceFilter(): void {
     const min = this.minPrice();
@@ -180,6 +209,8 @@ export class StoreCollectionPage implements OnDestroy {
     this.collection.set(null);
     this.products.set([]);
     this.page.set(1);
+    this.selectedAttributeFilters.set([]);
+    this.filterOptions.set(null);
     const request: Observable<Collection> = this.isBrand ? this.api.getBrand(slug) : this.api.getCategory(slug);
     this.subscription.add(request.subscribe({
       next: (item: Collection) => {
@@ -191,6 +222,7 @@ export class StoreCollectionPage implements OnDestroy {
         this.meta.updateTag({ name: 'description', content: item.metaDescription || item.description || '' });
         this.meta.updateTag({ name: 'robots', content: item.noIndex ? 'noindex, nofollow' : 'index, follow' });
         this.setCanonical(item.canonicalUrl);
+        this.api.getFilters(this.isBrand ? undefined : item.slug).subscribe({ next: filters => this.filterOptions.set(filters), error: () => this.filterOptions.set(null) });
         this.loadProducts();
       },
       error: (error: unknown) => {
@@ -205,8 +237,8 @@ export class StoreCollectionPage implements OnDestroy {
     if (!item) return;
     this.loadingProducts.set(true);
     const filters = this.isBrand
-      ? { brand: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice() }
-      : { category: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice() };
+      ? { brand: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice(), attributes: this.selectedAttributeFilters() }
+      : { category: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice(), attributes: this.selectedAttributeFilters() };
     this.subscription.add(this.api.getProducts(this.page(), 24, filters).subscribe({
       next: result => {
         this.products.set(result.items);
