@@ -307,8 +307,10 @@ export class PublicPageBlockComponent {
     return colors[token] ?? 'transparent';
   }
   inlineFlexBasis(): string {
-    const width = Number(this.block?.props?.['canvasWidth']);
-    return Number.isFinite(width) && width > 0 && width < 100 ? `0 1 ${width}%` : '1 1 0';
+    const raw = this.resizePreviewWidth ?? this.block?.props?.['canvasWidth'];
+    if (raw === undefined || raw === null || raw === '') return '1 1 0';
+    const width = Number(raw);
+    return Number.isFinite(width) && width > 0 ? `0 1 ${Math.min(100, width)}%` : '1 1 0';
   }
   blockStyleClasses(): string {
     const responsive = this.block?.responsive;
