@@ -12,11 +12,10 @@ import { PublicSite } from '../../../../../admin/src/app/core/settings/site-sett
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
-import { PublicPageBlockComponent } from './public-page.component';
 
 @Component({
   selector: 'app-storefront-entry',
-  imports: [RouterLink, IconComponent, PublicPageBlockComponent],
+  imports: [RouterLink, IconComponent],
   template: `
     <section class="home-shell" aria-label="صفحه اصلی فروشگاه">
       @if (siteError()) {
@@ -237,16 +236,6 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
     const block = this.homePage()?.content.blocks.find(item => item.id === blockId);
     const value = block?.props[property];
     return typeof value === 'string' && value.trim() ? value : fallback;
-  }
-
-  protected pageContentWidth(token: string | null | undefined): string {
-    const widths: Record<string, string> = { narrow: '42rem', normal: '64rem', wide: '80rem', full: '100%' };
-    return widths[token ?? 'normal'] ?? '64rem';
-  }
-
-  protected pageBackground(token: string | null | undefined): string {
-    const colors: Record<string, string> = { none: 'transparent', primary: '#4f46e5', secondary: '#e2e8f0', accent: '#fef3c7', surface: '#ffffff', muted: '#f1f5f9', dark: '#0f172a' };
-    return colors[token ?? 'none'] ?? 'transparent';
   }
 
   protected loadPublicSite(): void {
