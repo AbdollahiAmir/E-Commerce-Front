@@ -590,7 +590,7 @@ export class PageBuilderPage implements OnInit {
     return config?.styleTokens?.[group] ?? [];
   }
   styleLabel(value: string): string {
-    const labels: Record<string,string> = { none:'بدون', xs:'خیلی کم', sm:'کم', md:'متوسط', lg:'زیاد', xl:'خیلی زیاد', primary:'اصلی', secondary:'ثانویه', accent:'تأکیدی', surface:'سطح', muted:'ملایم', dark:'تیره', narrow:'باریک', normal:'معمولی', wide:'عریض', full:'تمام‌عرض', start:'ابتدا', center:'وسط', end:'انتها', mobile:'موبایل', tablet:'تبلت' };
+    const labels: Record<string,string> = { none:'بدون', xs:'خیلی کم', sm:'کم', md:'متوسط', lg:'زیاد', xl:'خیلی زیاد', primary:'اصلی', secondary:'ثانویه', accent:'تأکیدی', surface:'سطح', muted:'ملایم', dark:'تیره', narrow:'باریک', normal:'معمولی', wide:'عریض', full:'تمام‌عرض', start:'ابتدا', center:'وسط', end:'انتها', mobile:'موبایل', tablet:'تبلت', row:'افقی', column:'عمودی', wrap:'مجاز', nowrap:'بدون شکست', 'flex-start':'ابتدا', 'flex-end':'انتها', 'space-between':'فاصله یکنواخت', 'space-around':'فاصله پیرامونی', stretch:'کشیده' };
     return labels[value] ?? value;
   }
   pageWidthStyle(): string { if (this.previewMode()) return this.previewWidth() + 'px'; const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
