@@ -47,11 +47,12 @@ type Collection = StoreBrand | StoreCategory;
             <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-slate-800">{{ (minPrice() ?? 0).toLocaleString('fa-IR') }} تا {{ (maxPrice() ?? 100000000).toLocaleString('fa-IR') }} تومان</span></div>
             <div class="price-range mt-3">
               <div class="price-range__track" [style.--range-start]="(100 - maxPricePercent()) + '%'" [style.--range-end]="(100 - minPricePercent()) + '%'"></div>
-              <input type="range" min="0" max="100000000" step="10000" [value]="minPrice() ?? 0" (input)="minPrice.set(+$any($event.target).value)" [max]="maxPrice() ?? 100000000" aria-label="حداقل قیمت" class="price-range__input">
-              <input type="range" min="0" max="100000000" step="10000" [value]="maxPrice() ?? 100000000" (input)="maxPrice.set(+$any($event.target).value)" [min]="minPrice() ?? 0" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
+              <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" [value]="minPrice() ?? priceFloor()" (input)="minPrice.set(+$any($event.target).value)" [max]="maxPrice() ?? priceLimit()" aria-label="حداقل قیمت" class="price-range__input">
+              <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" [value]="maxPrice() ?? priceLimit()" (input)="maxPrice.set(+$any($event.target).value)" [min]="minPrice() ?? priceFloor()" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
             </div>
-            <div class="flex justify-between text-[10px] font-normal text-slate-400"><span>۰ تومان</span><span>100,000,000 تومان</span></div>
+            <div class="flex justify-between text-[10px] font-normal text-slate-400"><span>{{ priceFloor().toLocaleString('fa-IR') }} تومان</span><span>{{ priceLimit().toLocaleString('fa-IR') }} تومان</span></div>
           </div>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" [checked]="inStockOnly()" (change)="inStockOnly.set($any($event.target).checked)" class="size-4 accent-indigo-600"> فقط کالاهای موجود</label>
           <div class="flex items-end gap-2">
             <button type="submit" [disabled]="loadingProducts()" class="h-10 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-50">اعمال فیلتر قیمت</button>
             <button type="button" (click)="clearPriceFilter()" [disabled]="loadingProducts()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold disabled:opacity-50">پاک‌کردن</button>
@@ -131,6 +132,7 @@ export class StoreCollectionPage implements OnDestroy {
   protected readonly totalCount = signal(0);
   protected readonly minPrice = signal<number | null>(null);
   protected readonly maxPrice = signal<number | null>(null);
+  protected readonly inStockOnly = signal(false);
   protected readonly priceFilterError = signal('');
   protected readonly skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
   private canonicalLink: HTMLLinkElement | null = null;
@@ -159,8 +161,10 @@ export class StoreCollectionPage implements OnDestroy {
     return (this.isCategory(item) ? item.imageAlt : item.logoAlt) || item.name;
   }
 
-  protected minPricePercent(): number { return (this.minPrice() ?? 0) / 100000000 * 100; }
-  protected maxPricePercent(): number { return (this.maxPrice() ?? 100000000) / 100000000 * 100; }
+  protected priceFloor(): number { return Math.max(0, this.filterOptions()?.minPrice ?? 0); }
+  protected priceLimit(): number { return Math.max(this.priceFloor(), this.filterOptions()?.maxPrice ?? 100000000); }
+  protected minPricePercent(): number { const range = this.priceLimit() - this.priceFloor(); return range > 0 ? ((this.minPrice() ?? this.priceFloor()) - this.priceFloor()) / range * 100 : 0; }
+  protected maxPricePercent(): number { const range = this.priceLimit() - this.priceFloor(); return range > 0 ? ((this.maxPrice() ?? this.priceLimit()) - this.priceFloor()) / range * 100 : 100; }
 
   protected isAttributeSelected(code: string, value: string): boolean { return this.selectedAttributeFilters().includes(`${code}:${value}`); }
   protected toggleAttributeFilter(code: string, value: string, checked: boolean): void {
@@ -238,8 +242,8 @@ export class StoreCollectionPage implements OnDestroy {
     if (!item) return;
     this.loadingProducts.set(true);
     const filters = this.isBrand
-      ? { brand: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice(), attributes: this.selectedAttributeFilters() }
-      : { category: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice(), attributes: this.selectedAttributeFilters() };
+      ? { brand: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice(), inStock: this.inStockOnly(), attributes: this.selectedAttributeFilters() }
+      : { category: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice(), inStock: this.inStockOnly(), attributes: this.selectedAttributeFilters() };
     this.subscription.add(this.api.getProducts(this.page(), 24, filters).subscribe({
       next: result => {
         this.products.set(result.items);
