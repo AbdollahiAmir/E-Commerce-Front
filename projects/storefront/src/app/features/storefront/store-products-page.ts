@@ -68,7 +68,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
 
       <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="mb-6 grid gap-3 border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 sm:grid-cols-2 lg:grid-cols-6">
         <label class="text-xs font-semibold text-[var(--color-text-muted)] lg:col-span-2">جست‌وجو
-          <input formControlName="search" placeholder="نام محصول..." class="mt-2 h-11 w-full rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm font-normal text-[var(--color-text)]">
+          <input formControlName="search" placeholder="نام محصول، برند یا SKU..." class="mt-2 h-11 w-full rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm font-normal text-[var(--color-text)]">
         </label>
         <label class="text-xs font-semibold text-[var(--color-text-muted)]">برند
           <select formControlName="brand" class="mt-2 h-11 w-full rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm font-normal text-[var(--color-text)]">
@@ -90,6 +90,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
             <option value="newest">جدیدترین</option><option value="oldest">قدیمی‌ترین</option><option value="price_asc">ارزان‌ترین</option><option value="price_desc">گران‌ترین</option><option value="name">نام محصول</option>
           </select>
         </label>
+        <label class="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-muted)]"><input type="checkbox" formControlName="inStock" class="size-4 accent-[var(--color-primary)]"> فقط کالاهای موجود</label>
         @if (filterError()) { <p role="alert" class="text-xs text-rose-600 sm:col-span-2 lg:col-span-6">{{ filterError() }}</p> }
         <div class="flex gap-2 sm:col-span-2 lg:col-span-6">
           <button type="submit" [disabled]="loading()" class="h-10 rounded-[4px] bg-[var(--color-primary)] px-5 text-xs font-bold text-[var(--color-on-primary)] disabled:opacity-50">اعمال فیلتر</button>
@@ -209,6 +210,7 @@ export class StoreProductsPage {
     category: new FormControl('', { nonNullable: true }),
     brand: new FormControl('', { nonNullable: true }),
     sort: new FormControl('newest', { nonNullable: true }),
+    inStock: new FormControl(false, { nonNullable: true }),
     minPrice: new FormControl<number>(0, { nonNullable: true }),
     maxPrice: new FormControl<number>(100000000, { nonNullable: true }),
   });
@@ -299,7 +301,7 @@ export class StoreProductsPage {
     this.load();
   }
   protected clearFilters(): void {
-    this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', minPrice: 0, maxPrice: 100000000 });
+    this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', inStock: false, minPrice: 0, maxPrice: 100000000 });
     this.filterError.set('');
     this.categoryPath.set([]);
     this.selectedAttributeFilters.set([]);
