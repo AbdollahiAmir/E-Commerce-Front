@@ -114,7 +114,7 @@ export const PAGE_BLOCK_REGISTRY: Record<string, PageBlockDefinition> = {
       { key: 'justifyContent', label: 'توزیع افقی', kind: 'select', options: ['start', 'center', 'end', 'spaceBetween', 'spaceAround', 'spaceEvenly'] },
       { key: 'alignItems', label: 'تراز عمودی', kind: 'select', options: ['start', 'center', 'end', 'stretch', 'baseline'] },
       { key: 'alignContent', label: 'تراز ردیف‌ها', kind: 'select', options: ['start', 'center', 'end', 'spaceBetween', 'spaceAround', 'stretch'] },
-      { key: 'maxWidth', label: 'حداکثر عرض کانتینر', kind: 'select', options: ['narrow', 'normal', 'wide', 'full'] },
+      { key: 'maxWidth', label: 'حداکثر عرض کانتینر', kind: 'text' },
       { key: 'gap', label: 'فاصله بلوک‌ها', kind: 'select', options: ['none', 'xs', 'sm', 'md', 'lg', 'xl'] },
       { key: 'rowGap', label: 'فاصله ردیف‌ها', kind: 'select', options: ['none', 'xs', 'sm', 'md', 'lg', 'xl'] },
       { key: 'columnGap', label: 'فاصله ستون‌ها', kind: 'select', options: ['none', 'xs', 'sm', 'md', 'lg', 'xl'] },
