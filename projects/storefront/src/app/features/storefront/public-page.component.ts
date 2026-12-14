@@ -189,7 +189,7 @@ export class PublicPageBlockComponent {
   }
   blockStyleClasses(): string {
     const responsive = this.block?.responsive;
-    const hidden = ['mobile','tablet','desktop'].filter(device => (responsive as Record<string, {hidden?:boolean}|null|undefined)?.[device]?.hidden).map(device => 'page-block-hidden-' + device);
+    const hidden = ['mobile','tablet','desktop'].filter(device => (responsive as Record<string, { hidden?: boolean } | null | undefined>)?.[device]?.hidden).map(device => 'page-block-hidden-' + device);
     return ['page-block-responsive', ...hidden].join(' ');
   }
   blockStyleInline(): string {
