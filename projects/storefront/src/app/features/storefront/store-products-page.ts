@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
-import { StoreBrand, StoreCategory, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
+import { StoreBrand, StoreCategory, StoreFilters, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
 
 @Component({
@@ -96,6 +96,28 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           <button type="button" (click)="clearFilters()" [disabled]="loading()" class="h-10 rounded-[4px] border border-[var(--color-border)] px-4 text-xs font-semibold text-[var(--color-text)] disabled:opacity-50">پاک‌کردن</button>
         </div>
       </form>
+
+      @if (filterOptions()?.attributes?.length) {
+        <details class="mb-6 border border-[var(--color-border)] bg-[var(--color-card-background)] p-4" open>
+          <summary class="cursor-pointer text-sm font-bold text-[var(--color-heading)]">فیلتر بر اساس ویژگی‌ها</summary>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @for (attribute of filterOptions()!.attributes; track attribute.code) {
+              <fieldset class="min-w-0">
+                <legend class="mb-2 text-xs font-bold text-[var(--color-text)]">{{ attribute.name }}</legend>
+                <div class="flex flex-wrap gap-2">
+                  @for (option of attribute.values; track option.value) {
+                    <label class="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[var(--color-border)] px-2.5 py-2 text-xs text-[var(--color-text)]">
+                      <input type="checkbox" [checked]="isAttributeSelected(attribute.code,option.value)" (change)="toggleAttributeFilter(attribute.code,option.value,$any($event.target).checked)" class="accent-[var(--color-primary)]">
+                      @if (attribute.isColor && option.colorCode) { <span class="size-3 rounded-full border border-black/10" [style.background-color]="option.colorCode"></span> }
+                      <span>{{ option.value }}</span><span class="text-[10px] text-[var(--color-text-muted)]">({{ option.count }})</span>
+                    </label>
+                  }
+                </div>
+              </fieldset>
+            }
+          </div>
+        </details>
+      }
 
       @if (error()) { <div role="alert" class="mb-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{{ error() }}</div> }
       @if (loading()) {
@@ -193,6 +215,8 @@ export class StoreProductsPage {
   protected readonly products = signal<StoreProductListItem[]>([]);
   protected readonly categories = signal<StoreCategory[]>([]);
   protected readonly brands = signal<StoreBrand[]>([]);
+  protected readonly filterOptions = signal<StoreFilters | null>(null);
+  protected readonly selectedAttributeFilters = signal<string[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly filterError = signal('');
@@ -205,6 +229,7 @@ export class StoreProductsPage {
   constructor() {
     this.api.getCategories().subscribe({ next: (items) => this.categories.set(items), error: () => undefined });
     this.api.getBrands().subscribe({ next: (items) => this.brands.set(items), error: () => undefined });
+    this.loadFilters();
     this.load();
   }
 
@@ -218,24 +243,39 @@ export class StoreProductsPage {
   protected selectCategory(category: StoreCategory): void {
     this.categoryPath.update(path => [...path, category]);
     this.filters.controls.category.setValue(category.slug);
+    this.loadFilters();
     this.page.set(1);
     this.load();
   }
   protected goToRoot(): void {
     this.categoryPath.set([]);
     this.filters.controls.category.setValue('');
+    this.loadFilters();
+    this.selectedAttributeFilters.set([]);
     this.page.set(1);
     this.load();
   }
   protected goToParentCategory(): void {
     this.categoryPath.update(path => path.slice(0, -1));
     this.filters.controls.category.setValue(this.categoryPath().at(-1)?.slug ?? '');
+    this.loadFilters();
     this.page.set(1);
     this.load();
   }
   protected goToPath(index: number): void {
     this.categoryPath.update(path => path.slice(0, index + 1));
     this.filters.controls.category.setValue(this.categoryPath().at(-1)?.slug ?? '');
+    this.loadFilters();
+    this.page.set(1);
+    this.load();
+  }
+  private loadFilters(): void {
+    this.api.getFilters(this.filters.controls.category.value || undefined).subscribe({ next: result => this.filterOptions.set(result), error: () => this.filterOptions.set(null) });
+  }
+  protected isAttributeSelected(code: string, value: string): boolean { return this.selectedAttributeFilters().includes(`${code}:${value}`); }
+  protected toggleAttributeFilter(code: string, value: string, checked: boolean): void {
+    const key = `${code}:${value}`;
+    this.selectedAttributeFilters.update(items => checked ? [...new Set([...items, key])] : items.filter(item => item !== key));
     this.page.set(1);
     this.load();
   }
@@ -260,6 +300,8 @@ export class StoreProductsPage {
     this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', minPrice: 0, maxPrice: 100000000 });
     this.filterError.set('');
     this.categoryPath.set([]);
+    this.selectedAttributeFilters.set([]);
+    this.loadFilters();
     this.page.set(1);
     this.load();
   }
@@ -268,7 +310,7 @@ export class StoreProductsPage {
   private load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.getProducts(this.page(), 24, this.filters.getRawValue()).subscribe({
+    this.api.getProducts(this.page(), 24, { ...this.filters.getRawValue(), attributes: this.selectedAttributeFilters() }).subscribe({
       next: (result) => { this.products.set(result.items); this.totalCount.set(result.totalCount); this.totalPages.set(Math.max(1, result.totalPages)); this.loading.set(false); },
       error: (error: unknown) => { this.loading.set(false); this.error.set(error instanceof HttpErrorResponse ? error.error?.detail ?? 'دریافت محصولات انجام نشد.' : 'دریافت محصولات انجام نشد.'); },
     });
