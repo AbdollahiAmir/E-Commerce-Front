@@ -64,14 +64,15 @@ export class PublicPageComponent implements OnInit {
 @Component({
   selector: 'app-public-page-block',
   template: `
-    <div (dragover)="editMode && allowBlockDrop($event)" (drop)="editMode && dropBeforeSelf($event)" [style.width.%]="editMode && selectedBlockId === block.id ? (resizePreviewWidth ?? number('canvasWidth',100)) : number('canvasWidth',100)" [attr.draggable]="editMode ? 'true' : null" (dragstart)="editMode && startBlockDrag($event)" [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
+    <div (dragover)="editMode && allowBlockDrop($event)" (dragleave)="editMode && clearBlockDrop($event)" (drop)="editMode && dropBeforeSelf($event)" [style.width.%]="editMode && selectedBlockId === block.id ? (resizePreviewWidth ?? number('canvasWidth',100)) : number('canvasWidth',100)" [style.min-height.px]="resizePreviewHeight ?? (number('canvasHeight',0) || null)" [attr.draggable]="editMode ? 'true' : null" (dragstart)="editMode && startBlockDrag($event)" [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
       @if (editMode && selectedBlockId === block.id) {
         <div class="page-builder-floating-tools" (click)="$event.stopPropagation()">
           <span class="page-builder-floating-tools__label">{{ block.type }}</span>
           <button type="button" (click)="blockAction.emit({id:block.id,action:'duplicate'})" aria-label="تکثیر المان" title="تکثیر">⧉</button>
           <button type="button" (click)="blockAction.emit({id:block.id,action:'delete'})" aria-label="حذف المان" title="حذف" class="page-builder-floating-tools__delete">×</button>
         </div>
-        <button type="button" class="page-builder-resize-handle" (pointerdown)="startResize($event)" aria-label="تغییر اندازه المان" title="برای تغییر عرض بکشید"></button>
+        <button type="button" class="page-builder-resize-handle page-builder-resize-handle--width" (pointerdown)="startResize($event)" aria-label="تغییر عرض المان" title="برای تغییر عرض بکشید"></button>
+        <button type="button" class="page-builder-resize-handle page-builder-resize-handle--height" (pointerdown)="startHeightResize($event)" aria-label="تغییر ارتفاع المان" title="برای تغییر ارتفاع بکشید"></button>
       }
     @switch (block.type) {
       @case ('hero') {
@@ -149,7 +150,9 @@ export class PublicPageComponent implements OnInit {
     .page-builder-floating-tools button:hover { background:#eef2ff; color:#4338ca; }
     .page-builder-floating-tools .page-builder-floating-tools__delete:hover { background:#fff1f2; color:#e11d48; }
     .page-builder-floating-tools__label { padding-inline:.4rem; font-size:10px; color:#64748b; }
-    .page-builder-resize-handle { position:absolute; z-index:35; left:-5px; bottom:-5px; width:12px; height:12px; border:2px solid white; border-radius:50%; background:#4f46e5; box-shadow:0 0 0 1px #4f46e5; cursor:ew-resize; touch-action:none; }
+    .page-builder-resize-handle { position:absolute; z-index:35; width:12px; height:12px; border:2px solid white; border-radius:50%; background:#4f46e5; box-shadow:0 0 0 1px #4f46e5; touch-action:none; }
+    .page-builder-resize-handle--width { left:-5px; bottom:-5px; cursor:ew-resize; }
+    .page-builder-resize-handle--height { left:50%; bottom:-5px; cursor:ns-resize; }
     .page-column--selected { outline:2px solid #4f46e5; outline-offset:3px; border-radius:.5rem; background-color:rgb(238 242 255 / .28); }
     .page-builder-drop-active { outline:2px dashed #6366f1 !important; outline-offset:-3px; background-color:rgb(224 231 255 / .55) !important; }
     .page-column__empty { display:flex; min-height:5rem; align-items:center; justify-content:center; border:1px dashed #a5b4fc; border-radius:.5rem; background:rgb(238 242 255 / .45); color:#6366f1; font-size:11px; text-align:center; padding:1rem; }
@@ -208,23 +211,35 @@ export class PublicPageBlockComponent {
   @Output() columnSelect = new EventEmitter<{ blockId: string; index: number }>();
   @Output() imageRequest = new EventEmitter<string>();
   @Output() blockAction = new EventEmitter<{ id: string; action: 'duplicate' | 'delete' }>();
-  @Output() resizeChange = new EventEmitter<{ id: string; width: number }>();
+  @Output() resizeChange = new EventEmitter<{ id: string; width?: number; height?: number }>();
   @Output() blockChange = new EventEmitter<PageBlock>();
   @Output() blockSelect = new EventEmitter<string>();
   onBlockClick(event: Event): void { event.stopPropagation(); this.blockSelect.emit(this.block.id); }
   startBlockDrag(event: DragEvent): void { event.stopPropagation(); event.dataTransfer?.setData('text/plain', this.block.id); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; }
-  allowBlockDrop(event: DragEvent): void { event.preventDefault(); (event.currentTarget as HTMLElement | null)?.classList.add('page-builder-drop-active'); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; }
-  clearBlockDrop(event: DragEvent): void { (event.currentTarget as HTMLElement | null)?.classList.remove('page-builder-drop-active'); }
+  allowBlockDrop(event: DragEvent): void { event.preventDefault(); event.stopPropagation(); (event.currentTarget as HTMLElement | null)?.classList.add('page-builder-drop-active'); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; }
+  clearBlockDrop(event: DragEvent): void { event.stopPropagation(); (event.currentTarget as HTMLElement | null)?.classList.remove('page-builder-drop-active'); }
   dropBeforeSelf(event: DragEvent): void { event.preventDefault(); event.stopPropagation(); this.clearBlockDrop(event); const sourceId=event.dataTransfer?.getData('text/plain'); if(sourceId && this.parentBlockId) this.blockMove.emit({sourceId,targetBlockId:this.parentBlockId,targetColumnIndex:this.parentColumnIndex,targetIndex:this.siblingIndex ?? 0}); else if(sourceId) this.blockMove.emit({sourceId,targetBlockId:null,targetColumnIndex:null,targetIndex:this.siblingIndex ?? 0}); }
   dropIntoContainer(event: DragEvent): void { event.preventDefault(); event.stopPropagation(); this.clearBlockDrop(event); const sourceId = event.dataTransfer?.getData('text/plain'); if (sourceId) this.blockMove.emit({ sourceId, targetBlockId: this.block.id, targetColumnIndex: null }); }
   dropIntoColumn(event: DragEvent,index: number): void { event.preventDefault(); event.stopPropagation(); this.clearBlockDrop(event); const sourceId = event.dataTransfer?.getData('text/plain'); if (sourceId) this.blockMove.emit({ sourceId, targetBlockId: this.block.id, targetColumnIndex: index }); }
   selectColumnAt(event: Event,index: number): void { event.stopPropagation(); this.columnSelect.emit({ blockId: this.block.id, index }); }
   requestImageChange(event: Event): void { event.preventDefault(); event.stopPropagation(); this.imageRequest.emit(this.block.id); }
   resizePreviewWidth: number | null = null;
-  private resizeStartX = 0; private resizeStartWidth = 100; private resizing = false;
-  startResize(event: PointerEvent): void { event.preventDefault(); event.stopPropagation(); this.resizeStartX = event.clientX; this.resizeStartWidth = this.number('canvasWidth',100); this.resizing = true; }
-  @HostListener('document:pointermove',['$event']) onResizeMove(event: PointerEvent): void { if (!this.resizing) return; const host = this.host.nativeElement.getBoundingClientRect(); const delta = this.resizeStartX - event.clientX; this.resizePreviewWidth = Math.max(25,Math.min(100,this.resizeStartWidth + delta / Math.max(this.host.nativeElement.parentElement?.getBoundingClientRect().width ?? host.width,1) * 100)); }
-  @HostListener('document:pointerup') onResizeEnd(): void { if (!this.resizing) return; this.resizing = false; if (this.resizePreviewWidth !== null) this.resizeChange.emit({ id: this.block.id, width: Math.round(this.resizePreviewWidth) }); this.resizePreviewWidth = null; }
+  resizePreviewHeight: number | null = null;
+  private resizeStartX = 0; private resizeStartY = 0; private resizeStartWidth = 100; private resizeStartHeight = 0; private resizing = false; private resizingHeight = false;
+  startResize(event: PointerEvent): void { event.preventDefault(); event.stopPropagation(); this.resizeStartX = event.clientX; this.resizeStartWidth = this.number('canvasWidth',100); this.resizing = true; this.resizingHeight = false; }
+  startHeightResize(event: PointerEvent): void { event.preventDefault(); event.stopPropagation(); this.resizeStartY = event.clientY; this.resizeStartHeight = this.number('canvasHeight',this.host.nativeElement.getBoundingClientRect().height); this.resizing = true; this.resizingHeight = true; }
+  @HostListener('document:pointermove',['$event']) onResizeMove(event: PointerEvent): void {
+    if (!this.resizing) return;
+    if (this.resizingHeight) this.resizePreviewHeight = Math.max(40,Math.min(1200,this.resizeStartHeight + event.clientY - this.resizeStartY));
+    else { const host = this.host.nativeElement.getBoundingClientRect(); const delta = this.resizeStartX - event.clientX; this.resizePreviewWidth = Math.max(25,Math.min(100,this.resizeStartWidth + delta / Math.max(this.host.nativeElement.parentElement?.getBoundingClientRect().width ?? host.width,1) * 100)); }
+  }
+  @HostListener('document:pointerup') onResizeEnd(): void {
+    if (!this.resizing) return;
+    this.resizing = false;
+    if (this.resizingHeight && this.resizePreviewHeight !== null) this.resizeChange.emit({ id:this.block.id,height:Math.round(this.resizePreviewHeight) });
+    else if (this.resizePreviewWidth !== null) this.resizeChange.emit({ id:this.block.id,width:Math.round(this.resizePreviewWidth) });
+    this.resizePreviewWidth = null; this.resizePreviewHeight = null;
+  }
   private readonly host = inject(ElementRef<HTMLElement>);
   commitEditable(key: string, event: Event): void {
     const element = event.target as HTMLElement;
