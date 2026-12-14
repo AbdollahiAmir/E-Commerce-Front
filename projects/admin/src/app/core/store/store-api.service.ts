@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { StoreBrand, StoreCategory, StorePagedResult, StoreProduct, StoreProductListItem } from './store.models';
+import { StoreBrand, StoreCategory, StoreFilters, StorePagedResult, StoreProduct, StoreProductListItem } from './store.models';
 
 export interface StoreProductFilters {
   search?: string;
@@ -11,6 +11,7 @@ export interface StoreProductFilters {
   maxPrice?: number | null;
   inStock?: boolean;
   sort?: string;
+  attributes?: string[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -26,6 +27,7 @@ export class StoreApiService {
     if (filters.maxPrice !== null && filters.maxPrice !== undefined) params = params.set('maxPrice', filters.maxPrice);
     if (filters.inStock) params = params.set('inStock', true);
     if (filters.sort) params = params.set('sort', filters.sort);
+    for (const attribute of filters.attributes ?? []) params = params.append('attr', attribute);
     return this.http.get<StorePagedResult<StoreProductListItem>>('/api/store/products', { params });
   }
 
@@ -39,6 +41,12 @@ export class StoreApiService {
 
   trackBrandView(slug: string): Observable<void> {
     return this.http.post<void>(`/api/store/brands/${encodeURIComponent(slug)}/view`, {});
+  }
+
+  getFilters(category?: string): Observable<StoreFilters> {
+    let params = new HttpParams();
+    if (category) params = params.set('category', category);
+    return this.http.get<StoreFilters>('/api/store/filters', { params });
   }
 
   getProduct(slug: string): Observable<StoreProduct> {
