@@ -14,7 +14,7 @@ import { PageBlock, PublicPage } from '../../../../../admin/src/app/core/pages/p
       @else if (error()) { <div class="py-24 text-center"><h1 class="text-2xl font-bold text-slate-800">صفحه پیدا نشد</h1><p class="mt-3 text-sm text-slate-500">{{ error() }}</p><a routerLink="/" class="mt-6 inline-flex rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white">بازگشت به خانه</a></div> }
       @else if (page(); as current) {
         <header class="mb-8"><h1 class="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">{{ current.title }}</h1></header>
-        <div class="space-y-8" [style.max-width]="pageContentWidth(current.content.settings?.contentWidth)" [style.background-color]="pageBackground(current.content.settings?.background)" style="margin-inline:auto">
+        <div class="public-page-content space-y-8" [style.max-width]="pageContentWidth(current.content.settings?.contentWidth)" [style.background-color]="pageBackground(current.content.settings?.background)" style="margin-inline:auto">
           @for (block of current.content.blocks; track block.id) { <app-public-page-block [block]="block" /> }
         </div>
       }
@@ -146,6 +146,7 @@ export class PublicPageComponent implements OnInit {
   styles: [`
     :host { display: block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
     :host(.page-block-inline-host) { display: contents; }
+    .public-page-content { container-type: inline-size; }
     
     
     
@@ -174,31 +175,27 @@ export class PublicPageComponent implements OnInit {
     .page-columns-grid--stretch { align-items: stretch; }
     .page-container { display: flex; min-width: 0; width: 100%; margin-inline: auto; }
     .page-container > app-public-page-block { min-width: 0; max-width: 100%; }
-    @media (max-width: 767px) { .page-container { flex-direction: var(--mobile-direction, inherit) !important; flex-wrap: var(--mobile-wrap, inherit) !important; justify-content: var(--mobile-justify, inherit) !important; align-items: var(--mobile-align, inherit) !important; align-content: var(--mobile-content, inherit) !important; gap: var(--mobile-gap, inherit) !important; row-gap: var(--mobile-row-gap, inherit) !important; column-gap: var(--mobile-column-gap, inherit) !important; } }
-    @media (min-width: 768px) and (max-width: 1023px) { .page-container { flex-direction: var(--tablet-direction, inherit) !important; flex-wrap: var(--tablet-wrap, inherit) !important; justify-content: var(--tablet-justify, inherit) !important; align-items: var(--tablet-align, inherit) !important; align-content: var(--tablet-content, inherit) !important; gap: var(--tablet-gap, inherit) !important; row-gap: var(--tablet-row-gap, inherit) !important; column-gap: var(--tablet-column-gap, inherit) !important; } }
-    @media (min-width: 1024px) { .page-container { flex-direction: var(--desktop-direction, inherit) !important; flex-wrap: var(--desktop-wrap, inherit) !important; justify-content: var(--desktop-justify, inherit) !important; align-items: var(--desktop-align, inherit) !important; align-content: var(--desktop-content, inherit) !important; gap: var(--desktop-gap, inherit) !important; row-gap: var(--desktop-row-gap, inherit) !important; column-gap: var(--desktop-column-gap, inherit) !important; } }
+    @container (max-width: 767px) { .page-container { flex-direction: var(--mobile-direction, inherit) !important; flex-wrap: var(--mobile-wrap, inherit) !important; justify-content: var(--mobile-justify, inherit) !important; align-items: var(--mobile-align, inherit) !important; align-content: var(--mobile-content, inherit) !important; gap: var(--mobile-gap, inherit) !important; row-gap: var(--mobile-row-gap, inherit) !important; column-gap: var(--mobile-column-gap, inherit) !important; } }
+    @container (min-width: 768px) and (max-width: 1023px) { .page-container { flex-direction: var(--tablet-direction, inherit) !important; flex-wrap: var(--tablet-wrap, inherit) !important; justify-content: var(--tablet-justify, inherit) !important; align-items: var(--tablet-align, inherit) !important; align-content: var(--tablet-content, inherit) !important; gap: var(--tablet-gap, inherit) !important; row-gap: var(--tablet-row-gap, inherit) !important; column-gap: var(--tablet-column-gap, inherit) !important; } }
+    @container (min-width: 1024px) { .page-container { flex-direction: var(--desktop-direction, inherit) !important; flex-wrap: var(--desktop-wrap, inherit) !important; justify-content: var(--desktop-justify, inherit) !important; align-items: var(--desktop-align, inherit) !important; align-content: var(--desktop-content, inherit) !important; gap: var(--desktop-gap, inherit) !important; row-gap: var(--desktop-row-gap, inherit) !important; column-gap: var(--desktop-column-gap, inherit) !important; } }
     
     
     
     .page-container > :first-child { margin-top: 0; }
     .page-container > :last-child { margin-bottom: 0; }
     .page-gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-    @media (min-width: 768px) {
+    @container (min-width: 768px) {
       .page-feature-grid, .page-gallery-grid { grid-template-columns: repeat(var(--page-columns, 3), minmax(0, 1fr)); }
       .page-column { grid-column: span var(--tablet-span, 12); }
     }
-    @media (min-width: 1024px) { .page-column { grid-column: span var(--desktop-span, 12); } }
-    @media (max-width: 767px) { .page-column { grid-column: span var(--mobile-span, 12); } }
-    @media (max-width: 767px) {
-      .page-block-hidden-mobile { display: none !important; }
-    }
-    @media (min-width: 768px) and (max-width: 1023px) {
-      .page-block-hidden-tablet { display: none !important; }
-    }
-    @media (min-width: 1024px) { .page-block-hidden-desktop { display: none !important; } }
-    @media (max-width: 767px) { .page-block-responsive { text-align: var(--mobile-align, inherit) !important; background-color: var(--mobile-background, inherit) !important; } }
-    @media (min-width: 768px) and (max-width: 1023px) { .page-block-responsive { text-align: var(--tablet-align, inherit) !important; background-color: var(--tablet-background, inherit) !important; } }
-    @media (min-width: 1024px) { .page-block-responsive { text-align: var(--desktop-align, inherit) !important; background-color: var(--desktop-background, inherit) !important; } }
+    @container (min-width: 1024px) { .page-column { grid-column: span var(--desktop-span, 12); } }
+    @container (max-width: 767px) { .page-column { grid-column: span var(--mobile-span, 12); } }
+    @container (max-width: 767px) { .page-block-hidden-mobile { display: none !important; } }
+    @container (min-width: 768px) and (max-width: 1023px) { .page-block-hidden-tablet { display: none !important; } }
+    @container (min-width: 1024px) { .page-block-hidden-desktop { display: none !important; } }
+    @container (max-width: 767px) { :host(.page-block-responsive) { width: var(--mobile-width, auto) !important; height: var(--mobile-height, auto) !important; min-width: var(--mobile-minWidth, 0) !important; min-height: var(--mobile-minHeight, 0) !important; max-height: var(--mobile-maxHeight, none) !important; flex-basis: var(--mobile-flexBasis, auto) !important; flex-grow: var(--mobile-flexGrow, 1) !important; flex-shrink: var(--mobile-flexShrink, 1) !important; align-self: var(--mobile-alignSelf, auto) !important; order: var(--mobile-order, 0) !important; } .page-block-responsive { text-align: var(--mobile-align, inherit) !important; background-color: var(--mobile-background, inherit) !important; } }
+    @container (min-width: 768px) and (max-width: 1023px) { :host(.page-block-responsive) { width: var(--tablet-width, auto) !important; height: var(--tablet-height, auto) !important; min-width: var(--tablet-minWidth, 0) !important; min-height: var(--tablet-minHeight, 0) !important; max-height: var(--tablet-maxHeight, none) !important; flex-basis: var(--tablet-flexBasis, auto) !important; flex-grow: var(--tablet-flexGrow, 1) !important; flex-shrink: var(--tablet-flexShrink, 1) !important; align-self: var(--tablet-alignSelf, auto) !important; order: var(--tablet-order, 0) !important; } .page-block-responsive { text-align: var(--tablet-align, inherit) !important; background-color: var(--tablet-background, inherit) !important; } }
+    @container (min-width: 1024px) { :host(.page-block-responsive) { width: var(--desktop-width, auto) !important; height: var(--desktop-height, auto) !important; min-width: var(--desktop-minWidth, 0) !important; min-height: var(--desktop-minHeight, 0) !important; max-height: var(--desktop-maxHeight, none) !important; flex-basis: var(--desktop-flexBasis, auto) !important; flex-grow: var(--desktop-flexGrow, 1) !important; flex-shrink: var(--desktop-flexShrink, 1) !important; align-self: var(--desktop-alignSelf, auto) !important; order: var(--desktop-order, 0) !important; } .page-block-responsive { text-align: var(--desktop-align, inherit) !important; background-color: var(--desktop-background, inherit) !important; } }
   `],
 })
 export class PublicPageBlockComponent {
@@ -223,6 +220,7 @@ export class PublicPageBlockComponent {
   @HostBinding('style.maxHeight') get hostMaxHeight(): string | null { return this.safeSize(this.block?.style?.maxHeight) || null; }
   @HostBinding('style.alignSelf') get hostAlignSelf(): string | null { return this.block?.style?.alignSelf || null; }
   @HostBinding('style.order') get hostOrder(): string | null { return this.block?.style?.order == null ? null : String(this.block.style.order); }
+  @HostBinding('style') get hostResponsiveStyle(): string { const css: string[] = []; const base = this.block?.style ?? {}; const responsive = this.block?.responsive as Record<string,{style?:Record<string,unknown>}|null|undefined> | undefined; const keys = ['width','height','minWidth','maxHeight','minHeight','flexBasis','flexGrow','flexShrink','alignSelf','order']; for (const device of ['mobile','tablet','desktop']) { const override = responsive?.[device]?.style ?? {}; for (const key of keys) { const value = override[key] ?? (base as Record<string,unknown>)[key]; if (value !== undefined && value !== null && value !== '') css.push(`--${device}-${key}:${key === 'width' || key === 'height' || key === 'minWidth' || key === 'maxHeight' || key === 'minHeight' || key === 'flexBasis' ? this.safeSize(value) : String(value)}`); } } return css.join(';'); }
   @Output() blockMove = new EventEmitter<{ sourceId: string; targetBlockId: string | null; targetColumnIndex: number | null; targetIndex?: number }>();
   @Output() columnSelect = new EventEmitter<{ blockId: string; index: number }>();
   @Output() imageRequest = new EventEmitter<string>();
@@ -321,7 +319,6 @@ export class PublicPageBlockComponent {
   flexDirection(value: string): string { const map: Record<string,string> = { row:'row', column:'column', rowReverse:'row-reverse', columnReverse:'column-reverse', 'row-reverse':'row-reverse', 'column-reverse':'column-reverse' }; return map[value] ?? 'column'; }
   flexWrap(value: string): string { return value === 'wrapReverse' ? 'wrap-reverse' : value === 'nowrap' ? 'nowrap' : 'wrap'; }
   flexAlignment(value: string): string { const map: Record<string,string> = { start:'flex-start', end:'flex-end', spaceBetween:'space-between', spaceAround:'space-around', spaceEvenly:'space-evenly', center:'center', stretch:'stretch', baseline:'baseline', auto:'auto' }; return map[value] ?? value; }
-  childFlex(block: PageBlock): string { const style = block.style ?? {}; const grow = Number.isFinite(style.flexGrow) ? style.flexGrow : 0; const shrink = Number.isFinite(style.flexShrink) ? style.flexShrink : 1; const basis = this.safeSize(style.flexBasis ?? style.width ?? 'auto') || 'auto'; return `${grow} ${shrink} ${basis}`; }
   containerResponsiveStyle(): string { const css: string[] = []; const props = this.block?.props ?? {}; const base: Record<string,string> = { direction: this.flexDirection(String(props['direction'] ?? 'column')), wrap: String(props['wrap'] ?? 'wrap'), justify: String(props['justifyContent'] ?? 'flex-start'), align: String(props['alignItems'] ?? 'stretch'), content: String(props['alignContent'] ?? 'stretch'), gap: this.safeSize(props['gap']) || '1rem', 'row-gap': this.safeSize(props['rowGap']) || this.safeSize(props['gap']) || '1rem', 'column-gap': this.safeSize(props['columnGap']) || this.safeSize(props['gap']) || '1rem' }; const responsive = this.block?.responsive as Record<string,{layout?:Record<string,unknown>}|null|undefined> | undefined; for (const device of ['mobile','tablet','desktop']) { const layout = responsive?.[device]?.layout ?? {}; const values: Record<string,string> = { direction: this.flexDirection(String(layout['direction'] ?? base['direction'])), wrap: this.flexWrap(String(layout['wrap'] ?? base['wrap'])), justify: this.flexAlignment(String(layout['justifyContent'] ?? base['justify'])), align: this.flexAlignment(String(layout['alignItems'] ?? base['align'])), content: this.flexAlignment(String(layout['alignContent'] ?? base['content'])), gap: this.safeSize(layout['gap']) || base['gap'], 'row-gap': this.safeSize(layout['rowGap']) || base['row-gap'], 'column-gap': this.safeSize(layout['columnGap']) || base['column-gap'] }; for (const [key,value] of Object.entries(values)) css.push(`--${device}-${key}:${value}`); } return css.join(';'); }
   inlineFlexBasis(): string { return this.childFlex(this.block); }
   blockStyleClasses(): string {
