@@ -69,7 +69,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               </div>
             }
             @if (pageId() && currentDetails()?.status === 'published' && canManage()) { <button type="button" (click)="changeStatus(pageId()!, false)" [disabled]="busy()" class="h-9 rounded-lg border border-amber-200 px-3 text-xs font-semibold text-amber-700">لغو انتشار</button> }
-            <button type="button" (click)="savePage()" [disabled]="busy() || !title().trim() || !canManage()" class="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : 'ذخیره' }}</button>
+            <button type="button" (click)="savePage()" [disabled]="busy() || !title().trim() || !canManage()" title="ذخیره (Ctrl+S)" aria-keyshortcuts="Control+S Meta+S" class="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : 'ذخیره' }} <span class="mr-1 hidden text-[10px] font-medium opacity-70 xl:inline">⌘/Ctrl S</span></button>
             @if (pageId() && currentDetails()?.status !== 'published' && canManage()) { <button type="button" (click)="publishCurrent()" [disabled]="busy() || dirty()" class="h-9 rounded-lg border border-emerald-200 px-3 text-xs font-semibold text-emerald-700 disabled:opacity-40">انتشار</button> }
           </div>
         </header>
@@ -469,6 +469,46 @@ export class PageBuilderPage implements OnInit {
     if (this.busy() || !this.canDeactivate()) return;
     this.editing.set(false); this.loadPages();
   }
+  @HostListener('window:keydown', ['$event'])
+  onEditorKeydown(event: KeyboardEvent): void {
+    if (!this.editing() || event.altKey || event.repeat) return;
+    const modifier = event.ctrlKey || event.metaKey;
+    if (!modifier && event.key !== 'Escape') return;
+
+    const target = event.target;
+    const isTextEntry = target instanceof HTMLElement &&
+      !!target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]');
+
+    if (modifier && event.key.toLowerCase() === 's') {
+      event.preventDefault();
+      if (!this.busy() && this.canManage() && this.title().trim()) this.savePage();
+      return;
+    }
+
+    if (isTextEntry) return;
+    if (event.key === 'Escape') {
+      if (this.previewMode()) {
+        event.preventDefault();
+        this.exitPreview();
+      }
+      return;
+    }
+    if (!modifier || this.busy() || this.previewMode()) return;
+
+    const key = event.key.toLowerCase();
+    if (key === 'z' && event.shiftKey || key === 'y') {
+      if (this.canRedo()) {
+        event.preventDefault();
+        this.redo();
+      }
+    } else if (key === 'z') {
+      if (this.canUndo()) {
+        event.preventDefault();
+        this.undo();
+      }
+    }
+  }
+
   @HostListener('window:beforeunload', ['$event'])
   beforeUnload(event: BeforeUnloadEvent): void {
     if (!this.dirty()) return;
