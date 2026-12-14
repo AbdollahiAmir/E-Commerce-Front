@@ -27,14 +27,56 @@ export interface PageImageReference {
   url: string | null;
 }
 
+export interface SpacingBox {
+  top?: string | null;
+  bottom?: string | null;
+  start?: string | null;
+  end?: string | null;
+}
+
+export interface PageBlockStyle {
+  textColor?: string | null;
+  background?: string | null;
+  backgroundImage?: { mediaId: string; url?: string | null } | null;
+  backgroundOverlay?: string | null;
+  padding?: SpacingBox | null;
+  margin?: SpacingBox | null;
+  borderWidth?: string | null;
+  borderColor?: string | null;
+  borderStyle?: string | null;
+  radius?: string | null;
+  shadow?: string | null;
+  textAlign?: string | null;
+  maxWidth?: string | null;
+}
+
+export interface PageDeviceOverride {
+  hidden?: boolean | null;
+  style?: Omit<PageBlockStyle, 'backgroundImage'> | null;
+}
+
+export interface PageResponsiveSettings {
+  mobile?: PageDeviceOverride | null;
+  tablet?: PageDeviceOverride | null;
+  desktop?: PageDeviceOverride | null;
+}
+
 export interface PageBlock {
   id: string;
   type: string;
   props: Record<string, unknown>;
+  style?: PageBlockStyle | null;
+  responsive?: PageResponsiveSettings | null;
+}
+
+export interface PageSettings {
+  contentWidth?: string | null;
+  background?: string | null;
 }
 
 export interface PageDocument {
   version: 1;
+  settings?: PageSettings | null;
   blocks: PageBlock[];
 }
 
@@ -71,6 +113,10 @@ export interface PageConfig {
   allowedClasses: string[];
   palette: string[];
   icons: string[];
+  styleTokens: Record<string, string[]>;
+  maxLayoutDepth: number;
+  maxChildren: number;
+  maxColumnSpan: number;
   maxBlocks: number;
   maxContentBytes: number;
 }
