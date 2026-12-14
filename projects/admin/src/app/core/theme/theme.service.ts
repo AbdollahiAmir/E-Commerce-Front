@@ -8,6 +8,16 @@ const THEME_STORAGE_KEY = 'storefront.theme';
 export class ThemeService {
   readonly isDark = signal(false);
 
+  private lightPalette: Record<string, string> | null = null;
+  private darkPalette: Record<string, string> | null = null;
+  private appliedColorKeys = new Set<string>();
+
+  setPalettes(light: Record<string, string>, dark: Record<string, string>): void {
+    this.lightPalette = light;
+    this.darkPalette = dark;
+    this.apply(this.isDark() ? 'dark' : 'light');
+  }
+
   private readonly mediaQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     ? window.matchMedia('(prefers-color-scheme: dark)')
     : null;
@@ -47,6 +57,14 @@ export class ThemeService {
     if (typeof document !== 'undefined') {
       document.documentElement.dataset['theme'] = theme;
       document.documentElement.style.colorScheme = theme;
+      const palette = theme === 'dark' ? this.darkPalette : this.lightPalette;
+      const keys = new Set([...this.appliedColorKeys, ...Object.keys(palette ?? {})]);
+      for (const key of keys) {
+        const value = palette?.[key];
+        if (value) document.documentElement.style.setProperty(`--color-${key}`, value);
+        else document.documentElement.style.removeProperty(`--color-${key}`);
+      }
+      this.appliedColorKeys = new Set(Object.keys(palette ?? {}));
     }
   }
 }
