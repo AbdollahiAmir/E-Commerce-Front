@@ -153,7 +153,7 @@ const STATIC_PAGE_DEFINITIONS: Record<StaticPageKey, { title: string; descriptio
               <p class="mb-5 text-sm leading-7 text-slate-500">{{ staticDescription(activeStaticKey()!) }}</p>
               <div class="grid gap-5 md:grid-cols-2">
                 @for (definition of activeDefinitions(); track definition.key) {
-                  <div class="min-w-0 rounded-lg border border-slate-100 p-4" [class.md:col-span-2]="definition.type === 'image'">
+                  <div class="min-w-0 rounded-lg border border-slate-100 p-4" [class]="definition.type === 'image' ? 'md:col-span-2' : ''">
                     <label class="mb-2 block text-xs font-bold text-slate-700">{{ definition.label }}</label>
                     @if (definition.type === 'text') {
                       <textarea [ngModel]="slotText(definition.key)" (ngModelChange)="updateSlotText(definition.key, $event)" rows="3" maxlength="2000" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm leading-7 outline-none focus:border-indigo-400"></textarea>
