@@ -342,7 +342,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
           <div class="fixed inset-0 z-[160] overflow-y-auto bg-slate-950/45 p-2 sm:p-5" (click)="imagePickerBlock.set(null)">
             <div class="mx-auto my-4 max-w-6xl rounded-2xl bg-white p-3 shadow-2xl sm:p-5" (click)="$event.stopPropagation()">
               <div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold text-slate-800">تعویض تصویر المان</h3><button type="button" (click)="imagePickerBlock.set(null)" class="size-8 rounded-lg border border-slate-200 text-slate-500">×</button></div>
-              <app-media-center [autoOpen]="true" label="تصویر المان" [selectedIds]="imageIds(imageBlock)" [multiple]="imageBlock.type === 'gallery'" (selectedIdsChange)="setBlockImages(imageBlock,$event); imagePickerBlock.set(null)" />
+              <app-media-center [autoOpen]="true" label="تصویر المان" [selectedIds]="imageIds(imageBlock)" [multiple]="imageBlock.type === 'gallery'" (selectedIdsChange)="setBlockImages(imageBlock,$event); imagePickerBlock.set(null)" (closed)="imagePickerBlock.set(null)" />
             </div>
           </div>
         }
