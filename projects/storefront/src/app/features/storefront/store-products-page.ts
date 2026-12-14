@@ -3,6 +3,8 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
+import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
+import { StaticPageContent } from '../../../../../admin/src/app/core/pages/pages.models';
 import { StoreBrand, StoreCategory, StoreFilters, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
 
@@ -13,9 +15,9 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     <section>
       <header class="products-page-heading">
         <div>
-          <p class="products-page-heading__eyebrow">فروشگاه</p>
-          <h1>محصولات</h1>
-          <p>محصولات را بررسی کنید، جزئیات را مقایسه کنید و انتخابی آگاهانه داشته باشید.</p>
+          <p class="products-page-heading__eyebrow">{{ staticText('heading.eyebrow', 'فروشگاه') }}</p>
+          <h1>{{ staticText('heading.title', 'محصولات') }}</h1>
+          <p>{{ staticText('heading.description', 'محصولات را بررسی کنید، جزئیات را مقایسه کنید و انتخابی آگاهانه داشته باشید.') }}</p>
         </div>
         <span class="products-page-heading__count">{{ totalCount().toLocaleString('fa-IR') }} محصول</span>
       </header>
@@ -23,8 +25,8 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       <section class="mb-6 border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 sm:p-5" aria-label="دسته‌بندی محصولات">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-bold text-[var(--color-heading)]">{{ categoryPath().length ? 'زیر‌دسته‌ها' : 'دسته‌بندی‌های محصولات' }}</h2>
-            <p class="mt-1 text-xs leading-6 text-[var(--color-text-muted)]">برای دیدن زیر‌دسته‌ها یا محدود کردن محصولات، یک دسته را انتخاب کنید.</p>
+            <h2 class="font-bold text-[var(--color-heading)]">{{ categoryPath().length ? 'زیر‌دسته‌ها' : staticText('categories.title', 'دسته‌بندی‌های محصولات') }}</h2>
+            <p class="mt-1 text-xs leading-6 text-[var(--color-text-muted)]">{{ staticText('categories.description', 'برای دیدن زیر‌دسته‌ها یا محدود کردن محصولات، یک دسته را انتخاب کنید.') }}</p>
           </div>
           @if (categoryPath().length) {
             <button type="button" (click)="goToParentCategory()" class="border border-[var(--color-border)] px-3 py-2 text-xs font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface)]">بازگشت</button>
@@ -205,6 +207,8 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
 })
 export class StoreProductsPage {
   private readonly api = inject(StoreApiService);
+  private readonly pagesApi = inject(PagesApiService);
+  protected readonly staticPage = signal<StaticPageContent | null>(null);
   protected readonly filters = new FormGroup({
     search: new FormControl('', { nonNullable: true }),
     category: new FormControl('', { nonNullable: true }),
@@ -229,10 +233,16 @@ export class StoreProductsPage {
   protected readonly categoryPath = signal<StoreCategory[]>([]);
 
   constructor() {
+    this.pagesApi.getPublicStaticPage('products').subscribe({ next: page => this.staticPage.set(page), error: () => undefined });
     this.api.getCategories().subscribe({ next: (items) => this.categories.set(items), error: () => undefined });
     this.api.getBrands().subscribe({ next: (items) => this.brands.set(items), error: () => undefined });
     this.loadFilters();
     this.load();
+  }
+
+  protected staticText(key: string, fallback: string): string {
+    const value = this.staticPage()?.slots.find(slot => slot.key === key)?.text;
+    return value?.trim() ? value : fallback;
   }
 
   protected scrollCategories(element: HTMLElement, direction: number): void {
