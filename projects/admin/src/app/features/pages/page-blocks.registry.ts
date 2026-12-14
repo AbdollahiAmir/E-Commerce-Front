@@ -107,8 +107,13 @@ export const PAGE_BLOCK_REGISTRY: Record<string, PageBlockDefinition> = {
   },
   container: {
     type: 'container', label: 'کانتینر', icon: 'layout', category: 'content', renderer,
-    defaultProps: { blocks: [], maxWidth: 'normal', gap: 'md' },
+    defaultProps: { blocks: [], maxWidth: 'normal', gap: 'md', direction: 'column', wrap: 'wrap', justify: 'flex-start', align: 'stretch', stackOnMobile: true },
     fields: [
+      { key: 'direction', label: 'جهت چیدمان المان‌ها', kind: 'select', options: ['column', 'row'] },
+      { key: 'wrap', label: 'رفتن به خط بعدی', kind: 'select', options: ['wrap', 'nowrap'] },
+      { key: 'justify', label: 'توزیع افقی', kind: 'select', options: ['flex-start', 'center', 'flex-end', 'space-between', 'space-around'] },
+      { key: 'align', label: 'تراز عمودی', kind: 'select', options: ['stretch', 'flex-start', 'center', 'flex-end'] },
+      { key: 'stackOnMobile', label: 'چیدمان عمودی در موبایل', kind: 'checkbox' },
       { key: 'maxWidth', label: 'حداکثر عرض', kind: 'select', options: ['narrow', 'normal', 'wide', 'full'] },
       { key: 'gap', label: 'فاصله بلوک‌ها', kind: 'select', options: ['none', 'xs', 'sm', 'md', 'lg', 'xl'] },
     ],
