@@ -10,6 +10,7 @@ export interface PagedResult<T> {
 
 export interface PageCapabilities {
   canEditContent: boolean;
+  canEditSeo: boolean;
   canAddBlocks: boolean;
   canDeleteBlocks: boolean;
   canMoveBlocks: boolean;
