@@ -87,7 +87,7 @@ const STATIC_PAGE_DEFINITIONS: Record<StaticPageKey, { title: string; descriptio
                 <span class="text-[10px] font-semibold text-indigo-600">ساختار ثابت · ویرایش محتوا</span>
                 <h3 class="mt-2 font-bold text-slate-900">{{ staticTitle(key) }}</h3>
                 <p class="mt-1 text-xs text-slate-500" dir="ltr">/{{ key === 'home' ? '' : key }}</p>
-                <button type="button" (click)="editStaticPage(key)" [disabled]="busy()" class="mt-4 h-9 rounded-lg border border-indigo-200 px-4 text-xs font-bold text-indigo-700 disabled:opacity-40">ویرایش محتوا</button>
+                <button type="button" (click)="editStaticPage(key)" [disabled]="busy() || !canManage()" class="mt-4 h-9 rounded-lg border border-indigo-200 px-4 text-xs font-bold text-indigo-700 disabled:opacity-40">ویرایش محتوا</button>
               </article>
             }
           </div>
@@ -111,9 +111,9 @@ const STATIC_PAGE_DEFINITIONS: Record<StaticPageKey, { title: string; descriptio
                         <td class="px-4 py-4 text-xs text-slate-500" dir="ltr">/{{ page.slug }}</td>
                         <td class="px-4 py-4 text-xs">{{ page.status === 'published' ? 'منتشرشده' : 'پیش‌نویس' }}</td>
                         <td class="px-5 py-4"><div class="flex flex-wrap gap-2">
-                          <button type="button" (click)="editCustomPage(page)" [disabled]="busy()" class="rounded-md border border-slate-200 px-3 py-2 text-xs">ویرایش</button>
-                          <button type="button" (click)="changeStatus(page)" [disabled]="busy()" class="rounded-md border border-emerald-200 px-3 py-2 text-xs text-emerald-700">{{ page.status === 'published' ? 'لغو انتشار' : 'انتشار' }}</button>
-                          <button type="button" (click)="deletePage(page)" [disabled]="busy()" class="rounded-md border border-rose-200 px-3 py-2 text-xs text-rose-700">حذف</button>
+                          <button type="button" (click)="editCustomPage(page)" [disabled]="busy() || !canManage()" class="rounded-md border border-slate-200 px-3 py-2 text-xs">ویرایش</button>
+                          <button type="button" (click)="changeStatus(page)" [disabled]="busy() || !canManage()" class="rounded-md border border-emerald-200 px-3 py-2 text-xs text-emerald-700">{{ page.status === 'published' ? 'لغو انتشار' : 'انتشار' }}</button>
+                          <button type="button" (click)="deletePage(page)" [disabled]="busy() || !canManage()" class="rounded-md border border-rose-200 px-3 py-2 text-xs text-rose-700">حذف</button>
                         </div></td>
                       </tr>
                     }
