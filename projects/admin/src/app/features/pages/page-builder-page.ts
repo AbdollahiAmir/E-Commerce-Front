@@ -23,7 +23,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     @if (!editing()) {
       <section class="space-y-6" dir="rtl">
         <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div><p class="text-sm font-semibold text-indigo-600">مدیریت محتوا</p><h1 class="mt-2 text-2xl font-bold text-slate-900">صفحه‌ساز</h1><p class="mt-2 text-sm text-slate-500">صفحات مستقل فروشگاه را بسازید، ویرایش کنید و منتشر کنید.</p></div>
+          <div><p class="text-sm font-semibold text-indigo-600">مدیریت محتوا</p><h1 class="mt-2 text-2xl font-bold text-slate-900">صفحه‌ساز</h1><p class="mt-2 text-sm text-slate-500">تمام صفحات فروشگاه، از صفحات اصلی تا صفحات سفارشی را مدیریت کنید.</p></div>
           @if (canManage()) { <button type="button" (click)="startCreate()" class="h-11 rounded-lg bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">ایجاد صفحه جدید</button> }
         </header>
         @if (error()) { <p role="alert" class="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ error() }}</p> }
