@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
+import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { DestroyRef, Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,7 +18,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
 
 @Component({
   selector: 'app-page-builder-page',
-  imports: [FormsModule, MediaCenterComponent, BlogRichTextEditorComponent, PublicPageBlockComponent, OverlayModule, DragDropModule],
+  imports: [FormsModule, MediaCenterComponent, BlogRichTextEditorComponent, PublicPageBlockComponent, OverlayModule],
   template: `
     @if (!editing()) {
       <section class="space-y-6" dir="rtl">
@@ -49,7 +49,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
         <header class="page-builder-topbar relative z-30 shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 py-3 sm:px-5">
           <div class="flex min-w-0 items-center gap-3">
             <button type="button" (click)="closeEditor()" class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600" aria-label="بازگشت">→</button>
-            <div class="min-w-0"><p class="text-[11px] font-semibold text-indigo-600">صفحه‌ساز</p><h1 class="truncate text-sm font-bold text-slate-900">{{ title() || 'صفحه بدون عنوان' }}</h1></div>
+            <div class="min-w-0"><p class="text-[11px] font-semibold text-indigo-600">{{ isLocked() ? 'ویرایش محتوای صفحه ثابت' : 'صفحه‌ساز' }}</p><h1 class="truncate text-sm font-bold text-slate-900">{{ title() || 'صفحه بدون عنوان' }}</h1></div>
             <span class="hidden rounded-full bg-slate-100 px-2.5 py-1 text-[10px] text-slate-500 sm:inline-flex">{{ dirty() ? 'ذخیره‌نشده' : 'ذخیره شده' }}</span>
           </div>
           <div class="flex flex-wrap items-center justify-end gap-2">
@@ -69,13 +69,13 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               </div>
             }
             @if (pageId() && currentDetails()?.status === 'published' && canManage()) { <button type="button" (click)="changeStatus(pageId()!, false)" [disabled]="busy()" class="h-9 rounded-lg border border-amber-200 px-3 text-xs font-semibold text-amber-700">لغو انتشار</button> }
-            <button type="button" (click)="savePage()" [disabled]="busy() || !title().trim() || !canManage()" title="ذخیره (Ctrl+S)" aria-keyshortcuts="Control+S Meta+S" class="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : 'ذخیره' }} <span class="mr-1 hidden text-[10px] font-medium opacity-70 xl:inline">⌘/Ctrl S</span></button>
+            <button type="button" (click)="savePage()" [disabled]="busy() || !title().trim() || !canManage()" title="ذخیره (Ctrl+S)" aria-keyshortcuts="Control+S Meta+S" class="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : (isLocked() ? 'ذخیره محتوا' : 'ذخیره') }} <span class="mr-1 hidden text-[10px] font-medium opacity-70 xl:inline">⌘/Ctrl S</span></button>
             @if (pageId() && currentDetails()?.status !== 'published' && canManage()) { <button type="button" (click)="publishCurrent()" [disabled]="busy() || dirty()" class="h-9 rounded-lg border border-emerald-200 px-3 text-xs font-semibold text-emerald-700 disabled:opacity-40">انتشار</button> }
           </div>
         </header>
         @if (error()) { <p role="alert" class="mx-3 mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 sm:mx-5">{{ error() }}</p> }
         @if (notice()) { <p role="status" class="mx-3 mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 sm:mx-5">{{ notice() }}</p> }
-        <details class="mx-3 mt-3 rounded-lg border border-slate-200 bg-white sm:mx-5">
+        @if (!isLocked()) { <details class="mx-3 mt-3 rounded-lg border border-slate-200 bg-white sm:mx-5">
           <summary class="cursor-pointer px-4 py-3 text-xs font-bold text-slate-700">تنظیمات صفحه و سئو</summary>
           <div class="grid gap-3 border-t border-slate-100 p-4 sm:grid-cols-2 lg:grid-cols-4">
             <label class="text-xs font-semibold text-slate-600">عرض محتوای صفحه
@@ -97,10 +97,10 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             <label class="text-xs font-semibold text-slate-600">ترتیب منو<input type="number" min="0" [ngModel]="menuOrder()" (ngModelChange)="setMenuOrder($event)" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
             <div class="sm:col-span-2 lg:col-span-4"><app-media-center label="تصویر شبکه‌های اجتماعی (اختیاری)" [selectedIds]="ogImageId() ? [ogImageId()!] : []" (selectedIdsChange)="ogImageId.set($event[0] ?? null); markDirty()" /></div>
           </div>
-        </details>
+        </details> }
         @if (config()) { <p class="px-4 pt-2 text-[10px] text-slate-400">محدودیت سرور: حداکثر {{ config()!.maxBlocks }} بلوک، {{ (config()!.maxContentBytes / 1024).toFixed(0) }} کیلوبایت محتوا.</p> }
         <div class="page-builder-workspace grid min-h-0 flex-1 grid-cols-1 overflow-y-auto border-y border-slate-200 bg-slate-100 lg:grid-cols-[230px_minmax(0,1fr)_310px]" [class.page-builder-workspace--preview]="previewMode()">
-          @if (!previewMode()) {
+          @if (!previewMode() && !isLocked()) {
           <aside class="page-builder-panel order-2 border-b border-slate-200 bg-white lg:order-1 lg:border-b-0 lg:border-l">
             <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">المان‌ها</h2><p class="mt-1 text-[11px] text-slate-400">برای افزودن، انتخاب کنید.</p></div>
             <div class="page-builder-palette grid grid-cols-2 gap-2 p-3 lg:grid-cols-1">
@@ -129,17 +129,17 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   <div class="p-8 text-center text-sm text-slate-500">پیش‌نمایش سرور در دسترس نیست.</div>
                 }
               } @else {
-                <div class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5" (dragover)="allowBlockDrop($event)" (dragleave)="clearBlockDrop($event)" (drop)="dropBlockToRoot($event)">
+                <div class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5" (dragover)="!isLocked() && allowBlockDrop($event)" (dragleave)="!isLocked() && clearBlockDrop($event)" (drop)="!isLocked() && dropBlockToRoot($event)">
                   @for (block of blocks(); track block.id; let i = $index) {
-                    <article (dragover)="allowBlockDrop($event)" (dragleave)="clearBlockDrop($event)" (drop)="dropBlockBefore($event,i)" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
-                      <div class="hidden page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.page-builder-block__toolbar--active]="selectedBlockId() === block.id">
-                        <div class="flex items-center gap-2"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" class="flex size-7 cursor-grab touch-none items-center justify-center rounded-md text-base text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 active:cursor-grabbing" title="برای جابه‌جایی داخل بوم بکشید" aria-label="دسته جابه‌جایی بلوک">⠿</button><span class="flex size-6 items-center justify-center rounded-md bg-indigo-50 text-xs font-bold text-indigo-600">{{ (i+1).toLocaleString('fa-IR') }}</span><span class="text-[10px] font-semibold text-slate-600">{{ blockLabel(block.type) }}</span></div>
+                    <article (dragover)="!isLocked() && allowBlockDrop($event)" (dragleave)="!isLocked() && clearBlockDrop($event)" (drop)="!isLocked() && dropBlockBefore($event,i)" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
+                      @if (!isLocked()) { <div class="hidden page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.page-builder-block__toolbar--active]="selectedBlockId() === block.id">
+                        <div class="flex items-center gap-2"><button type="button" draggable="true" (dragstart)="startRootBlockDrag($event,block.id)" (click)="$event.stopPropagation()" class="flex size-7 cursor-grab touch-none items-center justify-center rounded-md text-base text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 active:cursor-grabbing" title="برای جابه‌جایی داخل بوم بکشید" aria-label="دسته جابه‌جایی بلوک">⠿</button><span class="flex size-6 items-center justify-center rounded-md bg-indigo-50 text-xs font-bold text-indigo-600">{{ (i+1).toLocaleString('fa-IR') }}</span><span class="text-[10px] font-semibold text-slate-600">{{ blockLabel(block.type) }}</span></div>
                         <div class="flex flex-wrap items-center justify-end gap-1">
                           <select [ngModel]="blockStyleValue(block,'textAlign')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'textAlign',$event)" aria-label="تراز محتوا" title="تراز محتوا" class="h-7 max-w-20 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">تراز</option>@for (option of styleOptions('textAlign'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select>
                           <select [ngModel]="blockStyleValue(block,'background')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'background',$event)" aria-label="پس‌زمینه بلوک" title="پس‌زمینه" class="h-7 max-w-24 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">پس‌زمینه</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به بالا">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به پایین">↓</button><button type="button" (click)="duplicateBlock(block,$event)" class="size-7 rounded-md text-xs hover:bg-slate-100" title="تکثیر">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" class="size-7 rounded-md text-xs text-rose-600 hover:bg-rose-50" title="حذف">×</button></div>
-                      </div>
+                      </div> }
                       <div class="px-1 pb-2 pt-2" (click)="selectBlock(block.id)">
-                        <app-public-page-block [block]="block" [preview]="true" [editMode]="true" [selectedBlockId]="selectedBlockId()" [selectedColumnKey]="selectedColumnKey()" [siblingIndex]="i" (blockChange)="updateVisualBlock($event)" (blockSelect)="selectBlock($event)" (columnSelect)="selectColumn($event)" (blockMove)="moveBlockAcrossTree($event)" (imageRequest)="openBlockImagePicker($event)" (blockAction)="handleCanvasBlockAction($event)" (resizeChange)="applyCanvasResize($event)" />
+                        <app-public-page-block [block]="block" [preview]="true" [editMode]="true" [lockedMode]="isLocked()" [selectedBlockId]="selectedBlockId()" [selectedColumnKey]="selectedColumnKey()" [siblingIndex]="i" (blockChange)="updateVisualBlock($event)" (blockSelect)="selectBlock($event)" (columnSelect)="selectColumn($event)" (blockMove)="moveBlockAcrossTree($event)" (imageRequest)="openBlockImagePicker($event)" (blockAction)="handleCanvasBlockAction($event)" (resizeChange)="applyCanvasResize($event)" />
                       </div>
                     </article>
                   }
@@ -201,7 +201,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   </label>
                 }
                 @if (block.type === 'gallery' && imageIds(block).length === 0) { <p class="mb-3 text-xs text-amber-700">برای ذخیره گالری، دست‌کم یک تصویر انتخاب کنید.</p> }
-                @if (block.type === 'container') {
+                @if (block.type === 'container' && !isLocked()) {
                   <section class="mb-4 space-y-3 rounded-lg border border-slate-200 p-3">
                     <p class="text-xs font-semibold text-slate-700">محتوای کانتینر</p>
                     @for (child of containerBlocks(block); track child.id; let childIndex = $index) {
@@ -229,7 +229,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                     </div>
                   </section>
                 }
-                @if (block.type === 'columns') {
+                @if (block.type === 'columns' && !isLocked()) {
                   <div class="mb-4 space-y-3">
                     <p class="text-[10px] leading-5 text-slate-500">برای تعیین عرض سفارشی، مقدار هر ستون را مشخص کنید؛ مجموع عرض ستون‌ها در هر دستگاه نباید از ۱۲ بیشتر شود.</p>
                     <div class="grid grid-cols-2 gap-2">
@@ -298,7 +298,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   <div class="mt-4 border-t border-slate-100 pt-4"><app-media-center label="تصویر بلوک" [selectedIds]="imageIds(block)" [multiple]="block.type === 'gallery'" (selectedIdsChange)="setBlockImages(block,$event)" /></div>
                   @if (block.type !== 'gallery') { <label class="mt-3 block text-xs font-semibold text-slate-600">متن جایگزین تصویر<input [ngModel]="imageAlt(block)" (ngModelChange)="setImageAlt(block,$event)" maxlength="200" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label> }
                 }
-                <section class="mt-4 border-t border-slate-100 pt-4">
+                @if (!isLocked()) { <section class="mt-4 border-t border-slate-100 pt-4">
                   <h3 class="mb-3 text-xs font-bold text-slate-700">ظاهر و فاصله‌ها</h3>
                   <div class="grid grid-cols-2 gap-2">
                     @for (field of blockStyleFields; track field.key) {
@@ -329,7 +329,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                       </div>
                     }
                   </div>
-                </section>
+                </section> }
               } @else { <p class="text-sm leading-7 text-slate-500">برای ویرایش، یک بلوک را از چیدمان انتخاب کنید.</p> }
             </section>
 
@@ -416,6 +416,7 @@ export class PageBuilderPage implements OnInit {
   readonly imagePickerBlock = signal<PageBlock | null>(null);
   readonly busy = signal(false);
   readonly canManage = computed(() => this.auth.hasPermission('pages.manage'));
+  readonly isLocked = computed(() => this.currentDetails()?.kind === 'locked' || this.currentDetails()?.isSystem === true);
   readonly previewMode = signal(false);
   readonly previewContent = signal<PageDocument | null>(null);
   readonly previewLoading = signal(false);
@@ -595,9 +596,10 @@ export class PageBuilderPage implements OnInit {
   }
   pageWidthStyle(): string { if (this.previewMode()) return this.previewWidth() + 'px'; const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
   paletteCss(value: string): string { const colors: Record<string,string> = { none:'#ffffff', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[value] ?? '#ffffff'; }
-  updatePageSetting(key: keyof PageSettings, value: string): void { this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
+  updatePageSetting(key: keyof PageSettings, value: string): void { if (this.isLocked()) return; this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
   blockStyleValue(block: PageBlock, key: string): string { return String((block.style as Record<string, unknown> | null | undefined)?.[key] ?? 'none'); }
   updateBlockStyle(block: PageBlock, key: string, value: string): void {
+    if (this.isLocked()) return;
     const allowed = ['background','textColor','textAlign','radius','shadow','borderWidth','borderColor','borderStyle','maxWidth','backgroundOverlay'];
     if (!allowed.includes(key)) return;
     const style: PageBlockStyle = { ...(block.style ?? {}) };
@@ -614,12 +616,14 @@ export class PageBuilderPage implements OnInit {
     return String(block.responsive?.[device]?.style?.[key] ?? '');
   }
   updateResponsiveStyle(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: 'textAlign'|'background', value: string): void {
+    if (this.isLocked()) return;
     const current = block.responsive?.[device] ?? {};
     const style = { ...(current.style ?? {}), [key]: value || null };
     const responsive = { ...(block.responsive ?? {}), [device]: { ...current, style } };
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, responsive })));
   }
   setBlockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop', hidden: boolean): void {
+    if (this.isLocked()) return;
     const next = { ...(block.responsive ?? {}), [device]: { ...(block.responsive?.[device] ?? {}), hidden } };
     if (hidden && ['mobile','tablet','desktop'].every(key => key === device ? true : !!(next as Record<string, {hidden?:boolean}>)[key]?.hidden)) {
       this.error.set('بلوک باید دست‌کم در یکی از دستگاه‌ها قابل مشاهده باشد.');
@@ -630,6 +634,7 @@ export class PageBuilderPage implements OnInit {
   blockLabel(type: string): string { return PAGE_BLOCK_REGISTRY[type]?.label ?? type; }
   openInsert(index: number): void { this.insertIndex.set(index); }
   addBlock(type: string, index = this.blocks().length): void {
+    if (this.isLocked()) return;
     const config = this.config();
     const definition = PAGE_BLOCK_REGISTRY[type];
     if (!config || !config.blockTypes.includes(type) || !definition || this.blockCount() >= config.maxBlocks) return;
@@ -758,6 +763,7 @@ export class PageBuilderPage implements OnInit {
     this.moveBlockAcrossTree({ sourceId: id, targetBlockId: null, targetColumnIndex: null });
   }
   moveBlockAcrossTree(move: { sourceId: string; targetBlockId: string | null; targetColumnIndex: number | null; targetIndex?: number }): void {
+    if (this.isLocked()) return;
     if (!move.sourceId || move.sourceId === move.targetBlockId) return;
     const source = this.findBlock(move.sourceId);
     if (!source) return;
@@ -838,6 +844,7 @@ export class PageBuilderPage implements OnInit {
   applyCanvasResize(value: { id: string; width?: number; height?: number }): void { if (value.width !== undefined) this.updateBlockField(value.id,'canvasWidth',value.width); if (value.height !== undefined) this.updateBlockField(value.id,'canvasHeight',value.height); }
   openBlockImagePicker(id: string): void { const block = this.findBlock(id); if (block && this.hasImage(block.type)) this.imagePickerBlock.set(block); }
   handleCanvasBlockAction(action: { id: string; action: 'duplicate' | 'delete' }): void {
+    if (this.isLocked()) return;
     const block = this.findBlock(action.id); if (!block) return;
     if (action.action === 'delete') this.removeBlock(action.id, new Event('click'));
     else this.duplicateBlockInTree(action.id);
@@ -857,13 +864,8 @@ export class PageBuilderPage implements OnInit {
     };
     this.commitBlocks(insert(this.blocks())); this.selectBlock(copy.id);
   }
-  dropCanvas(event: CdkDragDrop<PageBlock[]>): void {
-    if (event.previousContainer !== event.container || event.previousIndex === event.currentIndex) return;
-    const next = this.cloneBlocks(this.blocks());
-    moveItemInArray(next, event.previousIndex, event.currentIndex);
-    this.commitBlocks(next);
-  }
   moveBlock(index: number, direction: number, event: Event): void {
+    if (this.isLocked()) return;
     event.stopPropagation(); const target = index + direction; if (target < 0 || target >= this.blocks().length) return;
     const next = this.cloneBlocks(this.blocks()); moveItemInArray(next, index, target); this.commitBlocks(next);
   }
@@ -881,6 +883,7 @@ export class PageBuilderPage implements OnInit {
     }
   }
   duplicateBlock(block: PageBlock, event: Event): void {
+    if (this.isLocked()) return;
     event.stopPropagation(); if (this.blockCount() + this.blockCount([block]) > (this.config()?.maxBlocks ?? 100)) return;
     const copy = this.cloneBlocks([block])[0]; this.rekeyBlockIds(copy, 'b');
     const index = this.blocks().findIndex(item => item.id === block.id);
@@ -888,6 +891,7 @@ export class PageBuilderPage implements OnInit {
     this.selectBlock(copy.id);
   }
   removeBlock(id: string, event: Event): void {
+    if (this.isLocked()) return;
     event.stopPropagation();
     const removed = this.findBlock(id);
     const selectedId = this.selectedBlockId();
@@ -1003,6 +1007,7 @@ export class PageBuilderPage implements OnInit {
     });
   }
   removeColumnChild(block: PageBlock, columnIndex: number, childIndex: number): void {
+    if (this.isLocked()) return;
     const columns = this.columnsFor(block).map(item => ({ ...item }));
     if (!columns[columnIndex]) return;
     columns[columnIndex] = { ...columns[columnIndex], blocks: this.columnBlocks(columns[columnIndex]).filter((_, index) => index !== childIndex) };
@@ -1030,6 +1035,7 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, props: { ...item.props, blocks: children } })));
   }
   addContainerChild(block: PageBlock, type: string): void {
+    if (this.isLocked()) return;
     const config = this.config();
     if (!(config?.nestedBlockTypes ?? this.availableBlockTypes()).includes(type) || !this.canAddNestedBlock(block, type) || this.containerBlocks(block).length >= (config?.maxBlocksPerContainer ?? config?.maxChildren ?? 20) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
     const definition = PAGE_BLOCK_REGISTRY[type];
@@ -1046,9 +1052,11 @@ export class PageBuilderPage implements OnInit {
     this.selectBlock(child.id);
   }
   removeContainerChild(block: PageBlock, index: number): void {
+    if (this.isLocked()) return;
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, props: { ...item.props, blocks: this.containerBlocks(item).filter((_, i) => i !== index) } })));
   }
   setColumnSpan(block: PageBlock, index: number, key: 'span'|'tabletSpan'|'mobileSpan', value: unknown): void {
+    if (this.isLocked()) return;
     const parsed = value === '' || value === null ? null : Number(value);
     const maxSpan = this.config()?.maxColumnSpan ?? 12;
     if (parsed !== null && (!Number.isInteger(parsed) || parsed < 1 || parsed > maxSpan)) return;
@@ -1062,16 +1070,19 @@ export class PageBuilderPage implements OnInit {
   }
   columnStyleValue(column:Record<string,unknown>,key:'background'|'textColor'|'radius'):string { const style=column['style']; return style && typeof style==='object' ? String((style as Record<string,unknown>)[key] ?? 'none') : 'none'; }
   updateColumnStyle(block: PageBlock,index:number,key:'background'|'textColor'|'radius',value:string):void {
+    if (this.isLocked()) return;
     const columns=this.columnsFor(block).map((column,i)=>i===index?{...column,style:{...((column['style']&&typeof column['style']==='object')?column['style'] as Record<string,unknown>:{}),[key]:value||null}}:column);
     this.updateColumns(block,columns);
   }
   addColumn(block: PageBlock): void {
+    if (this.isLocked()) return;
     const config = this.config();
     const columns = this.columnsFor(block); if (columns.length >= (config?.maxColumns ?? 4) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
     const id = 'c' + Math.random().toString(36).slice(2, 11);
     this.updateColumns(block, [...columns, { blocks: [{ id, type: 'richText', props: { html: '<p>محتوای ستون جدید</p>' } }] }]);
   }
   addColumnChild(block: PageBlock, columnIndex: number, type: string): void {
+    if (this.isLocked()) return;
     const config = this.config();
     if (!(config?.nestedBlockTypes ?? this.availableBlockTypes()).includes(type) || !this.canAddNestedBlock(block, type) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
     const definition = PAGE_BLOCK_REGISTRY[type];
@@ -1101,6 +1112,7 @@ export class PageBuilderPage implements OnInit {
     });
   }
   exitPreview(): void { this.previewMode.set(false); this.previewContent.set(null); }
+  startRootBlockDrag(event: DragEvent, id: string): void { if (this.isLocked()) { event.preventDefault(); return; } event.stopPropagation(); event.dataTransfer?.setData('text/plain', id); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; }
   private requestBody():SavePageRequest { return {title:this.title().trim(),slug:this.slug().trim()||null,seoTitle:this.seoTitle().trim()||null,seoDescription:this.seoDescription().trim()||null,ogImageMediaId:this.ogImageId(),showInHeader:this.showInHeader(),showInFooter:this.showInFooter(),menuOrder:this.menuOrder(),content:{version:1,settings:this.pageSettings(),blocks:this.blocks().map(block=>({...block,props:this.stripMediaUrls(block.props) as Record<string,unknown>}))}}; }
   private stripMediaUrls(value:unknown):unknown { if(Array.isArray(value))return value.map(item=>this.stripMediaUrls(item)); if(value&&typeof value==='object'){const source=value as Record<string,unknown>;const result:Record<string,unknown>={};for(const [key,item] of Object.entries(source)){if(key==='url'&&'mediaId' in source)continue;result[key]=this.stripMediaUrls(item);}return result;}return value; }
   savePage(silent = false): void {
@@ -1110,7 +1122,9 @@ export class PageBuilderPage implements OnInit {
     const detail = this.currentDetails();
     const request = this.requestBody();
     const operation = id && detail
-      ? this.api.edit(id, { ...request, rowVersion: detail.rowVersion })
+      ? this.isLocked()
+        ? this.api.saveLockedContent(id, { rowVersion: detail.rowVersion, seoTitle: request.seoTitle, seoDescription: request.seoDescription, ogImageMediaId: request.ogImageMediaId, content: request.content })
+        : this.api.edit(id, { ...request, rowVersion: detail.rowVersion })
       : this.api.create(request);
     operation.subscribe({
       next: detail => {
