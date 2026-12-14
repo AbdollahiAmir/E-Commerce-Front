@@ -721,7 +721,7 @@ export class PageBuilderPage implements OnInit {
   addRepeaterItem(path:string):void { const block=this.selectedBlock();if(!block)return;const field=PAGE_BLOCK_REGISTRY[block.type]?.fields.find(item=>item.key===path);const item:Record<string,unknown>={};for(const itemField of field?.itemFields??[])item[itemField.key]='';this.updateField(path,[...this.repeaterItems(block,path),item]); }
   removeRepeaterItem(path:string,index:number):void { const block=this.selectedBlock();if(!block)return;this.updateField(path,this.repeaterItems(block,path).filter((_,itemIndex)=>itemIndex!==index)); }
   stringValue(block:PageBlock,key:string):string { const value=this.readField(block,key); return typeof value==='string'?value:''; }
-  private replaceSelected(props:Record<string,unknown>):void { const id=this.selectedBlockId(); if(!id)return; this.commitBlocks(this.blocks().map(block=>block.id===id?{...block,props}:block)); }
+  private replaceSelected(props:Record<string,unknown>):void { const id=this.selectedBlockId(); if(!id)return; this.commitBlocks(this.replaceBlockInTree(this.blocks(), id, block => ({ ...block, props }))); }
   hasImage(type:string):boolean { return ['hero','image','imageText','gallery'].includes(type); }
   imageIds(block:PageBlock):string[] {
     if (block.type === 'gallery') return Array.isArray(block.props['images']) ? (block.props['images'] as Array<Record<string,unknown>>).filter(item => typeof item['mediaId'] === 'string').map(item => String(item['mediaId'])) : [];
