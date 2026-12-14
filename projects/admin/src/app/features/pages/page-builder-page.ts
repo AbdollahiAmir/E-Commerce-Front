@@ -663,11 +663,11 @@ export class PageBuilderPage implements OnInit {
   }
   pageWidthStyle(): string { if (this.previewMode()) return this.previewWidth() + 'px'; const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
   paletteCss(value: string): string { const colors: Record<string,string> = { none:'#ffffff', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[value] ?? '#ffffff'; }
-  updatePageSetting(key: keyof PageSettings, value: string): void { if (this.isLocked()) return; this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
+  updatePageSetting(key: keyof PageSettings, value: string): void { if (!this.canEditSlug()) return; this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
   blockStyleValue(block: PageBlock, key: string): string { return String((block.style as Record<string, unknown> | null | undefined)?.[key] ?? 'none'); }
   blockSizingValue(block: PageBlock, key: string): string { const value = (block.style as Record<string, unknown> | null | undefined)?.[key]; return value === null || value === undefined ? '' : String(value); }
   updateBlockSizing(block: PageBlock, key: string, raw: unknown): void {
-    if (this.isLocked()) return;
+    if (!this.canEditStyles()) return;
     const allowed = ['width','height','minWidth','maxWidth','minHeight','maxHeight','flexBasis','flexGrow','flexShrink','alignSelf','order'];
     if (!allowed.includes(key)) return;
     const style: PageBlockStyle = { ...(block.style ?? {}) };
@@ -691,7 +691,7 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, style })));
   }
   updateBlockStyle(block: PageBlock, key: string, value: string): void {
-    if (this.isLocked()) return;
+    if (!this.canEditStyles()) return;
     const allowed = ['background','textColor','textAlign','radius','shadow','borderWidth','borderColor','borderStyle','maxWidth','backgroundOverlay'];
     if (!allowed.includes(key)) return;
     const style: PageBlockStyle = { ...(block.style ?? {}) };
@@ -700,7 +700,7 @@ export class PageBuilderPage implements OnInit {
   }
   blockBackgroundImageId(block: PageBlock): string | null { return block.style?.backgroundImage?.mediaId ?? null; }
   setBlockBackgroundImage(block: PageBlock, ids: string[]): void {
-    if (this.isLocked()) return;
+    if (!this.canEditStyles()) return;
     const style: PageBlockStyle = { ...(block.style ?? {}), backgroundImage: ids[0] ? { mediaId: ids[0] } : null };
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, style })));
   }
@@ -709,7 +709,7 @@ export class PageBuilderPage implements OnInit {
     return String((block.responsive?.[device]?.style as Record<string, unknown> | null | undefined)?.[key] ?? '');
   }
   updateResponsiveStyle(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: string, value: string): void {
-    if (this.isLocked()) return;
+    if (!this.canEditStyles()) return;
     const current = block.responsive?.[device] ?? {};
     const parsed: unknown = ['flexGrow','flexShrink','order'].includes(key) && value !== '' ? Number(value) : value || null;
     const style = { ...(current.style ?? {}), [key]: parsed };
@@ -718,7 +718,7 @@ export class PageBuilderPage implements OnInit {
   }
   responsiveLayoutValue(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: string): string { return String((block.responsive?.[device]?.layout as Record<string,unknown> | null | undefined)?.[key] ?? ''); }
   updateResponsiveLayout(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: string, value: string): void {
-    if (this.isLocked() || block.type !== 'container') return;
+    if (!this.canEditLayout() || block.type !== 'container') return;
     const current = block.responsive?.[device] ?? {};
     const layout = { ...(current.layout ?? {}), [key]: value || null };
     const responsive = { ...(block.responsive ?? {}), [device]: { ...current, layout } };
@@ -865,7 +865,7 @@ export class PageBuilderPage implements OnInit {
     this.moveBlockAcrossTree({ sourceId: id, targetBlockId: null, targetColumnIndex: null });
   }
   moveBlockAcrossTree(move: { sourceId: string; targetBlockId: string | null; targetColumnIndex: number | null; targetIndex?: number }): void {
-    if (this.isLocked()) return;
+    if (!this.canMoveBlocks()) return;
     if (!move.sourceId || move.sourceId === move.targetBlockId) return;
     const source = this.findBlock(move.sourceId);
     if (!source) return;
@@ -946,7 +946,7 @@ export class PageBuilderPage implements OnInit {
   applyCanvasResize(value: { id: string; width?: number; height?: number }): void { const block = this.findBlock(value.id); if (!block || this.isLocked()) return; if (value.width !== undefined) this.updateBlockSizing(block,'width',value.width + '%'); if (value.height !== undefined) this.updateBlockSizing(block,'height',value.height + 'px'); }
   openBlockImagePicker(id: string): void { const block = this.findBlock(id); if (block && this.hasImage(block.type)) this.imagePickerBlock.set(block); }
   handleCanvasBlockAction(action: { id: string; action: 'duplicate' | 'delete' }): void {
-    if (this.isLocked()) return;
+    if (action.action === 'delete' ? !this.canDeleteBlocks() : !this.canAddBlocks()) return;
     const block = this.findBlock(action.id); if (!block) return;
     if (action.action === 'delete') this.removeBlock(action.id, new Event('click'));
     else this.duplicateBlockInTree(action.id);
@@ -967,7 +967,7 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(insert(this.blocks())); this.selectBlock(copy.id);
   }
   moveBlock(index: number, direction: number, event: Event): void {
-    if (this.isLocked()) return;
+    if (!this.canMoveBlocks()) return;
     event.stopPropagation(); const target = index + direction; if (target < 0 || target >= this.blocks().length) return;
     const next = this.cloneBlocks(this.blocks()); moveItemInArray(next, index, target); this.commitBlocks(next);
   }
@@ -985,7 +985,7 @@ export class PageBuilderPage implements OnInit {
     }
   }
   duplicateBlock(block: PageBlock, event: Event): void {
-    if (this.isLocked()) return;
+    if (!this.canAddBlocks()) return;
     event.stopPropagation(); if (this.blockCount() + this.blockCount([block]) > (this.config()?.maxBlocks ?? 100)) return;
     const copy = this.cloneBlocks([block])[0]; this.rekeyBlockIds(copy, 'b');
     const index = this.blocks().findIndex(item => item.id === block.id);
@@ -993,7 +993,7 @@ export class PageBuilderPage implements OnInit {
     this.selectBlock(copy.id);
   }
   removeBlock(id: string, event: Event): void {
-    if (this.isLocked()) return;
+    if (!this.canDeleteBlocks()) return;
     event.stopPropagation();
     const removed = this.findBlock(id);
     const selectedId = this.selectedBlockId();
@@ -1129,7 +1129,7 @@ export class PageBuilderPage implements OnInit {
     });
   }
   removeColumnChild(block: PageBlock, columnIndex: number, childIndex: number): void {
-    if (this.isLocked()) return;
+    if (!this.canEditLayout()) return;
     const columns = this.columnsFor(block).map(item => ({ ...item }));
     if (!columns[columnIndex]) return;
     columns[columnIndex] = { ...columns[columnIndex], blocks: this.columnBlocks(columns[columnIndex]).filter((_, index) => index !== childIndex) };
@@ -1174,7 +1174,7 @@ export class PageBuilderPage implements OnInit {
     this.selectBlock(child.id);
   }
   removeContainerChild(block: PageBlock, index: number): void {
-    if (this.isLocked()) return;
+    if (!this.canDeleteBlocks()) return;
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, props: { ...item.props, blocks: this.containerBlocks(item).filter((_, i) => i !== index) } })));
   }
   setColumnSpan(block: PageBlock, index: number, key: 'span'|'tabletSpan'|'mobileSpan', value: unknown): void {
