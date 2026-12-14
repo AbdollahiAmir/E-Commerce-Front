@@ -139,7 +139,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                           <select [ngModel]="blockStyleValue(block,'background')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'background',$event)" aria-label="پس‌زمینه بلوک" title="پس‌زمینه" class="h-7 max-w-24 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">پس‌زمینه</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به بالا">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به پایین">↓</button><button type="button" (click)="duplicateBlock(block,$event)" class="size-7 rounded-md text-xs hover:bg-slate-100" title="تکثیر">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" class="size-7 rounded-md text-xs text-rose-600 hover:bg-rose-50" title="حذف">×</button></div>
                       </div>
                       <div class="px-1 pb-2 pt-2" (click)="selectBlock(block.id)">
-                        <app-public-page-block [block]="block" [preview]="true" [editMode]="true" [selectedBlockId]="selectedBlockId()" [selectedColumnKey]="selectedColumnKey()" [siblingIndex]="i" (blockChange)="updateVisualBlock($event)" (blockSelect)="selectBlock($event)" (columnSelect)="selectColumn($event)" (blockMove)="moveBlockAcrossTree($event)" (imageRequest)="openBlockImagePicker($event)" (blockAction)="handleCanvasBlockAction($event)" (resizeChange)="updateBlockField($event.id,'canvasWidth',$event.width)" />
+                        <app-public-page-block [block]="block" [preview]="true" [editMode]="true" [selectedBlockId]="selectedBlockId()" [selectedColumnKey]="selectedColumnKey()" [siblingIndex]="i" (blockChange)="updateVisualBlock($event)" (blockSelect)="selectBlock($event)" (columnSelect)="selectColumn($event)" (blockMove)="moveBlockAcrossTree($event)" (imageRequest)="openBlockImagePicker($event)" (blockAction)="handleCanvasBlockAction($event)" (resizeChange)="applyCanvasResize($event)" />
                       </div>
                     </article>
                   }
@@ -706,7 +706,7 @@ export class PageBuilderPage implements OnInit {
     this.updateField('categoryId', id !== null && Number.isInteger(id) && id > 0 ? id : null);
   }
   blockSummary(block: PageBlock): string { const p = block.props; const text = p['title'] ?? p['caption'] ?? p['size'] ?? ''; return String(text || block.id); }
-  allowBlockDrop(event: DragEvent): void { event.preventDefault(); (event.currentTarget as HTMLElement | null)?.classList.add('page-builder-drop-active'); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; }
+  allowBlockDrop(event: DragEvent): void { event.preventDefault(); event.stopPropagation(); (event.currentTarget as HTMLElement | null)?.classList.add('page-builder-drop-active'); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; }
   startBlockDrag(event: DragEvent, id: string): void { event.dataTransfer?.setData('text/plain', id); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; }
   dropBlockBefore(event: DragEvent,index: number): void { event.preventDefault(); event.stopPropagation(); const id = event.dataTransfer?.getData('text/plain'); if (id) this.moveBlockAcrossTree({ sourceId:id,targetBlockId:null,targetColumnIndex:null,targetIndex:index }); }
   dropBlockToRoot(event: DragEvent): void {
@@ -794,6 +794,7 @@ export class PageBuilderPage implements OnInit {
     if (block.type === 'container' && this.containerBlocks(block).some(child => child.id === id || this.containsBlock(child,id))) return true;
     return block.type === 'columns' && this.columnsFor(block).some(column => this.columnBlocks(column).some(child => child.id === id || this.containsBlock(child,id)));
   }
+  applyCanvasResize(value: { id: string; width?: number; height?: number }): void { if (value.width !== undefined) this.updateBlockField(value.id,'canvasWidth',value.width); if (value.height !== undefined) this.updateBlockField(value.id,'canvasHeight',value.height); }
   openBlockImagePicker(id: string): void { const block = this.findBlock(id); if (block && this.hasImage(block.type)) this.imagePickerBlock.set(block); }
   handleCanvasBlockAction(action: { id: string; action: 'duplicate' | 'delete' }): void {
     const block = this.findBlock(action.id); if (!block) return;
