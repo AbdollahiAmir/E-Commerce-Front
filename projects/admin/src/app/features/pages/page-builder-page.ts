@@ -107,7 +107,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               @for (category of ['content','media','conversion']; track category) {
                 <div class="col-span-2 pt-2 first:pt-0 lg:col-span-1"><p class="mb-2 text-[10px] font-bold text-slate-400">{{ categoryLabel(category) }}</p><div class="grid grid-cols-2 gap-2 lg:grid-cols-1">
                   @for (type of blockTypesIn(category); track type) {
-                    <button type="button" (click)="addBlock(type)" class="page-builder-palette__item flex min-h-11 cursor-grab items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 active:cursor-grabbing">
+                    <button type="button" (click)="addBlock(type)" class="page-builder-palette__item flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-xs font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50 hover:shadow-sm">
                       <span class="flex size-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-indigo-600">{{ blockIcon(type) }}</span><span>{{ blockLabel(type) }}</span>
                     </button>
                   }
@@ -141,7 +141,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                       <div class="px-1 pb-2 pt-2" (click)="$event.stopPropagation()">
                         @if (selectedBlockId() === block.id && (block.type === 'richText' || block.type === 'imageText')) {
                           <div class="rounded-lg border border-indigo-100 bg-white p-2 shadow-sm">
-                            <div class="mb-2 flex items-center justify-between"><span class="text-[10px] font-semibold text-indigo-600">ویرایش مستقیم روی بوم</span><span class="text-[10px] text-slate-400">تغییرات هم‌زمان ذخیره می‌شوند</span></div>
+                            <div class="mb-2 flex items-center justify-between"><span class="text-[10px] font-semibold text-indigo-600">ویرایش مستقیم روی بوم</span><span class="text-[10px] text-slate-400">تغییرات در همین بوم اعمال می‌شوند</span></div>
                             <app-blog-rich-text-editor [compact]="true" [value]="stringValue(block,'html')" (valueChange)="updateBlockHtml(block.id,$event)" />
                           </div>
                         } @else {
