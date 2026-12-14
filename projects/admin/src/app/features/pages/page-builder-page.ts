@@ -666,6 +666,10 @@ export class PageBuilderPage implements OnInit {
       const min = key === 'order' ? -50 : 0;
       const max = key === 'order' ? 50 : 12;
       (style as Record<string,unknown>)[key] = Math.max(min, Math.min(max, key === 'order' ? Math.trunc(value) : value));
+    } else if (key === 'alignSelf') {
+      const value = String(raw);
+      if (!this.styleOptions('alignSelf').includes(value)) return;
+      (style as Record<string,unknown>)[key] = value;
     } else {
       const value = String(raw).trim();
       if (!/^(auto|0|\d+(?:px|%|rem|vh))$/.test(value)) return;
