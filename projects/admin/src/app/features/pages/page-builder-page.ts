@@ -99,7 +99,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
           </div>
         </details> }
         @if (config()) { <p class="px-4 pt-2 text-[10px] text-slate-400">محدودیت سرور: حداکثر {{ config()!.maxBlocks }} بلوک، {{ (config()!.maxContentBytes / 1024).toFixed(0) }} کیلوبایت محتوا.</p> }
-        <div class="page-builder-workspace grid min-h-0 flex-1 grid-cols-1 overflow-y-auto border-y border-slate-200 bg-slate-100 lg:grid-cols-[230px_minmax(0,1fr)_310px]" [class.page-builder-workspace--preview]="previewMode()">
+        <div class="page-builder-workspace grid min-h-0 flex-1 grid-cols-1 overflow-y-auto border-y border-slate-200 bg-slate-100 lg:grid-cols-[230px_minmax(0,1fr)_310px]" [class.page-builder-workspace--preview]="previewMode()" [class.page-builder-workspace--locked]="isLocked()">
           @if (!previewMode() && !isLocked()) {
           <aside class="page-builder-panel order-2 border-b border-slate-200 bg-white lg:order-1 lg:border-b-0 lg:border-l">
             <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">المان‌ها</h2><p class="mt-1 text-[11px] text-slate-400">برای افزودن، انتخاب کنید.</p></div>
@@ -310,6 +310,23 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                     }
                   </div>
                   <div class="mt-4 border-t border-slate-100 pt-3">
+                    <p class="mb-3 text-[11px] font-bold text-slate-600">اندازه و رفتار المان در چیدمان</p>
+                    <div class="grid grid-cols-2 gap-2">
+                      @for (field of blockSizingFields; track field.key) {
+                        <label class="text-[10px] font-semibold text-slate-600">{{ field.label }}
+                          @if (field.kind === 'select') {
+                            <select [ngModel]="blockSizingValue(block,field.key)" (ngModelChange)="updateBlockSizing(block,field.key,$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">
+                              <option value="">پیش‌فرض</option>
+                              @for (option of styleOptions(field.group ?? 'alignSelf'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }
+                            </select>
+                          } @else {
+                            <input [type]="field.kind === 'number' ? 'number' : 'text'" [min]="field.min ?? null" [max]="field.max ?? null" [ngModel]="blockSizingValue(block,field.key)" (ngModelChange)="updateBlockSizing(block,field.key,$event)" [placeholder]="field.kind === 'size' ? 'مثلاً 50% یا 320px' : ''" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">
+                          }
+                        </label>
+                      }
+                    </div>
+                  </div>
+                  <div class="mt-4 border-t border-slate-100 pt-3">
                     <app-media-center label="تصویر پس‌زمینه بلوک" [selectedIds]="blockBackgroundImageId(block) ? [blockBackgroundImageId(block)!] : []" (selectedIdsChange)="setBlockBackgroundImage(block,$event)" />
                     <label class="mt-3 block text-[11px] font-semibold text-slate-600">پوشش تصویر
                       <select [ngModel]="block.style?.backgroundOverlay ?? 'none'" (ngModelChange)="updateBlockStyle(block,'backgroundOverlay',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">
@@ -326,6 +343,15 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                           <label class="text-[10px] text-slate-500">تراز متن<select [ngModel]="responsiveStyleValue(block,device.key,'textAlign')" (ngModelChange)="updateResponsiveStyle(block,device.key,'textAlign',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('textAlign'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
                           <label class="text-[10px] text-slate-500">پس‌زمینه<select [ngModel]="responsiveStyleValue(block,device.key,'background')" (ngModelChange)="updateResponsiveStyle(block,device.key,'background',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
                         </div>
+                        @if (block.type === 'container') {
+                          <div class="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3">
+                            <label class="text-[10px] text-slate-500">جهت چیدمان<select [ngModel]="responsiveLayoutValue(block,device.key,'direction')" (ngModelChange)="updateResponsiveLayout(block,device.key,'direction',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('direction'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                            <label class="text-[10px] text-slate-500">شکستن المان‌ها<select [ngModel]="responsiveLayoutValue(block,device.key,'wrap')" (ngModelChange)="updateResponsiveLayout(block,device.key,'wrap',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('wrap'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                            <label class="text-[10px] text-slate-500">توزیع افقی<select [ngModel]="responsiveLayoutValue(block,device.key,'justifyContent')" (ngModelChange)="updateResponsiveLayout(block,device.key,'justifyContent',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('justifyContent'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                            <label class="text-[10px] text-slate-500">تراز عمودی<select [ngModel]="responsiveLayoutValue(block,device.key,'alignItems')" (ngModelChange)="updateResponsiveLayout(block,device.key,'alignItems',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('alignItems'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                            <label class="col-span-2 text-[10px] text-slate-500">فاصله المان‌ها<select [ngModel]="responsiveLayoutValue(block,device.key,'gap')" (ngModelChange)="updateResponsiveLayout(block,device.key,'gap',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('spacing'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                          </div>
+                        } 
                       </div>
                     }
                   </div>
@@ -354,6 +380,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     .page-builder-topbar { box-shadow: 0 1px 3px rgb(15 23 42 / 4%); }
     .page-builder-panel { min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
     .page-builder-workspace--preview { grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 1024px) { .page-builder-workspace--locked { grid-template-columns: minmax(0, 1fr) 310px; } }
     .page-builder-workspace--preview > main { order: 1; width: 100%; max-width: none; padding: 20px; }
     .page-builder-canvas { width: 100%; transition: max-width 240ms cubic-bezier(0.2, 0.7, 0.2, 1); }
     .page-builder-canvas__dropzone { background-image: radial-gradient(#dbe2ec 0.8px, transparent 0.8px); background-size: 18px 18px; transition: background-color 140ms ease, box-shadow 140ms ease; }
@@ -408,6 +435,18 @@ export class PageBuilderPage implements OnInit {
     { key: 'borderColor', label: 'رنگ کادر', group: 'palette' },
     { key: 'borderStyle', label: 'نوع کادر', group: 'borderStyle' },
     { key: 'maxWidth', label: 'حداکثر عرض', group: 'contentWidth' },
+  ];
+  readonly blockSizingFields = [
+    { key: 'width', label: 'عرض', kind: 'size' },
+    { key: 'height', label: 'ارتفاع', kind: 'size' },
+    { key: 'minWidth', label: 'حداقل عرض', kind: 'size' },
+    { key: 'minHeight', label: 'حداقل ارتفاع', kind: 'size' },
+    { key: 'maxHeight', label: 'حداکثر ارتفاع', kind: 'size' },
+    { key: 'flexBasis', label: 'اندازه پایه Flex', kind: 'size' },
+    { key: 'flexGrow', label: 'میزان رشد', kind: 'number', min: 0, max: 12 },
+    { key: 'flexShrink', label: 'میزان جمع‌شدن', kind: 'number', min: 0, max: 12 },
+    { key: 'alignSelf', label: 'تراز مستقل', kind: 'select', group: 'alignSelf' },
+    { key: 'order', label: 'ترتیب نمایش', kind: 'number', min: -50, max: 50 },
   ];
   readonly responsiveDevices = [{ key: 'mobile' as const, label: 'موبایل' }, { key: 'tablet' as const, label: 'تبلت' }, { key: 'desktop' as const, label: 'دسکتاپ' }];
   readonly selectedBlockId = signal<string | null>(null);
@@ -591,13 +630,33 @@ export class PageBuilderPage implements OnInit {
     return config?.styleTokens?.[group] ?? [];
   }
   styleLabel(value: string): string {
-    const labels: Record<string,string> = { none:'بدون', xs:'خیلی کم', sm:'کم', md:'متوسط', lg:'زیاد', xl:'خیلی زیاد', primary:'اصلی', secondary:'ثانویه', accent:'تأکیدی', surface:'سطح', muted:'ملایم', dark:'تیره', narrow:'باریک', normal:'معمولی', wide:'عریض', full:'تمام‌عرض', start:'ابتدا', center:'وسط', end:'انتها', mobile:'موبایل', tablet:'تبلت', row:'افقی', column:'عمودی', wrap:'مجاز', nowrap:'بدون شکست', 'flex-start':'ابتدا', 'flex-end':'انتها', 'space-between':'فاصله یکنواخت', 'space-around':'فاصله پیرامونی', stretch:'کشیده' };
+    const labels: Record<string,string> = { none:'بدون', xs:'خیلی کم', sm:'کم', md:'متوسط', lg:'زیاد', xl:'خیلی زیاد', primary:'اصلی', secondary:'ثانویه', accent:'تأکیدی', surface:'سطح', muted:'ملایم', dark:'تیره', narrow:'باریک', normal:'معمولی', wide:'عریض', full:'تمام‌عرض', start:'ابتدا', center:'وسط', end:'انتها', mobile:'موبایل', tablet:'تبلت', row:'افقی', column:'عمودی', rowReverse:'افقی معکوس', columnReverse:'عمودی معکوس', wrap:'مجاز', wrapReverse:'شکست معکوس', nowrap:'بدون شکست', spaceBetween:'فاصله بین المان‌ها', spaceAround:'فاصله پیرامونی', spaceEvenly:'فاصله مساوی', baseline:'خط مبنا', auto:'خودکار', 'flex-start':'ابتدا', 'flex-end':'انتها', 'space-between':'فاصله یکنواخت', 'space-around':'فاصله پیرامونی', stretch:'کشیده' };
     return labels[value] ?? value;
   }
   pageWidthStyle(): string { if (this.previewMode()) return this.previewWidth() + 'px'; const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
   paletteCss(value: string): string { const colors: Record<string,string> = { none:'#ffffff', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[value] ?? '#ffffff'; }
   updatePageSetting(key: keyof PageSettings, value: string): void { if (this.isLocked()) return; this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
   blockStyleValue(block: PageBlock, key: string): string { return String((block.style as Record<string, unknown> | null | undefined)?.[key] ?? 'none'); }
+  blockSizingValue(block: PageBlock, key: string): string { const value = (block.style as Record<string, unknown> | null | undefined)?.[key]; return value === null || value === undefined ? '' : String(value); }
+  updateBlockSizing(block: PageBlock, key: string, raw: unknown): void {
+    if (this.isLocked()) return;
+    const allowed = ['width','height','minWidth','minHeight','maxHeight','flexBasis','flexGrow','flexShrink','alignSelf','order'];
+    if (!allowed.includes(key)) return;
+    const style: PageBlockStyle = { ...(block.style ?? {}) };
+    if (raw === '' || raw === null || raw === undefined) delete (style as Record<string,unknown>)[key];
+    else if (['flexGrow','flexShrink','order'].includes(key)) {
+      const value = Number(raw);
+      if (!Number.isFinite(value)) return;
+      const min = key === 'order' ? -50 : 0;
+      const max = key === 'order' ? 50 : 12;
+      (style as Record<string,unknown>)[key] = Math.max(min, Math.min(max, key === 'order' ? Math.trunc(value) : value));
+    } else {
+      const value = String(raw).trim();
+      if (!/^(0|\d+(?:\.\d+)?(?:px|%|rem|vh))$/.test(value)) return;
+      (style as Record<string,unknown>)[key] = value;
+    }
+    this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, style })));
+  }
   updateBlockStyle(block: PageBlock, key: string, value: string): void {
     if (this.isLocked()) return;
     const allowed = ['background','textColor','textAlign','radius','shadow','borderWidth','borderColor','borderStyle','maxWidth','backgroundOverlay'];
@@ -620,6 +679,14 @@ export class PageBuilderPage implements OnInit {
     const current = block.responsive?.[device] ?? {};
     const style = { ...(current.style ?? {}), [key]: value || null };
     const responsive = { ...(block.responsive ?? {}), [device]: { ...current, style } };
+    this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, responsive })));
+  }
+  responsiveLayoutValue(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: string): string { return String((block.responsive?.[device]?.layout as Record<string,unknown> | null | undefined)?.[key] ?? ''); }
+  updateResponsiveLayout(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: string, value: string): void {
+    if (this.isLocked() || block.type !== 'container') return;
+    const current = block.responsive?.[device] ?? {};
+    const layout = { ...(current.layout ?? {}), [key]: value || null };
+    const responsive = { ...(block.responsive ?? {}), [device]: { ...current, layout } };
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, responsive })));
   }
   setBlockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop', hidden: boolean): void {
@@ -916,7 +983,24 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(replace(this.blocks()));
   }
   fieldsFor(block: PageBlock): BlockFieldSchema[] {
-    const fields = PAGE_BLOCK_REGISTRY[block.type]?.fields ?? [];
+    let fields = PAGE_BLOCK_REGISTRY[block.type]?.fields ?? [];
+    if (this.isLocked()) {
+      const editable: Record<string,string[]> = {
+        hero: ['title','subtitle','button.label','button.url'],
+        image: ['caption','linkUrl'],
+        imageText: ['button.label','button.url'],
+        cta: ['title','text','button.label','button.url'],
+        contactInfo: ['title','address','phones','email','workingHours'],
+        contactForm: ['title','description','submitLabel','successMessage','showPhone','showSubject'],
+        faq: ['title','items'],
+        gallery: [],
+        features: ['title','items'],
+        map: ['title','lat','lng','zoom'],
+        videoEmbed: ['title','provider','videoId'],
+        productList: ['title','count'],
+      };
+      fields = (editable[block.type] ?? []).flatMap(key => fields.filter(field => field.key === key));
+    }
     return fields.map(field => ({
       ...field,
       options: field.key === 'background' ? this.config()?.palette ?? [] : field.options,
