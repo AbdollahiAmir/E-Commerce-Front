@@ -138,11 +138,8 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                           <select [ngModel]="blockStyleValue(block,'textAlign')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'textAlign',$event)" aria-label="تراز محتوا" title="تراز محتوا" class="h-7 max-w-20 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">تراز</option>@for (option of styleOptions('textAlign'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select>
                           <select [ngModel]="blockStyleValue(block,'background')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'background',$event)" aria-label="پس‌زمینه بلوک" title="پس‌زمینه" class="h-7 max-w-24 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">پس‌زمینه</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به بالا">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به پایین">↓</button><button type="button" (click)="duplicateBlock(block,$event)" class="size-7 rounded-md text-xs hover:bg-slate-100" title="تکثیر">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" class="size-7 rounded-md text-xs text-rose-600 hover:bg-rose-50" title="حذف">×</button></div>
                       </div>
-                      <div class="px-1 pb-2 pt-2" (click)="$event.stopPropagation()">
+                      <div class="px-1 pb-2 pt-2" (click)="selectBlock(block.id)">
                         <app-public-page-block [block]="block" [preview]="true" [editMode]="selectedBlockId() === block.id" (blockChange)="updateVisualBlock($event)" />
-                        @if (false) {
-
-                        }
                       </div>
                     </article>
                   }
