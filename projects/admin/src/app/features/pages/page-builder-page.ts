@@ -129,9 +129,9 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   <div class="p-8 text-center text-sm text-slate-500">پیش‌نمایش سرور در دسترس نیست.</div>
                 }
               } @else {
-                <div cdkDropList [cdkDropListData]="blocks()" (cdkDropListDropped)="dropCanvas($event)" cdkDropListOrientation="vertical" class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5">
+                <div class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5" (dragover)="allowBlockDrop($event)" (drop)="dropBlockToRoot($event)">
                   @for (block of blocks(); track block.id; let i = $index) {
-                    <article cdkDrag [cdkDragData]="block" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
+                    <article [attr.draggable]="true" (dragstart)="startBlockDrag($event,block.id)" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
                       <div class="page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.page-builder-block__toolbar--active]="selectedBlockId() === block.id">
                         <div class="flex items-center gap-2"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" class="flex size-7 cursor-grab touch-none items-center justify-center rounded-md text-base text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 active:cursor-grabbing" title="برای جابه‌جایی داخل بوم بکشید" aria-label="دسته جابه‌جایی بلوک">⠿</button><span class="flex size-6 items-center justify-center rounded-md bg-indigo-50 text-xs font-bold text-indigo-600">{{ (i+1).toLocaleString('fa-IR') }}</span><span class="text-[10px] font-semibold text-slate-600">{{ blockLabel(block.type) }}</span></div>
                         <div class="flex flex-wrap items-center justify-end gap-1">
@@ -139,7 +139,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                           <select [ngModel]="blockStyleValue(block,'background')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'background',$event)" aria-label="پس‌زمینه بلوک" title="پس‌زمینه" class="h-7 max-w-24 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">پس‌زمینه</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به بالا">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به پایین">↓</button><button type="button" (click)="duplicateBlock(block,$event)" class="size-7 rounded-md text-xs hover:bg-slate-100" title="تکثیر">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" class="size-7 rounded-md text-xs text-rose-600 hover:bg-rose-50" title="حذف">×</button></div>
                       </div>
                       <div class="px-1 pb-2 pt-2" (click)="selectBlock(block.id)">
-                        <app-public-page-block [block]="block" [preview]="true" [editMode]="true" [selectedBlockId]="selectedBlockId()" (blockChange)="updateVisualBlock($event)" (blockSelect)="selectBlock($event)" />
+                        <app-public-page-block [block]="block" [preview]="true" [editMode]="true" [selectedBlockId]="selectedBlockId()" [selectedColumnKey]="selectedColumnKey()" (blockChange)="updateVisualBlock($event)" (blockSelect)="selectBlock($event)" (columnSelect)="selectColumn($event)" (blockMove)="moveBlockAcrossTree($event)" (imageRequest)="openBlockImagePicker($event)" (blockAction)="handleCanvasBlockAction($event)" (resizeChange)="updateBlockField($event.id,'canvasWidth',$event.width)" />
                       </div>
                     </article>
                   }
@@ -383,6 +383,9 @@ export class PageBuilderPage implements OnInit {
   ];
   readonly responsiveDevices = [{ key: 'mobile' as const, label: 'موبایل' }, { key: 'tablet' as const, label: 'تبلت' }, { key: 'desktop' as const, label: 'دسکتاپ' }];
   readonly selectedBlockId = signal<string | null>(null);
+  readonly selectedColumn = signal<{ blockId: string; index: number } | null>(null);
+  readonly selectedColumnKey = computed(() => { const value = this.selectedColumn(); return value ? value.blockId + ':' + value.index : null; });
+  readonly imagePickerBlock = signal<PageBlock | null>(null);
   readonly busy = signal(false);
   readonly canManage = computed(() => this.auth.hasPermission('pages.manage'));
   readonly previewMode = signal(false);
@@ -562,6 +565,8 @@ export class PageBuilderPage implements OnInit {
     const config = this.config();
     const definition = PAGE_BLOCK_REGISTRY[type];
     if (!config || !config.blockTypes.includes(type) || !definition || this.blockCount() >= config.maxBlocks) return;
+    const column = this.selectedColumn();
+    if (column) { const parent = this.findBlock(column.blockId); if (parent?.type === 'columns') { this.addColumnChild(parent, column.index, type); return; } }
     const selected = this.selectedBlock();
     if (selected?.type === 'container') { this.addContainerChild(selected, type); return; }
     const block: PageBlock = { id: 'b' + Math.random().toString(36).slice(2, 13), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
@@ -569,9 +574,16 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(next); this.selectBlock(block.id); this.insertIndex.set(null);
   }
   selectBlock(id: string): void {
+    this.selectedColumn.set(null);
     this.selectedBlockId.set(id);
     const block = this.findBlock(id);
     if (block?.type === 'productList') this.loadProductPickerData(block);
+  }
+  selectColumn(value: { blockId: string; index: number }): void {
+    const parent = this.findBlock(value.blockId);
+    if (!parent || parent.type !== 'columns' || !this.columnsFor(parent)[value.index]) return;
+    this.selectedBlockId.set(parent.id);
+    this.selectedColumn.set(value);
   }
   private replaceBlockInTree(items: PageBlock[], id: string, update: (block: PageBlock) => PageBlock): PageBlock[] {
     return items.map(item => {
@@ -645,6 +657,74 @@ export class PageBuilderPage implements OnInit {
     this.updateField('categoryId', id !== null && Number.isInteger(id) && id > 0 ? id : null);
   }
   blockSummary(block: PageBlock): string { const p = block.props; const text = p['title'] ?? p['caption'] ?? p['size'] ?? ''; return String(text || block.id); }
+  allowBlockDrop(event: DragEvent): void { event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; }
+  startBlockDrag(event: DragEvent, id: string): void { event.dataTransfer?.setData('text/plain', id); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; }
+  dropBlockToRoot(event: DragEvent): void {
+    event.preventDefault();
+    const id = event.dataTransfer?.getData('text/plain');
+    if (!id) return;
+    this.moveBlockAcrossTree({ sourceId: id, targetBlockId: null, targetColumnIndex: null });
+  }
+  moveBlockAcrossTree(move: { sourceId: string; targetBlockId: string | null; targetColumnIndex: number | null }): void {
+    if (!move.sourceId || move.sourceId === move.targetBlockId) return;
+    const source = this.findBlock(move.sourceId);
+    if (!source) return;
+    const target = move.targetBlockId ? this.findBlock(move.targetBlockId) : null;
+    if (move.targetBlockId && !target) return;
+    if (target && this.containsBlock(target, move.sourceId)) return;
+    if (target && target.type !== 'container' && target.type !== 'columns') return;
+    if (target && !this.canAddNestedBlock(target, source.type)) return;
+    const detached = this.detachBlock(this.blocks(), move.sourceId);
+    if (!detached.block) return;
+    let next = detached.blocks;
+    if (!target) next = [...next, detached.block];
+    else if (target.type === 'container') {
+      next = this.replaceBlockInTree(next, target.id, item => ({ ...item, props: { ...item.props, blocks: [...this.containerBlocks(item), detached.block!] } }));
+    } else {
+      const columns = this.columnsFor(target).map(column => ({ ...column }));
+      const index = move.targetColumnIndex;
+      if (index === null || !columns[index]) return;
+      columns[index] = { ...columns[index], blocks: [...this.columnBlocks(columns[index]), detached.block] };
+      next = this.replaceBlockInTree(next, target.id, item => ({ ...item, props: { ...item.props, columns } }));
+    }
+    this.commitBlocks(next);
+    this.selectBlock(detached.block.id);
+  }
+  private detachBlock(items: PageBlock[], id: string): { blocks: PageBlock[]; block: PageBlock | null } {
+    let found: PageBlock | null = null;
+    const next = items.filter(item => { if (item.id === id) { found = item; return false; } return true; }).map(item => {
+      const props = { ...item.props };
+      if (item.type === 'container') { const result = this.detachBlock(this.containerBlocks(item), id); if (result.block) found = result.block; props['blocks'] = result.blocks; }
+      if (item.type === 'columns') { props['columns'] = this.columnsFor(item).map(column => { const result = this.detachBlock(this.columnBlocks(column), id); if (result.block) found = result.block; return { ...column, blocks: result.blocks }; }); }
+      return { ...item, props };
+    });
+    return { blocks: next, block: found };
+  }
+  private containsBlock(block: PageBlock, id: string): boolean {
+    if (block.type === 'container' && this.containerBlocks(block).some(child => child.id === id || this.containsBlock(child,id))) return true;
+    return block.type === 'columns' && this.columnsFor(block).some(column => this.columnBlocks(column).some(child => child.id === id || this.containsBlock(child,id)));
+  }
+  openBlockImagePicker(id: string): void { const block = this.findBlock(id); if (block && this.hasImage(block.type)) this.imagePickerBlock.set(block); }
+  handleCanvasBlockAction(action: { id: string; action: 'duplicate' | 'delete' }): void {
+    const block = this.findBlock(action.id); if (!block) return;
+    if (action.action === 'delete') this.removeBlock(action.id, new Event('click'));
+    else this.duplicateBlockInTree(action.id);
+  }
+  private duplicateBlockInTree(id: string): void {
+    const block = this.findBlock(id); if (!block || this.blockCount() + this.blockCount([block]) > (this.config()?.maxBlocks ?? 100)) return;
+    const copy = this.cloneBlocks([block])[0]; this.rekeyBlockIds(copy);
+    const insert = (items: PageBlock[]): PageBlock[] => {
+      const result: PageBlock[] = [];
+      for (const item of items) { result.push(item); if (item.id === id) result.push(copy); else {
+        const props = { ...item.props };
+        if (item.type === 'container') props['blocks'] = insert(this.containerBlocks(item));
+        if (item.type === 'columns') props['columns'] = this.columnsFor(item).map(column => ({ ...column, blocks: insert(this.columnBlocks(column)) }));
+        result[result.length - 1] = { ...item, props };
+      } }
+      return result;
+    };
+    this.commitBlocks(insert(this.blocks())); this.selectBlock(copy.id);
+  }
   dropCanvas(event: CdkDragDrop<PageBlock[]>): void {
     if (event.previousContainer !== event.container || event.previousIndex === event.currentIndex) return;
     const next = this.cloneBlocks(this.blocks());
@@ -731,10 +811,10 @@ export class PageBuilderPage implements OnInit {
     const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>;
     if (block.type === 'gallery') props['images'] = ids.map(mediaId => ({ mediaId, alt: '' }));
     else { const old=props['image'] as Record<string,unknown>|null; props['image']=ids[0]?{mediaId:ids[0],alt:old?.['alt']??''}:null; }
-    this.commitBlocks(this.blocks().map(item=>item.id===block.id?{...item,props}:item));
+    this.commitBlocks(this.replaceBlockInTree(this.blocks(),block.id,item=>({...item,props})));
   }
   imageAlt(block:PageBlock):string { const image=block.props['image']; return image&&typeof image==='object'?String((image as Record<string,unknown>)['alt']??''):''; }
-  setImageAlt(block:PageBlock,value:string):void { const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>; const image=props['image'] as Record<string,unknown>|null; if(image)image['alt']=value; this.commitBlocks(this.blocks().map(item=>item.id===block.id?{...item,props}:item)); }
+  setImageAlt(block:PageBlock,value:string):void { const props=JSON.parse(JSON.stringify(block.props)) as Record<string,unknown>; const image=props['image'] as Record<string,unknown>|null; if(image)image['alt']=value; this.commitBlocks(this.replaceBlockInTree(this.blocks(),block.id,item=>({...item,props}))); }
   eventValue(event: Event): string { return (event.target as HTMLInputElement | HTMLSelectElement).value; }
   columnsFor(block: PageBlock): Array<Record<string, unknown>> { const value = block.props['columns']; return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') as Array<Record<string, unknown>> : []; }
   columnBlocks(column: Record<string, unknown>): PageBlock[] { const value = column['blocks']; return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') as PageBlock[] : []; }
@@ -862,6 +942,19 @@ export class PageBuilderPage implements OnInit {
     const columns = this.columnsFor(block); if (columns.length >= (config?.maxColumns ?? 4) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
     const id = 'c' + Math.random().toString(36).slice(2, 11);
     this.updateColumns(block, [...columns, { blocks: [{ id, type: 'richText', props: { html: '<p>محتوای ستون جدید</p>' } }] }]);
+  }
+  addColumnChild(block: PageBlock, columnIndex: number, type: string): void {
+    const config = this.config();
+    if (!(config?.nestedBlockTypes ?? this.availableBlockTypes()).includes(type) || !this.canAddNestedBlock(block, type) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
+    const definition = PAGE_BLOCK_REGISTRY[type];
+    const columns = this.columnsFor(block).map(column => ({ ...column }));
+    if (!definition || !columns[columnIndex]) return;
+    const children = this.columnBlocks(columns[columnIndex]);
+    if (children.length >= (config?.maxBlocksPerContainer ?? config?.maxChildren ?? 20)) return;
+    const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
+    columns[columnIndex] = { ...columns[columnIndex], blocks: [...children, child] };
+    this.updateColumns(block, columns);
+    this.selectBlock(child.id);
   }
   removeColumn(block: PageBlock, index: number): void {
     const columns = this.columnsFor(block); if (columns.length <= (this.config()?.minColumns ?? 2)) return;
