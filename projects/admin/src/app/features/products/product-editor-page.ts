@@ -6,12 +6,16 @@ import { forkJoin, of } from 'rxjs';
 import { BrandOption, CategoryTreeItem, ProductDetails, ProductImage } from '../../core/products/product.models';
 import { ProductApiService } from '../../core/products/product-api.service';
 import { ProductLookupService } from '../../core/products/product-lookup.service';
+import { VariantApiService } from '../../core/products/variant-api.service';
+import { CreateVariantRequest, ProductAttributeOption, VariantAttributeInput } from '../../core/products/variant.models';
 import { SeoApiService } from '../../core/seo/seo-api.service';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { HasPermissionDirective } from '../../core/auth/has-permission.directive';
 import { AuthService } from '../../core/auth/auth.service';
 
 type CategoryOption = CategoryTreeItem & { depth: number };
+type VariantDraftAttribute = { attributeId: number; value: string; colorCode: string };
+type VariantDraft = { sku: string; price: string; costPrice: string; stockQuantity: string; attributes: VariantDraftAttribute[] };
 
 import { IconComponent } from '../../shared/ui/icon.component';
 
@@ -31,7 +35,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
         <div class="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">در حال دریافت اطلاعات فرم...</div>
       } @else {
         @if (errorMessage()) {
-          <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ errorMessage() }}</div>
+          <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ errorMessage() }} @if (createdProductId(); as createdId) { <a [routerLink]="['/admin/products', createdId, 'variants']" class="mr-2 font-bold underline">مدیریت تنوع‌های محصول</a> }</div>
         }
         <form [formGroup]="form" (ngSubmit)="save()" class="rounded-2xl border border-slate-200 bg-white px-5 py-6 shadow-sm sm:px-7 sm:py-8">
           <section class="pb-7">
@@ -99,7 +103,38 @@ import { IconComponent } from '../../shared/ui/icon.component';
           </section>
 
           @if (!productId && form.controls.type.value === 'Variable') {
-            <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm leading-7 text-sky-800">طبق API فعلی، محصول متغیر ابتدا به‌صورت غیرفعال ایجاد می‌شود. پس از ایجاد، تنوع‌ها را از صفحه مدیریت تنوع‌ها ثبت کنید؛ ساخت گروهی ترکیب‌ها به پشتیبانی بک‌اند نیاز دارد.</div>
+            <section class="border-t border-slate-100 py-7">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 class="font-bold text-slate-900">تنوع‌های محصول</h2><p class="mt-1 text-xs leading-6 text-slate-500">تنوع‌ها همراه محصول ثبت می‌شوند؛ SKU خالی را بک‌اند به‌صورت یکتا تولید می‌کند.</p></div>
+                <button type="button" (click)="addVariantDraft()" class="h-9 rounded-lg border border-indigo-200 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">افزودن تنوع</button>
+              </div>
+              @if (attributesLoading()) { <p class="mt-3 text-xs text-slate-500">در حال دریافت ویژگی‌ها...</p> }
+              @if (!attributeOptions().length && !attributesLoading()) { <p class="mt-3 rounded-lg bg-amber-50 p-3 text-xs leading-6 text-amber-800">برای تعریف تنوع، ابتدا از بخش ویژگی‌های محصولات حداقل یک ویژگی فعال ایجاد کنید.</p> }
+              <div class="mt-4 space-y-4">
+                @for (variant of variantDrafts(); track $index; let variantIndex = $index) {
+                  <article class="rounded-xl border border-slate-200 p-4">
+                    <div class="mb-3 flex items-center justify-between gap-3"><h3 class="text-sm font-bold text-slate-800">تنوع {{ (variantIndex + 1).toLocaleString('fa-IR') }}</h3><button type="button" (click)="removeVariantDraft(variantIndex)" [disabled]="variantDrafts().length <= 1" class="text-xs font-semibold text-rose-600 disabled:opacity-30">حذف تنوع</button></div>
+                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      <label class="text-xs font-semibold text-slate-600">SKU (اختیاری)<input [value]="variant.sku" (input)="updateVariantDraft(variantIndex,'sku',$any($event.target).value)" dir="ltr" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
+                      <label class="text-xs font-semibold text-slate-600">قیمت فروش *<input type="number" min="0" step="0.01" [value]="variant.price" (input)="updateVariantDraft(variantIndex,'price',$any($event.target).value)" dir="ltr" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
+                      <label class="text-xs font-semibold text-slate-600">قیمت تمام‌شده<input type="number" min="0" step="0.01" [value]="variant.costPrice" (input)="updateVariantDraft(variantIndex,'costPrice',$any($event.target).value)" dir="ltr" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
+                      <label class="text-xs font-semibold text-slate-600">موجودی اولیه<input type="number" min="0" step="1" [value]="variant.stockQuantity" (input)="updateVariantDraft(variantIndex,'stockQuantity',$any($event.target).value)" dir="ltr" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
+                    </div>
+                    <div class="mt-4 border-t border-slate-100 pt-3">
+                      <div class="mb-2 flex items-center justify-between"><span class="text-xs font-bold text-slate-700">ویژگی‌های این تنوع</span><button type="button" (click)="addVariantAttribute(variantIndex)" class="text-xs font-semibold text-indigo-600">افزودن ویژگی</button></div>
+                      @for (attribute of variant.attributes; track $index; let attributeIndex = $index) {
+                        <div class="mb-2 grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
+                          <select [value]="attribute.attributeId || ''" (change)="updateVariantAttribute(variantIndex,attributeIndex,'attributeId',$any($event.target).value)" class="h-10 min-w-0 rounded-lg border border-slate-200 bg-white px-2 text-xs"><option value="">انتخاب ویژگی</option>@for (option of attributeOptions(); track option.id) { <option [value]="option.id">{{ option.name }}</option> }</select>
+                          <input [value]="attribute.value" (input)="updateVariantAttribute(variantIndex,attributeIndex,'value',$any($event.target).value)" placeholder="مقدار ویژگی" class="h-10 min-w-0 rounded-lg border border-slate-200 px-3 text-xs">
+                          <input [value]="attribute.colorCode" (input)="updateVariantAttribute(variantIndex,attributeIndex,'colorCode',$any($event.target).value)" placeholder="کد رنگ، در صورت نیاز" dir="ltr" class="h-10 min-w-0 rounded-lg border border-slate-200 px-3 text-xs">
+                          <button type="button" (click)="removeVariantAttribute(variantIndex,attributeIndex)" [disabled]="variant.attributes.length <= 1" class="px-2 text-xs text-rose-600 disabled:opacity-30">حذف</button>
+                        </div>
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+            </section>
           }
 
           <section class="border-t border-slate-100 py-7">
@@ -157,6 +192,7 @@ export class ProductEditorPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(ProductApiService);
+  private readonly variantApi = inject(VariantApiService);
   private readonly lookups = inject(ProductLookupService);
   private readonly seoApi = inject(SeoApiService);
 
@@ -175,6 +211,10 @@ export class ProductEditorPage {
   protected readonly productImagesError = signal('');
   protected readonly editingProductAltId = signal<number | null>(null);
   protected readonly productAltDraft = signal('');
+  protected readonly attributeOptions = signal<ProductAttributeOption[]>([]);
+  protected readonly attributesLoading = signal(false);
+  protected readonly variantDrafts = signal<VariantDraft[]>([{ sku: '', price: '', costPrice: '', stockQuantity: '0', attributes: [{ attributeId: 0, value: '', colorCode: '' }] }]);
+  protected readonly createdProductId = signal<number | null>(null);
   protected product: ProductDetails | null = null;
 
   protected readonly form = this.fb.nonNullable.group({
@@ -193,6 +233,10 @@ export class ProductEditorPage {
   });
 
   constructor() {
+    if (!this.productId) {
+      this.attributesLoading.set(true);
+      this.variantApi.getAttributes().subscribe({ next: result => { this.attributeOptions.set(result.items.filter(item => item.isActive)); this.attributesLoading.set(false); }, error: () => this.attributesLoading.set(false) });
+    }
     forkJoin({
       brands: this.lookups.getBrands(),
       categories: this.lookups.getCategoryTree(),
@@ -292,11 +336,51 @@ export class ProductEditorPage {
     this.selectedCategoryIds.set(checked ? [...selected, id] : selected.filter((value) => value !== id));
   }
 
+  protected addVariantDraft(): void { this.variantDrafts.update(items => [...items, { sku: '', price: '', costPrice: '', stockQuantity: '0', attributes: [{ attributeId: 0, value: '', colorCode: '' }] }]); }
+  protected removeVariantDraft(index: number): void { this.variantDrafts.update(items => items.filter((_, i) => i !== index)); }
+  protected updateVariantDraft(index: number, key: 'sku' | 'price' | 'costPrice' | 'stockQuantity', value: string): void {
+    this.variantDrafts.update(items => items.map((item, i) => i === index ? { ...item, [key]: value } : item));
+  }
+  protected addVariantAttribute(index: number): void {
+    this.variantDrafts.update(items => items.map((item, i) => i === index ? { ...item, attributes: [...item.attributes, { attributeId: 0, value: '', colorCode: '' }] } : item));
+  }
+  protected removeVariantAttribute(index: number, attributeIndex: number): void {
+    this.variantDrafts.update(items => items.map((item, i) => i === index ? { ...item, attributes: item.attributes.filter((_, j) => j !== attributeIndex) } : item));
+  }
+  protected updateVariantAttribute(index: number, attributeIndex: number, key: 'attributeId' | 'value' | 'colorCode', value: string): void {
+    this.variantDrafts.update(items => items.map((item, i) => i === index ? { ...item, attributes: item.attributes.map((attribute, j) => j === attributeIndex ? { ...attribute, [key]: key === 'attributeId' ? Number(value) || 0 : value } : attribute) } : item));
+  }
+  private buildVariantRequests(productId: number): CreateVariantRequest[] {
+    return this.variantDrafts().map(item => ({
+      productId,
+      sku: item.sku.trim() || null,
+      description: null,
+      useProductDescription: true,
+      useProductImages: true,
+      price: Number(item.price),
+      costPrice: item.costPrice.trim() ? Number(item.costPrice) : null,
+      stockQuantity: Number(item.stockQuantity || 0),
+      isActive: false,
+      attributes: item.attributes.filter(attribute => attribute.attributeId > 0 && attribute.value.trim()).map(attribute => ({
+        attributeId: attribute.attributeId,
+        value: attribute.value.trim(),
+        colorCode: attribute.colorCode.trim() || null,
+      } satisfies VariantAttributeInput)),
+    }));
+  }
+
   protected save(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
 
+    if (this.createdProductId()) return;
     const value = this.form.getRawValue();
+    if (!this.productId && value.type === 'Variable') {
+      if (!this.variantDrafts().length || this.variantDrafts().some(item => !item.price.trim() || !Number.isFinite(Number(item.price)) || item.attributes.filter(attribute => attribute.attributeId > 0 && attribute.value.trim()).length === 0)) {
+        this.errorMessage.set('برای هر تنوع، قیمت و دست‌کم یک ویژگی با مقدار معتبر وارد کنید.');
+        return;
+      }
+    }
     const brandId = value.brandId ? Number(value.brandId) : null;
     const common = {
       name: value.name.trim(),
@@ -328,12 +412,27 @@ export class ProductEditorPage {
     request.subscribe({
       next: (saved) => {
         const imageIds = this.productId ? [] : this.selectedImageIds();
-        if (!imageIds.length) {
-          this.isSaving.set(false);
-          void this.router.navigateByUrl(`/admin/products/${saved.id}`);
+        const variantRequests = !this.productId && value.type === 'Variable' ? this.buildVariantRequests(saved.id) : [];
+        const finish = () => {
+          if (!imageIds.length) {
+            this.isSaving.set(false);
+            void this.router.navigateByUrl(`/admin/products/${saved.id}`);
+            return;
+          }
+          this.attachProductImages(saved.id, imageIds, 0);
+        };
+        if (variantRequests.length) {
+          this.variantApi.createBatch(saved.id, variantRequests).subscribe({
+            next: () => finish(),
+            error: (error: unknown) => {
+              this.isSaving.set(false);
+              this.createdProductId.set(saved.id);
+              this.errorMessage.set(this.readError(error, 'محصول ایجاد شد، اما ثبت گروهی تنوع‌ها انجام نشد. از لینک مدیریت تنوع‌ها برای تکمیل آن‌ها استفاده کنید.'));
+            },
+          });
           return;
         }
-        this.attachProductImages(saved.id, imageIds, 0);
+        finish();
       },
       error: (error: unknown) => {
         this.isSaving.set(false);
