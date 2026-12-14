@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { signal } from '@angular/core';
+import { ThemeService } from '../theme/theme.service';
 import {
   EditSettingRequest,
   EditStoreProfileRequest,
@@ -16,11 +17,13 @@ import {
 @Injectable({ providedIn: 'root' })
 export class SiteSettingsApiService {
   private readonly http = inject(HttpClient);
+  private readonly theme = inject(ThemeService);
   readonly publicSite = signal<PublicSite | null>(null);
 
   getPublicSite(): Observable<PublicSite> {
     return this.http.get<PublicSite>('/api/site').pipe(tap((site) => {
       this.publicSite.set(site);
+      this.theme.setPalettes(site.lightColors ?? {}, site.darkColors ?? {});
       if (typeof document !== 'undefined') {
         const icon = document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
         if (icon) icon.href = site.faviconMediaId ? `/api/site/favicon.png?size=32&v=${Date.now()}` : 'data:,';
