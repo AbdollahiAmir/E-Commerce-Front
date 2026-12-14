@@ -187,3 +187,36 @@ export interface PageMenuItem {
   showInFooter: boolean;
   menuOrder: number;
 }
+
+
+export type StaticPageKey = 'home' | 'products' | 'blog';
+export type StaticSlotType = 'text' | 'link' | 'image';
+
+export interface StaticPageSlot {
+  key: string;
+  type: StaticSlotType;
+  text: string | null;
+  url: string | null;
+  mediaId: string | null;
+  imageUrl: string | null;
+  alt: string | null;
+}
+
+export interface StaticPageContent {
+  pageKey: StaticPageKey;
+  slots: StaticPageSlot[];
+  updatedAt: string | null;
+}
+
+export interface SaveStaticPageSlot {
+  key: string;
+  type: StaticSlotType;
+  text?: string | null;
+  url?: string | null;
+  mediaId?: string | null;
+  alt?: string | null;
+}
+
+export interface SaveStaticPageContent {
+  slots: SaveStaticPageSlot[];
+}
