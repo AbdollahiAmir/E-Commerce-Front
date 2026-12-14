@@ -64,6 +64,11 @@ export class ThemeService {
         if (value) document.documentElement.style.setProperty(`--color-${key}`, value);
         else document.documentElement.style.removeProperty(`--color-${key}`);
       }
+      if (palette) {
+        document.documentElement.style.setProperty('--color-danger', palette['error'] ?? palette['primary'] ?? '#b91c1c');
+        document.documentElement.style.setProperty('--color-surface-hover', palette['surface-alt'] ?? palette['surface'] ?? '#eef0f4');
+        document.documentElement.style.setProperty('--color-selected-background', palette['surface-alt'] ?? palette['surface'] ?? '#eef0f4');
+      }
       this.appliedColorKeys = new Set(Object.keys(palette ?? {}));
     }
   }
