@@ -82,7 +82,7 @@ export class PublicPageComponent implements OnInit {
       @case ('columns') {
         <section class="page-columns-grid" [style.--page-columns]="columnsCount()" [style.--column-gap]="tokenValue('spacing', string('gap'))" [style.--column-max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.--column-stack]="stackBreakpoint(string('stackOn'))" [class.page-columns-grid--center]="string('verticalAlign') === 'center'" [class.page-columns-grid--end]="string('verticalAlign') === 'end'" [class.page-columns-grid--stretch]="string('verticalAlign') === 'stretch'">
           @for (column of objectArray('columns'); track $index) {
-            <div class="page-column min-w-0 space-y-6" [style.grid-column]="'span ' + columnSpan(column,'desktop')" [style.--tablet-span]="columnSpan(column,'tablet')" [style.--mobile-span]="columnSpan(column,'mobile')" [style]="styleObject(column['style'])">
+            <div class="page-column min-w-0 space-y-6" [style.grid-column]="'span ' + columnSpan(column,'desktop')" [style.--tablet-span]="columnSpan(column,'tablet')" [style.--mobile-span]="columnSpan(column,'mobile')" [style.background-color]="columnStyleColor(column['style'],'background')" [style.color]="columnStyleColor(column['style'],'textColor')" [style.border-radius]="columnStyleRadius(column['style'])">
               @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" /> }
             </div>
           }
@@ -173,15 +173,15 @@ export class PublicPageBlockComponent {
     };
     return values[group]?.[token] ?? '';
   }
-  styleObject(value: unknown): Record<string,string> {
-    if (!value || typeof value !== 'object') return {};
-    const style = value as Record<string,unknown>;
-    const output: Record<string,string> = {};
-    if (typeof style['background'] === 'string') output['background-color'] = this.paletteColor(style['background']);
-    if (typeof style['textColor'] === 'string') output['color'] = this.paletteColor(style['textColor']);
-    if (typeof style['radius'] === 'string') output['border-radius'] = this.tokenValue('radius', style['radius']);
-    if (typeof style['shadow'] === 'string' && style['shadow'] !== 'none') output['box-shadow'] = this.tokenValue('shadow', style['shadow']);
-    return output;
+  columnStyleColor(value: unknown, key: 'background'|'textColor'): string {
+    if (!value || typeof value !== 'object') return '';
+    const token = (value as Record<string,unknown>)[key];
+    return typeof token === 'string' ? this.paletteColor(token) : '';
+  }
+  columnStyleRadius(value: unknown): string {
+    if (!value || typeof value !== 'object') return '';
+    const token = (value as Record<string,unknown>)['radius'];
+    return typeof token === 'string' ? this.tokenValue('radius',token) : '';
   }
   private paletteColor(token: string): string {
     const colors: Record<string,string> = { primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a', none:'transparent' };
