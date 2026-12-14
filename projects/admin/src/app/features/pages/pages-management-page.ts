@@ -18,7 +18,9 @@ const STATIC_PAGE_DEFINITIONS: Record<StaticPageKey, { title: string; descriptio
       { key: 'hero.title', label: 'عنوان اصلی', type: 'text' },
       { key: 'hero.subtitle', label: 'توضیحات اصلی', type: 'text' },
       { key: 'hero.primaryLabel', label: 'متن دکمه محصولات', type: 'text' },
+      { key: 'hero.primaryLink', label: 'لینک دکمه محصولات', type: 'link' },
       { key: 'hero.secondaryLabel', label: 'متن دکمه مقالات', type: 'text' },
+      { key: 'hero.secondaryLink', label: 'لینک دکمه مقالات', type: 'link' },
       { key: 'hero.visualCaption', label: 'متن زیر تصویر شاخص', type: 'text' },
       { key: 'hero.image', label: 'تصویر اصلی صفحه', type: 'image' },
       { key: 'products.eyebrow', label: 'متن کوچک بخش محصولات', type: 'text' },
@@ -31,6 +33,7 @@ const STATIC_PAGE_DEFINITIONS: Record<StaticPageKey, { title: string; descriptio
       { key: 'editorial.title', label: 'عنوان بخش مقالات', type: 'text' },
       { key: 'editorial.description', label: 'توضیحات بخش مقالات', type: 'text' },
       { key: 'editorial.buttonLabel', label: 'متن دکمه مقالات', type: 'text' },
+      { key: 'editorial.buttonLink', label: 'لینک دکمه مقالات', type: 'link' },
     ],
   },
   products: {
@@ -176,7 +179,7 @@ const STATIC_PAGE_DEFINITIONS: Record<StaticPageKey, { title: string; descriptio
                 <label class="text-xs font-semibold text-slate-600">ترتیب نمایش<input type="number" [ngModel]="menuOrder()" (ngModelChange)="menuOrder.set(+$event); dirty = true" min="0" max="10000" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
               </div>
               <div class="mt-6"><div class="mb-2"><h2 class="text-sm font-bold text-slate-800">محتوای صفحه</h2><p class="mt-1 text-xs leading-6 text-slate-500">می‌توانید از ویرایشگر دیداری استفاده کنید یا HTML را از تب «کد HTML» وارد کنید. ساختار صفحه توسط قالب سایت تأمین می‌شود.</p></div>
-                <app-blog-rich-text-editor [value]="html()" (valueChange)="html.set($event)" />
+                <app-blog-rich-text-editor [value]="html()" (valueChange)="html.set($event); dirty = true" />
               </div>
             </section>
           }
