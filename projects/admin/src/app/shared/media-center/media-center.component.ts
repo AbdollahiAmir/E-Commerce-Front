@@ -142,6 +142,7 @@ export class MediaCenterComponent implements OnInit {
   protected readonly api = inject(MediaApiService);
 
   @Input() pageMode = false;
+  @Input() autoOpen = false;
   @Input() multiple = false;
   @Input() label = 'تصویر';
   @Input() selectedIds: string[] = [];
@@ -167,6 +168,7 @@ export class MediaCenterComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.pageMode) this.load();
+    else if (this.autoOpen) this.openPicker();
   }
 
   protected openPicker(): void {
