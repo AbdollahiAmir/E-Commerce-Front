@@ -139,7 +139,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                           <select [ngModel]="blockStyleValue(block,'background')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'background',$event)" aria-label="پس‌زمینه بلوک" title="پس‌زمینه" class="h-7 max-w-24 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">پس‌زمینه</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به بالا">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به پایین">↓</button><button type="button" (click)="duplicateBlock(block,$event)" class="size-7 rounded-md text-xs hover:bg-slate-100" title="تکثیر">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" class="size-7 rounded-md text-xs text-rose-600 hover:bg-rose-50" title="حذف">×</button></div>
                       </div>
                       <div class="px-1 pb-2 pt-2" (click)="selectBlock(block.id)">
-                        <app-public-page-block [block]="block" [preview]="true" [editMode]="selectedBlockId() === block.id" (blockChange)="updateVisualBlock($event)" />
+                        <app-public-page-block [block]="block" [preview]="true" [editMode]="selectedBlockId() === block.id" (blockChange)="updateVisualBlock($event)" (blockSelect)="selectBlock($event)" />
                       </div>
                     </article>
                   }
@@ -531,7 +531,7 @@ export class PageBuilderPage implements OnInit {
     if (!allowed.includes(key)) return;
     const style: PageBlockStyle = { ...(block.style ?? {}) };
     (style as Record<string, unknown>)[key] = value;
-    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, style } : item));
+    this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, style })));
   }
   blockBackgroundImageId(block: PageBlock): string | null { return block.style?.backgroundImage?.mediaId ?? null; }
   setBlockBackgroundImage(block: PageBlock, ids: string[]): void {
@@ -546,7 +546,7 @@ export class PageBuilderPage implements OnInit {
     const current = block.responsive?.[device] ?? {};
     const style = { ...(current.style ?? {}), [key]: value || null };
     const responsive = { ...(block.responsive ?? {}), [device]: { ...current, style } };
-    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, responsive } : item));
+    this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, responsive })));
   }
   setBlockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop', hidden: boolean): void {
     const next = { ...(block.responsive ?? {}), [device]: { ...(block.responsive?.[device] ?? {}), hidden } };
@@ -554,7 +554,7 @@ export class PageBuilderPage implements OnInit {
       this.error.set('بلوک باید دست‌کم در یکی از دستگاه‌ها قابل مشاهده باشد.');
       return;
     }
-    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, responsive: next } : item));
+    this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, responsive: next })));
   }
   blockLabel(type: string): string { return PAGE_BLOCK_REGISTRY[type]?.label ?? type; }
   openInsert(index: number): void { this.insertIndex.set(index); }
@@ -572,6 +572,15 @@ export class PageBuilderPage implements OnInit {
     this.selectedBlockId.set(id);
     const block = this.findBlock(id);
     if (block?.type === 'productList') this.loadProductPickerData(block);
+  }
+  private replaceBlockInTree(items: PageBlock[], id: string, update: (block: PageBlock) => PageBlock): PageBlock[] {
+    return items.map(item => {
+      if (item.id === id) return update(item);
+      const props = { ...item.props };
+      if (item.type === 'container') props['blocks'] = this.replaceBlockInTree(this.containerBlocks(item), id, update);
+      if (item.type === 'columns') props['columns'] = this.columnsFor(item).map(column => ({ ...column, blocks: this.replaceBlockInTree(this.columnBlocks(column), id, update) }));
+      return { ...item, props };
+    });
   }
   private findBlock(id: string, items: PageBlock[] = this.blocks()): PageBlock | null {
     for (const block of items) {
@@ -592,7 +601,7 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(this.blocks().map(block => block.id === id ? { ...block, props: { ...block.props, html } } : block));
   }
   updateBlockField(id: string, path: string, value: unknown): void {
-    const block = this.blocks().find(item => item.id === id);
+    const block = this.findBlock(id);
     if (!block) return;
     const normalized = ['columns', 'count', 'zoom', 'lat', 'lng'].includes(path) && typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
     this.commitBlocks(this.blocks().map(item => item.id === id ? { ...item, props: this.updateNestedProps(item.props, path, normalized) } : item));
@@ -726,7 +735,7 @@ export class PageBuilderPage implements OnInit {
     const value = path.split('.').reduce<unknown>((current, key) => current && typeof current === 'object' ? (current as Record<string, unknown>)[key] : undefined, child.props);
     return typeof value === 'string' ? value : '';
   }
-  private updateColumns(block: PageBlock, columns: Array<Record<string, unknown>>): void { const props = { ...block.props, columns }; this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, props } : item)); }
+  private updateColumns(block: PageBlock, columns: Array<Record<string, unknown>>): void { this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, props: { ...item.props, columns } }))); }
   private updateColumnChild(block: PageBlock, columnIndex: number, childIndex: number, update: (child: PageBlock) => PageBlock): void {
     const columns = this.columnsFor(block).map(item => ({ ...item }));
     if (!columns[columnIndex]) return;
@@ -801,7 +810,7 @@ export class PageBuilderPage implements OnInit {
   }
   updateContainerChildField(block: PageBlock, childIndex: number, path: string, value: unknown): void {
     const children = this.containerBlocks(block).map((child,index) => index === childIndex ? { ...child, props: this.updateNestedProps(child.props,path,value) } : child);
-    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, props: { ...item.props, blocks: children } } : item));
+    this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, props: { ...item.props, blocks: children } })));
   }
   updateContainerChildImage(block: PageBlock, childIndex: number, ids: string[]): void {
     const children = this.containerBlocks(block).map((child,index) => index === childIndex ? { ...child, props: { ...child.props, image: ids[0] ? { mediaId: ids[0], alt: '' } : null } } : child);
@@ -824,7 +833,7 @@ export class PageBuilderPage implements OnInit {
     this.selectBlock(child.id);
   }
   removeContainerChild(block: PageBlock, index: number): void {
-    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, props: { ...item.props, blocks: this.containerBlocks(item).filter((_, i) => i !== index) } } : item));
+    this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, props: { ...item.props, blocks: this.containerBlocks(item).filter((_, i) => i !== index) } })));
   }
   setColumnSpan(block: PageBlock, index: number, key: 'span'|'tabletSpan'|'mobileSpan', value: unknown): void {
     const parsed = value === '' || value === null ? null : Number(value);
