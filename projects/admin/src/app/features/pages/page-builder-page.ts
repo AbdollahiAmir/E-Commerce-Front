@@ -118,7 +118,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
           }
           <main class="order-1 min-w-0 p-3 sm:p-5 lg:order-2">
             <div class="mb-3 flex items-center justify-between gap-2"><div><p class="text-xs font-bold text-slate-700">بوم طراحی</p><p class="mt-1 text-[10px] text-slate-400">{{ blockCount() }} المان در صفحه</p></div><span class="rounded-full bg-white px-3 py-1 text-[10px] text-slate-500">{{ previewMode() ? 'حالت مشاهده' : 'حالت ویرایش' }}</span></div>
-            <div class="page-builder-canvas mx-auto min-h-[590px] overflow-hidden rounded-xl border border-slate-200 shadow-sm" [style.max-width.px]="previewMode() ? previewWidth() : 1440" [style.max-width]="pageWidthStyle()" [style.background-color]="paletteCss(pageSettings().background ?? 'none')" [class.page-builder-canvas--preview]="previewMode()">
+            <div class="page-builder-canvas mx-auto min-h-[590px] overflow-hidden rounded-xl border border-slate-200 shadow-sm" [style.max-width]="pageWidthStyle()" [style.background-color]="paletteCss(pageSettings().background ?? 'none')" [class.page-builder-canvas--preview]="previewMode()">
               <div class="border-b border-slate-100 px-5 py-3"><h1 class="text-xl font-extrabold text-slate-900">{{ title() || 'عنوان صفحه' }}</h1></div>
               @if (previewMode()) {
                 <div class="space-y-6 p-4 sm:p-6">@for (block of blocks(); track block.id) { <app-public-page-block [block]="block" [preview]="true" /> }</div>
@@ -455,7 +455,11 @@ export class PageBuilderPage implements OnInit {
   }
 
   blockCount(blocks: PageBlock[] = this.blocks()): number {
-    return blocks.reduce((total, block) => total + 1 + (block.type === 'columns' ? this.columnsFor(block).reduce((sum, column) => sum + this.columnBlocks(column).length, 0) : 0), 0);
+    return blocks.reduce((total, block) => {
+      const columnChildren = block.type === 'columns' ? this.columnsFor(block).flatMap(column => this.columnBlocks(column)) : [];
+      const containerChildren = block.type === 'container' ? this.containerBlocks(block) : [];
+      return total + 1 + this.blockCount([...columnChildren, ...containerChildren]);
+    }, 0);
   }
   availableBlockTypes(): string[] { const supported = this.config()?.blockTypes ?? []; return supported.filter(type => !!PAGE_BLOCK_REGISTRY[type]); }
   styleOptions(group: string): string[] {
@@ -468,7 +472,7 @@ export class PageBuilderPage implements OnInit {
     const labels: Record<string,string> = { none:'بدون', xs:'خیلی کم', sm:'کم', md:'متوسط', lg:'زیاد', xl:'خیلی زیاد', primary:'اصلی', secondary:'ثانویه', accent:'تأکیدی', surface:'سطح', muted:'ملایم', dark:'تیره', narrow:'باریک', normal:'معمولی', wide:'عریض', full:'تمام‌عرض', start:'ابتدا', center:'وسط', end:'انتها', mobile:'موبایل', tablet:'تبلت' };
     return labels[value] ?? value;
   }
-  pageWidthStyle(): string { const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
+  pageWidthStyle(): string { if (this.previewMode()) return this.previewWidth() + 'px'; const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
   paletteCss(value: string): string { const colors: Record<string,string> = { none:'#ffffff', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[value] ?? '#ffffff'; }
   updatePageSetting(key: keyof PageSettings, value: string): void { this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
   blockStyleValue(block: PageBlock, key: keyof PageBlockStyle): string { return String(block.style?.[key] ?? 'none'); }
@@ -546,6 +550,9 @@ export class PageBuilderPage implements OnInit {
         const children = column['blocks'];
         if (Array.isArray(children)) for (const child of children as PageBlock[]) this.rekeyBlockIds(child, 'c');
       }
+    }
+    if (block.type === 'container' && Array.isArray(block.props['blocks'])) {
+      for (const child of block.props['blocks'] as PageBlock[]) this.rekeyBlockIds(child, 'c');
     }
   }
   duplicateBlock(block: PageBlock, event: Event): void {
