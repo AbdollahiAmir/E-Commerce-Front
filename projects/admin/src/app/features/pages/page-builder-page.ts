@@ -445,7 +445,7 @@ export class PageBuilderPage implements OnInit {
     { key: 'borderStyle', label: 'نوع کادر', group: 'borderStyle' },
     { key: 'maxWidth', label: 'حداکثر عرض', group: 'contentWidth' },
   ];
-  readonly blockSizingFields = [
+  readonly blockSizingFields: Array<{ key: string; label: string; kind: 'size' | 'number' | 'select'; min?: number; max?: number; group?: string }> = [
     { key: 'width', label: 'عرض', kind: 'size' },
     { key: 'height', label: 'ارتفاع', kind: 'size' },
     { key: 'minWidth', label: 'حداقل عرض', kind: 'size' },
@@ -681,7 +681,7 @@ export class PageBuilderPage implements OnInit {
   }
     blockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop'): boolean { return !!block.responsive?.[device]?.hidden; }
   responsiveStyleValue(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: string): string {
-    return String(block.responsive?.[device]?.style?.[key] ?? '');
+    return String((block.responsive?.[device]?.style as Record<string, unknown> | null | undefined)?.[key] ?? '');
   }
   updateResponsiveStyle(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: string, value: string): void {
     if (this.isLocked()) return;
