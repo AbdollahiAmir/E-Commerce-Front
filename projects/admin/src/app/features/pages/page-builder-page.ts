@@ -180,9 +180,20 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   <section class="mb-4 space-y-3 rounded-lg border border-slate-200 p-3">
                     <p class="text-xs font-semibold text-slate-700">محتوای کانتینر</p>
                     @for (child of containerBlocks(block); track child.id; let childIndex = $index) {
-                      <div class="flex items-center justify-between gap-2 rounded-md bg-slate-50 p-2">
-                        <span class="min-w-0 flex-1 truncate text-xs">{{ blockLabel(child.type) }}</span>
-                        <button type="button" (click)="removeContainerChild(block,childIndex)" class="rounded-md border border-rose-200 px-2 py-1 text-xs text-rose-600">حذف</button>
+                      <div class="space-y-2 rounded-md bg-slate-50 p-3">
+                        <div class="flex items-center justify-between gap-2"><span class="min-w-0 flex-1 truncate text-xs font-semibold">{{ blockLabel(child.type) }}</span><button type="button" (click)="removeContainerChild(block,childIndex)" class="rounded-md border border-rose-200 px-2 py-1 text-xs text-rose-600">حذف</button></div>
+                        @if (child.type === 'richText') { <app-blog-rich-text-editor [compact]="true" [value]="columnHtml(child)" (valueChange)="updateContainerChildField(block,childIndex,'html',$event)" /> }
+                        @else if (child.type === 'image') { <app-media-center label="تصویر بلوک داخلی" [selectedIds]="columnImageIds(child)" (selectedIdsChange)="updateContainerChildImage(block,childIndex,$event)" /> }
+                        @else {
+                          @for (field of nestedFields(child); track field.key) {
+                            <label class="block text-[11px] font-medium text-slate-600">{{ field.label }}
+                              @if (field.kind === 'textarea') { <textarea [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateContainerChildField(block,childIndex,field.key,$event)" rows="2" class="mt-1 w-full rounded border border-slate-200 p-2 text-xs"></textarea> }
+                              @else if (field.kind === 'select') { <select [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateContainerChildField(block,childIndex,field.key,$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs">@for (option of field.options ?? []; track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select> }
+                              @else if (field.kind === 'checkbox') { <input type="checkbox" [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateContainerChildField(block,childIndex,field.key,$event)" class="ms-2 size-4 accent-indigo-600"> }
+                              @else { <input [type]="field.kind === 'number' ? 'number' : 'text'" [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateContainerChildField(block,childIndex,field.key,$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"> }
+                            </label>
+                          }
+                        }
                       </div>
                     }
                     <div class="flex gap-2">
@@ -219,11 +230,20 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                             @else if (child.type === 'image') {
                               <app-media-center label="تصویر ستون" [selectedIds]="columnImageIds(child)" (selectedIdsChange)="setColumnImage(block,columnIndex,childIndex,$event)" />
                               <label class="block text-xs font-semibold text-slate-600">متن جایگزین تصویر<input [value]="columnImageAlt(child)" (input)="updateColumnImageAlt(block,columnIndex,childIndex,eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
-                            } @else {
+                            } @else if (child.type === 'cta') {
                               <label class="block text-xs font-semibold text-slate-600">عنوان<input [value]="columnCtaValue(child,'title')" (input)="updateColumnCta(block,columnIndex,childIndex,'title',eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
                               <label class="block text-xs font-semibold text-slate-600">متن<textarea [value]="columnCtaValue(child,'text')" (input)="updateColumnCta(block,columnIndex,childIndex,'text',eventValue($event))" rows="2" class="mt-2 w-full rounded-md border border-slate-200 bg-white p-2 text-sm font-normal"></textarea></label>
                               <label class="block text-xs font-semibold text-slate-600">عنوان دکمه<input [value]="columnCtaValue(child,'button.label')" (input)="updateColumnCta(block,columnIndex,childIndex,'button.label',eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
                               <label class="block text-xs font-semibold text-slate-600">نشانی دکمه<input [value]="columnCtaValue(child,'button.url')" (input)="updateColumnCta(block,columnIndex,childIndex,'button.url',eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
+                            } @else {
+                              @for (field of nestedFields(child); track field.key) {
+                                <label class="block text-[11px] font-medium text-slate-600">{{ field.label }}
+                                  @if (field.kind === 'textarea') { <textarea [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" rows="2" class="mt-1 w-full rounded border border-slate-200 p-2 text-xs"></textarea> }
+                                  @else if (field.kind === 'select') { <select [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs">@for (option of field.options ?? []; track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select> }
+                                  @else if (field.kind === 'checkbox') { <input type="checkbox" [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" class="ms-2 size-4 accent-indigo-600"> }
+                                  @else { <input [type]="field.kind === 'number' ? 'number' : 'text'" [ngModel]="nestedValue(child,field.key)" [ngModelChange]="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"> }
+                                </label>
+                              }
                             }
                           </div>
                         }
@@ -708,6 +728,26 @@ export class PageBuilderPage implements OnInit {
     this.updateColumns(block, columns);
   }
   containerBlocks(block: PageBlock): PageBlock[] { const value = block.props['blocks']; return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') as PageBlock[] : []; }
+  nestedFields(block: PageBlock): BlockFieldSchema[] { return this.fieldsFor(block).filter(field => field.kind !== 'repeater' && field.kind !== 'lines'); }
+  nestedValue(block: PageBlock, path: string): unknown { return this.readField(block,path); }
+  private updateNestedProps(props: Record<string,unknown>, path: string, value: unknown): Record<string,unknown> {
+    const next = JSON.parse(JSON.stringify(props)) as Record<string,unknown>;
+    const keys = path.split('.'); let target = next;
+    for (const key of keys.slice(0,-1)) { if (!target[key] || typeof target[key] !== 'object') target[key] = {}; target = target[key] as Record<string,unknown>; }
+    target[keys[keys.length-1]] = value;
+    return next;
+  }
+  updateColumnChildField(block: PageBlock, columnIndex: number, childIndex: number, path: string, value: unknown): void {
+    this.updateColumnChild(block,columnIndex,childIndex,child => ({ ...child, props: this.updateNestedProps(child.props,path,value) }));
+  }
+  updateContainerChildField(block: PageBlock, childIndex: number, path: string, value: unknown): void {
+    const children = this.containerBlocks(block).map((child,index) => index === childIndex ? { ...child, props: this.updateNestedProps(child.props,path,value) } : child);
+    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, props: { ...item.props, blocks: children } } : item));
+  }
+  updateContainerChildImage(block: PageBlock, childIndex: number, ids: string[]): void {
+    const children = this.containerBlocks(block).map((child,index) => index === childIndex ? { ...child, props: { ...child.props, image: ids[0] ? { mediaId: ids[0], alt: '' } : null } } : child);
+    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, props: { ...item.props, blocks: children } } : item));
+  }
   addContainerChild(block: PageBlock, type: string): void {
     if (!this.availableBlockTypes().includes(type) || this.containerBlocks(block).length >= (this.config()?.maxChildren ?? 20) || this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
     const definition = PAGE_BLOCK_REGISTRY[type];
