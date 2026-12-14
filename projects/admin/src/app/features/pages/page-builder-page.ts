@@ -450,12 +450,12 @@ export class PageBuilderPage implements OnInit {
     { key: 'borderWidth', label: 'ضخامت کادر', group: 'borderWidth' },
     { key: 'borderColor', label: 'رنگ کادر', group: 'palette' },
     { key: 'borderStyle', label: 'نوع کادر', group: 'borderStyle' },
-    { key: 'maxWidth', label: 'حداکثر عرض', group: 'contentWidth' },
   ];
   readonly blockSizingFields: Array<{ key: string; label: string; kind: 'size' | 'number' | 'select'; min?: number; max?: number; group?: string }> = [
     { key: 'width', label: 'عرض', kind: 'size' },
     { key: 'height', label: 'ارتفاع', kind: 'size' },
     { key: 'minWidth', label: 'حداقل عرض', kind: 'size' },
+    { key: 'maxWidth', label: 'حداکثر عرض', kind: 'size' },
     { key: 'minHeight', label: 'حداقل ارتفاع', kind: 'size' },
     { key: 'maxHeight', label: 'حداکثر ارتفاع', kind: 'size' },
     { key: 'flexBasis', label: 'اندازه پایه Flex', kind: 'size' },
@@ -656,7 +656,7 @@ export class PageBuilderPage implements OnInit {
   blockSizingValue(block: PageBlock, key: string): string { const value = (block.style as Record<string, unknown> | null | undefined)?.[key]; return value === null || value === undefined ? '' : String(value); }
   updateBlockSizing(block: PageBlock, key: string, raw: unknown): void {
     if (this.isLocked()) return;
-    const allowed = ['width','height','minWidth','minHeight','maxHeight','flexBasis','flexGrow','flexShrink','alignSelf','order'];
+    const allowed = ['width','height','minWidth','maxWidth','minHeight','maxHeight','flexBasis','flexGrow','flexShrink','alignSelf','order'];
     if (!allowed.includes(key)) return;
     const style: PageBlockStyle = { ...(block.style ?? {}) };
     if (raw === '' || raw === null || raw === undefined) delete (style as Record<string,unknown>)[key];
@@ -672,7 +672,8 @@ export class PageBuilderPage implements OnInit {
       (style as Record<string,unknown>)[key] = value;
     } else {
       const value = String(raw).trim();
-      if (!/^(auto|0|\d+(?:px|%|rem|vh))$/.test(value)) return;
+      const contentWidthTokens = ['narrow','normal','wide','full'];
+      if (!(key === 'maxWidth' && contentWidthTokens.includes(value)) && !/^(auto|0|\d+(?:px|%|rem|vh))$/.test(value)) return;
       (style as Record<string,unknown>)[key] = value;
     }
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, style })));
