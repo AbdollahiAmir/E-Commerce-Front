@@ -131,7 +131,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               } @else {
                 <div class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5" (dragover)="allowBlockDrop($event)" (drop)="dropBlockToRoot($event)">
                   @for (block of blocks(); track block.id; let i = $index) {
-                    <article (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
+                    <article (dragover)="allowBlockDrop($event)" (drop)="dropBlockBefore($event,i)" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
                       <div class="hidden page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.page-builder-block__toolbar--active]="selectedBlockId() === block.id">
                         <div class="flex items-center gap-2"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" class="flex size-7 cursor-grab touch-none items-center justify-center rounded-md text-base text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 active:cursor-grabbing" title="برای جابه‌جایی داخل بوم بکشید" aria-label="دسته جابه‌جایی بلوک">⠿</button><span class="flex size-6 items-center justify-center rounded-md bg-indigo-50 text-xs font-bold text-indigo-600">{{ (i+1).toLocaleString('fa-IR') }}</span><span class="text-[10px] font-semibold text-slate-600">{{ blockLabel(block.type) }}</span></div>
                         <div class="flex flex-wrap items-center justify-end gap-1">
@@ -163,6 +163,11 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                         <label class="text-[10px] font-semibold text-slate-600">دسکتاپ<input type="number" min="1" max="12" [ngModel]="column['span'] ?? 12" (ngModelChange)="setColumnSpan(columnParent,columnSelection.index,'span',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"></label>
                         <label class="text-[10px] font-semibold text-slate-600">تبلت<input type="number" min="1" max="12" [ngModel]="column['tabletSpan'] ?? 12" (ngModelChange)="setColumnSpan(columnParent,columnSelection.index,'tabletSpan',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"></label>
                         <label class="text-[10px] font-semibold text-slate-600">موبایل<input type="number" min="1" max="12" [ngModel]="column['mobileSpan'] ?? 12" (ngModelChange)="setColumnSpan(columnParent,columnSelection.index,'mobileSpan',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"></label>
+                      </div>
+                      <div class="mt-3 grid grid-cols-2 gap-2">
+                        <label class="text-[10px] font-semibold text-slate-600">پس‌زمینه ستون<select [ngModel]="column['style']?.['background'] ?? 'none'" (ngModelChange)="updateColumnStyle(columnParent,columnSelection.index,'background',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"><option value="none">بدون رنگ</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                        <label class="text-[10px] font-semibold text-slate-600">رنگ متن<select [ngModel]="column['style']?.['textColor'] ?? 'none'" (ngModelChange)="updateColumnStyle(columnParent,columnSelection.index,'textColor',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"><option value="none">پیش‌فرض</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                        <label class="col-span-2 text-[10px] font-semibold text-slate-600">گردی گوشه<select [ngModel]="column['style']?.['radius'] ?? 'none'" (ngModelChange)="updateColumnStyle(columnParent,columnSelection.index,'radius',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs">@for (option of styleOptions('radius'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
                       </div>
                     }
                   </section>
@@ -681,19 +686,20 @@ export class PageBuilderPage implements OnInit {
   blockSummary(block: PageBlock): string { const p = block.props; const text = p['title'] ?? p['caption'] ?? p['size'] ?? ''; return String(text || block.id); }
   allowBlockDrop(event: DragEvent): void { event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; }
   startBlockDrag(event: DragEvent, id: string): void { event.dataTransfer?.setData('text/plain', id); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; }
+  dropBlockBefore(event: DragEvent,index: number): void { event.preventDefault(); event.stopPropagation(); const id = event.dataTransfer?.getData('text/plain'); if (id) this.moveBlockAcrossTree({ sourceId:id,targetBlockId:null,targetColumnIndex:null,targetIndex:index }); }
   dropBlockToRoot(event: DragEvent): void {
     event.preventDefault();
     const id = event.dataTransfer?.getData('text/plain');
     if (!id) return;
     this.moveBlockAcrossTree({ sourceId: id, targetBlockId: null, targetColumnIndex: null });
   }
-  moveBlockAcrossTree(move: { sourceId: string; targetBlockId: string | null; targetColumnIndex: number | null }): void {
+  moveBlockAcrossTree(move: { sourceId: string; targetBlockId: string | null; targetColumnIndex: number | null; targetIndex?: number }): void {
     if (!move.sourceId || move.sourceId === move.targetBlockId) return;
     const source = this.findBlock(move.sourceId);
     if (!source) return;
     const target = move.targetBlockId ? this.findBlock(move.targetBlockId) : null;
     if (move.targetBlockId && !target) return;
-    if (target && this.containsBlock(target, move.sourceId)) return;
+    if (target && this.containsBlock(source, target.id)) return;
     if (target && target.type !== 'container' && target.type !== 'columns') return;
     if (target && !this.canAddNestedBlock(target, source.type)) return;
     const detached = this.detachBlock(this.blocks(), move.sourceId);
@@ -706,7 +712,7 @@ export class PageBuilderPage implements OnInit {
       const columns = this.columnsFor(target).map(column => ({ ...column }));
       const index = move.targetColumnIndex;
       if (index === null || !columns[index]) return;
-      columns[index] = { ...columns[index], blocks: [...this.columnBlocks(columns[index]), detached.block] };
+      const children = [...this.columnBlocks(columns[index])]; const insertAt = Math.max(0, Math.min(move.targetIndex ?? children.length, children.length)); children.splice(insertAt, 0, detached.block); columns[index] = { ...columns[index], blocks: children };
       next = this.replaceBlockInTree(next, target.id, item => ({ ...item, props: { ...item.props, columns } }));
     }
     this.commitBlocks(next);
@@ -958,6 +964,10 @@ export class PageBuilderPage implements OnInit {
       return;
     }
     this.updateColumns(block, columns);
+  }
+  updateColumnStyle(block: PageBlock,index:number,key:'background'|'textColor'|'radius',value:string):void {
+    const columns=this.columnsFor(block).map((column,i)=>i===index?{...column,style:{...((column['style']&&typeof column['style']==='object')?column['style'] as Record<string,unknown>:{}),[key]:value||null}}:column);
+    this.updateColumns(block,columns);
   }
   addColumn(block: PageBlock): void {
     const config = this.config();
