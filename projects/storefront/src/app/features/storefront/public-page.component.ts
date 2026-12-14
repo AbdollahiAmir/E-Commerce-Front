@@ -9,7 +9,7 @@ import { PageBlock, PublicPage } from '../../../../../admin/src/app/core/pages/p
   selector: 'app-public-page',
   imports: [forwardRef(() => PublicPageBlockComponent), RouterLink],
   template: `
-    <section class="mx-auto w-full min-w-0 max-w-6xl" dir="rtl">
+    <section class="mx-auto w-full min-w-0" dir="rtl">
       @if (loading()) { <div class="py-24 text-center text-sm text-slate-500">در حال دریافت صفحه...</div> }
       @else if (error()) { <div class="py-24 text-center"><h1 class="text-2xl font-bold text-slate-800">صفحه پیدا نشد</h1><p class="mt-3 text-sm text-slate-500">{{ error() }}</p><a routerLink="/" class="mt-6 inline-flex rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white">بازگشت به خانه</a></div> }
       @else if (page(); as current) {
@@ -110,7 +110,8 @@ export class PublicPageComponent implements OnInit {
     .prose table { display: block; width: 100%; max-width: 100%; overflow-x: auto; }
     .prose pre { max-width: 100%; overflow-x: auto; }
     .page-columns-grid, .page-feature-grid, .page-gallery-grid { min-width: 0; max-width: 100%; }
-    .page-columns-grid, .page-feature-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--column-gap, 1.5rem); max-width: var(--column-max-width, 100%); margin-inline: auto; }
+    .page-columns-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--column-gap, 1.5rem); max-width: var(--column-max-width, 100%); margin-inline: auto; }
+    .page-feature-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
     .page-column { grid-column: span var(--desktop-span, 12); }
     .page-columns-grid--center { align-items: center; }
     .page-columns-grid--end { align-items: end; }
@@ -120,7 +121,7 @@ export class PublicPageComponent implements OnInit {
     .page-container > :last-child { margin-bottom: 0; }
     .page-gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     @media (min-width: 768px) {
-      .page-columns-grid, .page-feature-grid, .page-gallery-grid { grid-template-columns: repeat(var(--page-columns, 3), minmax(0, 1fr)); }
+      .page-feature-grid, .page-gallery-grid { grid-template-columns: repeat(var(--page-columns, 3), minmax(0, 1fr)); }
       .page-column { grid-column: span var(--tablet-span, 12); }
     }
     @media (min-width: 1024px) { .page-column { grid-column: span var(--desktop-span, 12); } }
@@ -156,6 +157,8 @@ export class PublicPageBlockComponent {
   columnsCount(): number { return this.objectArray('columns').length || 2; }
   asBlock(value: Record<string, unknown>): PageBlock { return value as unknown as PageBlock; }
   columnSpan(column: Record<string, unknown>, device: 'desktop'|'tablet'|'mobile'): number {
+    const stackOn = this.string('stackOn') || 'mobile';
+    if ((device === 'mobile' && stackOn !== 'none') || (device === 'tablet' && stackOn === 'tablet')) return 12;
     const key = device === 'desktop' ? 'span' : device === 'tablet' ? 'tabletSpan' : 'mobileSpan';
     const value = Number(column[key]);
     return Number.isInteger(value) && value >= 1 && value <= 12 ? value : Math.max(1, Math.floor(12 / this.columnsCount()));
@@ -165,6 +168,8 @@ export class PublicPageBlockComponent {
     const values: Record<string, Record<string,string>> = {
       spacing: { none:'0', xs:'.25rem', sm:'.5rem', md:'1rem', lg:'1.5rem', xl:'2rem' },
       contentWidth: { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' },
+      radius: { none:'0', sm:'.25rem', md:'.5rem', lg:'.75rem', full:'9999px' },
+      shadow: { none:'none', sm:'0 1px 2px rgb(15 23 42 / .08)', md:'0 4px 12px rgb(15 23 42 / .10)', lg:'0 12px 28px rgb(15 23 42 / .14)' },
     };
     return values[group]?.[token] ?? '';
   }
@@ -201,7 +206,16 @@ export class PublicPageBlockComponent {
     if (style.textColor) css.push(`color:${this.paletteColor(style.textColor)}`);
     if (style.textAlign) css.push(`text-align:${style.textAlign === 'start' ? 'start' : style.textAlign === 'end' ? 'end' : 'center'}`);
     if (style.radius) css.push(`border-radius:${this.tokenValue('radius',style.radius)}`);
-    if (style.shadow && style.shadow !== 'none') css.push(`box-shadow:${this.tokenValue('shadow',style.shadow)}`);
+    if (style.shadow) css.push(`box-shadow:${this.tokenValue('shadow',style.shadow)}`);
+    if (style.borderWidth && style.borderWidth !== 'none') {
+      const widths: Record<string,string> = { thin:'1px', medium:'2px', thick:'4px' };
+      css.push(`border:${widths[style.borderWidth] ?? '1px'} ${style.borderStyle ?? 'solid'} ${this.paletteColor(style.borderColor ?? 'secondary')}`);
+    }
+    if (style.maxWidth) css.push(`max-width:${this.tokenValue('contentWidth',style.maxWidth)}`);
+    if (style.backgroundImage && typeof style.backgroundImage.url === 'string') {
+      const overlay = style.backgroundOverlay === 'dark' ? 'rgb(15 23 42 / .45)' : style.backgroundOverlay === 'light' ? 'rgb(255 255 255 / .45)' : 'transparent';
+      css.push(`background-image:linear-gradient(${overlay},${overlay}),url("${style.backgroundImage.url}")`, 'background-size:cover', 'background-position:center');
+    }
     spacing(style.padding,'padding'); spacing(style.margin,'margin');
     const responsive = this.block?.responsive as Record<string, {style?:Record<string,unknown>}|null|undefined> | undefined;
     for (const device of ['mobile','tablet','desktop']) {
