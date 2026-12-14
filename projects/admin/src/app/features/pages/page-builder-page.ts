@@ -475,13 +475,6 @@ export class PageBuilderPage implements OnInit {
     if (!next) return;
     this.blocks.set(next); this.syncHistoryControls(); this.markDirty();
   }
-  dropBlock(event: CdkDragDrop<PageBlock[]>): void {
-    if (event.previousIndex === event.currentIndex) return;
-    const next = this.cloneBlocks(this.blocks());
-    moveItemInArray(next, event.previousIndex, event.currentIndex);
-    this.commitBlocks(next);
-  }
-
   categoryLabel(category: string): string {
     const labels: Record<string, string> = { content: 'محتوا', media: 'رسانه', conversion: 'تعامل و فروش' };
     return labels[category] ?? category;
