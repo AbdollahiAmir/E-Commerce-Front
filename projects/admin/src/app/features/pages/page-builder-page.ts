@@ -121,7 +121,13 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             <div class="page-builder-canvas mx-auto min-h-[590px] overflow-hidden rounded-xl border border-slate-200 shadow-sm" [style.max-width]="pageWidthStyle()" [style.background-color]="paletteCss(pageSettings().background ?? 'none')" [class.page-builder-canvas--preview]="previewMode()">
               <div class="border-b border-slate-100 px-5 py-3"><h1 class="text-xl font-extrabold text-slate-900">{{ title() || 'عنوان صفحه' }}</h1></div>
               @if (previewMode()) {
-                <div class="space-y-6 p-4 sm:p-6">@for (block of (previewContent()?.blocks ?? blocks()); track block.id) { <app-public-page-block [block]="block" [preview]="true" /> }</div>
+                @if (previewLoading()) {
+                  <div class="flex min-h-[420px] items-center justify-center p-8 text-sm text-slate-500">در حال آماده‌سازی پیش‌نمایش با پردازش سرور...</div>
+                } @else if (previewContent(); as serverPreview) {
+                  <div class="space-y-6 p-4 sm:p-6">@for (block of serverPreview.blocks; track block.id) { <app-public-page-block [block]="block" [preview]="true" /> }</div>
+                } @else {
+                  <div class="p-8 text-center text-sm text-slate-500">پیش‌نمایش سرور در دسترس نیست.</div>
+                }
               } @else {
                 <div id="page-canvas" cdkDropList [cdkDropListData]="blocks()" (cdkDropListDropped)="dropCanvas($event)" class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5">
                   @for (block of blocks(); track block.id; let i = $index) {
