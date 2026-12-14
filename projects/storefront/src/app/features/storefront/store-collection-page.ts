@@ -214,6 +214,9 @@ export class StoreCollectionPage implements OnDestroy {
     this.products.set([]);
     this.page.set(1);
     this.selectedAttributeFilters.set([]);
+    this.minPrice.set(null);
+    this.maxPrice.set(null);
+    this.inStockOnly.set(false);
     this.filterOptions.set(null);
     const request: Observable<Collection> = this.isBrand ? this.api.getBrand(slug) : this.api.getCategory(slug);
     this.subscription.add(request.subscribe({
