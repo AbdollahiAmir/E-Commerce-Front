@@ -501,6 +501,25 @@ export class PageBuilderPage implements OnInit {
     }, 0);
   }
   availableBlockTypes(): string[] { const supported = this.config()?.blockTypes ?? []; return supported.filter(type => !!PAGE_BLOCK_REGISTRY[type]); }
+  private layoutDepthOf(targetId: string, blocks: PageBlock[] = this.blocks(), depth = 0): number | null {
+    const layoutTypes = this.config()?.layoutBlockTypes ?? ['columns', 'container'];
+    for (const block of blocks) {
+      const currentDepth = depth + (layoutTypes.includes(block.type) ? 1 : 0);
+      if (block.id === targetId) return currentDepth;
+      const children = block.type === 'columns'
+        ? this.columnsFor(block).flatMap(column => this.columnBlocks(column))
+        : block.type === 'container' ? this.containerBlocks(block) : [];
+      const found = this.layoutDepthOf(targetId, children, currentDepth);
+      if (found !== null) return found;
+    }
+    return null;
+  }
+  private canAddNestedBlock(parent: PageBlock, type: string): boolean {
+    const layoutTypes = this.config()?.layoutBlockTypes ?? ['columns', 'container'];
+    if (!layoutTypes.includes(type)) return true;
+    const depth = this.layoutDepthOf(parent.id);
+    return depth !== null && depth < (this.config()?.maxLayoutDepth ?? 3);
+  }
   nestedBlockTypes(): string[] { const config = this.config(); const supported = config?.nestedBlockTypes ?? this.availableBlockTypes(); return supported.filter(type => !!PAGE_BLOCK_REGISTRY[type]); }
   styleOptions(group: string): string[] {
     const config = this.config();
@@ -684,7 +703,7 @@ export class PageBuilderPage implements OnInit {
     this.updateColumns(block, columns);
   }
   setColumnChildType(block: PageBlock, columnIndex: number, childIndex: number, type: string): void {
-    if (!this.nestedBlockTypes().includes(type)) return;
+    if (!this.nestedBlockTypes().includes(type) || !this.canAddNestedBlock(block, type)) return;
     const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition) return;
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
     this.updateColumnChild(block, columnIndex, childIndex, () => child);
@@ -717,7 +736,7 @@ export class PageBuilderPage implements OnInit {
   }
   addColumnChild(block: PageBlock, columnIndex: number, type: string): void {
     const config = this.config();
-    if (!(config?.nestedBlockTypes ?? this.availableBlockTypes()).includes(type)) return;
+    if (!(config?.nestedBlockTypes ?? this.availableBlockTypes()).includes(type) || !this.canAddNestedBlock(block, type)) return;
     const columns = this.columnsFor(block).map(item => ({ ...item }));
     if (!columns[columnIndex]) return;
     const children = this.columnBlocks(columns[columnIndex]);
@@ -756,7 +775,7 @@ export class PageBuilderPage implements OnInit {
   }
   addContainerChild(block: PageBlock, type: string): void {
     const config = this.config();
-    if (!(config?.nestedBlockTypes ?? this.availableBlockTypes()).includes(type) || this.containerBlocks(block).length >= (config?.maxBlocksPerContainer ?? config?.maxChildren ?? 20) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
+    if (!(config?.nestedBlockTypes ?? this.availableBlockTypes()).includes(type) || !this.canAddNestedBlock(block, type) || this.containerBlocks(block).length >= (config?.maxBlocksPerContainer ?? config?.maxChildren ?? 20) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
     const definition = PAGE_BLOCK_REGISTRY[type];
     if (!definition) return;
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
