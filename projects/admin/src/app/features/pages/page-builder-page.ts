@@ -23,8 +23,8 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     @if (!editing()) {
       <section class="space-y-6" dir="rtl">
         <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div><p class="text-sm font-semibold text-indigo-600">مدیریت محتوا</p><h1 class="mt-2 text-2xl font-bold text-slate-900">صفحه‌ساز</h1><p class="mt-2 text-sm text-slate-500">صفحات ثابت فروشگاه را ویرایش و منتشر کنید.</p></div>
-
+          <div><p class="text-sm font-semibold text-indigo-600">مدیریت محتوا</p><h1 class="mt-2 text-2xl font-bold text-slate-900">صفحه‌ساز</h1><p class="mt-2 text-sm text-slate-500">صفحات مستقل فروشگاه را بسازید، ویرایش کنید و منتشر کنید.</p></div>
+          @if (canManage()) { <button type="button" (click)="startCreate()" class="h-11 rounded-lg bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">ایجاد صفحه جدید</button> }
         </header>
         @if (error()) { <p role="alert" class="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ error() }}</p> }
         <section class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row">
@@ -41,7 +41,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             </tbody></table></div>
             <div class="grid gap-3 p-3 md:hidden">@for (page of pages(); track page.id) { <article class="rounded-lg border border-slate-200 p-4"><div class="flex items-start justify-between gap-3"><div><h3 class="font-semibold text-slate-800">{{ page.title }}</h3>@if (page.isSystem) { <span class="mt-1 inline-flex rounded bg-indigo-50 px-2 py-1 text-[10px] text-indigo-700">صفحه ثابت</span> }</div><span [class]="page.status === 'published' ? 'text-emerald-700' : 'text-slate-500'" class="shrink-0 text-xs">{{ page.status === 'published' ? 'منتشرشده' : 'پیش‌نویس' }}</span></div><p class="mt-2 text-xs text-slate-500" dir="ltr">/{{ page.slug }}</p><div class="mt-3 flex flex-wrap gap-2">@if (canManage()) { <button type="button" (click)="editPage(page)" class="rounded-md border border-slate-200 px-3 py-2 text-xs">ویرایش</button> }@if (canManage()) { <button type="button" (click)="changeStatus(page.id, page.status !== 'published')" class="rounded-md border border-slate-200 px-3 py-2 text-xs">{{ page.status === 'published' ? 'لغو انتشار' : 'انتشار' }}</button> }</div></article> }</div>
             <footer class="flex items-center justify-between border-t border-slate-100 px-5 py-3"><span class="text-xs text-slate-500">صفحه {{ currentPage() }} از {{ totalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changePage(currentPage()-1)" [disabled]="currentPage() <= 1 || loading()" class="rounded-md border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(currentPage()+1)" [disabled]="currentPage() >= totalPages() || loading()" class="rounded-md border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">بعدی</button></div></footer>
-          } @else { <div class="p-10 text-center"><p class="font-semibold text-slate-700">صفحه‌ای برای ویرایش پیدا نشد.</p><p class="mt-2 text-sm text-slate-500">صفحات ثابت فروشگاه پس از آماده‌سازی سامانه در این فهرست نمایش داده می‌شوند.</p></div> }
+          } @else { <div class="p-10 text-center"><p class="font-semibold text-slate-700">هنوز صفحه‌ای ساخته نشده است.</p><p class="mt-2 text-sm text-slate-500">با ایجاد صفحه جدید می‌توانید محتوای دلخواه را با بلوک‌ها بچینید.</p></div> }
         </section>
       </section>
     } @else {
@@ -69,7 +69,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               </div>
             }
             @if (pageId() && currentDetails()?.status === 'published' && canManage()) { <button type="button" (click)="changeStatus(pageId()!, false)" [disabled]="busy()" class="h-9 rounded-lg border border-amber-200 px-3 text-xs font-semibold text-amber-700">لغو انتشار</button> }
-            <button type="button" (click)="savePage()" [disabled]="busy() || !pageId() || !title().trim() || !canManage()" class="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : 'ذخیره' }}</button>
+            <button type="button" (click)="savePage()" [disabled]="busy() || !title().trim() || !canManage()" class="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : 'ذخیره' }}</button>
             @if (pageId() && currentDetails()?.status !== 'published' && canManage()) { <button type="button" (click)="publishCurrent()" [disabled]="busy() || dirty()" class="h-9 rounded-lg border border-emerald-200 px-3 text-xs font-semibold text-emerald-700 disabled:opacity-40">انتشار</button> }
           </div>
         </header>
@@ -420,6 +420,10 @@ export class PageBuilderPage implements OnInit {
   }
 
   changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.loading()) return; this.currentPage.set(page); this.loadPages(); }
+  startCreate(): void {
+    this.pageId.set(null); this.currentDetails.set(null); this.title.set(''); this.slug.set(''); this.seoTitle.set(''); this.seoDescription.set('');
+    this.ogImageId.set(null); this.showInHeader.set(false); this.showInFooter.set(false); this.menuOrder.set(0); this.pageSettings.set({ contentWidth: 'normal', background: 'none' }); this.blocks.set([]); this.selectedBlockId.set(null); this.error.set(''); this.notice.set(''); this.dirty.set(false); this.resetHistory(); this.previewMode.set(false); this.editing.set(true);
+  }
   editPage(page: PageListItem): void {
     this.busy.set(true); this.error.set('');
     this.api.getById(page.id).subscribe({
@@ -826,9 +830,11 @@ export class PageBuilderPage implements OnInit {
     this.busy.set(true); this.error.set('');
     const id = this.pageId();
     const detail = this.currentDetails();
-    if (!id || !detail) { this.busy.set(false); return; }
     const request = this.requestBody();
-    this.api.edit(id, { ...request, rowVersion: detail.rowVersion }).subscribe({
+    const operation = id && detail
+      ? this.api.edit(id, { ...request, rowVersion: detail.rowVersion })
+      : this.api.create(request);
+    operation.subscribe({
       next: detail => {
         this.busy.set(false); this.pageId.set(detail.id); this.currentDetails.set(detail); this.editing.set(true);
         const unchanged = JSON.stringify(this.requestBody()) === JSON.stringify(request);
