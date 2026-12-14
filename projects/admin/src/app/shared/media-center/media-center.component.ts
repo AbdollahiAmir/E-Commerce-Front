@@ -147,6 +147,7 @@ export class MediaCenterComponent implements OnInit {
   @Input() label = 'تصویر';
   @Input() selectedIds: string[] = [];
   @Output() readonly selectedIdsChange = new EventEmitter<string[]>();
+  @Output() readonly closed = new EventEmitter<void>();
 
   protected readonly items = signal<MediaItem[]>([]);
   protected readonly selected = signal<string[]>([]);
@@ -182,6 +183,7 @@ export class MediaCenterComponent implements OnInit {
   protected closePicker(): void {
     this.isOpen.set(false);
     this.error.set('');
+    this.closed.emit();
   }
 
   protected choose(item: MediaItem): void {
