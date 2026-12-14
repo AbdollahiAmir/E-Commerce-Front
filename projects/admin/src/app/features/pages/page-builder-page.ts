@@ -908,7 +908,7 @@ export class PageBuilderPage implements OnInit {
     if (block.type === 'container' && this.containerBlocks(block).some(child => child.id === id || this.containsBlock(child,id))) return true;
     return block.type === 'columns' && this.columnsFor(block).some(column => this.columnBlocks(column).some(child => child.id === id || this.containsBlock(child,id)));
   }
-  applyCanvasResize(value: { id: string; width?: number; height?: number }): void { if (value.width !== undefined) this.updateBlockField(value.id,'canvasWidth',value.width); if (value.height !== undefined) this.updateBlockField(value.id,'canvasHeight',value.height); }
+  applyCanvasResize(value: { id: string; width?: number; height?: number }): void { const block = this.findBlock(value.id); if (!block || this.isLocked()) return; if (value.width !== undefined) this.updateBlockSizing(block,'width',value.width + '%'); if (value.height !== undefined) this.updateBlockSizing(block,'height',value.height + 'px'); }
   openBlockImagePicker(id: string): void { const block = this.findBlock(id); if (block && this.hasImage(block.type)) this.imagePickerBlock.set(block); }
   handleCanvasBlockAction(action: { id: string; action: 'duplicate' | 'delete' }): void {
     if (this.isLocked()) return;
