@@ -357,6 +357,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     .page-builder-workspace--preview > main { order: 1; width: 100%; max-width: none; padding: 20px; }
     .page-builder-canvas { width: 100%; transition: max-width 240ms cubic-bezier(0.2, 0.7, 0.2, 1); }
     .page-builder-canvas__dropzone { background-image: radial-gradient(#dbe2ec 0.8px, transparent 0.8px); background-size: 18px 18px; transition: background-color 140ms ease, box-shadow 140ms ease; }
+    .page-builder-drop-active { outline:2px dashed #6366f1 !important; outline-offset:-3px; background-color:rgb(224 231 255 / .55) !important; }
     .page-builder-block { border-color: transparent; }
     .page-builder-block--selected { border-color: #6366f1; box-shadow: 0 0 0 3px rgb(99 102 241 / 10%); }
     .page-builder-block__toolbar { transition: opacity 120ms ease; }
@@ -705,11 +706,12 @@ export class PageBuilderPage implements OnInit {
     this.updateField('categoryId', id !== null && Number.isInteger(id) && id > 0 ? id : null);
   }
   blockSummary(block: PageBlock): string { const p = block.props; const text = p['title'] ?? p['caption'] ?? p['size'] ?? ''; return String(text || block.id); }
-  allowBlockDrop(event: DragEvent): void { event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; }
+  allowBlockDrop(event: DragEvent): void { event.preventDefault(); (event.currentTarget as HTMLElement | null)?.classList.add('page-builder-drop-active'); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; }
   startBlockDrag(event: DragEvent, id: string): void { event.dataTransfer?.setData('text/plain', id); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; }
   dropBlockBefore(event: DragEvent,index: number): void { event.preventDefault(); event.stopPropagation(); const id = event.dataTransfer?.getData('text/plain'); if (id) this.moveBlockAcrossTree({ sourceId:id,targetBlockId:null,targetColumnIndex:null,targetIndex:index }); }
   dropBlockToRoot(event: DragEvent): void {
     event.preventDefault();
+    (event.currentTarget as HTMLElement | null)?.classList.remove('page-builder-drop-active');
     const id = event.dataTransfer?.getData('text/plain');
     if (!id) return;
     this.moveBlockAcrossTree({ sourceId: id, targetBlockId: null, targetColumnIndex: null });
@@ -845,6 +847,9 @@ export class PageBuilderPage implements OnInit {
   }
   removeBlock(id: string, event: Event): void {
     event.stopPropagation();
+    const removed = this.findBlock(id);
+    const selectedId = this.selectedBlockId();
+    const clearSelection = selectedId === id || (!!removed && !!selectedId && this.containsBlock(removed, selectedId));
     const remove = (items: PageBlock[]): PageBlock[] => items.filter(block => block.id !== id).map(block => {
       const props = { ...block.props };
       if (block.type === 'container') props['blocks'] = remove(this.containerBlocks(block));
@@ -852,7 +857,7 @@ export class PageBuilderPage implements OnInit {
       return { ...block, props };
     });
     this.commitBlocks(remove(this.blocks()));
-    if (this.selectedBlockId() === id) this.selectedBlockId.set(null);
+    if (clearSelection) { this.selectedBlockId.set(null); this.selectedColumn.set(null); }
   }
   updateVisualBlock(updated: PageBlock): void {
     const replace = (items: PageBlock[]): PageBlock[] => items.map(item => {
@@ -1052,6 +1057,7 @@ export class PageBuilderPage implements OnInit {
   removeColumn(block: PageBlock, index: number): void {
     const columns = this.columnsFor(block); if (columns.length <= (this.config()?.minColumns ?? 2)) return;
     this.updateColumns(block, columns.filter((_, itemIndex) => itemIndex !== index));
+    const selected = this.selectedColumn(); if (selected?.blockId === block.id && selected.index === index) this.selectedColumn.set(null); else if (selected?.blockId === block.id && selected.index > index) this.selectedColumn.set({ ...selected, index: selected.index - 1 });
   }
   enterPreview(): void {
     if (this.previewLoading()) return;
