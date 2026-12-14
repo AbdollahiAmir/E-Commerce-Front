@@ -77,13 +77,13 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           </select>
         </label>
         <div class="text-xs font-semibold text-[var(--color-text-muted)] lg:col-span-2">
-          <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-[var(--color-heading)]">{{ (filters.controls.minPrice.value ?? 0).toLocaleString('fa-IR') }} تا {{ (filters.controls.maxPrice.value ?? 100000000).toLocaleString('fa-IR') }} تومان</span></div>
+          <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-[var(--color-heading)]">{{ (filters.controls.minPrice.value ?? 0).toLocaleString('fa-IR') }} تا {{ (filters.controls.maxPrice.value ?? priceLimit()).toLocaleString('fa-IR') }} تومان</span></div>
           <div class="price-range mt-3">
             <div class="price-range__track" [style.--range-start]="(100 - maxPricePercent()) + '%'" [style.--range-end]="(100 - minPricePercent()) + '%'"></div>
-            <input type="range" min="0" max="100000000" step="10000" formControlName="minPrice" [max]="filters.controls.maxPrice.value" aria-label="حداقل قیمت" class="price-range__input">
-            <input type="range" min="0" max="100000000" step="10000" formControlName="maxPrice" [min]="filters.controls.minPrice.value" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
+            <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="minPrice" [max]="filters.controls.maxPrice.value" aria-label="حداقل قیمت" class="price-range__input">
+            <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="maxPrice" [min]="filters.controls.minPrice.value" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
           </div>
-          <div class="flex justify-between text-[10px] font-normal text-[var(--color-text-muted)]"><span>۰ تومان</span><span>100,000,000 تومان</span></div>
+          <div class="flex justify-between text-[10px] font-normal text-[var(--color-text-muted)]"><span>{{ priceFloor().toLocaleString('fa-IR') }} تومان</span><span>{{ priceLimit().toLocaleString('fa-IR') }} تومان</span></div>
         </div>
         <label class="text-xs font-semibold text-[var(--color-text-muted)]">مرتب‌سازی
           <select formControlName="sort" class="mt-2 h-11 w-full rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm font-normal text-[var(--color-text)]">
@@ -274,8 +274,17 @@ export class StoreProductsPage {
     this.load();
   }
   private loadFilters(): void {
-    this.api.getFilters(this.filters.controls.category.value || undefined).subscribe({ next: result => this.filterOptions.set(result), error: () => this.filterOptions.set(null) });
+    this.api.getFilters(this.filters.controls.category.value || undefined).subscribe({
+      next: result => {
+        this.filterOptions.set(result);
+        if (this.filters.controls.minPrice.pristine) this.filters.controls.minPrice.setValue(result.minPrice ?? 0);
+        if (this.filters.controls.maxPrice.pristine) this.filters.controls.maxPrice.setValue(result.maxPrice ?? 100000000);
+      },
+      error: () => this.filterOptions.set(null),
+    });
   }
+  protected priceFloor(): number { return Math.max(0, this.filterOptions()?.minPrice ?? 0); }
+  protected priceLimit(): number { return Math.max(this.priceFloor(), this.filterOptions()?.maxPrice ?? 100000000); }
   protected isAttributeSelected(code: string, value: string): boolean { return this.selectedAttributeFilters().includes(`${code}:${value}`); }
   protected toggleAttributeFilter(code: string, value: string, checked: boolean): void {
     const key = `${code}:${value}`;
@@ -283,8 +292,8 @@ export class StoreProductsPage {
     this.page.set(1);
     this.load();
   }
-  protected minPricePercent(): number { return this.filters.controls.minPrice.value / 100000000 * 100; }
-  protected maxPricePercent(): number { return this.filters.controls.maxPrice.value / 100000000 * 100; }
+  protected minPricePercent(): number { const range = this.priceLimit() - this.priceFloor(); return range > 0 ? (this.filters.controls.minPrice.value - this.priceFloor()) / range * 100 : 0; }
+  protected maxPricePercent(): number { const range = this.priceLimit() - this.priceFloor(); return range > 0 ? (this.filters.controls.maxPrice.value - this.priceFloor()) / range * 100 : 100; }
 
   protected applyFilters(): void {
     const { minPrice, maxPrice } = this.filters.getRawValue();
@@ -301,7 +310,7 @@ export class StoreProductsPage {
     this.load();
   }
   protected clearFilters(): void {
-    this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', inStock: false, minPrice: 0, maxPrice: 100000000 });
+    this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', inStock: false, minPrice: this.priceFloor(), maxPrice: this.priceLimit() });
     this.filterError.set('');
     this.categoryPath.set([]);
     this.selectedAttributeFilters.set([]);
