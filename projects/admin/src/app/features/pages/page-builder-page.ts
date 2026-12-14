@@ -962,18 +962,6 @@ export class PageBuilderPage implements OnInit {
       return { ...child, props };
     });
   }
-  addColumnChild(block: PageBlock, columnIndex: number, type: string): void {
-    const config = this.config();
-    if (!(config?.nestedBlockTypes ?? this.availableBlockTypes()).includes(type) || !this.canAddNestedBlock(block, type)) return;
-    const columns = this.columnsFor(block).map(item => ({ ...item }));
-    if (!columns[columnIndex]) return;
-    const children = this.columnBlocks(columns[columnIndex]);
-    if (children.length >= (config?.maxBlocksPerColumn ?? config?.maxChildren ?? 20) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
-    const definition = PAGE_BLOCK_REGISTRY[type];
-    const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
-    columns[columnIndex] = { ...columns[columnIndex], blocks: [...children, child] };
-    this.updateColumns(block, columns);
-  }
   removeColumnChild(block: PageBlock, columnIndex: number, childIndex: number): void {
     const columns = this.columnsFor(block).map(item => ({ ...item }));
     if (!columns[columnIndex]) return;
@@ -1050,7 +1038,7 @@ export class PageBuilderPage implements OnInit {
     const columns = this.columnsFor(block).map(column => ({ ...column }));
     if (!definition || !columns[columnIndex]) return;
     const children = this.columnBlocks(columns[columnIndex]);
-    if (children.length >= (config?.maxBlocksPerContainer ?? config?.maxChildren ?? 20)) return;
+    if (children.length >= (config?.maxBlocksPerColumn ?? config?.maxBlocksPerContainer ?? config?.maxChildren ?? 20)) return;
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
     columns[columnIndex] = { ...columns[columnIndex], blocks: [...children, child] };
     this.updateColumns(block, columns);
