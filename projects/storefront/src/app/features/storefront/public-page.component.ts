@@ -14,7 +14,7 @@ import { PageBlock, PublicPage } from '../../../../../admin/src/app/core/pages/p
       @else if (error()) { <div class="py-24 text-center"><h1 class="text-2xl font-bold text-slate-800">صفحه پیدا نشد</h1><p class="mt-3 text-sm text-slate-500">{{ error() }}</p><a routerLink="/" class="mt-6 inline-flex rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white">بازگشت به خانه</a></div> }
       @else if (page(); as current) {
         <header class="mb-8"><h1 class="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">{{ current.title }}</h1></header>
-        <div class="public-page-content space-y-8" style="container-type:inline-size" [style.max-width]="pageContentWidth(current.content.settings?.contentWidth)" [style.background-color]="pageBackground(current.content.settings?.background)" style="margin-inline:auto">
+        <div class="public-page-content space-y-8" style="container-type:inline-size;margin-inline:auto" [style.max-width]="pageContentWidth(current.content.settings?.contentWidth)" [style.background-color]="pageBackground(current.content.settings?.background)">
           @for (block of current.content.blocks; track block.id) { <app-public-page-block [block]="block" /> }
         </div>
       }
