@@ -222,7 +222,8 @@ export class StoreCollectionPage implements OnDestroy {
         this.meta.updateTag({ name: 'description', content: item.metaDescription || item.description || '' });
         this.meta.updateTag({ name: 'robots', content: item.noIndex ? 'noindex, nofollow' : 'index, follow' });
         this.setCanonical(item.canonicalUrl);
-        this.api.getFilters(this.isBrand ? undefined : item.slug).subscribe({ next: filters => this.filterOptions.set(filters), error: () => this.filterOptions.set(null) });
+        if (!this.isBrand) this.api.getFilters(item.slug).subscribe({ next: filters => this.filterOptions.set(filters), error: () => this.filterOptions.set(null) });
+        else this.filterOptions.set(null);
         this.loadProducts();
       },
       error: (error: unknown) => {
