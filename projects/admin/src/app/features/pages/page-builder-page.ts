@@ -37,9 +37,9 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
           @if (loading()) { <div class="p-8 text-sm text-slate-500">در حال دریافت صفحات...</div> }
           @else if (pages().length) {
             <div class="hidden overflow-x-auto md:block"><table class="w-full min-w-[720px] text-right"><thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-5 py-3">عنوان</th><th class="px-4 py-3">نشانی</th><th class="px-4 py-3">وضعیت</th><th class="px-5 py-3">عملیات</th></tr></thead><tbody class="divide-y divide-slate-100">
-              @for (page of pages(); track page.id) { <tr><td class="px-5 py-4 text-sm font-semibold text-slate-800">{{ page.title }} @if (page.kind === 'locked') { <span class="mr-2 rounded bg-indigo-50 px-2 py-1 text-[10px] text-indigo-700">صفحه ثابت · فقط محتوا</span> } @else { <span class="mr-2 rounded bg-emerald-50 px-2 py-1 text-[10px] text-emerald-700">صفحه قابل طراحی</span> }</td><td class="px-4 py-4 text-xs text-slate-500" dir="ltr">/{{ page.slug }}</td><td class="px-4 py-4"><span [class]="page.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-md px-2.5 py-1 text-xs font-semibold">{{ page.status === 'published' ? 'منتشرشده' : 'پیش‌نویس' }}</span></td><td class="px-5 py-4"><div class="flex flex-wrap gap-2">@if (canManage()) { <button type="button" (click)="editPage(page)" [disabled]="busy()" class="rounded-md border border-slate-200 px-3 py-2 text-xs font-semibold">ویرایش</button> }@if (canManage()) { @if (page.status === 'published') { <button type="button" (click)="changeStatus(page.id, false)" [disabled]="busy()" class="rounded-md border border-amber-200 px-3 py-2 text-xs text-amber-700">لغو انتشار</button> } @else { <button type="button" (click)="changeStatus(page.id, true)" [disabled]="busy()" class="rounded-md border border-emerald-200 px-3 py-2 text-xs text-emerald-700">انتشار</button> } }</div></td></tr> }
+              @for (page of pages(); track page.id) { <tr><td class="px-5 py-4 text-sm font-semibold text-slate-800">{{ page.title }} @if (page.kind === 'locked') { <span class="mr-2 rounded bg-indigo-50 px-2 py-1 text-[10px] text-indigo-700">صفحه ثابت · فقط محتوا</span> } @else { <span class="mr-2 rounded bg-emerald-50 px-2 py-1 text-[10px] text-emerald-700">صفحه قابل طراحی</span> }</td><td class="px-4 py-4 text-xs text-slate-500" dir="ltr">/{{ page.slug }}</td><td class="px-4 py-4"><span [class]="page.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-md px-2.5 py-1 text-xs font-semibold">{{ page.status === 'published' ? 'منتشرشده' : 'پیش‌نویس' }}</span></td><td class="px-5 py-4"><div class="flex flex-wrap gap-2">@if (canManage()) { <button type="button" (click)="editPage(page)" [disabled]="busy()" class="rounded-md border border-slate-200 px-3 py-2 text-xs font-semibold">ویرایش</button> }@if (canManage()) { @if (page.status === 'published') { <button type="button" (click)="changeStatus(page.id, false)" [disabled]="busy()" class="rounded-md border border-amber-200 px-3 py-2 text-xs text-amber-700">لغو انتشار</button> } @else { <button type="button" (click)="changeStatus(page.id, true)" [disabled]="busy()" class="rounded-md border border-emerald-200 px-3 py-2 text-xs text-emerald-700">انتشار</button> } } @if (canManage() && page.capabilities.canDelete) { @if (pendingDeleteId() === page.id) { <button type="button" (click)="confirmDeletePage(page.id)" [disabled]="busy()" class="rounded-md bg-rose-600 px-3 py-2 text-xs font-semibold text-white">تأیید حذف</button><button type="button" (click)="cancelDeletePage()" [disabled]="busy()" class="rounded-md border border-slate-200 px-3 py-2 text-xs">انصراف</button> } @else { <button type="button" (click)="requestDeletePage(page.id)" [disabled]="busy()" class="rounded-md border border-rose-200 px-3 py-2 text-xs text-rose-700">حذف</button> } } </div></td></tr> }
             </tbody></table></div>
-            <div class="grid gap-3 p-3 md:hidden">@for (page of pages(); track page.id) { <article class="rounded-lg border border-slate-200 p-4"><div class="flex items-start justify-between gap-3"><div><h3 class="font-semibold text-slate-800">{{ page.title }}</h3>@if (page.kind === 'locked') { <span class="mt-1 inline-flex rounded bg-indigo-50 px-2 py-1 text-[10px] text-indigo-700">صفحه ثابت · فقط محتوا</span> } @else { <span class="mt-1 inline-flex rounded bg-emerald-50 px-2 py-1 text-[10px] text-emerald-700">صفحه قابل طراحی</span> }</div><span [class]="page.status === 'published' ? 'text-emerald-700' : 'text-slate-500'" class="shrink-0 text-xs">{{ page.status === 'published' ? 'منتشرشده' : 'پیش‌نویس' }}</span></div><p class="mt-2 text-xs text-slate-500" dir="ltr">/{{ page.slug }}</p><div class="mt-3 flex flex-wrap gap-2">@if (canManage()) { <button type="button" (click)="editPage(page)" class="rounded-md border border-slate-200 px-3 py-2 text-xs">ویرایش</button> }@if (canManage()) { <button type="button" (click)="changeStatus(page.id, page.status !== 'published')" class="rounded-md border border-slate-200 px-3 py-2 text-xs">{{ page.status === 'published' ? 'لغو انتشار' : 'انتشار' }}</button> }</div></article> }</div>
+            <div class="grid gap-3 p-3 md:hidden">@for (page of pages(); track page.id) { <article class="rounded-lg border border-slate-200 p-4"><div class="flex items-start justify-between gap-3"><div><h3 class="font-semibold text-slate-800">{{ page.title }}</h3>@if (page.kind === 'locked') { <span class="mt-1 inline-flex rounded bg-indigo-50 px-2 py-1 text-[10px] text-indigo-700">صفحه ثابت · فقط محتوا</span> } @else { <span class="mt-1 inline-flex rounded bg-emerald-50 px-2 py-1 text-[10px] text-emerald-700">صفحه قابل طراحی</span> }</div><span [class]="page.status === 'published' ? 'text-emerald-700' : 'text-slate-500'" class="shrink-0 text-xs">{{ page.status === 'published' ? 'منتشرشده' : 'پیش‌نویس' }}</span></div><p class="mt-2 text-xs text-slate-500" dir="ltr">/{{ page.slug }}</p><div class="mt-3 flex flex-wrap gap-2">@if (canManage()) { <button type="button" (click)="editPage(page)" class="rounded-md border border-slate-200 px-3 py-2 text-xs">ویرایش</button> }@if (canManage()) { <button type="button" (click)="changeStatus(page.id, page.status !== 'published')" class="rounded-md border border-slate-200 px-3 py-2 text-xs">{{ page.status === 'published' ? 'لغو انتشار' : 'انتشار' }}</button> } @if (canManage() && page.capabilities.canDelete) { @if (pendingDeleteId() === page.id) { <button type="button" (click)="confirmDeletePage(page.id)" [disabled]="busy()" class="rounded-md bg-rose-600 px-3 py-2 text-xs font-semibold text-white">تأیید حذف</button><button type="button" (click)="cancelDeletePage()" [disabled]="busy()" class="rounded-md border border-slate-200 px-3 py-2 text-xs">انصراف</button> } @else { <button type="button" (click)="requestDeletePage(page.id)" [disabled]="busy()" class="rounded-md border border-rose-200 px-3 py-2 text-xs text-rose-700">حذف</button> } }</div></article> }</div>
             <footer class="flex items-center justify-between border-t border-slate-100 px-5 py-3"><span class="text-xs text-slate-500">صفحه {{ currentPage() }} از {{ totalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changePage(currentPage()-1)" [disabled]="currentPage() <= 1 || loading()" class="rounded-md border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(currentPage()+1)" [disabled]="currentPage() >= totalPages() || loading()" class="rounded-md border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">بعدی</button></div></footer>
           } @else { <div class="p-10 text-center"><p class="font-semibold text-slate-700">هنوز صفحه‌ای ساخته نشده است.</p><p class="mt-2 text-sm text-slate-500">با ایجاد صفحه جدید می‌توانید محتوای دلخواه را با بلوک‌ها بچینید.</p></div> }
         </section>
@@ -101,7 +101,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
         </details> }
         @if (config()) { <p class="px-4 pt-2 text-[10px] text-slate-400">محدودیت سرور: حداکثر {{ config()!.maxBlocks }} بلوک، {{ (config()!.maxContentBytes / 1024).toFixed(0) }} کیلوبایت محتوا.</p> }
         <div class="page-builder-workspace grid min-h-0 flex-1 grid-cols-1 overflow-y-auto border-y border-slate-200 bg-slate-100 lg:grid-cols-[230px_minmax(0,1fr)_310px]" [class.page-builder-workspace--preview]="previewMode()" [class.page-builder-workspace--locked]="isLocked()">
-          @if (!previewMode() && !isLocked()) {
+          @if (!previewMode() && canAddBlocks()) {
           <aside class="page-builder-panel order-2 border-b border-slate-200 bg-white lg:order-1 lg:border-b-0 lg:border-l">
             <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">المان‌ها</h2><p class="mt-1 text-[11px] text-slate-400">برای افزودن، انتخاب کنید.</p></div>
             <div class="page-builder-palette grid grid-cols-2 gap-2 p-3 lg:grid-cols-1">
@@ -202,7 +202,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   </label>
                 }
                 @if (block.type === 'gallery' && imageIds(block).length === 0) { <p class="mb-3 text-xs text-amber-700">برای ذخیره گالری، دست‌کم یک تصویر انتخاب کنید.</p> }
-                @if (block.type === 'container' && !isLocked()) {
+                @if (block.type === 'container' && canEditLayout()) {
                   <section class="mb-4 space-y-3 rounded-lg border border-slate-200 p-3">
                     <p class="text-xs font-semibold text-slate-700">محتوای کانتینر</p>
                     @for (child of containerBlocks(block); track child.id; let childIndex = $index) {
@@ -230,7 +230,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                     </div>
                   </section>
                 }
-                @if (block.type === 'columns' && !isLocked()) {
+                @if (block.type === 'columns' && canEditLayout()) {
                   <div class="mb-4 space-y-3">
                     <p class="text-[10px] leading-5 text-slate-500">برای تعیین عرض سفارشی، مقدار هر ستون را مشخص کنید؛ مجموع عرض ستون‌ها در هر دستگاه نباید از ۱۲ بیشتر شود.</p>
                     <div class="grid grid-cols-2 gap-2">
@@ -299,7 +299,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   <div class="mt-4 border-t border-slate-100 pt-4"><app-media-center label="تصویر بلوک" [selectedIds]="imageIds(block)" [multiple]="block.type === 'gallery'" (selectedIdsChange)="setBlockImages(block,$event)" /></div>
                   @if (block.type !== 'gallery') { <label class="mt-3 block text-xs font-semibold text-slate-600">متن جایگزین تصویر<input [ngModel]="imageAlt(block)" (ngModelChange)="setImageAlt(block,$event)" maxlength="200" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label> }
                 }
-                @if (!isLocked()) { <section class="mt-4 border-t border-slate-100 pt-4">
+                @if (canEditStyles()) { <section class="mt-4 border-t border-slate-100 pt-4">
                   <h3 class="mb-3 text-xs font-bold text-slate-700">ظاهر و فاصله‌ها</h3>
                   <div class="grid grid-cols-2 gap-2">
                     @for (field of blockStyleFields; track field.key) {
@@ -473,6 +473,14 @@ export class PageBuilderPage implements OnInit {
   readonly busy = signal(false);
   readonly canManage = computed(() => this.auth.hasPermission('pages.manage'));
   readonly isLocked = computed(() => this.currentDetails()?.kind === 'locked' || this.currentDetails()?.isSystem === true);
+  readonly pageCapabilities = computed(() => this.currentDetails()?.capabilities);
+  readonly canEditContent = computed(() => this.pageCapabilities()?.canEditContent ?? true);
+  readonly canAddBlocks = computed(() => this.pageCapabilities()?.canAddBlocks ?? !this.isLocked());
+  readonly canDeleteBlocks = computed(() => this.pageCapabilities()?.canDeleteBlocks ?? !this.isLocked());
+  readonly canMoveBlocks = computed(() => this.pageCapabilities()?.canMoveBlocks ?? !this.isLocked());
+  readonly canEditStyles = computed(() => this.pageCapabilities()?.canEditStyles ?? !this.isLocked());
+  readonly canEditLayout = computed(() => this.pageCapabilities()?.canEditLayout ?? !this.isLocked());
+  readonly pendingDeleteId = signal<number | null>(null);
   readonly previewMode = signal(false);
   readonly previewContent = signal<PageDocument | null>(null);
   readonly previewLoading = signal(false);
@@ -498,6 +506,9 @@ export class PageBuilderPage implements OnInit {
     this.api.getConfig().subscribe({ next: value => this.config.set(value), error: error => this.error.set(this.errorText(error, 'دریافت تنظیمات صفحه‌ساز انجام نشد.')) });
   }
 
+  requestDeletePage(id: number): void { const page = this.pages().find(item => item.id === id); if (!page?.capabilities.canDelete || !this.canManage()) return; this.pendingDeleteId.set(id); }
+  cancelDeletePage(): void { this.pendingDeleteId.set(null); }
+  confirmDeletePage(id: number): void { if (this.pendingDeleteId() !== id || !this.canManage()) return; const page = this.pages().find(item => item.id === id); if (!page?.capabilities.canDelete) return; this.busy.set(true); this.api.delete(id).subscribe({ next: () => { this.busy.set(false); this.pendingDeleteId.set(null); this.notice.set('صفحه با موفقیت حذف شد.'); this.loadPages(); }, error: error => { this.busy.set(false); this.error.set(this.errorText(error)); } }); }
   loadPages(): void {
     this.loading.set(true); this.error.set('');
     this.api.getPaged(this.currentPage(), 20, { search: this.search(), status: (this.statusFilter() || undefined) as PageStatus | undefined }).subscribe({
