@@ -139,50 +139,9 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                           <select [ngModel]="blockStyleValue(block,'background')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'background',$event)" aria-label="پس‌زمینه بلوک" title="پس‌زمینه" class="h-7 max-w-24 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">پس‌زمینه</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به بالا">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به پایین">↓</button><button type="button" (click)="duplicateBlock(block,$event)" class="size-7 rounded-md text-xs hover:bg-slate-100" title="تکثیر">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" class="size-7 rounded-md text-xs text-rose-600 hover:bg-rose-50" title="حذف">×</button></div>
                       </div>
                       <div class="px-1 pb-2 pt-2" (click)="$event.stopPropagation()">
-                        @if (selectedBlockId() === block.id && (block.type === 'richText' || block.type === 'imageText')) {
-                          <div class="rounded-lg border border-indigo-100 bg-white p-2 shadow-sm">
-                            <div class="mb-2 flex items-center justify-between"><span class="text-[10px] font-semibold text-indigo-600">ویرایش مستقیم روی بوم</span><span class="text-[10px] text-slate-400">تغییرات در همین بوم اعمال می‌شوند</span></div>
-                            <app-blog-rich-text-editor [compact]="true" [value]="stringValue(block,'html')" (valueChange)="updateBlockHtml(block.id,$event)" />
-                          </div>
-                        } @else {
-                          <app-public-page-block [block]="block" [preview]="true" />
-                          @if (selectedBlockId() === block.id) {
-                            <section class="page-builder-inline-editor mt-3 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 sm:p-4" (click)="$event.stopPropagation()">
-                              <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                <div><p class="text-xs font-extrabold text-indigo-900">ویرایش مستقیم این المان</p><p class="mt-1 text-[10px] text-indigo-700/80">مقادیر را همین‌جا تغییر بده؛ نتیجه هم‌زمان روی بوم دیده می‌شود.</p></div>
-                                <span class="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-indigo-700">ویرایش زنده</span>
-                              </div>
-                              @if (fieldsFor(block).length) {
-                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                  @for (field of fieldsFor(block); track field.key) {
-                                    @if (field.kind !== 'repeater') {
-                                      <label class="block min-w-0 text-[11px] font-bold text-slate-700" [style.grid-column]="field.kind === 'textarea' || field.kind === 'lines' ? '1 / -1' : null">
-                                        {{ field.label }}
-                                        @if (field.kind === 'textarea' || field.kind === 'lines') {
-                                          <textarea [ngModel]="field.kind === 'lines' ? linesField(block,field.key) : readField(block,field.key)" (ngModelChange)="updateBlockField(block.id,field.key,field.kind === 'lines' ? linesToArray($event) : $event)" rows="2" class="mt-1.5 w-full rounded-lg border border-indigo-200 bg-white p-2.5 text-xs font-normal outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"></textarea>
-                                        } @else if (field.kind === 'select') {
-                                          <select [ngModel]="readField(block,field.key)" (ngModelChange)="updateBlockField(block.id,field.key,$event)" class="mt-1.5 h-9 w-full rounded-lg border border-indigo-200 bg-white px-2.5 text-xs font-normal outline-none focus:border-indigo-500">
-                                            @for (option of field.options ?? []; track option) { <option [value]="option">{{ styleLabel(option) }}</option> }
-                                          </select>
-                                        } @else if (field.kind === 'checkbox') {
-                                          <input type="checkbox" [ngModel]="readField(block,field.key)" (ngModelChange)="updateBlockField(block.id,field.key,$event)" class="ms-2 size-4 accent-indigo-600">
-                                        } @else {
-                                          <input [type]="field.kind === 'number' ? 'number' : 'text'" [ngModel]="readField(block,field.key)" (ngModelChange)="updateBlockField(block.id,field.key,$event)" class="mt-1.5 h-9 w-full rounded-lg border border-indigo-200 bg-white px-2.5 text-xs font-normal outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
-                                        }
-                                      </label>
-                                    }
-                                  }
-                                </div>
-                              } @else if (block.type === 'richText' || block.type === 'imageText') {
-                                <p class="text-[11px] text-indigo-800">محتوای متنی این بلوک با ویرایشگر بالای همین بخش تغییر می‌کند.</p>
-                              } @else {
-                                <p class="text-[11px] text-indigo-800">برای این نوع المان تنظیمات پیشرفته در پنل کناری قرار دارد.</p>
-                              }
-                              @if (hasImage(block.type)) {
-                                <div class="mt-3 border-t border-indigo-200 pt-3"><app-media-center label="تصویر این المان" [selectedIds]="imageIds(block)" [multiple]="block.type === 'gallery'" (selectedIdsChange)="setBlockImages(block,$event)" /></div>
-                              }
-                            </section>
-                          }
+                        <app-public-page-block [block]="block" [preview]="true" [editMode]="selectedBlockId() === block.id" (blockChange)="updateVisualBlock($event)" />
+                        @if (false) {
+
                         }
                       </div>
                     </article>
@@ -694,6 +653,16 @@ export class PageBuilderPage implements OnInit {
     this.selectBlock(copy.id);
   }
   removeBlock(id: string, event: Event): void { event.stopPropagation(); this.commitBlocks(this.blocks().filter(block => block.id !== id)); if (this.selectedBlockId() === id) this.selectedBlockId.set(null); }
+  updateVisualBlock(updated: PageBlock): void {
+    const replace = (items: PageBlock[]): PageBlock[] => items.map(item => {
+      if (item.id === updated.id) return updated;
+      const props = { ...item.props };
+      if (Array.isArray(props['blocks'])) props['blocks'] = replace(props['blocks'] as PageBlock[]);
+      if (Array.isArray(props['columns'])) props['columns'] = (props['columns'] as Array<Record<string,unknown>>).map(column => ({ ...column, blocks: Array.isArray(column['blocks']) ? replace(column['blocks'] as PageBlock[]) : [] }));
+      return { ...item, props };
+    });
+    this.commitBlocks(replace(this.blocks()));
+  }
   fieldsFor(block: PageBlock): BlockFieldSchema[] {
     const fields = PAGE_BLOCK_REGISTRY[block.type]?.fields ?? [];
     return fields.map(field => ({
