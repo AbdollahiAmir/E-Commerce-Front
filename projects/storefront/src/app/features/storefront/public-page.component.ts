@@ -103,9 +103,9 @@ export class PublicPageComponent implements OnInit {
           @if (objectArray('products').length) {
             <div class="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               @for (product of objectArray('products'); track product['id']) {
-                <a [href]="'/products/' + product['slug']" class="group min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
+                <a [href]="productCardHref(product)" class="group min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
                   <div class="aspect-square overflow-hidden bg-slate-50">
-                    @if (product['imageUrl']) { <img [src]="product['imageUrl']" [alt]="String(product['imageAlt'] || product['name'] || '')" loading="lazy" decoding="async" class="size-full object-contain transition duration-300 group-hover:scale-105"> }
+                    @if (productCardImage(product); as productImage) { <img [src]="productImage" [alt]="productCardAlt(product)" loading="lazy" decoding="async" class="size-full object-contain transition duration-300 group-hover:scale-105"> }
                     @else { <div class="flex size-full items-center justify-center text-3xl text-slate-300" aria-hidden="true">▧</div> }
                   </div>
                   <div class="p-3">
@@ -113,7 +113,7 @@ export class PublicPageComponent implements OnInit {
                     <h3 class="mt-1 line-clamp-2 min-h-10 text-xs leading-5 font-bold text-slate-800 group-hover:text-indigo-700">{{ product['name'] }}</h3>
                     <p class="mt-3 text-sm font-extrabold text-slate-900">{{ formatProductPrice(product['minPrice']) }} تومان</p>
                     @if (Number(product['maxPrice']) > Number(product['minPrice'])) { <p class="mt-1 text-[10px] text-slate-400">تا {{ formatProductPrice(product['maxPrice']) }} تومان</p> }
-                    <span class="mt-2 block text-[10px]" [class.text-emerald-700]="product['inStock']" [class.text-rose-600]="!product['inStock']">{{ product['inStock'] ? 'موجود' : 'ناموجود' }}</span>
+                    <span class="mt-2 block text-[10px]" [class.text-emerald-700]="productCardInStock(product)" [class.text-rose-600]="!productCardInStock(product)">{{ productCardInStock(product) ? 'موجود' : 'ناموجود' }}</span>
                   </div>
                 </a>
               }
@@ -171,9 +171,11 @@ export class PublicPageBlockComponent {
   name=''; email=''; phone=''; subject=''; message=''; website=''; sending=false; formMessage=''; formError='';
   string(key:string):string { const value=this.block.props[key]; return typeof value==='string'?value:''; }
   formatProductPrice(value:unknown):string { const amount=Number(value); return Number.isFinite(amount)?amount.toLocaleString('fa-IR'):'—'; }
+  productCardHref(product:Record<string,unknown>):string { return '/products/' + encodeURIComponent(String(product['slug'] ?? '')); }
+  productCardImage(product:Record<string,unknown>):string|null { const value=product['imageUrl']; return typeof value === 'string' && value ? value : null; }
+  productCardAlt(product:Record<string,unknown>):string { return String(product['imageAlt'] || product['name'] || 'تصویر محصول'); }
+  productCardInStock(product:Record<string,unknown>):boolean { return product['inStock'] === true; }
   number(key:string,fallback:number):number { const value=Number(this.block.props[key]); return Number.isFinite(value)?value:fallback; }
-  String(value:unknown):string { return String(value ?? ''); }
-  Number(value:unknown):number { return Number(value); }
   bool(key:string,fallback:boolean):boolean { const value=this.block.props[key]; return typeof value==='boolean'?value:fallback; }
   object(key:string):Record<string,unknown>|null { const value=this.block.props[key]; return value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:null; }
   image(key:string):Record<string,unknown>|null { return this.object(key); }
