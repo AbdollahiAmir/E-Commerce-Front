@@ -90,7 +90,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               </select>
             </label>
             <label class="text-xs font-semibold text-slate-600">عنوان صفحه<input [ngModel]="title()" (ngModelChange)="title.set($event); markDirty()" maxlength="150" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
-            <label class="text-xs font-semibold text-slate-600">نشانی (Slug)<input [ngModel]="slug()" (ngModelChange)="slug.set($event); markDirty()" maxlength="100" dir="ltr" placeholder="about-us" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
+            @if (canEditSlug()) { <label class="text-xs font-semibold text-slate-600">نشانی (Slug)<input [ngModel]="slug()" (ngModelChange)="slug.set($event); markDirty()" maxlength="100" dir="ltr" placeholder="about-us" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label> }
             <label class="text-xs font-semibold text-slate-600">عنوان سئو<input [ngModel]="seoTitle()" (ngModelChange)="seoTitle.set($event); markDirty()" maxlength="200" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
             <label class="text-xs font-semibold text-slate-600">توضیحات سئو<input [ngModel]="seoDescription()" (ngModelChange)="seoDescription.set($event); markDirty()" maxlength="320" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
             <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" [ngModel]="showInHeader()" (ngModelChange)="showInHeader.set($event); markDirty()" class="size-4 accent-indigo-600"> نمایش در سربرگ</label>
@@ -664,7 +664,7 @@ export class PageBuilderPage implements OnInit {
   }
   pageWidthStyle(): string { if (this.previewMode()) return this.previewWidth() + 'px'; const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
   paletteCss(value: string): string { const colors: Record<string,string> = { none:'#ffffff', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[value] ?? '#ffffff'; }
-  updatePageSetting(key: keyof PageSettings, value: string): void { if (!this.canEditSlug()) return; this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
+  updatePageSetting(key: keyof PageSettings, value: string): void { if (!this.canEditLayout() || !this.canEditStyles()) return; this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
   blockStyleValue(block: PageBlock, key: string): string { return String((block.style as Record<string, unknown> | null | undefined)?.[key] ?? 'none'); }
   blockSizingValue(block: PageBlock, key: string): string { const value = (block.style as Record<string, unknown> | null | undefined)?.[key]; return value === null || value === undefined ? '' : String(value); }
   updateBlockSizing(block: PageBlock, key: string, raw: unknown): void {
