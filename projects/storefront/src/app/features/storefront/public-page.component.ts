@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, DOCUMENT, ElementRef, EventEmitter, HostListener, Input, OnInit, Output, forwardRef, inject, signal } from '@angular/core';
+import { Component, DOCUMENT, ElementRef, EventEmitter, HostBinding, HostListener, Input, OnInit, Output, forwardRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DomSanitizer, Meta, SafeResourceUrl, Title } from '@angular/platform-browser';
 import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
@@ -64,8 +64,8 @@ export class PublicPageComponent implements OnInit {
 @Component({
   selector: 'app-public-page-block',
   template: `
-    <div (dragover)="editMode && allowBlockDrop($event)" (dragleave)="editMode && clearBlockDrop($event)" (drop)="editMode && dropBeforeSelf($event)" [style.width.%]="parentInlineLayout ? null : (editMode && selectedBlockId === block.id ? (resizePreviewWidth ?? number('canvasWidth',100)) : number('canvasWidth',100))" [style.flex]="parentInlineLayout ? inlineFlexBasis() : null" [style.min-height.px]="resizePreviewHeight ?? (number('canvasHeight',0) || null)" [attr.draggable]="editMode ? 'true' : null" (dragstart)="editMode && startBlockDrag($event)" [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
-      @if (editMode && selectedBlockId === block.id) {
+    <div (dragover)="editMode && !lockedMode && allowBlockDrop($event)" (dragleave)="editMode && !lockedMode && clearBlockDrop($event)" (drop)="editMode && !lockedMode && dropBeforeSelf($event)" [style.width.%]="parentInlineLayout ? null : (editMode && selectedBlockId === block.id ? (resizePreviewWidth ?? number('canvasWidth',100)) : number('canvasWidth',100))" [style.min-height.px]="resizePreviewHeight ?? (number('canvasHeight',0) || null)" [attr.draggable]="editMode && !lockedMode ? 'true' : null" (dragstart)="editMode && !lockedMode && startBlockDrag($event)" [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
+      @if (editMode && !lockedMode && selectedBlockId === block.id) {
         <div class="page-builder-floating-tools" (click)="$event.stopPropagation()">
           <span class="page-builder-floating-tools__label">{{ block.type }}</span>
           <button type="button" (click)="blockAction.emit({id:block.id,action:'duplicate'})" aria-label="تکثیر المان" title="تکثیر">⧉</button>
@@ -91,16 +91,16 @@ export class PublicPageComponent implements OnInit {
       @case ('columns') {
         <section class="page-columns-grid" [style.--page-columns]="columnsCount()" [style.--column-gap]="tokenValue('spacing', string('gap'))" [style.--column-max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.--column-stack]="stackBreakpoint(string('stackOn'))" [class.page-columns-grid--center]="string('verticalAlign') === 'center'" [class.page-columns-grid--end]="string('verticalAlign') === 'end'" [class.page-columns-grid--stretch]="string('verticalAlign') === 'stretch'">
           @for (column of objectArray('columns'); track $index) {
-            <div class="page-column min-w-0 space-y-6" [class.page-column--selected]="editMode && selectedColumnKey === block.id + ':' + $index" (click)="editMode && selectColumnAt($event,$index)" (dragover)="editMode && allowBlockDrop($event)" (drop)="editMode && dropIntoColumn($event,$index)" [style.grid-column]="'span ' + columnSpan(column,'desktop')" [style.--tablet-span]="columnSpan(column,'tablet')" [style.--mobile-span]="columnSpan(column,'mobile')" [style.background-color]="columnStyleColor(column['style'],'background')" [style.color]="columnStyleColor(column['style'],'textColor')" [style.border-radius]="columnStyleRadius(column['style'])">
+            <div class="page-column min-w-0 space-y-6" [class.page-column--selected]="editMode && selectedColumnKey === block.id + ':' + $index" (click)="editMode && selectColumnAt($event,$index)" (dragover)="editMode && !lockedMode && allowBlockDrop($event)" (drop)="editMode && !lockedMode && dropIntoColumn($event,$index)" [style.grid-column]="'span ' + columnSpan(column,'desktop')" [style.--tablet-span]="columnSpan(column,'tablet')" [style.--mobile-span]="columnSpan(column,'mobile')" [style.background-color]="columnStyleColor(column['style'],'background')" [style.color]="columnStyleColor(column['style'],'textColor')" [style.border-radius]="columnStyleRadius(column['style'])">
               @if (editMode && !blocksFrom(column).length) { <div class="page-column__empty">ستون خالی · المان را انتخاب کنید یا اینجا رها کنید</div> }
-              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" [editMode]="editMode" [parentInlineLayout]="string('direction') === 'row'" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" [parentBlockId]="block.id" [parentColumnIndex]="$index" [siblingIndex]="$index" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
+              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" [editMode]="editMode" [lockedMode]="lockedMode" [parentInlineLayout]="string('direction') === 'row'" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" [parentBlockId]="block.id" [parentColumnIndex]="$index" [siblingIndex]="$index" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
             </div>
           }
         </section>
       }
       @case ('container') {
-        <section class="page-container" [class.page-container--editing]="editMode" [class.page-container--row]="string('direction') === 'row'" [class.page-container--wrap]="string('wrap') !== 'nowrap'" [class.page-container--stack-mobile]="bool('stackOnMobile',true)" (dragover)="editMode && allowBlockDrop($event)" (drop)="editMode && dropIntoContainer($event)" [style.max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.gap]="tokenValue('spacing', string('gap'))" [style.justify-content]="string('justify') || 'flex-start'" [style.align-items]="string('align') || 'stretch'">
-          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [class.page-block-inline-host]="string('direction') === 'row'" [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" [parentInlineLayout]="string('direction') === 'row'" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" [parentBlockId]="block.id" [parentColumnIndex]="null" [siblingIndex]="$index" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
+        <section class="page-container" [class.page-container--editing]="editMode" (dragover)="editMode && !lockedMode && allowBlockDrop($event)" (drop)="editMode && !lockedMode && dropIntoContainer($event)" [style.max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.min-height]="safeSize(string('minHeight'))" [style.flex-direction]="flexDirection(string('direction') || 'column')" [style.flex-wrap]="string('wrap') || 'wrap'" [style.justify-content]="string('justifyContent') || 'flex-start'" [style.align-items]="string('alignItems') || 'stretch'" [style.align-content]="string('alignContent') || 'stretch'" [style.gap]="safeSize(string('gap'))" [style.row-gap]="safeSize(string('rowGap'))" [style.column-gap]="safeSize(string('columnGap'))" [style]="containerResponsiveStyle()">
+          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" [lockedMode]="lockedMode" [parentInlineLayout]="true" [style.flex]="childFlex(asBlock(child))" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" [parentBlockId]="block.id" [parentColumnIndex]="null" [siblingIndex]="$index" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
           @if (editMode && !objectArray('blocks').length) {
             <div class="page-container__empty" (click)="$event.stopPropagation(); onBlockClick($event)">
               <span class="text-2xl">＋</span><strong>کانتینر خالی است</strong><span>کانتینر را انتخاب کن، سپس از پنل المان‌ها یک بلوک اضافه کن تا همین‌جا قرار بگیرد.</span>
@@ -172,11 +172,11 @@ export class PublicPageComponent implements OnInit {
     .page-columns-grid--center { align-items: center; }
     .page-columns-grid--end { align-items: end; }
     .page-columns-grid--stretch { align-items: stretch; }
-    .page-container { display: flex; flex-direction: column; min-width: 0; gap: 1rem; margin-inline: auto; }
-    .page-container--row { flex-direction: row; }
-    .page-container--wrap { flex-wrap: wrap; }
-    .page-container--row > app-public-page-block { min-width: 0; }
-    @media (max-width: 767px) { .page-container--row.page-container--stack-mobile { flex-direction: column; } }
+    .page-container { display: flex; min-width: 0; width: 100%; margin-inline: auto; }
+    .page-container > app-public-page-block { min-width: 0; max-width: 100%; }
+    @media (max-width: 767px) { .page-container { flex-direction: var(--mobile-direction, inherit) !important; flex-wrap: var(--mobile-wrap, inherit) !important; justify-content: var(--mobile-justify, inherit) !important; align-items: var(--mobile-align, inherit) !important; align-content: var(--mobile-content, inherit) !important; gap: var(--mobile-gap, inherit) !important; row-gap: var(--mobile-row-gap, inherit) !important; column-gap: var(--mobile-column-gap, inherit) !important; } }
+    @media (min-width: 768px) and (max-width: 1023px) { .page-container { flex-direction: var(--tablet-direction, inherit) !important; flex-wrap: var(--tablet-wrap, inherit) !important; justify-content: var(--tablet-justify, inherit) !important; align-items: var(--tablet-align, inherit) !important; align-content: var(--tablet-content, inherit) !important; gap: var(--tablet-gap, inherit) !important; row-gap: var(--tablet-row-gap, inherit) !important; column-gap: var(--tablet-column-gap, inherit) !important; } }
+    @media (min-width: 1024px) { .page-container { flex-direction: var(--desktop-direction, inherit) !important; flex-wrap: var(--desktop-wrap, inherit) !important; justify-content: var(--desktop-justify, inherit) !important; align-items: var(--desktop-align, inherit) !important; align-content: var(--desktop-content, inherit) !important; gap: var(--desktop-gap, inherit) !important; row-gap: var(--desktop-row-gap, inherit) !important; column-gap: var(--desktop-column-gap, inherit) !important; } }
     
     
     
@@ -207,12 +207,22 @@ export class PublicPageBlockComponent {
   @Input({ required: true }) block!: PageBlock;
   @Input() preview = false;
   @Input() editMode = false;
+  @Input() lockedMode = false;
   @Input() selectedBlockId: string | null = null;
   @Input() selectedColumnKey: string | null = null;
   @Input() parentBlockId: string | null = null;
   @Input() parentColumnIndex: number | null = null;
   @Input() siblingIndex: number | null = null;
   @Input() parentInlineLayout = false;
+  @HostBinding('style.flex') get hostFlex(): string | null { if (!this.parentInlineLayout) return null; const style = this.block?.style; const grow = Number.isFinite(style?.flexGrow) ? style?.flexGrow : 0; const shrink = Number.isFinite(style?.flexShrink) ? style?.flexShrink : 1; const basis = this.safeSize(style?.flexBasis ?? style?.width ?? '0%'); return `${grow} ${shrink} ${basis || '0%'}`; }
+  @HostBinding('style.width') get hostWidth(): string | null { return this.safeSize(this.block?.style?.width) || null; }
+  @HostBinding('style.minWidth') get hostMinWidth(): string | null { return this.safeSize(this.block?.style?.minWidth) || null; }
+  @HostBinding('style.maxWidth') get hostMaxWidth(): string | null { return this.safeSize(this.block?.style?.maxWidth) || null; }
+  @HostBinding('style.height') get hostHeight(): string | null { return this.safeSize(this.block?.style?.height) || null; }
+  @HostBinding('style.minHeight') get hostMinHeight(): string | null { return this.safeSize(this.block?.style?.minHeight) || null; }
+  @HostBinding('style.maxHeight') get hostMaxHeight(): string | null { return this.safeSize(this.block?.style?.maxHeight) || null; }
+  @HostBinding('style.alignSelf') get hostAlignSelf(): string | null { return this.block?.style?.alignSelf || null; }
+  @HostBinding('style.order') get hostOrder(): string | null { return this.block?.style?.order == null ? null : String(this.block.style.order); }
   @Output() blockMove = new EventEmitter<{ sourceId: string; targetBlockId: string | null; targetColumnIndex: number | null; targetIndex?: number }>();
   @Output() columnSelect = new EventEmitter<{ blockId: string; index: number }>();
   @Output() imageRequest = new EventEmitter<string>();
@@ -307,12 +317,11 @@ export class PublicPageBlockComponent {
     const colors: Record<string,string> = { primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a', none:'transparent' };
     return colors[token] ?? 'transparent';
   }
-  inlineFlexBasis(): string {
-    const raw = this.resizePreviewWidth ?? this.block?.props?.['canvasWidth'];
-    if (raw === undefined || raw === null || raw === '') return '1 1 0';
-    const width = Number(raw);
-    return Number.isFinite(width) && width > 0 ? `0 1 ${Math.min(100, width)}%` : '1 1 0';
-  }
+  safeSize(value: unknown): string { if (typeof value !== 'string' && typeof value !== 'number') return ''; const raw = String(value).trim(); if (/^(0|\d+(?:\.\d+)?(?:px|rem|em|%|vw|vh))$/.test(raw)) return raw; return this.tokenValue('spacing', raw) || this.tokenValue('contentWidth', raw); }
+  flexDirection(value: string): string { const map: Record<string,string> = { row:'row', column:'column', rowReverse:'row-reverse', columnReverse:'column-reverse', 'row-reverse':'row-reverse', 'column-reverse':'column-reverse' }; return map[value] ?? 'column'; }
+  childFlex(block: PageBlock): string { const style = block.style ?? {}; const grow = Number.isFinite(style.flexGrow) ? style.flexGrow : 0; const shrink = Number.isFinite(style.flexShrink) ? style.flexShrink : 1; const basis = this.safeSize(style.flexBasis ?? style.width ?? 'auto') || 'auto'; return `${grow} ${shrink} ${basis}`; }
+  containerResponsiveStyle(): string { const css: string[] = []; const responsive = this.block?.responsive as Record<string,{layout?:Record<string,unknown>}|null|undefined> | undefined; for (const device of ['mobile','tablet','desktop']) { const layout = responsive?.[device]?.layout; if (!layout) continue; const values: Record<string,string> = { direction: this.flexDirection(String(layout['direction'] ?? '')), wrap: String(layout['wrap'] ?? ''), justify: String(layout['justifyContent'] ?? ''), align: String(layout['alignItems'] ?? ''), content: String(layout['alignContent'] ?? ''), gap: this.safeSize(layout['gap']), 'row-gap': this.safeSize(layout['rowGap']), 'column-gap': this.safeSize(layout['columnGap']) }; for (const [key,value] of Object.entries(values)) if (value) css.push(`--${device}-${key}:${value}`); } return css.join(';'); }
+  inlineFlexBasis(): string { return this.childFlex(this.block); }
   blockStyleClasses(): string {
     const responsive = this.block?.responsive;
     const hidden = ['mobile','tablet','desktop'].filter(device => (responsive as Record<string, { hidden?: boolean } | null | undefined>)?.[device]?.hidden).map(device => 'page-block-hidden-' + device);
