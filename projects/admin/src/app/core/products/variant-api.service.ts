@@ -29,6 +29,10 @@ export class VariantApiService {
     return this.http.get<ProductVariant>(`/api/Variants/${id}`);
   }
 
+  createBatch(productId: number, requests: CreateVariantRequest[]): Observable<ProductVariant[]> {
+    return this.http.post<ProductVariant[]>(`/api/Variants/batch/${productId}`, requests.map(request => ({ ...request, productId })));
+  }
+
   create(request: CreateVariantRequest): Observable<ProductVariant> {
     return this.http.post<ProductVariant>('/api/Variants', request);
   }
