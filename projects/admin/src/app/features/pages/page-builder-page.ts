@@ -475,6 +475,7 @@ export class PageBuilderPage implements OnInit {
   readonly isLocked = computed(() => this.currentDetails()?.kind === 'locked' || this.currentDetails()?.isSystem === true);
   readonly pageCapabilities = computed(() => this.currentDetails()?.capabilities);
   readonly canEditContent = computed(() => this.pageCapabilities()?.canEditContent ?? true);
+  readonly canEditSlug = computed(() => this.pageCapabilities()?.canEditSlug ?? !this.isLocked());
   readonly canAddBlocks = computed(() => this.pageCapabilities()?.canAddBlocks ?? !this.isLocked());
   readonly canDeleteBlocks = computed(() => this.pageCapabilities()?.canDeleteBlocks ?? !this.isLocked());
   readonly canMoveBlocks = computed(() => this.pageCapabilities()?.canMoveBlocks ?? !this.isLocked());
