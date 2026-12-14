@@ -7,7 +7,7 @@ import { debounceTime, Subject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { PagesApiService } from '../../core/pages/pages-api.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { PageBlock, PageConfig, PageDetails, PageListItem, PageStatus, SavePageRequest, PageBlockStyle, PageSettings } from '../../core/pages/pages.models';
+import { PageBlock, PageConfig, PageDetails, PageDocument, PageListItem, PageStatus, SavePageRequest, PageBlockStyle, PageSettings } from '../../core/pages/pages.models';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { BlogRichTextEditorComponent } from '../blog/blog-rich-text-editor.component';
 import { PAGE_BLOCK_REGISTRY, BlockFieldSchema } from './page-blocks.registry';
@@ -58,8 +58,8 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               <button type="button" (click)="redo()" [disabled]="!canRedo() || busy()" title="از نو" aria-label="از نو" class="flex size-9 items-center justify-center rounded-lg text-xl text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-30">↷</button>
             </div>
             <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
-              <button type="button" (click)="previewMode.set(false)" [class]="!previewMode() ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100' : 'text-slate-600 hover:bg-white/80'" class="h-9 rounded-lg px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">ویرایش</button>
-              <button type="button" (click)="previewMode.set(true)" [class]="previewMode() ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100' : 'text-slate-600 hover:bg-white/80'" class="h-9 rounded-lg px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">پیش‌نمایش</button>
+              <button type="button" (click)="exitPreview()" [class]="!previewMode() ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100' : 'text-slate-600 hover:bg-white/80'" class="h-9 rounded-lg px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">ویرایش</button>
+              <button type="button" (click)="enterPreview()" [class]="previewMode() ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100' : 'text-slate-600 hover:bg-white/80'" class="h-9 rounded-lg px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">پیش‌نمایش</button>
             </div>
             @if (previewMode()) {
               <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
@@ -121,7 +121,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             <div class="page-builder-canvas mx-auto min-h-[590px] overflow-hidden rounded-xl border border-slate-200 shadow-sm" [style.max-width]="pageWidthStyle()" [style.background-color]="paletteCss(pageSettings().background ?? 'none')" [class.page-builder-canvas--preview]="previewMode()">
               <div class="border-b border-slate-100 px-5 py-3"><h1 class="text-xl font-extrabold text-slate-900">{{ title() || 'عنوان صفحه' }}</h1></div>
               @if (previewMode()) {
-                <div class="space-y-6 p-4 sm:p-6">@for (block of blocks(); track block.id) { <app-public-page-block [block]="block" [preview]="true" /> }</div>
+                <div class="space-y-6 p-4 sm:p-6">@for (block of (previewContent()?.blocks ?? blocks()); track block.id) { <app-public-page-block [block]="block" [preview]="true" /> }</div>
               } @else {
                 <div id="page-canvas" cdkDropList [cdkDropListData]="blocks()" (cdkDropListDropped)="dropCanvas($event)" class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5">
                   @for (block of blocks(); track block.id; let i = $index) {
@@ -382,6 +382,8 @@ export class PageBuilderPage implements OnInit {
   readonly busy = signal(false);
   readonly canManage = computed(() => this.auth.hasPermission('pages.manage'));
   readonly previewMode = signal(false);
+  readonly previewContent = signal<PageDocument | null>(null);
+  readonly previewLoading = signal(false);
   readonly previewDevice = signal<'desktop' | 'tablet' | 'mobile'>('desktop');
   readonly insertIndex = signal<number | null>(null);
   readonly productsForSelection = signal<StoreProductListItem[]>([]);
@@ -713,11 +715,12 @@ export class PageBuilderPage implements OnInit {
     });
   }
   addColumnChild(block: PageBlock, columnIndex: number, type: string): void {
-    if (!this.availableBlockTypes().includes(type)) return;
+    const config = this.config();
+    if (!(config?.nestedBlockTypes ?? this.availableBlockTypes()).includes(type)) return;
     const columns = this.columnsFor(block).map(item => ({ ...item }));
     if (!columns[columnIndex]) return;
     const children = this.columnBlocks(columns[columnIndex]);
-    if (children.length >= (this.config()?.maxChildren ?? 20) || this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
+    if (children.length >= (config?.maxBlocksPerColumn ?? config?.maxChildren ?? 20) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
     const definition = PAGE_BLOCK_REGISTRY[type];
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
     columns[columnIndex] = { ...columns[columnIndex], blocks: [...children, child] };
@@ -751,7 +754,8 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, props: { ...item.props, blocks: children } } : item));
   }
   addContainerChild(block: PageBlock, type: string): void {
-    if (!this.availableBlockTypes().includes(type) || this.containerBlocks(block).length >= (this.config()?.maxChildren ?? 20) || this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
+    const config = this.config();
+    if (!(config?.nestedBlockTypes ?? this.availableBlockTypes()).includes(type) || this.containerBlocks(block).length >= (config?.maxBlocksPerContainer ?? config?.maxChildren ?? 20) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
     const definition = PAGE_BLOCK_REGISTRY[type];
     if (!definition) return;
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
@@ -773,15 +777,28 @@ export class PageBuilderPage implements OnInit {
     this.updateColumns(block, columns);
   }
   addColumn(block: PageBlock): void {
-    const columns = this.columnsFor(block); if (columns.length >= 4 || this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
+    const config = this.config();
+    const columns = this.columnsFor(block); if (columns.length >= (config?.maxColumns ?? 4) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
     const id = 'c' + Math.random().toString(36).slice(2, 11);
     this.updateColumns(block, [...columns, { blocks: [{ id, type: 'richText', props: { html: '<p>محتوای ستون جدید</p>' } }] }]);
   }
   removeColumn(block: PageBlock, index: number): void {
-    const columns = this.columnsFor(block); if (columns.length <= 2) return;
+    const columns = this.columnsFor(block); if (columns.length <= (this.config()?.minColumns ?? 2)) return;
     this.updateColumns(block, columns.filter((_, itemIndex) => itemIndex !== index));
   }
   requestDelete(page:PageListItem):void { if(this.deleteId()!==page.id){this.deleteId.set(page.id);return;} this.busy.set(true); this.api.delete(page.id).subscribe({next:()=>{this.busy.set(false);this.deleteId.set(null);this.loadPages();},error:error=>{this.busy.set(false);this.error.set(this.errorText(error,'حذف صفحه انجام نشد.'));}}); }
+  enterPreview(): void {
+    if (this.previewLoading()) return;
+    this.previewMode.set(true);
+    this.previewContent.set(null);
+    this.previewLoading.set(true);
+    this.error.set('');
+    this.api.preview(this.requestBody()).subscribe({
+      next: page => { this.previewContent.set(page.content); this.previewLoading.set(false); },
+      error: error => { this.previewLoading.set(false); this.previewMode.set(false); this.error.set(this.errorText(error, 'پیش‌نمایش صفحه از سرور دریافت نشد.')); },
+    });
+  }
+  exitPreview(): void { this.previewMode.set(false); this.previewContent.set(null); }
   private requestBody():SavePageRequest { return {title:this.title().trim(),slug:this.slug().trim()||null,seoTitle:this.seoTitle().trim()||null,seoDescription:this.seoDescription().trim()||null,ogImageMediaId:this.ogImageId(),showInHeader:this.showInHeader(),showInFooter:this.showInFooter(),menuOrder:this.menuOrder(),content:{version:1,settings:this.pageSettings(),blocks:this.blocks().map(block=>({...block,props:this.stripMediaUrls(block.props) as Record<string,unknown>}))}}; }
   private stripMediaUrls(value:unknown):unknown { if(Array.isArray(value))return value.map(item=>this.stripMediaUrls(item)); if(value&&typeof value==='object'){const source=value as Record<string,unknown>;const result:Record<string,unknown>={};for(const [key,item] of Object.entries(source)){if(key==='url'&&'mediaId' in source)continue;result[key]=this.stripMediaUrls(item);}return result;}return value; }
   savePage(silent = false): void {
