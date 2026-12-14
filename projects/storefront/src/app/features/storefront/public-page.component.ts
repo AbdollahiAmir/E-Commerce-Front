@@ -64,7 +64,7 @@ export class PublicPageComponent implements OnInit {
 @Component({
   selector: 'app-public-page-block',
   template: `
-    <div (dragover)="editMode && !lockedMode && allowBlockDrop($event)" (dragleave)="editMode && !lockedMode && clearBlockDrop($event)" (drop)="editMode && !lockedMode && dropBeforeSelf($event)" [style.width.%]="parentInlineLayout ? null : (editMode && selectedBlockId === block.id ? (resizePreviewWidth ?? number('canvasWidth',100)) : number('canvasWidth',100))" [style.min-height.px]="resizePreviewHeight ?? (number('canvasHeight',0) || null)"  [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
+    <div (dragover)="editMode && !lockedMode && allowBlockDrop($event)" (dragleave)="editMode && !lockedMode && clearBlockDrop($event)" (drop)="editMode && !lockedMode && dropBeforeSelf($event)"  [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
       @if (editMode && !lockedMode && selectedBlockId === block.id) {
         @if (parentBlockId) { <div class="page-builder-floating-tools" (click)="$event.stopPropagation()">
           <button type="button" draggable="true" (dragstart)="startBlockDrag($event)" class="cursor-grab rounded px-2 text-base text-slate-500 hover:bg-indigo-50" title="برای جابه‌جایی داخل بوم بکشید" aria-label="دسته جابه‌جایی المان">⠿</button><span class="page-builder-floating-tools__label">{{ block.type }}</span>
@@ -214,11 +214,11 @@ export class PublicPageBlockComponent {
   @Input() parentColumnIndex: number | null = null;
   @Input() siblingIndex: number | null = null;
   @Input() parentInlineLayout = false;
-  @HostBinding('style.flex') get hostFlex(): string | null { if (!this.parentInlineLayout) return null; const style = this.block?.style; const grow = Number.isFinite(style?.flexGrow) ? style?.flexGrow : 0; const shrink = Number.isFinite(style?.flexShrink) ? style?.flexShrink : 1; const basis = this.safeSize(style?.flexBasis ?? style?.width ?? '0%'); return `${grow} ${shrink} ${basis || '0%'}`; }
-  @HostBinding('style.width') get hostWidth(): string | null { return this.safeSize(this.block?.style?.width) || null; }
+  @HostBinding('style.flex') get hostFlex(): string | null { if (!this.parentInlineLayout) return null; const style = this.block?.style; const hasBasis = this.resizePreviewWidth !== null || !!(style?.width || style?.flexBasis); const grow = typeof style?.flexGrow === 'number' ? style.flexGrow : hasBasis ? 0 : 1; const shrink = typeof style?.flexShrink === 'number' ? style.flexShrink : 1; const basis = this.resizePreviewWidth !== null ? this.resizePreviewWidth + '%' : this.safeSize(style?.width ?? style?.flexBasis ?? '0%'); return grow + ' ' + shrink + ' ' + (basis || '0%'); } ${shrink} ${basis || '0%'}`; }
+  @HostBinding('style.width') get hostWidth(): string | null { return this.resizePreviewWidth !== null ? this.resizePreviewWidth + '%' : this.safeSize(this.block?.style?.width) || null; }
   @HostBinding('style.minWidth') get hostMinWidth(): string | null { return this.safeSize(this.block?.style?.minWidth) || null; }
   @HostBinding('style.maxWidth') get hostMaxWidth(): string | null { return this.safeSize(this.block?.style?.maxWidth) || null; }
-  @HostBinding('style.height') get hostHeight(): string | null { return this.safeSize(this.block?.style?.height) || null; }
+  @HostBinding('style.height') get hostHeight(): string | null { return this.resizePreviewHeight !== null ? this.resizePreviewHeight + 'px' : this.safeSize(this.block?.style?.height) || null; }
   @HostBinding('style.minHeight') get hostMinHeight(): string | null { return this.safeSize(this.block?.style?.minHeight) || null; }
   @HostBinding('style.maxHeight') get hostMaxHeight(): string | null { return this.safeSize(this.block?.style?.maxHeight) || null; }
   @HostBinding('style.alignSelf') get hostAlignSelf(): string | null { return this.block?.style?.alignSelf || null; }
@@ -242,8 +242,8 @@ export class PublicPageBlockComponent {
   resizePreviewWidth: number | null = null;
   resizePreviewHeight: number | null = null;
   private resizeStartX = 0; private resizeStartY = 0; private resizeStartWidth = 100; private resizeStartHeight = 0; private resizing = false; private resizingHeight = false;
-  startResize(event: PointerEvent): void { event.preventDefault(); event.stopPropagation(); this.resizeStartX = event.clientX; this.resizeStartWidth = this.number('canvasWidth',100); this.resizing = true; this.resizingHeight = false; }
-  startHeightResize(event: PointerEvent): void { event.preventDefault(); event.stopPropagation(); this.resizeStartY = event.clientY; this.resizeStartHeight = this.number('canvasHeight',this.host.nativeElement.getBoundingClientRect().height); this.resizing = true; this.resizingHeight = true; }
+  startResize(event: PointerEvent): void { event.preventDefault(); event.stopPropagation(); this.resizeStartX = event.clientX; const raw = this.block?.style?.width ?? this.block?.style?.flexBasis; const parsed = typeof raw === 'string' && raw.endsWith('%') ? Number.parseFloat(raw) : 100; this.resizeStartWidth = Number.isFinite(parsed) ? parsed : 100; this.resizing = true; this.resizingHeight = false; }
+  startHeightResize(event: PointerEvent): void { event.preventDefault(); event.stopPropagation(); this.resizeStartY = event.clientY; this.resizeStartHeight = this.host.nativeElement.getBoundingClientRect().height; this.resizing = true; this.resizingHeight = true; }
   @HostListener('document:pointermove',['$event']) onResizeMove(event: PointerEvent): void {
     if (!this.resizing) return;
     if (this.resizingHeight) this.resizePreviewHeight = Math.max(40,Math.min(1200,this.resizeStartHeight + event.clientY - this.resizeStartY));
@@ -317,7 +317,7 @@ export class PublicPageBlockComponent {
     const colors: Record<string,string> = { primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a', none:'transparent' };
     return colors[token] ?? 'transparent';
   }
-  safeSize(value: unknown): string { if (typeof value !== 'string' && typeof value !== 'number') return ''; const raw = String(value).trim(); if (/^(0|\d+(?:\.\d+)?(?:px|rem|em|%|vw|vh))$/.test(raw)) return raw; return this.tokenValue('spacing', raw) || this.tokenValue('contentWidth', raw); }
+  safeSize(value: unknown): string { if (typeof value !== 'string' && typeof value !== 'number') return ''; const raw = String(value).trim(); if (/^(0|\d+(?:\.\d+)?(?:px|rem|%|vh))$/.test(raw)) return raw; return this.tokenValue('spacing', raw) || this.tokenValue('contentWidth', raw); }
   flexDirection(value: string): string { const map: Record<string,string> = { row:'row', column:'column', rowReverse:'row-reverse', columnReverse:'column-reverse', 'row-reverse':'row-reverse', 'column-reverse':'column-reverse' }; return map[value] ?? 'column'; }
   flexWrap(value: string): string { return value === 'wrapReverse' ? 'wrap-reverse' : value === 'nowrap' ? 'nowrap' : 'wrap'; }
   flexAlignment(value: string): string { const map: Record<string,string> = { start:'flex-start', end:'flex-end', spaceBetween:'space-between', spaceAround:'space-around', spaceEvenly:'space-evenly', center:'center', stretch:'stretch', baseline:'baseline', auto:'auto' }; return map[value] ?? value; }
