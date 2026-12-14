@@ -264,11 +264,13 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   <div class="mt-4 space-y-2">
                     <p class="text-[11px] font-bold text-slate-600">نمایش در دستگاه‌ها</p>
                     @for (device of responsiveDevices; track device.key) {
-                      <label class="flex items-center justify-between rounded-md bg-slate-50 px-3 py-2 text-xs">
-                        <span>{{ device.label }}</span>
-                        <input type="checkbox" [checked]="blockHidden(block,device.key)" (change)="setBlockHidden(block,device.key,checkedValue($event))" class="size-4 accent-indigo-600">
-                        <span class="text-[10px] text-slate-500">مخفی شود</span>
-                      </label>
+                      <div class="rounded-md bg-slate-50 p-3">
+                        <label class="flex items-center justify-between text-xs"><span class="font-semibold">{{ device.label }}</span><span class="flex items-center gap-2 text-[10px] text-slate-500">مخفی شود<input type="checkbox" [checked]="blockHidden(block,device.key)" (change)="setBlockHidden(block,device.key,checkedValue($event))" class="size-4 accent-indigo-600"></span></label>
+                        <div class="mt-2 grid grid-cols-2 gap-2">
+                          <label class="text-[10px] text-slate-500">تراز متن<select [ngModel]="responsiveStyleValue(block,device.key,'textAlign')" (ngModelChange)="updateResponsiveStyle(block,device.key,'textAlign',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('textAlign'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                          <label class="text-[10px] text-slate-500">پس‌زمینه<select [ngModel]="responsiveStyleValue(block,device.key,'background')" (ngModelChange)="updateResponsiveStyle(block,device.key,'background',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                        </div>
+                      </div>
                     }
                   </div>
                 </section>
@@ -338,6 +340,10 @@ export class PageBuilderPage implements OnInit {
     { key: 'textAlign', label: 'تراز متن', group: 'textAlign' },
     { key: 'radius', label: 'گردی گوشه', group: 'radius' },
     { key: 'shadow', label: 'سایه', group: 'shadow' },
+    { key: 'borderWidth', label: 'ضخامت کادر', group: 'borderWidth' },
+    { key: 'borderColor', label: 'رنگ کادر', group: 'palette' },
+    { key: 'borderStyle', label: 'نوع کادر', group: 'borderStyle' },
+    { key: 'maxWidth', label: 'حداکثر عرض', group: 'contentWidth' },
   ];
   readonly responsiveDevices = [{ key: 'mobile' as const, label: 'موبایل' }, { key: 'tablet' as const, label: 'تبلت' }, { key: 'desktop' as const, label: 'دسکتاپ' }];
   readonly selectedBlockId = signal<string | null>(null);
@@ -475,12 +481,21 @@ export class PageBuilderPage implements OnInit {
   pageWidthStyle(): string { if (this.previewMode()) return this.previewWidth() + 'px'; const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
   paletteCss(value: string): string { const colors: Record<string,string> = { none:'#ffffff', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[value] ?? '#ffffff'; }
   updatePageSetting(key: keyof PageSettings, value: string): void { this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
-  blockStyleValue(block: PageBlock, key: 'background'|'textColor'|'textAlign'|'radius'|'shadow'): string { return String(block.style?.[key] ?? 'none'); }
+  blockStyleValue(block: PageBlock, key: 'background'|'textColor'|'textAlign'|'radius'|'shadow'|'borderWidth'|'borderColor'|'borderStyle'|'maxWidth'): string { return String(block.style?.[key] ?? 'none'); }
   updateBlockStyle(block: PageBlock, key: 'background'|'textColor'|'textAlign'|'radius'|'shadow', value: string): void {
     const style: PageBlockStyle = { ...(block.style ?? {}), [key]: value };
     this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, style } : item));
   }
   blockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop'): boolean { return !!block.responsive?.[device]?.hidden; }
+  responsiveStyleValue(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: 'textAlign'|'background'): string {
+    return String(block.responsive?.[device]?.style?.[key] ?? '');
+  }
+  updateResponsiveStyle(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: 'textAlign'|'background', value: string): void {
+    const current = block.responsive?.[device] ?? {};
+    const style = { ...(current.style ?? {}), [key]: value || null };
+    const responsive = { ...(block.responsive ?? {}), [device]: { ...current, style } };
+    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, responsive } : item));
+  }
   setBlockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop', hidden: boolean): void {
     const responsive = { ...(block.responsive ?? {}), [device]: { ...(block.responsive?.[device] ?? {}), hidden } };
     this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, responsive } : item));
