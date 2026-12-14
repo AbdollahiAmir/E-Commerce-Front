@@ -384,7 +384,6 @@ export class PageBuilderPage implements OnInit {
   ];
   readonly responsiveDevices = [{ key: 'mobile' as const, label: 'موبایل' }, { key: 'tablet' as const, label: 'تبلت' }, { key: 'desktop' as const, label: 'دسکتاپ' }];
   readonly selectedBlockId = signal<string | null>(null);
-  readonly deleteId = signal<number | null>(null);
   readonly busy = signal(false);
   readonly canManage = computed(() => this.auth.hasPermission('pages.manage'));
   readonly previewMode = signal(false);
@@ -808,7 +807,6 @@ export class PageBuilderPage implements OnInit {
     const columns = this.columnsFor(block); if (columns.length <= (this.config()?.minColumns ?? 2)) return;
     this.updateColumns(block, columns.filter((_, itemIndex) => itemIndex !== index));
   }
-  requestDelete(page:PageListItem):void { if(this.deleteId()!==page.id){this.deleteId.set(page.id);return;} this.busy.set(true); this.api.delete(page.id).subscribe({next:()=>{this.busy.set(false);this.deleteId.set(null);this.loadPages();},error:error=>{this.busy.set(false);this.error.set(this.errorText(error,'حذف صفحه انجام نشد.'));}}); }
   enterPreview(): void {
     if (this.previewLoading()) return;
     this.previewMode.set(true);
