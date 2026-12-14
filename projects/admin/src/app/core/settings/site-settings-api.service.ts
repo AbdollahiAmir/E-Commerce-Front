@@ -24,6 +24,7 @@ export class SiteSettingsApiService {
     return this.http.get<PublicSite>('/api/site').pipe(tap((site) => {
       this.publicSite.set(site);
       this.theme.setPalettes(site.lightColors ?? {}, site.darkColors ?? {});
+      this.ensureThemeStylesheet(site.version);
       if (typeof document !== 'undefined') {
         const icon = document.querySelector<HTMLLinkElement>('link[rel~="icon"]');
         if (icon) icon.href = site.faviconMediaId ? `/api/site/favicon.png?size=32&v=${Date.now()}` : 'data:,';
@@ -40,6 +41,19 @@ export class SiteSettingsApiService {
         }
       }
     }));
+  }
+
+  private ensureThemeStylesheet(version: string): void {
+    if (typeof document === 'undefined') return;
+    let link = document.querySelector<HTMLLinkElement>('link[data-site-theme]');
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.dataset['siteTheme'] = 'true';
+      document.head.appendChild(link);
+    }
+    const href = `/api/site/theme.css?v=${encodeURIComponent(version || '0')}`;
+    if (link.href !== new URL(href, document.baseURI).href) link.href = href;
   }
 
   getSettings(): Observable<SettingItem[]> {
