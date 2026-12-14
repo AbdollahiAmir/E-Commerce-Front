@@ -97,7 +97,32 @@ export class PublicPageComponent implements OnInit {
       @case ('features') { <section><h2 class="mb-5 text-xl font-bold text-slate-900">{{ string('title') }}</h2><div class="page-feature-grid" [style.--page-columns]="number('columns',3)">@for (item of objectArray('items'); track $index) { <article class="rounded-lg border border-slate-200 p-5"><div class="flex items-center gap-3"><span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-lg text-indigo-700" aria-hidden="true">{{ featureIcon(item['icon']) }}</span><h3 class="font-bold text-slate-800">{{ item['title'] }}</h3></div><p class="mt-2 text-sm leading-7 text-slate-600">{{ item['text'] }}</p></article> }</div></section> }
       @case ('map') { <section class="overflow-hidden rounded-xl border border-slate-200"><h2 class="px-5 py-4 font-bold text-slate-900">{{ string('title') || 'موقعیت ما' }}</h2>@if (mapEmbedUrl(); as mapUrl) { <div class="aspect-video bg-slate-100"><iframe [src]="mapUrl" title="نقشه موقعیت فروشگاه" loading="lazy" referrerpolicy="no-referrer" class="size-full border-0"></iframe></div> } @else { <p class="p-5 text-sm text-slate-500">نمایش نقشه پس از پردازش صفحه توسط سرور در دسترس خواهد بود.</p> }</section> }
       @case ('videoEmbed') { <section><h2 class="mb-3 font-bold text-slate-900">{{ string('title') }}</h2>@if (videoEmbedUrl(); as videoUrl) { <div class="aspect-video overflow-hidden rounded-xl bg-slate-950"><iframe [src]="videoUrl" [title]="string('title') || 'ویدیوی معرفی'" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="size-full border-0"></iframe></div> } @else { <p class="rounded-lg border border-dashed border-slate-200 p-5 text-sm text-slate-500">ویدیو پس از پردازش صفحه توسط سرور نمایش داده می‌شود.</p> }</section> }
-      @case ('productList') { <section class="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6"><h2 class="font-bold text-slate-800">{{ string('title') || 'محصولات' }}</h2><p class="mt-2 text-sm leading-6 text-slate-500">داده‌های این بلوک باید از خروجی API صفحه تأمین شوند. تا زمان تکمیل قرارداد سمت سرور، فهرست محصولات در این بخش نمایش داده نمی‌شود.</p></section> }
+      @case ('productList') {
+        <section class="min-w-0">
+          <div class="mb-5 flex items-end justify-between gap-3"><h2 class="text-xl font-bold text-slate-900">{{ string('title') || 'محصولات' }}</h2><span class="text-xs text-slate-500">{{ objectArray('products').length.toLocaleString('fa-IR') }} محصول</span></div>
+          @if (objectArray('products').length) {
+            <div class="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              @for (product of objectArray('products'); track product['id']) {
+                <a [href]="'/products/' + product['slug']" class="group min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
+                  <div class="aspect-square overflow-hidden bg-slate-50">
+                    @if (product['imageUrl']) { <img [src]="product['imageUrl']" [alt]="String(product['imageAlt'] || product['name'] || '')" loading="lazy" decoding="async" class="size-full object-contain transition duration-300 group-hover:scale-105"> }
+                    @else { <div class="flex size-full items-center justify-center text-3xl text-slate-300" aria-hidden="true">▧</div> }
+                  </div>
+                  <div class="p-3">
+                    @if (product['brandName']) { <span class="text-[10px] font-semibold text-indigo-600">{{ product['brandName'] }}</span> }
+                    <h3 class="mt-1 line-clamp-2 min-h-10 text-xs leading-5 font-bold text-slate-800 group-hover:text-indigo-700">{{ product['name'] }}</h3>
+                    <p class="mt-3 text-sm font-extrabold text-slate-900">{{ formatProductPrice(product['minPrice']) }} تومان</p>
+                    @if (Number(product['maxPrice']) > Number(product['minPrice'])) { <p class="mt-1 text-[10px] text-slate-400">تا {{ formatProductPrice(product['maxPrice']) }} تومان</p> }
+                    <span class="mt-2 block text-[10px]" [class.text-emerald-700]="product['inStock']" [class.text-rose-600]="!product['inStock']">{{ product['inStock'] ? 'موجود' : 'ناموجود' }}</span>
+                  </div>
+                </a>
+              }
+            </div>
+          } @else {
+            <p class="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-sm text-slate-500">در حال حاضر محصولی برای نمایش در این بخش وجود ندارد.</p>
+          }
+        </section>
+      }
       @case ('divider') { <hr class="border-t border-slate-200" [class.border-dashed]="string('style') === 'dotted'"> }
       @case ('spacer') { <div [class.h-6]="string('size') === 'small'" [class.h-12]="string('size') === 'medium'" [class.h-20]="string('size') === 'large'"></div> }
     }
@@ -145,7 +170,10 @@ export class PublicPageBlockComponent {
   @Input() preview = false;
   name=''; email=''; phone=''; subject=''; message=''; website=''; sending=false; formMessage=''; formError='';
   string(key:string):string { const value=this.block.props[key]; return typeof value==='string'?value:''; }
+  formatProductPrice(value:unknown):string { const amount=Number(value); return Number.isFinite(amount)?amount.toLocaleString('fa-IR'):'—'; }
   number(key:string,fallback:number):number { const value=Number(this.block.props[key]); return Number.isFinite(value)?value:fallback; }
+  String(value:unknown):string { return String(value ?? ''); }
+  Number(value:unknown):number { return Number(value); }
   bool(key:string,fallback:boolean):boolean { const value=this.block.props[key]; return typeof value==='boolean'?value:fallback; }
   object(key:string):Record<string,unknown>|null { const value=this.block.props[key]; return value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:null; }
   image(key:string):Record<string,unknown>|null { return this.object(key); }
