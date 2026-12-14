@@ -5,15 +5,18 @@ import { RouterLink } from '@angular/router';
 import { BlogApiService } from '../../../../../admin/src/app/core/blog/blog-api.service';
 import { PublicBlogPostList } from '../../../../../admin/src/app/core/blog/blog.models';
 import { MediaApiService } from '../../../../../admin/src/app/core/media/media-api.service';
+import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
+import { PublicPage } from '../../../../../admin/src/app/core/pages/pages.models';
 import { SiteSettingsApiService } from '../../../../../admin/src/app/core/settings/site-settings-api.service';
 import { PublicSite } from '../../../../../admin/src/app/core/settings/site-settings.models';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
+import { PublicPageBlockComponent } from './public-page.component';
 
 @Component({
   selector: 'app-storefront-entry',
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink, IconComponent, PublicPageBlockComponent],
   template: `
     <section class="home-shell" aria-label="صفحه اصلی فروشگاه">
       @if (siteError()) {
@@ -23,6 +26,13 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         </div>
       }
 
+      @if (homePageLoading()) {
+        <div class="flex min-h-[50vh] items-center justify-center text-sm text-slate-500">در حال بارگذاری صفحه اصلی...</div>
+      } @else if (homePage(); as home) {
+        <div class="public-page-content mx-auto w-full min-w-0" dir="rtl" style="container-type:inline-size;margin-inline:auto" [style.max-width]="pageContentWidth(home.content.settings?.contentWidth)" [style.background-color]="pageBackground(home.content.settings?.background)">
+          @for (block of home.content.blocks; track block.id) { <app-public-page-block [block]="block" /> }
+        </div>
+      } @else {
       <section class="home-hero">
         <div class="home-hero__copy">
           <p class="home-eyebrow"><span class="home-eyebrow__dot"></span> فروشگاه آنلاین</p>
@@ -169,18 +179,22 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           </a>
         </div>
       }
+      }
     </section>
   `,
   
 })
 export class StorefrontEntryPage implements OnInit, OnDestroy {
   private readonly api = inject(SiteSettingsApiService);
+  private readonly pagesApi = inject(PagesApiService);
   private readonly blogApi = inject(BlogApiService);
   private readonly mediaApi = inject(MediaApiService);
   private readonly storeApi = inject(StoreApiService);
   private readonly renderer = inject(Renderer2);
   private readonly document = inject(DOCUMENT);
 
+  protected readonly homePage = signal<PublicPage | null>(null);
+  protected readonly homePageLoading = signal(true);
   protected readonly site = signal<PublicSite | null>(null);
   protected readonly latestPosts = signal<PublicBlogPostList[]>([]);
   protected readonly products = signal<StoreProductListItem[]>([]);
@@ -195,21 +209,35 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadPublicSite();
+    this.pagesApi.getPublic('home').subscribe({
+      next: page => { this.homePage.set(page); this.homePageLoading.set(false); },
+      error: () => { this.homePageLoading.set(false); this.loadLegacyHomeData(); },
+    });
+  }
 
+  private loadLegacyHomeData(): void {
     this.storeApi.getProducts(1, 8, { sort: 'newest' }).subscribe({
       next: result => { this.products.set(result.items); this.productsLoading.set(false); },
       error: () => this.productsLoading.set(false),
     });
-
     this.storeApi.getCategories().subscribe({
       next: items => this.categories.set(items.slice(0, 6)),
       error: () => undefined,
     });
-
     this.blogApi.getPublished(1, 3, { sort: 'newest' }).subscribe({
       next: result => { this.latestPosts.set(result.items); this.blogLoading.set(false); },
       error: () => this.blogLoading.set(false),
     });
+  }
+
+  protected pageContentWidth(token: string | null | undefined): string {
+    const widths: Record<string, string> = { narrow: '42rem', normal: '64rem', wide: '80rem', full: '100%' };
+    return widths[token ?? 'normal'] ?? '64rem';
+  }
+
+  protected pageBackground(token: string | null | undefined): string {
+    const colors: Record<string, string> = { none: 'transparent', primary: '#4f46e5', secondary: '#e2e8f0', accent: '#fef3c7', surface: '#ffffff', muted: '#f1f5f9', dark: '#0f172a' };
+    return colors[token ?? 'none'] ?? 'transparent';
   }
 
   protected loadPublicSite(): void {
