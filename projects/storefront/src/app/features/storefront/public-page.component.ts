@@ -64,7 +64,7 @@ export class PublicPageComponent implements OnInit {
 @Component({
   selector: 'app-public-page-block',
   template: `
-    <div (dragover)="editMode && allowBlockDrop($event)" (dragleave)="editMode && clearBlockDrop($event)" (drop)="editMode && dropBeforeSelf($event)" [style.width.%]="editMode && selectedBlockId === block.id ? (resizePreviewWidth ?? number('canvasWidth',100)) : number('canvasWidth',100)" [style.min-height.px]="resizePreviewHeight ?? (number('canvasHeight',0) || null)" [attr.draggable]="editMode ? 'true' : null" (dragstart)="editMode && startBlockDrag($event)" [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
+    <div (dragover)="editMode && allowBlockDrop($event)" (dragleave)="editMode && clearBlockDrop($event)" (drop)="editMode && dropBeforeSelf($event)" [style.width.%]="parentInlineLayout ? null : (editMode && selectedBlockId === block.id ? (resizePreviewWidth ?? number('canvasWidth',100)) : number('canvasWidth',100))" [style.flex]="parentInlineLayout ? inlineFlexBasis() : null" [style.min-height.px]="resizePreviewHeight ?? (number('canvasHeight',0) || null)" [attr.draggable]="editMode ? 'true' : null" (dragstart)="editMode && startBlockDrag($event)" [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
       @if (editMode && selectedBlockId === block.id) {
         <div class="page-builder-floating-tools" (click)="$event.stopPropagation()">
           <span class="page-builder-floating-tools__label">{{ block.type }}</span>
@@ -93,14 +93,14 @@ export class PublicPageComponent implements OnInit {
           @for (column of objectArray('columns'); track $index) {
             <div class="page-column min-w-0 space-y-6" [class.page-column--selected]="editMode && selectedColumnKey === block.id + ':' + $index" (click)="editMode && selectColumnAt($event,$index)" (dragover)="editMode && allowBlockDrop($event)" (drop)="editMode && dropIntoColumn($event,$index)" [style.grid-column]="'span ' + columnSpan(column,'desktop')" [style.--tablet-span]="columnSpan(column,'tablet')" [style.--mobile-span]="columnSpan(column,'mobile')" [style.background-color]="columnStyleColor(column['style'],'background')" [style.color]="columnStyleColor(column['style'],'textColor')" [style.border-radius]="columnStyleRadius(column['style'])">
               @if (editMode && !blocksFrom(column).length) { <div class="page-column__empty">ستون خالی · المان را انتخاب کنید یا اینجا رها کنید</div> }
-              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" [editMode]="editMode" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" [parentBlockId]="block.id" [parentColumnIndex]="$index" [siblingIndex]="$index" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
+              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" [editMode]="editMode" [parentInlineLayout]="string('direction') === 'row'" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" [parentBlockId]="block.id" [parentColumnIndex]="$index" [siblingIndex]="$index" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
             </div>
           }
         </section>
       }
       @case ('container') {
-        <section class="page-container" [class.page-container--editing]="editMode" (dragover)="editMode && allowBlockDrop($event)" (drop)="editMode && dropIntoContainer($event)" [style.max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.gap]="tokenValue('spacing', string('gap'))">
-          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" [parentBlockId]="block.id" [parentColumnIndex]="null" [siblingIndex]="$index" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
+        <section class="page-container" [class.page-container--editing]="editMode" [class.page-container--row]="string('direction') === 'row'" [class.page-container--wrap]="string('wrap') !== 'nowrap'" [class.page-container--stack-mobile]="bool('stackOnMobile',true)" (dragover)="editMode && allowBlockDrop($event)" (drop)="editMode && dropIntoContainer($event)" [style.max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.gap]="tokenValue('spacing', string('gap'))" [style.justify-content]="string('justify') || 'flex-start'" [style.align-items]="string('align') || 'stretch'">
+          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" [parentInlineLayout]="string('direction') === 'row'" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" [parentBlockId]="block.id" [parentColumnIndex]="null" [siblingIndex]="$index" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
           @if (editMode && !objectArray('blocks').length) {
             <div class="page-container__empty" (click)="$event.stopPropagation(); onBlockClick($event)">
               <span class="text-2xl">＋</span><strong>کانتینر خالی است</strong><span>کانتینر را انتخاب کن، سپس از پنل المان‌ها یک بلوک اضافه کن تا همین‌جا قرار بگیرد.</span>
@@ -144,7 +144,7 @@ export class PublicPageComponent implements OnInit {
     </div>
   `,
   styles: [`
-    :host { display: block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    :host { display: contents; }
     
     
     
@@ -172,6 +172,10 @@ export class PublicPageComponent implements OnInit {
     .page-columns-grid--end { align-items: end; }
     .page-columns-grid--stretch { align-items: stretch; }
     .page-container { display: flex; flex-direction: column; min-width: 0; gap: 1rem; margin-inline: auto; }
+    .page-container--row { flex-direction: row; }
+    .page-container--wrap { flex-wrap: wrap; }
+    .page-container--row > app-public-page-block { min-width: 0; }
+    @media (max-width: 767px) { .page-container--row.page-container--stack-mobile { flex-direction: column; } }
     
     
     
@@ -207,6 +211,7 @@ export class PublicPageBlockComponent {
   @Input() parentBlockId: string | null = null;
   @Input() parentColumnIndex: number | null = null;
   @Input() siblingIndex: number | null = null;
+  @Input() parentInlineLayout = false;
   @Output() blockMove = new EventEmitter<{ sourceId: string; targetBlockId: string | null; targetColumnIndex: number | null; targetIndex?: number }>();
   @Output() columnSelect = new EventEmitter<{ blockId: string; index: number }>();
   @Output() imageRequest = new EventEmitter<string>();
@@ -300,6 +305,10 @@ export class PublicPageBlockComponent {
   private paletteColor(token: string): string {
     const colors: Record<string,string> = { primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a', none:'transparent' };
     return colors[token] ?? 'transparent';
+  }
+  inlineFlexBasis(): string {
+    const width = Number(this.block?.props?.['canvasWidth']);
+    return Number.isFinite(width) && width > 0 && width < 100 ? `0 1 ${width}%` : '1 1 0';
   }
   blockStyleClasses(): string {
     const responsive = this.block?.responsive;
