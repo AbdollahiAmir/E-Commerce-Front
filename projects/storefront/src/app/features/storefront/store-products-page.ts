@@ -243,6 +243,7 @@ export class StoreProductsPage {
   protected selectCategory(category: StoreCategory): void {
     this.categoryPath.update(path => [...path, category]);
     this.filters.controls.category.setValue(category.slug);
+    this.selectedAttributeFilters.set([]);
     this.loadFilters();
     this.page.set(1);
     this.load();
@@ -258,6 +259,7 @@ export class StoreProductsPage {
   protected goToParentCategory(): void {
     this.categoryPath.update(path => path.slice(0, -1));
     this.filters.controls.category.setValue(this.categoryPath().at(-1)?.slug ?? '');
+    this.selectedAttributeFilters.set([]);
     this.loadFilters();
     this.page.set(1);
     this.load();
