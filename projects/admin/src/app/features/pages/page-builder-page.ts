@@ -7,7 +7,7 @@ import { debounceTime, Subject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { PagesApiService } from '../../core/pages/pages-api.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { PageBlock, PageConfig, PageDetails, PageListItem, PageStatus, SavePageRequest } from '../../core/pages/pages.models';
+import { PageBlock, PageConfig, PageDetails, PageListItem, PageStatus, SavePageRequest, PageBlockStyle, PageSettings } from '../../core/pages/pages.models';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { BlogRichTextEditorComponent } from '../blog/blog-rich-text-editor.component';
 import { PAGE_BLOCK_REGISTRY, BlockFieldSchema } from './page-blocks.registry';
@@ -78,6 +78,16 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
         <details class="mx-3 mt-3 rounded-lg border border-slate-200 bg-white sm:mx-5">
           <summary class="cursor-pointer px-4 py-3 text-xs font-bold text-slate-700">تنظیمات صفحه و سئو</summary>
           <div class="grid gap-3 border-t border-slate-100 p-4 sm:grid-cols-2 lg:grid-cols-4">
+            <label class="text-xs font-semibold text-slate-600">عرض محتوای صفحه
+              <select [ngModel]="pageSettings().contentWidth ?? 'normal'" (ngModelChange)="updatePageSetting('contentWidth',$event)" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal">
+                @for (option of styleOptions('contentWidth'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }
+              </select>
+            </label>
+            <label class="text-xs font-semibold text-slate-600">پس‌زمینه صفحه
+              <select [ngModel]="pageSettings().background ?? 'none'" (ngModelChange)="updatePageSetting('background',$event)" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal">
+                @for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }
+              </select>
+            </label>
             <label class="text-xs font-semibold text-slate-600">عنوان صفحه<input [ngModel]="title()" (ngModelChange)="title.set($event); markDirty()" maxlength="150" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
             <label class="text-xs font-semibold text-slate-600">نشانی (Slug)<input [ngModel]="slug()" (ngModelChange)="slug.set($event); markDirty()" maxlength="100" dir="ltr" placeholder="about-us" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
             <label class="text-xs font-semibold text-slate-600">عنوان سئو<input [ngModel]="seoTitle()" (ngModelChange)="seoTitle.set($event); markDirty()" maxlength="200" class="mt-2 h-9 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label>
@@ -108,7 +118,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
           }
           <main class="order-1 min-w-0 p-3 sm:p-5 lg:order-2">
             <div class="mb-3 flex items-center justify-between gap-2"><div><p class="text-xs font-bold text-slate-700">بوم طراحی</p><p class="mt-1 text-[10px] text-slate-400">{{ blockCount() }} المان در صفحه</p></div><span class="rounded-full bg-white px-3 py-1 text-[10px] text-slate-500">{{ previewMode() ? 'حالت مشاهده' : 'حالت ویرایش' }}</span></div>
-            <div class="page-builder-canvas mx-auto min-h-[590px] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm" [style.max-width.px]="previewMode() ? previewWidth() : 1440" [class.page-builder-canvas--preview]="previewMode()">
+            <div class="page-builder-canvas mx-auto min-h-[590px] overflow-hidden rounded-xl border border-slate-200 shadow-sm" [style.max-width.px]="previewMode() ? previewWidth() : 1440" [style.max-width]="pageWidthStyle()" [style.background-color]="paletteCss(pageSettings().background ?? 'none')" [class.page-builder-canvas--preview]="previewMode()">
               <div class="border-b border-slate-100 px-5 py-3"><h1 class="text-xl font-extrabold text-slate-900">{{ title() || 'عنوان صفحه' }}</h1></div>
               @if (previewMode()) {
                 <div class="space-y-6 p-4 sm:p-6">@for (block of blocks(); track block.id) { <app-public-page-block [block]="block" [preview]="true" /> }</div>
@@ -166,19 +176,40 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   </label>
                 }
                 @if (block.type === 'gallery' && imageIds(block).length === 0) { <p class="mb-3 text-xs text-amber-700">برای ذخیره گالری، دست‌کم یک تصویر انتخاب کنید.</p> }
+                @if (block.type === 'container') {
+                  <section class="mb-4 space-y-3 rounded-lg border border-slate-200 p-3">
+                    <p class="text-xs font-semibold text-slate-700">محتوای کانتینر</p>
+                    @for (child of containerBlocks(block); track child.id; let childIndex = $index) {
+                      <div class="flex items-center justify-between gap-2 rounded-md bg-slate-50 p-2">
+                        <span class="min-w-0 flex-1 truncate text-xs">{{ blockLabel(child.type) }}</span>
+                        <button type="button" (click)="removeContainerChild(block,childIndex)" class="rounded-md border border-rose-200 px-2 py-1 text-xs text-rose-600">حذف</button>
+                      </div>
+                    }
+                    <div class="flex gap-2">
+                      <select #containerType class="h-9 min-w-0 flex-1 rounded-md border border-slate-200 px-2 text-xs">
+                        @for (type of availableBlockTypes(); track type) { <option [value]="type">{{ blockLabel(type) }}</option> }
+                      </select>
+                      <button type="button" (click)="addContainerChild(block,containerType.value)" [disabled]="containerBlocks(block).length >= (config()?.maxChildren ?? 20)" class="rounded-md bg-indigo-600 px-3 text-xs font-semibold text-white disabled:opacity-40">افزودن</button>
+                    </div>
+                  </section>
+                }
                 @if (block.type === 'columns') {
                   <div class="mb-4 space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                      <label class="text-xs font-semibold text-slate-600">فاصله ستون‌ها<select [ngModel]="block.props['gap'] ?? 'md'" (ngModelChange)="updateField('gap',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">@for (option of styleOptions('spacing'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                      <label class="text-xs font-semibold text-slate-600">زیرهم‌شدن در<select [ngModel]="block.props['stackOn'] ?? 'mobile'" (ngModelChange)="updateField('stackOn',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">@for (option of styleOptions('stackOn'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
+                    </div>
                     <p class="text-xs leading-6 text-slate-500">هر ستون می‌تواند چند بلوک متن، تصویر یا فراخوان اقدام داشته باشد.</p>
                     @for (column of columnsFor(block); track $index; let columnIndex = $index) {
                       <section class="space-y-3 rounded-lg border border-slate-200 p-3">
-                        <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-700">ستون {{ (columnIndex + 1).toLocaleString('fa-IR') }}</span><button type="button" (click)="removeColumn(block,columnIndex)" [disabled]="columnsFor(block).length <= 2" class="text-xs text-rose-600 disabled:opacity-30">حذف ستون</button></div>
+                        <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-700">ستون {{ (columnIndex + 1).toLocaleString('fa-IR') }}</span><div class="flex gap-1"><label class="text-[10px] text-slate-500">عرض دسکتاپ<input type="number" min="1" max="12" [ngModel]="column['span'] ?? null" (ngModelChange)="setColumnSpan(block,columnIndex,'span',$event)" class="mt-1 h-8 w-12 rounded border border-slate-200 px-1 text-xs"></label><label class="text-[10px] text-slate-500">تبلت<input type="number" min="1" max="12" [ngModel]="column['tabletSpan'] ?? null" (ngModelChange)="setColumnSpan(block,columnIndex,'tabletSpan',$event)" class="mt-1 h-8 w-12 rounded border border-slate-200 px-1 text-xs"></label><label class="text-[10px] text-slate-500">موبایل<input type="number" min="1" max="12" [ngModel]="column['mobileSpan'] ?? null" (ngModelChange)="setColumnSpan(block,columnIndex,'mobileSpan',$event)" class="mt-1 h-8 w-12 rounded border border-slate-200 px-1 text-xs"></label></div><button type="button" (click)="removeColumn(block,columnIndex)" [disabled]="columnsFor(block).length <= 2" class="text-xs text-rose-600 disabled:opacity-30">حذف ستون</button></div>
                         @for (child of columnBlocks(column); track child.id; let childIndex = $index) {
                           <div class="space-y-3 rounded-lg bg-slate-50 p-3">
                             <div class="flex items-center justify-between gap-2">
                               <span class="text-xs font-semibold text-slate-600">بلوک {{ (childIndex + 1).toLocaleString('fa-IR') }}</span>
                               <div class="flex items-center gap-2">
                                 <select [value]="child.type" (change)="setColumnChildType(block,columnIndex,childIndex,eventValue($event))" aria-label="نوع بلوک داخل ستون" class="h-9 rounded-md border border-slate-200 bg-white px-2 text-xs">
-                                  <option value="richText">متن غنی</option><option value="image">تصویر</option><option value="cta">فراخوان اقدام</option>
+                                  @for (type of availableBlockTypes(); track type) { <option [value]="type">{{ blockLabel(type) }}</option> }
                                 </select>
                                 <button type="button" (click)="removeColumnChild(block,columnIndex,childIndex)" aria-label="حذف بلوک از ستون" class="size-8 rounded-md border border-rose-200 text-sm text-rose-600">×</button>
                               </div>
@@ -196,9 +227,8 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                           </div>
                         }
                         <div class="flex flex-wrap gap-2">
-                          <button type="button" (click)="addColumnChild(block,columnIndex,'richText')" [disabled]="columnBlocks(column).length >= 10" class="rounded-md border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold disabled:opacity-40">افزودن متن +</button>
-                          <button type="button" (click)="addColumnChild(block,columnIndex,'image')" [disabled]="columnBlocks(column).length >= 10" class="rounded-md border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold disabled:opacity-40">افزودن تصویر +</button>
-                          <button type="button" (click)="addColumnChild(block,columnIndex,'cta')" [disabled]="columnBlocks(column).length >= 10" class="rounded-md border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold disabled:opacity-40">افزودن فراخوان +</button>
+                          <select #nestedType class="h-9 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2 text-xs">@for (type of availableBlockTypes(); track type) { <option [value]="type">{{ blockLabel(type) }}</option> }</select>
+                          <button type="button" (click)="addColumnChild(block,columnIndex,nestedType.value)" [disabled]="columnBlocks(column).length >= (config()?.maxChildren ?? 20)" class="rounded-md border border-indigo-200 bg-white px-3 py-2 text-[11px] font-semibold text-indigo-700 disabled:opacity-40">افزودن بلوک +</button>
                         </div>
                       </section>
                     }
@@ -220,6 +250,28 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   <div class="mt-4 border-t border-slate-100 pt-4"><app-media-center label="تصویر بلوک" [selectedIds]="imageIds(block)" [multiple]="block.type === 'gallery'" (selectedIdsChange)="setBlockImages(block,$event)" /></div>
                   @if (block.type !== 'gallery') { <label class="mt-3 block text-xs font-semibold text-slate-600">متن جایگزین تصویر<input [ngModel]="imageAlt(block)" (ngModelChange)="setImageAlt(block,$event)" maxlength="200" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label> }
                 }
+                <section class="mt-4 border-t border-slate-100 pt-4">
+                  <h3 class="mb-3 text-xs font-bold text-slate-700">ظاهر و فاصله‌ها</h3>
+                  <div class="grid grid-cols-2 gap-2">
+                    @for (field of blockStyleFields; track field.key) {
+                      <label class="text-[11px] font-semibold text-slate-600">{{ field.label }}
+                        <select [ngModel]="blockStyleValue(block,field.key)" (ngModelChange)="updateBlockStyle(block,field.key,$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">
+                          @for (option of styleOptions(field.group); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }
+                        </select>
+                      </label>
+                    }
+                  </div>
+                  <div class="mt-4 space-y-2">
+                    <p class="text-[11px] font-bold text-slate-600">نمایش در دستگاه‌ها</p>
+                    @for (device of responsiveDevices; track device.key) {
+                      <label class="flex items-center justify-between rounded-md bg-slate-50 px-3 py-2 text-xs">
+                        <span>{{ device.label }}</span>
+                        <input type="checkbox" [checked]="blockHidden(block,device.key)" (change)="setBlockHidden(block,device.key,checkedValue($event))" class="size-4 accent-indigo-600">
+                        <span class="text-[10px] text-slate-500">مخفی شود</span>
+                      </label>
+                    }
+                  </div>
+                </section>
               } @else { <p class="text-sm leading-7 text-slate-500">برای ویرایش، یک بلوک را از چیدمان انتخاب کنید.</p> }
             </section>
 
@@ -279,6 +331,15 @@ export class PageBuilderPage implements OnInit {
   readonly showInFooter = signal(false);
   readonly menuOrder = signal(0);
   readonly blocks = signal<PageBlock[]>([]);
+  readonly pageSettings = signal<PageSettings>({ contentWidth: 'normal', background: 'none' });
+  readonly blockStyleFields = [
+    { key: 'background', label: 'پس‌زمینه', group: 'palette' },
+    { key: 'textColor', label: 'رنگ متن', group: 'palette' },
+    { key: 'textAlign', label: 'تراز متن', group: 'textAlign' },
+    { key: 'radius', label: 'گردی گوشه', group: 'radius' },
+    { key: 'shadow', label: 'سایه', group: 'shadow' },
+  ];
+  readonly responsiveDevices = [{ key: 'mobile' as const, label: 'موبایل' }, { key: 'tablet' as const, label: 'تبلت' }, { key: 'desktop' as const, label: 'دسکتاپ' }];
   readonly selectedBlockId = signal<string | null>(null);
   readonly deleteId = signal<number | null>(null);
   readonly busy = signal(false);
@@ -317,12 +378,12 @@ export class PageBuilderPage implements OnInit {
   changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.loading()) return; this.currentPage.set(page); this.loadPages(); }
   startCreate(): void {
     this.pageId.set(null); this.currentDetails.set(null); this.title.set(''); this.slug.set(''); this.seoTitle.set(''); this.seoDescription.set('');
-    this.ogImageId.set(null); this.showInHeader.set(false); this.showInFooter.set(false); this.menuOrder.set(0); this.blocks.set([]); this.selectedBlockId.set(null); this.error.set(''); this.notice.set(''); this.dirty.set(false); this.resetHistory(); this.previewMode.set(false); this.editing.set(true);
+    this.ogImageId.set(null); this.showInHeader.set(false); this.showInFooter.set(false); this.menuOrder.set(0); this.pageSettings.set({ contentWidth: 'normal', background: 'none' }); this.blocks.set([]); this.selectedBlockId.set(null); this.error.set(''); this.notice.set(''); this.dirty.set(false); this.resetHistory(); this.previewMode.set(false); this.editing.set(true);
   }
   editPage(page: PageListItem): void {
     this.busy.set(true); this.error.set('');
     this.api.getById(page.id).subscribe({
-      next: detail => { this.busy.set(false); this.pageId.set(detail.id); this.currentDetails.set(detail); this.title.set(detail.title); this.slug.set(detail.slug); this.seoTitle.set(detail.seoTitle ?? ''); this.seoDescription.set(detail.seoDescription ?? ''); this.ogImageId.set(detail.ogImageMediaId); this.showInHeader.set(detail.showInHeader); this.showInFooter.set(detail.showInFooter); this.menuOrder.set(detail.menuOrder); this.blocks.set(detail.content?.blocks ?? []); this.selectedBlockId.set(null); this.dirty.set(false); this.resetHistory(); this.previewMode.set(false); this.editing.set(true); },
+      next: detail => { this.busy.set(false); this.pageId.set(detail.id); this.currentDetails.set(detail); this.title.set(detail.title); this.slug.set(detail.slug); this.seoTitle.set(detail.seoTitle ?? ''); this.seoDescription.set(detail.seoDescription ?? ''); this.ogImageId.set(detail.ogImageMediaId); this.showInHeader.set(detail.showInHeader); this.showInFooter.set(detail.showInFooter); this.menuOrder.set(detail.menuOrder); this.pageSettings.set(detail.content?.settings ?? { contentWidth: 'normal', background: 'none' }); this.blocks.set(detail.content?.blocks ?? []); this.selectedBlockId.set(null); this.dirty.set(false); this.resetHistory(); this.previewMode.set(false); this.editing.set(true); },
       error: error => { this.busy.set(false); this.error.set(this.errorText(error, 'دریافت صفحه انجام نشد.')); },
     });
   }
@@ -397,6 +458,30 @@ export class PageBuilderPage implements OnInit {
     return blocks.reduce((total, block) => total + 1 + (block.type === 'columns' ? this.columnsFor(block).reduce((sum, column) => sum + this.columnBlocks(column).length, 0) : 0), 0);
   }
   availableBlockTypes(): string[] { const supported = this.config()?.blockTypes ?? []; return supported.filter(type => !!PAGE_BLOCK_REGISTRY[type]); }
+  styleOptions(group: string): string[] {
+    const config = this.config();
+    if (group === 'palette') return config?.palette ?? [];
+    if (group === 'textAlign') return config?.styleTokens?.['textAlign'] ?? ['start','center','end'];
+    return config?.styleTokens?.[group] ?? [];
+  }
+  styleLabel(value: string): string {
+    const labels: Record<string,string> = { none:'بدون', xs:'خیلی کم', sm:'کم', md:'متوسط', lg:'زیاد', xl:'خیلی زیاد', primary:'اصلی', secondary:'ثانویه', accent:'تأکیدی', surface:'سطح', muted:'ملایم', dark:'تیره', narrow:'باریک', normal:'معمولی', wide:'عریض', full:'تمام‌عرض', start:'ابتدا', center:'وسط', end:'انتها', mobile:'موبایل', tablet:'تبلت' };
+    return labels[value] ?? value;
+  }
+  pageWidthStyle(): string { const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
+  paletteCss(value: string): string { const colors: Record<string,string> = { none:'#ffffff', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[value] ?? '#ffffff'; }
+  updatePageSetting(key: keyof PageSettings, value: string): void { this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
+  blockStyleValue(block: PageBlock, key: keyof PageBlockStyle): string { return String(block.style?.[key] ?? 'none'); }
+  updateBlockStyle(block: PageBlock, key: keyof PageBlockStyle, value: string): void {
+    const style: PageBlockStyle = { ...(block.style ?? {}), [key]: value };
+    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, style } : item));
+  }
+  blockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop'): boolean { return !!block.responsive?.[device]?.hidden; }
+  setBlockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop', hidden: boolean): void {
+    const responsive = { ...(block.responsive ?? {}), [device]: { ...(block.responsive?.[device] ?? {}), hidden } };
+    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, responsive } : item));
+  }
+  paletteCss(value: string): string { const colors: Record<string,string> = { none:'#ffffff', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[value] ?? '#ffffff'; }
   blockLabel(type: string): string { return PAGE_BLOCK_REGISTRY[type]?.label ?? type; }
   openInsert(index: number): void { this.insertIndex.set(index); }
   addBlock(type: string, index = this.blocks().length): void {
@@ -532,7 +617,7 @@ export class PageBuilderPage implements OnInit {
     this.updateColumns(block, columns);
   }
   setColumnChildType(block: PageBlock, columnIndex: number, childIndex: number, type: string): void {
-    if (!['richText', 'image', 'cta'].includes(type)) return;
+    if (!this.availableBlockTypes().includes(type)) return;
     const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition) return;
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
     this.updateColumnChild(block, columnIndex, childIndex, () => child);
@@ -564,11 +649,11 @@ export class PageBuilderPage implements OnInit {
     });
   }
   addColumnChild(block: PageBlock, columnIndex: number, type: string): void {
-    if (!['richText', 'image', 'cta'].includes(type)) return;
+    if (!this.availableBlockTypes().includes(type)) return;
     const columns = this.columnsFor(block).map(item => ({ ...item }));
     if (!columns[columnIndex]) return;
     const children = this.columnBlocks(columns[columnIndex]);
-    if (children.length >= 10 || this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
+    if (children.length >= (this.config()?.maxChildren ?? 20) || this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
     const definition = PAGE_BLOCK_REGISTRY[type];
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
     columns[columnIndex] = { ...columns[columnIndex], blocks: [...children, child] };
@@ -578,6 +663,22 @@ export class PageBuilderPage implements OnInit {
     const columns = this.columnsFor(block).map(item => ({ ...item }));
     if (!columns[columnIndex]) return;
     columns[columnIndex] = { ...columns[columnIndex], blocks: this.columnBlocks(columns[columnIndex]).filter((_, index) => index !== childIndex) };
+    this.updateColumns(block, columns);
+  }
+  containerBlocks(block: PageBlock): PageBlock[] { const value = block.props['blocks']; return Array.isArray(value) ? value.filter(item => item && typeof item === 'object') as PageBlock[] : []; }
+  addContainerChild(block: PageBlock, type: string): void {
+    if (!this.availableBlockTypes().includes(type) || this.containerBlocks(block).length >= (this.config()?.maxChildren ?? 20) || this.blockCount() >= (this.config()?.maxBlocks ?? 100)) return;
+    const definition = PAGE_BLOCK_REGISTRY[type];
+    if (!definition) return;
+    const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
+    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, props: { ...item.props, blocks: [...this.containerBlocks(item), child] } } : item));
+  }
+  removeContainerChild(block: PageBlock, index: number): void {
+    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, props: { ...item.props, blocks: this.containerBlocks(item).filter((_, i) => i !== index) } } : item));
+  }
+  setColumnSpan(block: PageBlock, index: number, key: 'span'|'tabletSpan'|'mobileSpan', value: unknown): void {
+    const parsed = value === '' || value === null ? null : Number(value);
+    const columns = this.columnsFor(block).map((column, i) => i === index ? { ...column, [key]: Number.isInteger(parsed) && parsed! >= 1 && parsed! <= 12 ? parsed : null } : column);
     this.updateColumns(block, columns);
   }
   addColumn(block: PageBlock): void {
@@ -590,7 +691,7 @@ export class PageBuilderPage implements OnInit {
     this.updateColumns(block, columns.filter((_, itemIndex) => itemIndex !== index));
   }
   requestDelete(page:PageListItem):void { if(this.deleteId()!==page.id){this.deleteId.set(page.id);return;} this.busy.set(true); this.api.delete(page.id).subscribe({next:()=>{this.busy.set(false);this.deleteId.set(null);this.loadPages();},error:error=>{this.busy.set(false);this.error.set(this.errorText(error,'حذف صفحه انجام نشد.'));}}); }
-  private requestBody():SavePageRequest { return {title:this.title().trim(),slug:this.slug().trim()||null,seoTitle:this.seoTitle().trim()||null,seoDescription:this.seoDescription().trim()||null,ogImageMediaId:this.ogImageId(),showInHeader:this.showInHeader(),showInFooter:this.showInFooter(),menuOrder:this.menuOrder(),content:{version:1,blocks:this.blocks().map(block=>({...block,props:this.stripMediaUrls(block.props) as Record<string,unknown>}))}}; }
+  private requestBody():SavePageRequest { return {title:this.title().trim(),slug:this.slug().trim()||null,seoTitle:this.seoTitle().trim()||null,seoDescription:this.seoDescription().trim()||null,ogImageMediaId:this.ogImageId(),showInHeader:this.showInHeader(),showInFooter:this.showInFooter(),menuOrder:this.menuOrder(),content:{version:1,settings:this.pageSettings(),blocks:this.blocks().map(block=>({...block,props:this.stripMediaUrls(block.props) as Record<string,unknown>}))}}; }
   private stripMediaUrls(value:unknown):unknown { if(Array.isArray(value))return value.map(item=>this.stripMediaUrls(item)); if(value&&typeof value==='object'){const source=value as Record<string,unknown>;const result:Record<string,unknown>={};for(const [key,item] of Object.entries(source)){if(key==='url'&&'mediaId' in source)continue;result[key]=this.stripMediaUrls(item);}return result;}return value; }
   savePage(silent = false): void {
     if (this.busy() || !this.canManage() || !this.title().trim()) return;
