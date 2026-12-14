@@ -76,7 +76,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           @if (cartMessage()) { <p class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{{ cartMessage() }}</p> }
           @if (cartError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ cartError() }}</p> }
           <div class="mt-6">
-            @if (!item.inStock || !selectedVariant()?.inStock) { <button type="button" disabled class="h-12 w-full cursor-not-allowed rounded-xl bg-slate-200 text-sm font-bold text-slate-500">ناموجود</button> }
+            @if (!item.isPurchasable || !selectedVariant()?.isPurchasable) { <button type="button" disabled class="h-12 w-full cursor-not-allowed rounded-xl bg-slate-200 text-sm font-bold text-slate-500">ناموجود</button> }
             @else if (isCustomer() || !isAuthenticated()) { <button type="button" (click)="addToCart()" [disabled]="adding()" class="h-12 w-full rounded-xl bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{{ adding() ? 'در حال افزودن...' : 'افزودن به سبد خرید' }}</button> }
             @else { <p class="rounded-xl bg-amber-50 p-3 text-xs leading-6 text-amber-800">افزودن کالا به سبد خرید با حساب مشتری امکان‌پذیر است.</p> }
             <a routerLink="/cart" class="mt-3 flex h-11 items-center justify-center rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">مشاهده سبد خرید</a>
@@ -193,7 +193,7 @@ export class StoreProductDetailPage {
           imageMediaId: this.gallery()[0] ?? product.images[0]?.mediaId ?? null,
           unitPrice: variant.price,
           quantity: 1,
-          maxQuantity: Math.max(1, variant.maxQuantity),
+          maxQuantity: variant.maxQuantity,
           isDownloadable: product.type === 'Downloadable',
         });
         this.cartMessage.set('محصول به سبد خرید مهمان اضافه شد. برای ثبت سفارش، پس از ورود سبد شما به حساب منتقل می‌شود.');
