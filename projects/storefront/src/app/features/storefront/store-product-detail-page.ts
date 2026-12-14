@@ -177,7 +177,7 @@ export class StoreProductDetailPage {
   protected addToCart(): void {
     const product = this.product();
     const variant = this.selectedVariant();
-    if (!product || !variant || this.adding()) return;
+    if (!product || !variant || !product.isPurchasable || !variant.isPurchasable || variant.maxQuantity < 1 || this.adding()) return;
     this.cartMessage.set('');
     this.cartError.set('');
 
