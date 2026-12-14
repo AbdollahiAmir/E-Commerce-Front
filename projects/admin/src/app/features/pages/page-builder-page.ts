@@ -68,14 +68,14 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                 <button type="button" (click)="previewDevice.set('mobile')" [attr.aria-pressed]="previewDevice() === 'mobile'" [class]="previewDevice() === 'mobile' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><span aria-hidden="true" class="text-sm">▯</span><span>موبایل</span></button>
               </div>
             }
-            @if (pageId() && currentDetails()?.status === 'published' && canManage()) { <button type="button" (click)="changeStatus(pageId()!, false)" [disabled]="busy()" class="h-9 rounded-lg border border-amber-200 px-3 text-xs font-semibold text-amber-700">لغو انتشار</button> }
-            <button type="button" (click)="savePage()" [disabled]="busy() || !title().trim() || !canManage() || !canEditContent()" title="ذخیره (Ctrl+S)" aria-keyshortcuts="Control+S Meta+S" class="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : (isLocked() ? 'ذخیره محتوا' : 'ذخیره') }} <span class="mr-1 hidden text-[10px] font-medium opacity-70 xl:inline">⌘/Ctrl S</span></button>
-            @if (pageId() && currentDetails()?.status !== 'published' && canManage()) { <button type="button" (click)="publishCurrent()" [disabled]="busy() || dirty()" class="h-9 rounded-lg border border-emerald-200 px-3 text-xs font-semibold text-emerald-700 disabled:opacity-40">انتشار</button> }
+            @if (pageId() && !isLocked() && currentDetails()?.status === 'published' && canManage()) { <button type="button" (click)="changeStatus(pageId()!, false)" [disabled]="busy()" class="h-9 rounded-lg border border-amber-200 px-3 text-xs font-semibold text-amber-700">لغو انتشار</button> }
+            <button type="button" (click)="savePage()" [disabled]="busy() || !canManage() || (!canEditContent() && !canEditSeo())" title="ذخیره (Ctrl+S)" aria-keyshortcuts="Control+S Meta+S" class="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : (isLocked() ? 'ذخیره سئو' : 'ذخیره') }} <span class="mr-1 hidden text-[10px] font-medium opacity-70 xl:inline">⌘/Ctrl S</span></button>
+            @if (pageId() && !isLocked() && currentDetails()?.status !== 'published' && canManage()) { <button type="button" (click)="publishCurrent()" [disabled]="busy() || dirty()" class="h-9 rounded-lg border border-emerald-200 px-3 text-xs font-semibold text-emerald-700 disabled:opacity-40">انتشار</button> }
           </div>
         </header>
         @if (error()) { <p role="alert" class="mx-3 mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 sm:mx-5">{{ error() }}</p> }
         @if (notice()) { <p role="status" class="mx-3 mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 sm:mx-5">{{ notice() }}</p> }
-        @if (isLocked()) { <p class="mx-3 mt-3 rounded-lg border border-indigo-100 bg-indigo-50 p-3 text-xs leading-6 text-indigo-800 sm:mx-5">این صفحه ساختار و ظاهر ثابتی دارد. فقط متن‌ها، تصاویر، لینک‌ها و محتوای مجاز را می‌توانید تغییر دهید؛ افزودن، حذف، جابه‌جایی و تغییر استایل غیرفعال است.</p> }
+        @if (isLocked()) { <section class="mx-3 mt-3 rounded-xl border border-indigo-100 bg-white p-4 sm:mx-5"><div class="mb-4"><h2 class="text-sm font-bold text-slate-800">تنظیمات سئوی صفحه سیستمی</h2><p class="mt-1 text-xs leading-6 text-slate-500">محتوای این صفحه در بخش اختصاصی فروشگاه پیاده‌سازی شده و از صفحه‌ساز قابل تغییر نیست. فقط اطلاعات سئو قابل ویرایش است.</p></div><div class="grid gap-3 sm:grid-cols-2"><label class="text-xs font-semibold text-slate-600">عنوان سئو<input [ngModel]="seoTitle()" (ngModelChange)="seoTitle.set($event); markDirty()" maxlength="200" class="mt-2 h-10 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label><label class="text-xs font-semibold text-slate-600">توضیحات سئو<input [ngModel]="seoDescription()" (ngModelChange)="seoDescription.set($event); markDirty()" maxlength="320" class="mt-2 h-10 w-full rounded-md border border-slate-200 px-3 text-sm font-normal"></label><div class="sm:col-span-2"><app-media-center label="تصویر شبکه‌های اجتماعی (اختیاری)" [selectedIds]="ogImageId() ? [ogImageId()!] : []" (selectedIdsChange)="ogImageId.set($event[0] ?? null); markDirty()" /></div></div></section> }
         @if (!isLocked()) { <details class="mx-3 mt-3 rounded-lg border border-slate-200 bg-white sm:mx-5">
           <summary class="cursor-pointer px-4 py-3 text-xs font-bold text-slate-700">تنظیمات صفحه و سئو</summary>
           <div class="grid gap-3 border-t border-slate-100 p-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -99,8 +99,8 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             <div class="sm:col-span-2 lg:col-span-4"><app-media-center label="تصویر شبکه‌های اجتماعی (اختیاری)" [selectedIds]="ogImageId() ? [ogImageId()!] : []" (selectedIdsChange)="ogImageId.set($event[0] ?? null); markDirty()" /></div>
           </div>
         </details> }
-        @if (config()) { <p class="px-4 pt-2 text-[10px] text-slate-400">محدودیت سرور: حداکثر {{ config()!.maxBlocks }} بلوک، {{ (config()!.maxContentBytes / 1024).toFixed(0) }} کیلوبایت محتوا.</p> }
-        <div class="page-builder-workspace grid min-h-0 flex-1 grid-cols-1 overflow-y-auto border-y border-slate-200 bg-slate-100 lg:grid-cols-[230px_minmax(0,1fr)_310px]" [class.page-builder-workspace--preview]="previewMode()" [class.page-builder-workspace--locked]="isLocked()">
+        @if (config() && !isLocked()) { <p class="px-4 pt-2 text-[10px] text-slate-400">محدودیت سرور: حداکثر {{ config()!.maxBlocks }} بلوک، {{ (config()!.maxContentBytes / 1024).toFixed(0) }} کیلوبایت محتوا.</p> }
+        @if (!isLocked()) { <div class="page-builder-workspace grid min-h-0 flex-1 grid-cols-1 overflow-y-auto border-y border-slate-200 bg-slate-100 lg:grid-cols-[230px_minmax(0,1fr)_310px]" [class.page-builder-workspace--preview]="previewMode()" [class.page-builder-workspace--locked]="isLocked()">
           @if (!previewMode() && canAddBlocks()) {
           <aside class="page-builder-panel order-2 border-b border-slate-200 bg-white lg:order-1 lg:border-b-0 lg:border-l">
             <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">المان‌ها</h2><p class="mt-1 text-[11px] text-slate-400">برای افزودن، انتخاب کنید.</p></div>
@@ -474,7 +474,7 @@ export class PageBuilderPage implements OnInit {
   readonly canManage = computed(() => this.auth.hasPermission('pages.manage'));
   readonly isLocked = computed(() => this.currentDetails()?.kind === 'locked' || this.currentDetails()?.isSystem === true);
   readonly pageCapabilities = computed(() => this.currentDetails()?.capabilities);
-  readonly canEditContent = computed(() => this.pageCapabilities()?.canEditContent ?? true);
+  readonly canEditContent = computed(() => this.pageCapabilities()?.canEditContent ?? true);\n  readonly canEditSeo = computed(() => this.pageCapabilities()?.canEditSeo ?? true);
   readonly canEditSlug = computed(() => this.pageCapabilities()?.canEditSlug ?? !this.isLocked());
   readonly canAddBlocks = computed(() => this.pageCapabilities()?.canAddBlocks ?? !this.isLocked());
   readonly canDeleteBlocks = computed(() => this.pageCapabilities()?.canDeleteBlocks ?? !this.isLocked());
@@ -1240,7 +1240,7 @@ export class PageBuilderPage implements OnInit {
   private requestBody():SavePageRequest { return {title:this.title().trim(),slug:this.slug().trim()||null,seoTitle:this.seoTitle().trim()||null,seoDescription:this.seoDescription().trim()||null,ogImageMediaId:this.ogImageId(),showInHeader:this.showInHeader(),showInFooter:this.showInFooter(),menuOrder:this.menuOrder(),content:{version:1,settings:this.pageSettings(),blocks:this.blocks().map(block=>({...block,props:this.stripMediaUrls(block.props) as Record<string,unknown>}))}}; }
   private stripMediaUrls(value:unknown):unknown { if(Array.isArray(value))return value.map(item=>this.stripMediaUrls(item)); if(value&&typeof value==='object'){const source=value as Record<string,unknown>;const result:Record<string,unknown>={};for(const [key,item] of Object.entries(source)){if(key==='url'&&'mediaId' in source)continue;result[key]=this.stripMediaUrls(item);}return result;}return value; }
   savePage(silent = false): void {
-    if (this.busy() || !this.canManage() || !this.canEditContent() || !this.title().trim()) return;
+    if (this.busy() || !this.canManage() || (!this.canEditContent() && !this.canEditSeo()) || (!this.isLocked() && !this.title().trim())) return;
     this.busy.set(true); this.error.set('');
     const id = this.pageId();
     const detail = this.currentDetails();
