@@ -241,7 +241,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                                   @if (field.kind === 'textarea') { <textarea [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" rows="2" class="mt-1 w-full rounded border border-slate-200 p-2 text-xs"></textarea> }
                                   @else if (field.kind === 'select') { <select [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs">@for (option of field.options ?? []; track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select> }
                                   @else if (field.kind === 'checkbox') { <input type="checkbox" [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" class="ms-2 size-4 accent-indigo-600"> }
-                                  @else { <input [type]="field.kind === 'number' ? 'number' : 'text'" [ngModel]="nestedValue(child,field.key)" [ngModelChange]="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"> }
+                                  @else { <input [type]="field.kind === 'number' ? 'number' : 'text'" [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"> }
                                 </label>
                               }
                             }
