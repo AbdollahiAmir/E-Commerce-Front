@@ -172,6 +172,10 @@ export class AdminLayout {
   protected readonly currentUser = this.auth.currentUser;
   protected readonly isMobileMenuOpen = signal(false);
 
+  constructor() {
+    this.siteSettings.getPublicSite().subscribe({ error: () => undefined });
+  }
+
   protected logoUrl(): string | null {
     const id = this.publicSite()?.logoMediaId;
     return id ? `${this.siteSettings.mediaFileUrl(id)}?thumbnail=true` : null;
