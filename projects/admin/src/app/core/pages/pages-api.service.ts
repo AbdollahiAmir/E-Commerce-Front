@@ -5,6 +5,7 @@ import {
   EditPageRequest,
   PageConfig,
   PageDetails,
+  PageDocument,
   PageListItem,
   PageMenuItem,
   PageSlug,
