@@ -57,6 +57,10 @@ export class PagesApiService {
     return this.http.delete<void>(`${this.adminUrl}/${id}`);
   }
 
+  preview(request: SavePageRequest): Observable<PublicPage> {
+    return this.http.post<PublicPage>(`${this.adminUrl}/preview`, request, { headers: { 'Cache-Control': 'no-store' } });
+  }
+
   getPublic(slug: string): Observable<PublicPage> {
     return this.http.get<PublicPage>(`/api/pages/${encodeURIComponent(slug)}`);
   }
