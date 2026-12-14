@@ -47,7 +47,7 @@ import { IconComponent } from '../shared/ui/icon.component';
           }
           @if (hasPermission(['pages.view', 'pages.manage']) || hasPermission(['contact.view', 'contact.manage'])) {
             <p class="mb-3 mt-8 px-3 text-xs font-semibold text-slate-400">محتوا</p>
-            @if (hasPermission(['pages.view', 'pages.manage'])) { <a routerLink="/admin/pages" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="file" size="19" /><span>صفحه‌ساز</span></a> }
+            @if (hasPermission(['pages.view', 'pages.manage'])) { <a routerLink="/admin/pages" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="file" size="19" /><span>مدیریت صفحات</span></a> }
             @if (hasPermission(['contact.view', 'contact.manage'])) { <a routerLink="/admin/contact-messages" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="message" size="19" /><span>پیام‌های تماس</span></a> }
           }
 
