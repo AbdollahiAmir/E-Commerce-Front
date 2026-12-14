@@ -597,6 +597,27 @@ export class PageBuilderPage implements OnInit {
     const selected = this.selectedBlock();
     if (selected?.type === 'container') { this.addContainerChild(selected, type); return; }
     const block: PageBlock = { id: 'b' + Math.random().toString(36).slice(2, 13), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
+    if (selected) {
+      const location = this.findBlockLocation(selected.id);
+      if (location) {
+        if (location.parentId === null) {
+          const next = [...this.blocks()]; next.splice(location.index + 1, 0, block); this.commitBlocks(next);
+        } else if (location.columnIndex !== null) {
+          const parent = this.findBlock(location.parentId);
+          if (parent?.type === 'columns') {
+            const columns = this.columnsFor(parent).map(item => ({ ...item }));
+            const children = [...this.columnBlocks(columns[location.columnIndex])]; children.splice(location.index + 1, 0, block);
+            columns[location.columnIndex] = { ...columns[location.columnIndex], blocks: children }; this.updateColumns(parent, columns);
+          }
+        } else {
+          const parent = this.findBlock(location.parentId);
+          if (parent?.type === 'container') {
+            this.commitBlocks(this.replaceBlockInTree(this.blocks(), parent.id, item => { const children = [...this.containerBlocks(item)]; children.splice(location.index + 1, 0, block); return { ...item, props: { ...item.props, blocks: children } }; }));
+          }
+        }
+        this.selectBlock(block.id); this.insertIndex.set(null); return;
+      }
+    }
     const next = [...this.blocks()]; next.splice(Math.max(0, Math.min(index, next.length)), 0, block);
     this.commitBlocks(next); this.selectBlock(block.id); this.insertIndex.set(null);
   }
@@ -701,10 +722,14 @@ export class PageBuilderPage implements OnInit {
     if (move.targetBlockId && !target) return;
     if (target && this.containsBlock(source, target.id)) return;
     if (target && target.type !== 'container' && target.type !== 'columns') return;
+    if (target && !(this.config()?.nestedBlockTypes ?? this.availableBlockTypes()).includes(source.type)) return;
     if (target && !this.canAddNestedBlock(target, source.type)) return;
     const sourceLocation = this.findBlockLocation(move.sourceId);
     if (!sourceLocation) return;
+    const childLimit = this.config()?.maxBlocksPerContainer ?? this.config()?.maxChildren ?? 20;
     const sameList = sourceLocation.parentId === move.targetBlockId && sourceLocation.columnIndex === move.targetColumnIndex;
+    if (target?.type === 'container' && !sameList && this.containerBlocks(target).length >= childLimit) return;
+    if (target?.type === 'columns' && move.targetColumnIndex !== null && !sameList && this.columnBlocks(this.columnsFor(target)[move.targetColumnIndex] ?? {}).length >= childLimit) return;
     const requestedIndex = move.targetIndex ?? Number.MAX_SAFE_INTEGER;
     const insertIndex = sameList && sourceLocation.index < requestedIndex ? Math.max(0, requestedIndex - 1) : requestedIndex;
     const detached = this.detachBlock(this.blocks(), move.sourceId);
