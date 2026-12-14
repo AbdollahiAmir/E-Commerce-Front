@@ -103,11 +103,11 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
           @if (!previewMode()) {
           <aside class="page-builder-panel order-2 border-b border-slate-200 bg-white lg:order-1 lg:border-b-0 lg:border-l">
             <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">المان‌ها</h2><p class="mt-1 text-[11px] text-slate-400">برای افزودن، انتخاب کنید.</p></div>
-            <div  class="grid grid-cols-2 gap-2 p-3 lg:grid-cols-1">
+            <div id="page-palette" cdkDropList [cdkDropListData]="availableBlockTypes()" [cdkDropListConnectedTo]="['page-canvas']" [cdkDropListSortingDisabled]="true" class="page-builder-palette grid grid-cols-2 gap-2 p-3 lg:grid-cols-1">
               @for (category of ['content','media','conversion']; track category) {
                 <div class="col-span-2 pt-2 first:pt-0 lg:col-span-1"><p class="mb-2 text-[10px] font-bold text-slate-400">{{ categoryLabel(category) }}</p><div class="grid grid-cols-2 gap-2 lg:grid-cols-1">
                   @for (type of blockTypesIn(category); track type) {
-                    <button type="button" (click)="addBlock(type)" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50">
+                    <button type="button" cdkDrag [cdkDragData]="type" (click)="addBlock(type)" class="page-builder-palette__item flex min-h-11 cursor-grab items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 active:cursor-grabbing">
                       <span class="flex size-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-indigo-600">{{ blockIcon(type) }}</span><span>{{ blockLabel(type) }}</span>
                     </button>
                   }
@@ -129,7 +129,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                   <div class="p-8 text-center text-sm text-slate-500">پیش‌نمایش سرور در دسترس نیست.</div>
                 }
               } @else {
-                <div id="page-canvas" cdkDropList [cdkDropListData]="blocks()" (cdkDropListDropped)="dropCanvas($event)" class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5">
+                <div id="page-canvas" cdkDropList [cdkDropListData]="blocks()" [cdkDropListConnectedTo]="['page-palette']" (cdkDropListDropped)="dropCanvas($event)" class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5">
                   @for (block of blocks(); track block.id; let i = $index) {
                     <article cdkDrag [cdkDragData]="block" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white">
                       <ng-template cdkDragPreview [matchSize]="true"><div class="page-builder-drag-preview"><span aria-hidden="true">⠿</span><span>{{ blockLabel(block.type) }}</span></div></ng-template>
@@ -329,7 +329,11 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     .page-builder-workspace--preview { grid-template-columns: minmax(0, 1fr); }
     .page-builder-workspace--preview > main { order: 1; width: 100%; max-width: none; padding: 20px; }
     .page-builder-canvas { width: 100%; transition: max-width 240ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-    .page-builder-canvas__dropzone { background-image: radial-gradient(#dbe2ec 0.8px, transparent 0.8px); background-size: 18px 18px; }
+    .page-builder-canvas__dropzone { background-image: radial-gradient(#dbe2ec 0.8px, transparent 0.8px); background-size: 18px 18px; transition: background-color 140ms ease, box-shadow 140ms ease; }
+    .page-builder-palette__item.cdk-drag-dragging { opacity: .45; }
+    .page-builder-palette__item.cdk-drag-placeholder { opacity: .25; border-style: dashed; }
+    .page-builder-palette.cdk-drop-list-dragging .page-builder-palette__item:not(.cdk-drag-placeholder) { transition: transform 140ms ease; }
+    .page-builder-canvas__dropzone.cdk-drop-list-receiving { background-color: rgb(238 242 255 / 70%); box-shadow: inset 0 0 0 2px rgb(99 102 241 / 45%); }
     .page-builder-block { border-color: transparent; }
     .page-builder-block--selected { border-color: #6366f1; box-shadow: 0 0 0 3px rgb(99 102 241 / 10%); }
     .page-builder-block__toolbar { transition: opacity 120ms ease; }
@@ -491,7 +495,12 @@ export class PageBuilderPage implements OnInit {
     const icons: Record<string, string> = { image: '▧', file: '¶', columns: '▥', message: '✉', pin: '⌖', newspaper: '☷', grid: '▦', 'map-pin': '⌖', video: '▷', 'shopping-bag': '▣', layout: '▦', minus: '—', 'move-vertical': '↕' };
     return icons[PAGE_BLOCK_REGISTRY[type]?.icon ?? ''] ?? '＋';
   }
-  dropCanvas(event: CdkDragDrop<PageBlock[]>): void {
+  dropCanvas(event: CdkDragDrop<unknown, unknown>): void {
+    if (event.previousContainer.id === 'page-palette') {
+      const type = String(event.item.data ?? '');
+      this.addBlock(type, event.currentIndex);
+      return;
+    }
     if (event.previousContainer !== event.container || event.previousIndex === event.currentIndex) return;
     const next = this.cloneBlocks(this.blocks());
     moveItemInArray(next, event.previousIndex, event.currentIndex);
