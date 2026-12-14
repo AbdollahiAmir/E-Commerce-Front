@@ -997,6 +997,7 @@ export class PageBuilderPage implements OnInit {
     if (clearSelection) { this.selectedBlockId.set(null); this.selectedColumn.set(null); }
   }
   updateVisualBlock(updated: PageBlock): void {
+    if (this.isLocked()) { const current = this.findBlock(updated.id); if (!current || current.type !== updated.type) return; updated = { ...current, props: updated.props }; }
     const replace = (items: PageBlock[]): PageBlock[] => items.map(item => {
       if (item.id === updated.id) return updated;
       const props = { ...item.props };
@@ -1028,7 +1029,7 @@ export class PageBuilderPage implements OnInit {
     return fields.map(field => ({
       ...field,
       options: field.key === 'background' ? this.config()?.palette ?? [] : field.options,
-      itemFields: field.itemFields?.map(item => item.key === 'icon' ? { ...item, options: this.config()?.icons ?? item.options } : item),
+      itemFields: field.itemFields?.filter(item => !this.isLocked() || item.key !== 'icon').map(item => item.key === 'icon' ? { ...item, options: this.config()?.icons ?? item.options } : item),
     }));
   }
   readField(block: PageBlock, path: string): unknown { return path.split('.').reduce<unknown>((value,key) => value && typeof value === 'object' ? (value as Record<string,unknown>)[key] : undefined, block.props); }
