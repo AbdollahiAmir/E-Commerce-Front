@@ -76,7 +76,7 @@ export class PublicPageComponent implements OnInit {
     @switch (block.type) {
       @case ('hero') {
         <section class="relative overflow-hidden rounded-2xl bg-slate-900 px-6 py-14 text-white sm:px-12 sm:py-20" [class.text-right]="string('align') === 'start'" [class.text-left]="string('align') === 'end'" [class.text-center]="string('align') === 'center'">
-          @if (image('image')?.['url']; as url) { <img [src]="url" [alt]="image('image')?.['alt'] || ''" class="absolute inset-0 size-full object-cover opacity-35"> }
+          @if (image('image')?.['url']; as url) { <img [src]="url" [alt]="image('image')?.['alt'] || ''" class="absolute inset-0 size-full object-cover opacity-35"> }@if (editMode) { <button type="button" (click)="requestImageChange($event)" class="absolute left-4 top-4 z-10 rounded-lg bg-white/90 px-3 py-2 text-xs font-bold text-slate-800 shadow">تعویض تصویر پس‌زمینه</button> }
           <div class="relative mx-auto max-w-3xl"><h2 class="text-3xl font-extrabold leading-tight sm:text-5xl" [attr.contenteditable]="editMode ? 'true' : null" [class.page-builder-editable-text]="editMode" (blur)="editMode && commitEditable('title',$event)">{{ string('title') }}</h2>@if (string('subtitle')) { <p class="mt-5 text-base leading-8 text-white/85 sm:text-lg" [attr.contenteditable]="editMode ? 'true' : null" [class.page-builder-editable-text]="editMode" (blur)="editMode && commitEditable('subtitle',$event)">{{ string('subtitle') }}</p> }@if (object('button'); as button) { @if (button['label'] && button['url']) { <a [href]="safeHref(button['url'])" class="mt-7 inline-flex rounded-lg bg-white px-6 py-3 text-sm font-bold text-slate-900">{{ button['label'] }}</a> } }</div>
         </section>
       }
@@ -91,14 +91,15 @@ export class PublicPageComponent implements OnInit {
         <section class="page-columns-grid" [style.--page-columns]="columnsCount()" [style.--column-gap]="tokenValue('spacing', string('gap'))" [style.--column-max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.--column-stack]="stackBreakpoint(string('stackOn'))" [class.page-columns-grid--center]="string('verticalAlign') === 'center'" [class.page-columns-grid--end]="string('verticalAlign') === 'end'" [class.page-columns-grid--stretch]="string('verticalAlign') === 'stretch'">
           @for (column of objectArray('columns'); track $index) {
             <div class="page-column min-w-0 space-y-6" [class.page-column--selected]="editMode && selectedColumnKey === block.id + ':' + $index" (click)="editMode && selectColumnAt($event,$index)" (dragover)="editMode && allowBlockDrop($event)" (drop)="editMode && dropIntoColumn($event,$index)" [style.grid-column]="'span ' + columnSpan(column,'desktop')" [style.--tablet-span]="columnSpan(column,'tablet')" [style.--mobile-span]="columnSpan(column,'mobile')" [style.background-color]="columnStyleColor(column['style'],'background')" [style.color]="columnStyleColor(column['style'],'textColor')" [style.border-radius]="columnStyleRadius(column['style'])">
-              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" [editMode]="editMode" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" /> }
+              @if (editMode && !blocksFrom(column).length) { <div class="page-column__empty">ستون خالی · المان را انتخاب کنید یا اینجا رها کنید</div> }
+              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" [editMode]="editMode" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
             </div>
           }
         </section>
       }
       @case ('container') {
         <section class="page-container" [class.page-container--editing]="editMode" (dragover)="editMode && allowBlockDrop($event)" (drop)="editMode && dropIntoContainer($event)" [style.max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.gap]="tokenValue('spacing', string('gap'))">
-          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" /> }
+          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" [selectedBlockId]="selectedBlockId" [selectedColumnKey]="selectedColumnKey" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" (blockMove)="blockMove.emit($event)" (columnSelect)="columnSelect.emit($event)" (imageRequest)="imageRequest.emit($event)" (blockAction)="blockAction.emit($event)" (resizeChange)="resizeChange.emit($event)" /> }
           @if (editMode && !objectArray('blocks').length) {
             <div class="page-container__empty" (click)="$event.stopPropagation(); onBlockClick($event)">
               <span class="text-2xl">＋</span><strong>کانتینر خالی است</strong><span>کانتینر را انتخاب کن، سپس از پنل المان‌ها یک بلوک اضافه کن تا همین‌جا قرار بگیرد.</span>
@@ -150,7 +151,8 @@ export class PublicPageComponent implements OnInit {
     .page-builder-floating-tools__label { padding-inline:.4rem; font-size:10px; color:#64748b; }
     .page-builder-resize-handle { position:absolute; z-index:35; left:-5px; bottom:-5px; width:12px; height:12px; border:2px solid white; border-radius:50%; background:#4f46e5; box-shadow:0 0 0 1px #4f46e5; cursor:ew-resize; touch-action:none; }
     .page-column--selected { outline:2px solid #4f46e5; outline-offset:3px; border-radius:.5rem; background-color:rgb(238 242 255 / .28); }
-    .page-builder-block--selected-inner { outline: 2px solid #6366f1; outline-offset: 3px; border-radius: .5rem; position: relative; }
+    .page-column__empty { display:flex; min-height:5rem; align-items:center; justify-content:center; border:1px dashed #a5b4fc; border-radius:.5rem; background:rgb(238 242 255 / .45); color:#6366f1; font-size:11px; text-align:center; padding:1rem; }
+    .page-builder-block--selected-inner { outline: 2px solid #6366f1; outline-offset: 3px; border-radius: .5rem; position: relative; margin-inline:auto; }
     .page-builder-editable-text { outline: 1px dashed rgb(99 102 241 / .55); outline-offset: 4px; cursor: text; }
     .page-builder-editable-text:focus, .page-builder-editable-html:focus { outline: 2px solid #6366f1; outline-offset: 4px; border-radius: 3px; }
     .page-builder-editable-html { min-height: 2.5rem; outline: 1px dashed rgb(99 102 241 / .55); outline-offset: 4px; cursor: text; }
@@ -215,7 +217,7 @@ export class PublicPageBlockComponent {
   resizePreviewWidth: number | null = null;
   private resizeStartX = 0; private resizeStartWidth = 100; private resizing = false;
   startResize(event: PointerEvent): void { event.preventDefault(); event.stopPropagation(); this.resizeStartX = event.clientX; this.resizeStartWidth = this.number('canvasWidth',100); this.resizing = true; }
-  @HostListener('document:pointermove',['$event']) onResizeMove(event: PointerEvent): void { if (!this.resizing) return; const host = this.host.nativeElement.getBoundingClientRect(); const delta = this.resizeStartX - event.clientX; this.resizePreviewWidth = Math.max(25,Math.min(100,this.resizeStartWidth + delta / Math.max(host.width,1) * 100)); }
+  @HostListener('document:pointermove',['$event']) onResizeMove(event: PointerEvent): void { if (!this.resizing) return; const host = this.host.nativeElement.getBoundingClientRect(); const delta = this.resizeStartX - event.clientX; this.resizePreviewWidth = Math.max(25,Math.min(100,this.resizeStartWidth + delta / Math.max(this.host.nativeElement.parentElement?.getBoundingClientRect().width ?? host.width,1) * 100)); }
   @HostListener('document:pointerup') onResizeEnd(): void { if (!this.resizing) return; this.resizing = false; if (this.resizePreviewWidth !== null) this.resizeChange.emit({ id: this.block.id, width: Math.round(this.resizePreviewWidth) }); this.resizePreviewWidth = null; }
   private readonly host = inject(ElementRef<HTMLElement>);
   commitEditable(key: string, event: Event): void {
