@@ -131,8 +131,8 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               } @else {
                 <div class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5" (dragover)="allowBlockDrop($event)" (drop)="dropBlockToRoot($event)">
                   @for (block of blocks(); track block.id; let i = $index) {
-                    <article [attr.draggable]="true" (dragstart)="startBlockDrag($event,block.id)" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
-                      <div class="page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.page-builder-block__toolbar--active]="selectedBlockId() === block.id">
+                    <article (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
+                      <div class="hidden page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.page-builder-block__toolbar--active]="selectedBlockId() === block.id">
                         <div class="flex items-center gap-2"><button type="button" cdkDragHandle (click)="$event.stopPropagation()" class="flex size-7 cursor-grab touch-none items-center justify-center rounded-md text-base text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 active:cursor-grabbing" title="برای جابه‌جایی داخل بوم بکشید" aria-label="دسته جابه‌جایی بلوک">⠿</button><span class="flex size-6 items-center justify-center rounded-md bg-indigo-50 text-xs font-bold text-indigo-600">{{ (i+1).toLocaleString('fa-IR') }}</span><span class="text-[10px] font-semibold text-slate-600">{{ blockLabel(block.type) }}</span></div>
                         <div class="flex flex-wrap items-center justify-end gap-1">
                           <select [ngModel]="blockStyleValue(block,'textAlign')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'textAlign',$event)" aria-label="تراز محتوا" title="تراز محتوا" class="h-7 max-w-20 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">تراز</option>@for (option of styleOptions('textAlign'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select>
@@ -154,6 +154,20 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             <div class="space-y-4 p-3">
             <section class="rounded-xl border border-slate-200 bg-white p-4">
               <h2 class="mb-4 font-bold text-slate-800">تنظیمات بلوک</h2>
+              @if (selectedColumn(); as columnSelection) {
+                @if (selectedBlock(); as columnParent) {
+                  <section class="mb-4 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3">
+                    <div class="mb-3 flex items-center justify-between"><div><p class="text-xs font-bold text-indigo-800">تنظیمات ستون {{ (columnSelection.index + 1).toLocaleString('fa-IR') }}</p><p class="mt-1 text-[10px] text-indigo-600">ستون به‌صورت مستقل انتخاب شده است.</p></div><button type="button" (click)="selectedColumn.set(null)" class="text-xs text-indigo-700">بستن</button></div>
+                    @if (columnsFor(columnParent)[columnSelection.index]; as column) {
+                      <div class="grid grid-cols-3 gap-2">
+                        <label class="text-[10px] font-semibold text-slate-600">دسکتاپ<input type="number" min="1" max="12" [ngModel]="column['span'] ?? 12" (ngModelChange)="setColumnSpan(columnParent,columnSelection.index,'span',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"></label>
+                        <label class="text-[10px] font-semibold text-slate-600">تبلت<input type="number" min="1" max="12" [ngModel]="column['tabletSpan'] ?? 12" (ngModelChange)="setColumnSpan(columnParent,columnSelection.index,'tabletSpan',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"></label>
+                        <label class="text-[10px] font-semibold text-slate-600">موبایل<input type="number" min="1" max="12" [ngModel]="column['mobileSpan'] ?? 12" (ngModelChange)="setColumnSpan(columnParent,columnSelection.index,'mobileSpan',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"></label>
+                      </div>
+                    }
+                  </section>
+                }
+              }
               @if (selectedBlock(); as block) {
                 <p class="mb-4 text-sm font-semibold text-indigo-700">{{ blockLabel(block.type) }}</p>
                 @if (block.type === 'productList' && stringValue(block,'mode') === 'featured') {
@@ -319,6 +333,14 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
           </aside>
           }
         </div>
+        @if (imagePickerBlock(); as imageBlock) {
+          <div class="fixed inset-0 z-[160] overflow-y-auto bg-slate-950/45 p-2 sm:p-5" (click)="imagePickerBlock.set(null)">
+            <div class="mx-auto my-4 max-w-6xl rounded-2xl bg-white p-3 shadow-2xl sm:p-5" (click)="$event.stopPropagation()">
+              <div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold text-slate-800">تعویض تصویر المان</h3><button type="button" (click)="imagePickerBlock.set(null)" class="size-8 rounded-lg border border-slate-200 text-slate-500">×</button></div>
+              <app-media-center [autoOpen]="true" label="تصویر المان" [selectedIds]="imageIds(imageBlock)" [multiple]="imageBlock.type === 'gallery'" (selectedIdsChange)="setBlockImages(imageBlock,$event); imagePickerBlock.set(null)" />
+            </div>
+          </div>
+        }
       </section>
     }
   `,
@@ -616,7 +638,7 @@ export class PageBuilderPage implements OnInit {
     const block = this.findBlock(id);
     if (!block) return;
     const normalized = ['columns', 'count', 'zoom', 'lat', 'lng'].includes(path) && typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
-    this.commitBlocks(this.blocks().map(item => item.id === id ? { ...item, props: this.updateNestedProps(item.props, path, normalized) } : item));
+    this.commitBlocks(this.replaceBlockInTree(this.blocks(), id, item => ({ ...item, props: this.updateNestedProps(item.props, path, normalized) })));
   }
   linesToArray(value: string): string[] { return value.split(/\r?\n/).map(line => line.trim()).filter(Boolean); }
   selectedBlock(): PageBlock | null { const id = this.selectedBlockId(); return id ? this.findBlock(id) : null; }
