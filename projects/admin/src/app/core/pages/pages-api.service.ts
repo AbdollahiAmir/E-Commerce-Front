@@ -12,12 +12,15 @@ import {
   PagedResult,
   PublicPage,
   SavePageRequest,
+  StaticPageContent,
+  SaveStaticPageContent,
 } from './pages.models';
 
 @Injectable({ providedIn: 'root' })
 export class PagesApiService {
   private readonly http = inject(HttpClient);
   private readonly adminUrl = '/api/admin/pages';
+  private readonly staticAdminUrl = '/api/admin/static-pages';
 
   getPaged(
     page: number,
@@ -29,6 +32,22 @@ export class PagesApiService {
     if (options.status) params = params.set('status', options.status);
     if (options.kind) params = params.set('kind', options.kind);
     return this.http.get<PagedResult<PageListItem>>(this.adminUrl, { params });
+  }
+
+  getStaticPageKeys(): Observable<string[]> {
+    return this.http.get<string[]>(this.staticAdminUrl);
+  }
+
+  getStaticPage(page: string): Observable<StaticPageContent> {
+    return this.http.get<StaticPageContent>(`${this.staticAdminUrl}/${encodeURIComponent(page)}`);
+  }
+
+  saveStaticPage(page: string, request: SaveStaticPageContent): Observable<StaticPageContent> {
+    return this.http.put<StaticPageContent>(`${this.staticAdminUrl}/${encodeURIComponent(page)}`, request);
+  }
+
+  getPublicStaticPage(page: string): Observable<StaticPageContent> {
+    return this.http.get<StaticPageContent>(`/api/static-pages/${encodeURIComponent(page)}`);
   }
 
   getConfig(): Observable<PageConfig> {
