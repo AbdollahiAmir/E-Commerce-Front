@@ -562,14 +562,31 @@ export class PageBuilderPage implements OnInit {
     const config = this.config();
     const definition = PAGE_BLOCK_REGISTRY[type];
     if (!config || !config.blockTypes.includes(type) || !definition || this.blockCount() >= config.maxBlocks) return;
+    const selected = this.selectedBlock();
+    if (selected?.type === 'container') { this.addContainerChild(selected, type); return; }
     const block: PageBlock = { id: 'b' + Math.random().toString(36).slice(2, 13), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
     const next = [...this.blocks()]; next.splice(Math.max(0, Math.min(index, next.length)), 0, block);
     this.commitBlocks(next); this.selectBlock(block.id); this.insertIndex.set(null);
   }
   selectBlock(id: string): void {
     this.selectedBlockId.set(id);
-    const block = this.blocks().find(item => item.id === id);
+    const block = this.findBlock(id);
     if (block?.type === 'productList') this.loadProductPickerData(block);
+  }
+  private findBlock(id: string, items: PageBlock[] = this.blocks()): PageBlock | null {
+    for (const block of items) {
+      if (block.id === id) return block;
+      if (block.type === 'container') {
+        const found = this.findBlock(id, this.containerBlocks(block));
+        if (found) return found;
+      } else if (block.type === 'columns') {
+        for (const column of this.columnsFor(block)) {
+          const found = this.findBlock(id, this.columnBlocks(column));
+          if (found) return found;
+        }
+      }
+    }
+    return null;
   }
   updateBlockHtml(id: string, html: string): void {
     this.commitBlocks(this.blocks().map(block => block.id === id ? { ...block, props: { ...block.props, html } } : block));
@@ -581,7 +598,7 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(this.blocks().map(item => item.id === id ? { ...item, props: this.updateNestedProps(item.props, path, normalized) } : item));
   }
   linesToArray(value: string): string[] { return value.split(/\r?\n/).map(line => line.trim()).filter(Boolean); }
-  selectedBlock(): PageBlock | null { return this.blocks().find(block => block.id === this.selectedBlockId()) ?? null; }
+  selectedBlock(): PageBlock | null { const id = this.selectedBlockId(); return id ? this.findBlock(id) : null; }
   private loadProductPickerData(block: PageBlock): void {
     const mode = String(block.props['mode'] ?? 'latest');
     if (mode === 'featured') {
@@ -796,7 +813,15 @@ export class PageBuilderPage implements OnInit {
     const definition = PAGE_BLOCK_REGISTRY[type];
     if (!definition) return;
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
-    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, props: { ...item.props, blocks: [...this.containerBlocks(item), child] } } : item));
+    const replace = (items: PageBlock[]): PageBlock[] => items.map(item => {
+      if (item.id === block.id) return { ...item, props: { ...item.props, blocks: [...this.containerBlocks(item), child] } };
+      const props = { ...item.props };
+      if (item.type === 'container') props['blocks'] = replace(this.containerBlocks(item));
+      if (item.type === 'columns') props['columns'] = this.columnsFor(item).map(column => ({ ...column, blocks: replace(this.columnBlocks(column)) }));
+      return { ...item, props };
+    });
+    this.commitBlocks(replace(this.blocks()));
+    this.selectBlock(child.id);
   }
   removeContainerChild(block: PageBlock, index: number): void {
     this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, props: { ...item.props, blocks: this.containerBlocks(item).filter((_, i) => i !== index) } } : item));
