@@ -2,6 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BlogApiService } from '../../../../../admin/src/app/core/blog/blog-api.service';
+import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
+import { StaticPageContent } from '../../../../../admin/src/app/core/pages/pages.models';
 import { PublicBlogCategory, PublicBlogPostList, PublicBlogTag } from '../../../../../admin/src/app/core/blog/blog.models';
 import { MediaApiService } from '../../../../../admin/src/app/core/media/media-api.service';
 import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
@@ -13,9 +15,9 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     <section>
       <header class="blog-page-heading">
         <div>
-          <p class="blog-page-heading__eyebrow">مجله فروشگاه</p>
-          <h1>مقالات</h1>
-          <p>راهنماها، نکته‌های کاربردی و تازه‌های دنیای محصولات</p>
+          <p class="blog-page-heading__eyebrow">{{ staticText('heading.eyebrow', 'مجله فروشگاه') }}</p>
+          <h1>{{ staticText('heading.title', 'مقالات') }}</h1>
+          <p>{{ staticText('heading.description', 'راهنماها، نکته‌های کاربردی و تازه‌های دنیای محصولات') }}</p>
         </div>
         <span class="blog-page-heading__count">{{ totalCount().toLocaleString('fa-IR') }} مطلب</span>
       </header>
@@ -91,6 +93,8 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
 })
 export class BlogIndexPage {
   private readonly api = inject(BlogApiService);
+  private readonly pagesApi = inject(PagesApiService);
+  protected readonly staticPage = signal<StaticPageContent | null>(null);
   private readonly route = inject(ActivatedRoute);
   private readonly mediaApi = inject(MediaApiService);
   private requestNumber = 0;
@@ -111,6 +115,7 @@ export class BlogIndexPage {
   protected readonly skeletons = [1, 2, 3, 4, 5, 6];
 
   constructor() {
+    this.pagesApi.getPublicStaticPage('blog').subscribe({ next: page => this.staticPage.set(page), error: () => undefined });
     this.api.getPublicCategories().subscribe({ next: (items) => this.categories.set(items), error: () => this.categories.set([]) });
     this.api.getPublicTags().subscribe({ next: (items) => this.tags.set(items), error: () => this.tags.set([]) });
     this.route.queryParamMap.subscribe((params) => {
@@ -118,6 +123,11 @@ export class BlogIndexPage {
       this.currentPage.set(1);
       this.loadPosts();
     });
+  }
+
+  protected staticText(key: string, fallback: string): string {
+    const value = this.staticPage()?.slots.find(slot => slot.key === key)?.text;
+    return value?.trim() ? value : fallback;
   }
 
   protected applyFilters(): void { this.currentPage.set(1); this.loadPosts(); }
