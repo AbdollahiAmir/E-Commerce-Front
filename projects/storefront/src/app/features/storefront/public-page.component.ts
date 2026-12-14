@@ -112,7 +112,7 @@ export class PublicPageComponent implements OnInit {
                     @if (product['brandName']) { <span class="text-[10px] font-semibold text-indigo-600">{{ product['brandName'] }}</span> }
                     <h3 class="mt-1 line-clamp-2 min-h-10 text-xs leading-5 font-bold text-slate-800 group-hover:text-indigo-700">{{ product['name'] }}</h3>
                     <p class="mt-3 text-sm font-extrabold text-slate-900">{{ formatProductPrice(product['minPrice']) }} تومان</p>
-                    @if (Number(product['maxPrice']) > Number(product['minPrice'])) { <p class="mt-1 text-[10px] text-slate-400">تا {{ formatProductPrice(product['maxPrice']) }} تومان</p> }
+                    @if (productHasPriceRange(product)) { <p class="mt-1 text-[10px] text-slate-400">تا {{ formatProductPrice(product['maxPrice']) }} تومان</p> }
                     <span class="mt-2 block text-[10px]" [class.text-emerald-700]="productCardInStock(product)" [class.text-rose-600]="!productCardInStock(product)">{{ productCardInStock(product) ? 'موجود' : 'ناموجود' }}</span>
                   </div>
                 </a>
@@ -175,6 +175,7 @@ export class PublicPageBlockComponent {
   productCardImage(product:Record<string,unknown>):string|null { const value=product['imageUrl']; return typeof value === 'string' && value ? value : null; }
   productCardAlt(product:Record<string,unknown>):string { return String(product['imageAlt'] || product['name'] || 'تصویر محصول'); }
   productCardInStock(product:Record<string,unknown>):boolean { return product['inStock'] === true; }
+  productHasPriceRange(product:Record<string,unknown>):boolean { const min=Number(product['minPrice']); const max=Number(product['maxPrice']); return Number.isFinite(min) && Number.isFinite(max) && max > min; }
   number(key:string,fallback:number):number { const value=Number(this.block.props[key]); return Number.isFinite(value)?value:fallback; }
   bool(key:string,fallback:boolean):boolean { const value=this.block.props[key]; return typeof value==='boolean'?value:fallback; }
   object(key:string):Record<string,unknown>|null { const value=this.block.props[key]; return value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:null; }
