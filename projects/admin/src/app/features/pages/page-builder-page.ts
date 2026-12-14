@@ -661,7 +661,7 @@ export class PageBuilderPage implements OnInit {
       (style as Record<string,unknown>)[key] = Math.max(min, Math.min(max, key === 'order' ? Math.trunc(value) : value));
     } else {
       const value = String(raw).trim();
-      if (!/^(0|\d+(?:\.\d+)?(?:px|%|rem|vh))$/.test(value)) return;
+      if (!/^(auto|0|\d+(?:px|%|rem|vh))$/.test(value)) return;
       (style as Record<string,unknown>)[key] = value;
     }
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, style })));
@@ -1001,7 +1001,7 @@ export class PageBuilderPage implements OnInit {
         imageText: ['button.label','button.url'],
         cta: ['title','text','button.label','button.url'],
         contactInfo: ['title','address','phones','email','workingHours'],
-        contactForm: ['title','description','submitLabel','successMessage','showPhone','showSubject'],
+        contactForm: ['title','description','submitLabel','successMessage'],
         faq: ['title','items'],
         gallery: [],
         features: ['title','items'],
