@@ -13,6 +13,7 @@ export interface PageListItem {
   slug: string;
   title: string;
   status: PageStatus;
+  isSystem: boolean;
   publishedAt: string | null;
   showInHeader: boolean;
   showInFooter: boolean;
