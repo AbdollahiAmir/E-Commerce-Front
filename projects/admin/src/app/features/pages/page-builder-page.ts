@@ -489,9 +489,12 @@ export class PageBuilderPage implements OnInit {
   pageWidthStyle(): string { if (this.previewMode()) return this.previewWidth() + 'px'; const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
   paletteCss(value: string): string { const colors: Record<string,string> = { none:'#ffffff', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[value] ?? '#ffffff'; }
   updatePageSetting(key: keyof PageSettings, value: string): void { this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
-  blockStyleValue(block: PageBlock, key: 'background'|'textColor'|'textAlign'|'radius'|'shadow'|'borderWidth'|'borderColor'|'borderStyle'|'maxWidth'|'backgroundOverlay'): string { return String(block.style?.[key] ?? 'none'); }
-  updateBlockStyle(block: PageBlock, key: 'background'|'textColor'|'textAlign'|'radius'|'shadow', value: string): void {
-    const style: PageBlockStyle = { ...(block.style ?? {}), [key]: value };
+  blockStyleValue(block: PageBlock, key: string): string { return String((block.style as Record<string, unknown> | null | undefined)?.[key] ?? 'none'); }
+  updateBlockStyle(block: PageBlock, key: string, value: string): void {
+    const allowed = ['background','textColor','textAlign','radius','shadow','borderWidth','borderColor','borderStyle','maxWidth','backgroundOverlay'];
+    if (!allowed.includes(key)) return;
+    const style: PageBlockStyle = { ...(block.style ?? {}) };
+    (style as Record<string, unknown>)[key] = value;
     this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, style } : item));
   }
   blockBackgroundImageId(block: PageBlock): string | null { return block.style?.backgroundImage?.mediaId ?? null; }
