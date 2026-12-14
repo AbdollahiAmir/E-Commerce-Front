@@ -389,7 +389,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     .page-builder-topbar { box-shadow: 0 1px 3px rgb(15 23 42 / 4%); }
     .page-builder-panel { min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
     .page-builder-workspace--preview { grid-template-columns: minmax(0, 1fr); }
-    @media (min-width: 1024px) { .page-builder-workspace--locked { grid-template-columns: minmax(0, 1fr) 310px; } }
+    @media (min-width: 1024px) { .page-builder-workspace--locked:not(.page-builder-workspace--preview) { grid-template-columns: minmax(0, 1fr) 310px; } }
     .page-builder-workspace--preview > main { order: 1; width: 100%; max-width: none; padding: 20px; }
     .page-builder-canvas { width: 100%; container-type: inline-size; transition: max-width 240ms cubic-bezier(0.2, 0.7, 0.2, 1); }
     .page-builder-canvas__dropzone { background-image: radial-gradient(#dbe2ec 0.8px, transparent 0.8px); background-size: 18px 18px; transition: background-color 140ms ease, box-shadow 140ms ease; }
