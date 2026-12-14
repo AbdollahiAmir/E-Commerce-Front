@@ -64,7 +64,7 @@ export class PublicPageComponent implements OnInit {
 @Component({
   selector: 'app-public-page-block',
   template: `
-    <div [class]="blockStyleClasses()" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
+    <div [class]="blockStyleClasses()" [class.page-builder-block--selected-inner]="editMode && selectedBlockId === block.id" [style]="blockStyleInline()" (click)="editMode && onBlockClick($event)">
     @switch (block.type) {
       @case ('hero') {
         <section class="relative overflow-hidden rounded-2xl bg-slate-900 px-6 py-14 text-white sm:px-12 sm:py-20" [class.text-right]="string('align') === 'start'" [class.text-left]="string('align') === 'end'" [class.text-center]="string('align') === 'center'">
@@ -83,14 +83,14 @@ export class PublicPageComponent implements OnInit {
         <section class="page-columns-grid" [style.--page-columns]="columnsCount()" [style.--column-gap]="tokenValue('spacing', string('gap'))" [style.--column-max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.--column-stack]="stackBreakpoint(string('stackOn'))" [class.page-columns-grid--center]="string('verticalAlign') === 'center'" [class.page-columns-grid--end]="string('verticalAlign') === 'end'" [class.page-columns-grid--stretch]="string('verticalAlign') === 'stretch'">
           @for (column of objectArray('columns'); track $index) {
             <div class="page-column min-w-0 space-y-6" [style.grid-column]="'span ' + columnSpan(column,'desktop')" [style.--tablet-span]="columnSpan(column,'tablet')" [style.--mobile-span]="columnSpan(column,'mobile')" [style.background-color]="columnStyleColor(column['style'],'background')" [style.color]="columnStyleColor(column['style'],'textColor')" [style.border-radius]="columnStyleRadius(column['style'])">
-              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" [editMode]="editMode" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" /> }
+              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" [editMode]="editMode" [selectedBlockId]="selectedBlockId" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" /> }
             </div>
           }
         </section>
       }
       @case ('container') {
         <section class="page-container" [class.page-container--editing]="editMode" [style.max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.gap]="tokenValue('spacing', string('gap'))">
-          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" /> }
+          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" [editMode]="editMode" [selectedBlockId]="selectedBlockId" (blockChange)="blockChange.emit($event)" (blockSelect)="blockSelect.emit($event)" /> }
           @if (editMode && !objectArray('blocks').length) {
             <div class="page-container__empty" (click)="$event.stopPropagation(); onBlockClick($event)">
               <span class="text-2xl">＋</span><strong>کانتینر خالی است</strong><span>کانتینر را انتخاب کن، سپس از پنل المان‌ها یک بلوک اضافه کن تا همین‌جا قرار بگیرد.</span>
@@ -135,6 +135,7 @@ export class PublicPageComponent implements OnInit {
   `,
   styles: [`
     :host { display: block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    .page-builder-block--selected-inner { outline: 2px solid #6366f1; outline-offset: 3px; border-radius: .5rem; position: relative; }
     .page-builder-editable-text { outline: 1px dashed rgb(99 102 241 / .55); outline-offset: 4px; cursor: text; }
     .page-builder-editable-text:focus, .page-builder-editable-html:focus { outline: 2px solid #6366f1; outline-offset: 4px; border-radius: 3px; }
     .page-builder-editable-html { min-height: 2.5rem; outline: 1px dashed rgb(99 102 241 / .55); outline-offset: 4px; cursor: text; }
@@ -180,6 +181,7 @@ export class PublicPageBlockComponent {
   @Input({ required: true }) block!: PageBlock;
   @Input() preview = false;
   @Input() editMode = false;
+  @Input() selectedBlockId: string | null = null;
   @Output() blockChange = new EventEmitter<PageBlock>();
   @Output() blockSelect = new EventEmitter<string>();
   onBlockClick(event: Event): void { event.stopPropagation(); this.blockSelect.emit(this.block.id); }
