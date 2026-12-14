@@ -59,6 +59,7 @@ export class PublicPageComponent implements OnInit {
 @Component({
   selector: 'app-public-page-block',
   template: `
+    <div [class]="blockStyleClasses()" [style]="blockStyleInline()">
     @switch (block.type) {
       @case ('hero') {
         <section class="relative overflow-hidden rounded-2xl bg-slate-900 px-6 py-14 text-white sm:px-12 sm:py-20" [class.text-right]="string('align') === 'start'" [class.text-left]="string('align') === 'end'" [class.text-center]="string('align') === 'center'">
@@ -73,7 +74,20 @@ export class PublicPageComponent implements OnInit {
       @case ('contactInfo') { <section class="rounded-xl border border-slate-200 bg-white p-6"><h2 class="text-xl font-bold text-slate-900">{{ string('title') }}</h2><div class="mt-4 grid gap-3 text-sm leading-7 text-slate-600">@if (string('address')) { <p>{{ string('address') }}</p> }@if (string('email')) { <a [href]="'mailto:' + string('email')" dir="ltr" class="w-fit">{{ string('email') }}</a> }@for (phone of stringArray('phones'); track phone) { <a [href]="'tel:' + phone" dir="ltr" class="w-fit">{{ phone }}</a> }@if (string('workingHours')) { <p>{{ string('workingHours') }}</p> }</div></section> }
       @case ('contactForm') {@if (preview) { <section class="mx-auto max-w-2xl rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6"><h2 class="font-bold text-slate-800">{{ string('title') || 'فرم تماس' }}</h2><p class="mt-2 text-sm text-slate-500">فرم در پیش‌نمایش غیرفعال است و پیام واقعی ارسال نمی‌شود.</p></section> } @else { <section class="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6 sm:p-8"><h2 class="text-xl font-bold text-slate-900">{{ string('title') || 'ارسال پیام' }}</h2>@if (string('description')) { <p class="mt-2 text-sm leading-7 text-slate-500">{{ string('description') }}</p> }<form (submit)="submitContact($event)" class="mt-5 grid gap-4"><label class="text-xs font-semibold text-slate-600">نام و نام خانوادگی<input [value]="name" (input)="name=inputValue($event)" required minlength="2" maxlength="100" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"></label><label class="text-xs font-semibold text-slate-600">ایمیل<input type="email" [value]="email" (input)="email=inputValue($event)" maxlength="150" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"></label>@if (bool('showPhone',true)) { <label class="text-xs font-semibold text-slate-600">شماره تماس<input [value]="phone" (input)="phone=inputValue($event)" maxlength="20" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"></label> }@if (bool('showSubject',true)) { <label class="text-xs font-semibold text-slate-600">موضوع<input [value]="subject" (input)="subject=inputValue($event)" maxlength="150" class="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"></label> }<label class="text-xs font-semibold text-slate-600">متن پیام<textarea [value]="message" (input)="message=inputValue($event)" required minlength="10" maxlength="2000" rows="5" class="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm"></textarea></label><input [value]="website" (input)="website=inputValue($event)" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[10000px] h-px w-px"><button type="submit" [disabled]="sending" class="h-11 rounded-lg bg-indigo-600 px-5 text-sm font-bold text-white disabled:opacity-50">{{ sending ? 'در حال ارسال...' : string('submitLabel') || 'ارسال پیام' }}</button>@if (formMessage) { <p role="status" class="text-sm text-emerald-700">{{ formMessage }}</p> }@if (formError) { <p role="alert" class="text-sm text-rose-700">{{ formError }}</p> }</form></section> } }
       @case ('faq') { <section><h2 class="mb-4 text-xl font-bold text-slate-900">{{ string('title') }}</h2><div class="divide-y divide-slate-200 border-y border-slate-200">@for (item of objectArray('items'); track $index) { <details class="py-4"><summary class="cursor-pointer font-semibold text-slate-800">{{ item['question'] }}</summary><p class="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">{{ item['answer'] }}</p></details> }</div></section> }
-      @case ('columns') { <section class="page-columns-grid" [style.--page-columns]="columnsCount()">@for (column of objectArray('columns'); track $index) { <div class="min-w-0 space-y-6">@for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" /> }</div> }</section> }
+      @case ('columns') {
+        <section class="page-columns-grid" [style.--page-columns]="columnsCount()" [style.--column-gap]="tokenValue('spacing', string('gap'))" [style.--column-max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.--column-stack]="stackBreakpoint(string('stackOn'))" [class.page-columns-grid--center]="string('verticalAlign') === 'center'" [class.page-columns-grid--end]="string('verticalAlign') === 'end'" [class.page-columns-grid--stretch]="string('verticalAlign') === 'stretch'">
+          @for (column of objectArray('columns'); track $index) {
+            <div class="page-column min-w-0 space-y-6" [style.grid-column]="'span ' + columnSpan(column,'desktop')" [style.--tablet-span]="columnSpan(column,'tablet')" [style.--mobile-span]="columnSpan(column,'mobile')" [style]="styleObject(column['style'])">
+              @for (child of blocksFrom(column); track child.id) { <app-public-page-block [block]="child" [preview]="preview" /> }
+            </div>
+          }
+        </section>
+      }
+      @case ('container') {
+        <section class="page-container" [style.max-width]="tokenValue('contentWidth', string('maxWidth'))" [style.gap]="tokenValue('spacing', string('gap'))">
+          @for (child of objectArray('blocks'); track child['id']) { <app-public-page-block [block]="asBlock(child)" [preview]="preview" /> }
+        </section>
+      }
       @case ('gallery') { <section class="page-gallery-grid" [style.--page-columns]="number('columns',3)">@for (img of objectArray('images'); track $index) { <img [src]="img['url']" [alt]="img['alt'] || ''" loading="lazy" class="aspect-square size-full rounded-lg object-cover"> }</section> }
       @case ('features') { <section><h2 class="mb-5 text-xl font-bold text-slate-900">{{ string('title') }}</h2><div class="page-feature-grid" [style.--page-columns]="number('columns',3)">@for (item of objectArray('items'); track $index) { <article class="rounded-lg border border-slate-200 p-5"><div class="flex items-center gap-3"><span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-lg text-indigo-700" aria-hidden="true">{{ featureIcon(item['icon']) }}</span><h3 class="font-bold text-slate-800">{{ item['title'] }}</h3></div><p class="mt-2 text-sm leading-7 text-slate-600">{{ item['text'] }}</p></article> }</div></section> }
       @case ('map') { <section class="overflow-hidden rounded-xl border border-slate-200"><h2 class="px-5 py-4 font-bold text-slate-900">{{ string('title') || 'موقعیت ما' }}</h2>@if (mapEmbedUrl(); as mapUrl) { <div class="aspect-video bg-slate-100"><iframe [src]="mapUrl" title="نقشه موقعیت فروشگاه" loading="lazy" referrerpolicy="no-referrer" class="size-full border-0"></iframe></div> } @else { <p class="p-5 text-sm text-slate-500">نمایش نقشه پس از پردازش صفحه توسط سرور در دسترس خواهد بود.</p> }</section> }
@@ -82,6 +96,7 @@ export class PublicPageComponent implements OnInit {
       @case ('divider') { <hr class="border-t border-slate-200" [class.border-dashed]="string('style') === 'dotted'"> }
       @case ('spacer') { <div [class.h-6]="string('size') === 'small'" [class.h-12]="string('size') === 'medium'" [class.h-20]="string('size') === 'large'"></div> }
     }
+    </div>
   `,
   styles: [`
     :host { display: block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
@@ -90,11 +105,31 @@ export class PublicPageComponent implements OnInit {
     .prose table { display: block; width: 100%; max-width: 100%; overflow-x: auto; }
     .prose pre { max-width: 100%; overflow-x: auto; }
     .page-columns-grid, .page-feature-grid, .page-gallery-grid { min-width: 0; max-width: 100%; }
-    .page-columns-grid, .page-feature-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .page-columns-grid, .page-feature-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--column-gap, 1.5rem); max-width: var(--column-max-width, 100%); margin-inline: auto; }
+    .page-column { grid-column: span var(--desktop-span, 12); }
+    .page-columns-grid--center { align-items: center; }
+    .page-columns-grid--end { align-items: end; }
+    .page-columns-grid--stretch { align-items: stretch; }
+    .page-container { display: flex; flex-direction: column; min-width: 0; gap: 1rem; margin-inline: auto; }
+    .page-container > :first-child { margin-top: 0; }
+    .page-container > :last-child { margin-bottom: 0; }
     .page-gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     @media (min-width: 768px) {
       .page-columns-grid, .page-feature-grid, .page-gallery-grid { grid-template-columns: repeat(var(--page-columns, 3), minmax(0, 1fr)); }
+      .page-column { grid-column: span var(--tablet-span, 12); }
     }
+    @media (min-width: 1024px) { .page-column { grid-column: span var(--desktop-span, 12); } }
+    @media (max-width: 767px) { .page-column { grid-column: span var(--mobile-span, 12); } }
+    @media (max-width: 767px) {
+      .page-block-hidden-mobile { display: none !important; }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .page-block-hidden-tablet { display: none !important; }
+    }
+    @media (min-width: 1024px) { .page-block-hidden-desktop { display: none !important; } }
+    @media (max-width: 767px) { .page-block-responsive { padding: var(--mobile-padding, inherit) !important; margin: var(--mobile-margin, inherit) !important; text-align: var(--mobile-align, inherit) !important; } }
+    @media (min-width: 768px) and (max-width: 1023px) { .page-block-responsive { padding: var(--tablet-padding, inherit) !important; margin: var(--tablet-margin, inherit) !important; text-align: var(--tablet-align, inherit) !important; } }
+    @media (min-width: 1024px) { .page-block-responsive { padding: var(--desktop-padding, inherit) !important; margin: var(--desktop-margin, inherit) !important; text-align: var(--desktop-align, inherit) !important; } }
   `],
 })
 export class PublicPageBlockComponent {
@@ -114,6 +149,67 @@ export class PublicPageBlockComponent {
   safeHref(value:unknown):string { const url=String(value??''); return url.startsWith('https://')||url.startsWith('/')?url:'#'; }
   paletteClass(value:string):string { const map:Record<string,string>={primary:'bg-indigo-600 text-white',secondary:'bg-slate-100 text-slate-900',accent:'bg-amber-100 text-amber-950',surface:'bg-white text-slate-900 border border-slate-200',muted:'bg-slate-100 text-slate-700',dark:'bg-slate-900 text-white',none:'bg-slate-50 text-slate-900'}; return map[value]??map['none']; }
   columnsCount(): number { return this.objectArray('columns').length || 2; }
+  asBlock(value: Record<string, unknown>): PageBlock { return value as unknown as PageBlock; }
+  columnSpan(column: Record<string, unknown>, device: 'desktop'|'tablet'|'mobile'): number {
+    const key = device === 'desktop' ? 'span' : device === 'tablet' ? 'tabletSpan' : 'mobileSpan';
+    const value = Number(column[key]);
+    return Number.isInteger(value) && value >= 1 && value <= 12 ? value : Math.max(1, Math.floor(12 / this.columnsCount()));
+  }
+  stackBreakpoint(value: string): string { return value === 'none' ? 'never' : value === 'tablet' ? 'tablet' : 'mobile'; }
+  tokenValue(group: string, token: string): string {
+    const values: Record<string, Record<string,string>> = {
+      spacing: { none:'0', xs:'.25rem', sm:'.5rem', md:'1rem', lg:'1.5rem', xl:'2rem' },
+      contentWidth: { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' },
+    };
+    return values[group]?.[token] ?? '';
+  }
+  styleObject(value: unknown): Record<string,string> {
+    if (!value || typeof value !== 'object') return {};
+    const style = value as Record<string,unknown>;
+    const output: Record<string,string> = {};
+    if (typeof style['background'] === 'string') output['background-color'] = this.paletteColor(style['background']);
+    if (typeof style['textColor'] === 'string') output['color'] = this.paletteColor(style['textColor']);
+    if (typeof style['radius'] === 'string') output['border-radius'] = this.tokenValue('radius', style['radius']);
+    if (typeof style['shadow'] === 'string' && style['shadow'] !== 'none') output['box-shadow'] = this.tokenValue('shadow', style['shadow']);
+    return output;
+  }
+  private paletteColor(token: string): string {
+    const colors: Record<string,string> = { primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a', none:'transparent' };
+    return colors[token] ?? 'transparent';
+  }
+  blockStyleClasses(): string {
+    const responsive = this.block?.responsive;
+    const hidden = ['mobile','tablet','desktop'].filter(device => (responsive as Record<string, {hidden?:boolean}|null|undefined)?.[device]?.hidden).map(device => 'page-block-hidden-' + device);
+    return ['page-block-responsive', ...hidden].join(' ');
+  }
+  blockStyleInline(): string {
+    const style = this.block?.style;
+    if (!style) return '';
+    const css: string[] = [];
+    const spacing = (box: unknown, prefix: string) => {
+      if (!box || typeof box !== 'object') return;
+      const value = box as Record<string,unknown>;
+      const map: Record<string,string> = { top:'block-start', bottom:'block-end', start:'inline-start', end:'inline-end' };
+      for (const [key, prop] of Object.entries(map)) if (typeof value[key] === 'string') css.push(`${prefix}-${prop}:${this.tokenValue('spacing',String(value[key]))}`);
+    };
+    if (style.background) css.push(`background-color:${this.paletteColor(style.background)}`);
+    if (style.textColor) css.push(`color:${this.paletteColor(style.textColor)}`);
+    if (style.textAlign) css.push(`text-align:${style.textAlign === 'start' ? 'start' : style.textAlign === 'end' ? 'end' : 'center'}`);
+    if (style.radius) css.push(`border-radius:${this.tokenValue('radius',style.radius)}`);
+    if (style.shadow && style.shadow !== 'none') css.push(`box-shadow:${this.tokenValue('shadow',style.shadow)}`);
+    spacing(style.padding,'padding'); spacing(style.margin,'margin');
+    const responsive = this.block?.responsive as Record<string, {style?:Record<string,unknown>}|null|undefined> | undefined;
+    for (const device of ['mobile','tablet','desktop']) {
+      const override = responsive?.[device]?.style;
+      if (!override) continue;
+      const box = override['padding'] as Record<string,unknown>|undefined;
+      if (box) for (const [key, cssKey] of Object.entries({top:'block-start',bottom:'block-end',start:'inline-start',end:'inline-end'})) if (typeof box[key] === 'string') css.push(`--${device}-padding:${this.tokenValue('spacing',String(box[key]))}`);
+      const margin = override['margin'] as Record<string,unknown>|undefined;
+      if (margin) for (const [key, cssKey] of Object.entries({top:'block-start',bottom:'block-end',start:'inline-start',end:'inline-end'})) if (typeof margin[key] === 'string') css.push(`--${device}-margin:${this.tokenValue('spacing',String(margin[key]))}`);
+      if (typeof override['textAlign'] === 'string') css.push(`--${device}-align:${override['textAlign']}`);
+    }
+    return css.join(';');
+  }
   videoEmbedUrl(): SafeResourceUrl | null {
     const url = this.string('embedUrl');
     const allowed = this.string('provider') === 'youtube'
