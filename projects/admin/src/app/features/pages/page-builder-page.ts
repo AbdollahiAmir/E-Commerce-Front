@@ -475,8 +475,8 @@ export class PageBuilderPage implements OnInit {
   pageWidthStyle(): string { if (this.previewMode()) return this.previewWidth() + 'px'; const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
   paletteCss(value: string): string { const colors: Record<string,string> = { none:'#ffffff', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[value] ?? '#ffffff'; }
   updatePageSetting(key: keyof PageSettings, value: string): void { this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
-  blockStyleValue(block: PageBlock, key: keyof PageBlockStyle): string { return String(block.style?.[key] ?? 'none'); }
-  updateBlockStyle(block: PageBlock, key: keyof PageBlockStyle, value: string): void {
+  blockStyleValue(block: PageBlock, key: 'background'|'textColor'|'textAlign'|'radius'|'shadow'): string { return String(block.style?.[key] ?? 'none'); }
+  updateBlockStyle(block: PageBlock, key: 'background'|'textColor'|'textAlign'|'radius'|'shadow', value: string): void {
     const style: PageBlockStyle = { ...(block.style ?? {}), [key]: value };
     this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, style } : item));
   }
@@ -684,7 +684,7 @@ export class PageBuilderPage implements OnInit {
   }
   setColumnSpan(block: PageBlock, index: number, key: 'span'|'tabletSpan'|'mobileSpan', value: unknown): void {
     const parsed = value === '' || value === null ? null : Number(value);
-    const columns = this.columnsFor(block).map((column, i) => i === index ? { ...column, [key]: Number.isInteger(parsed) && parsed! >= 1 && parsed! <= 12 ? parsed : null } : column);
+    const columns = this.columnsFor(block).map((column, i) => i === index ? { ...column, [key]: parsed !== null && Number.isInteger(parsed) && parsed >= 1 && parsed <= 12 ? parsed : null } : column);
     this.updateColumns(block, columns);
   }
   addColumn(block: PageBlock): void {
