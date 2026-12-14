@@ -6,7 +6,7 @@ import { BlogApiService } from '../../../../../admin/src/app/core/blog/blog-api.
 import { PublicBlogPostList } from '../../../../../admin/src/app/core/blog/blog.models';
 import { MediaApiService } from '../../../../../admin/src/app/core/media/media-api.service';
 import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
-import { PublicPage } from '../../../../../admin/src/app/core/pages/pages.models';
+import { StaticPageContent } from '../../../../../admin/src/app/core/pages/pages.models';
 import { SiteSettingsApiService } from '../../../../../admin/src/app/core/settings/site-settings-api.service';
 import { PublicSite } from '../../../../../admin/src/app/core/settings/site-settings.models';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
@@ -30,20 +30,22 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       } @else {
       <section class="home-hero">
         <div class="home-hero__copy">
-          <p class="home-eyebrow"><span class="home-eyebrow__dot"></span> فروشگاه آنلاین</p>
-          <h1>{{ homeBlockText('home-hero', 'title', 'انتخابی دقیق، خریدی آسان.') }}</h1>
-          <p class="home-hero__description">{{ homeBlockText('home-hero', 'subtitle', 'محصولات فروشگاه را بررسی کنید، جزئیات را مقایسه کنید و انتخابی متناسب با نیازتان داشته باشید.') }}</p>
+          <p class="home-eyebrow"><span class="home-eyebrow__dot"></span> {{ staticText('hero.eyebrow', 'فروشگاه آنلاین') }}</p>
+          <h1>{{ staticText('hero.title', 'انتخابی دقیق، خریدی آسان.') }}</h1>
+          <p class="home-hero__description">{{ staticText('hero.subtitle', 'محصولات فروشگاه را بررسی کنید، جزئیات را مقایسه کنید و انتخابی متناسب با نیازتان داشته باشید.') }}</p>
           <div class="home-hero__actions">
-            <a routerLink="/products" class="home-button home-button--primary">مشاهده محصولات <app-icon name="arrow-left" size="16" /></a>
-            <a routerLink="/blog" class="home-button home-button--quiet">راهنمای خرید</a>
+            <a routerLink="/products" class="home-button home-button--primary">{{ staticText('hero.primaryLabel', 'مشاهده محصولات') }} <app-icon name="arrow-left" size="16" /></a>
+            <a routerLink="/blog" class="home-button home-button--quiet">{{ staticText('hero.secondaryLabel', 'راهنمای خرید') }}</a>
           </div>
           <div class="home-hero__meta">
-            <span>تنوع محصولات</span><span class="home-meta-separator"></span><span>خرید آسان و مطمئن</span>
+            <span>{{ staticText('hero.metaPrimary', 'تنوع محصولات') }}</span><span class="home-meta-separator"></span><span>{{ staticText('hero.metaSecondary', 'خرید آسان و مطمئن') }}</span>
           </div>
         </div>
 
         <div class="home-hero__visual">
-          @if (heroProduct(); as product) {
+          @if (staticSlotImageUrl('hero.image'); as heroImage) {
+            <div class="home-featured-product__image home-hero-static-image"><img [src]="heroImage" [alt]="staticSlotAlt('hero.image', 'تصویر صفحه اصلی')" fetchpriority="high"></div>
+          } @else if (heroProduct(); as product) {
             <a [routerLink]="['/products', product.slug]" class="home-featured-product">
               <div class="home-featured-product__image">
                 @if (product.imageMediaId) {
@@ -66,17 +68,17 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
               <span class="home-placeholder-mark"></span>
             </div>
           }
-          <span class="home-visual-caption">محصولات متنوع، انتخاب آگاهانه</span>
+          <span class="home-visual-caption">{{ staticText('hero.visualCaption', 'محصولات متنوع، انتخاب آگاهانه') }}</span>
         </div>
       </section>
 
       <section class="home-section" aria-labelledby="home-products-title">
         <div class="home-section-heading">
           <div>
-            <p class="home-section-kicker">برای انتخاب بهتر</p>
-            <h2 id="home-products-title">{{ homeBlockText('home-latest', 'title', 'تازه‌های فروشگاه') }}</h2>
+            <p class="home-section-kicker">{{ staticText('products.eyebrow', 'برای انتخاب بهتر') }}</p>
+            <h2 id="home-products-title">{{ staticText('products.title', 'تازه‌های فروشگاه') }}</h2>
           </div>
-          <a routerLink="/products" class="home-text-link">همه محصولات <app-icon name="arrow-left" size="16" /></a>
+          <a routerLink="/products" class="home-text-link">{{ staticText('products.allLabel', 'همه محصولات') }} <app-icon name="arrow-left" size="16" /></a>
         </div>
         @if (productsLoading()) {
           <div class="home-product-grid" aria-label="در حال بارگذاری محصولات">
@@ -112,10 +114,10 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         <section class="home-section home-categories" aria-labelledby="home-categories-title">
           <div class="home-section-heading">
             <div>
-              <p class="home-section-kicker">دسته‌بندی‌ها</p>
-              <h2 id="home-categories-title">از کجا شروع کنیم؟</h2>
+              <p class="home-section-kicker">{{ staticText('categories.eyebrow', 'دسته‌بندی‌ها') }}</p>
+              <h2 id="home-categories-title">{{ staticText('categories.title', 'از کجا شروع کنیم؟') }}</h2>
             </div>
-            <a routerLink="/products" class="home-text-link">مشاهده همه محصولات <app-icon name="arrow-left" size="16" /></a>
+            <a routerLink="/products" class="home-text-link">{{ staticText('categories.allLabel', 'مشاهده همه محصولات') }} <app-icon name="arrow-left" size="16" /></a>
           </div>
           <div class="home-category-grid">
             @for (category of categories().slice(0, 6); track category.id) {
@@ -137,10 +139,10 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
 
       <section class="home-editorial">
         <div class="home-editorial__copy">
-          <p class="home-section-kicker">مقالات فروشگاه</p>
-          <h2>قبل از خرید،<br>بیشتر بدانید.</h2>
-          <p>راهنماها و مطالب کاربردی را بخوانید تا با اطلاعات کامل‌تری انتخاب کنید.</p>
-          <a routerLink="/blog" class="home-button home-button--outline">رفتن به مقالات <app-icon name="arrow-left" size="16" /></a>
+          <p class="home-section-kicker">{{ staticText('editorial.eyebrow', 'مقالات فروشگاه') }}</p>
+          <h2>{{ staticText('editorial.title', 'قبل از خرید، بیشتر بدانید.') }}</h2>
+          <p>{{ staticText('editorial.description', 'راهنماها و مطالب کاربردی را بخوانید تا با اطلاعات کامل‌تری انتخاب کنید.') }}</p>
+          <a routerLink="/blog" class="home-button home-button--outline">{{ staticText('editorial.buttonLabel', 'رفتن به مقالات') }} <app-icon name="arrow-left" size="16" /></a>
         </div>
         <div class="home-editorial__posts">
           @if (blogLoading()) {
@@ -188,7 +190,7 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   private readonly renderer = inject(Renderer2);
   private readonly document = inject(DOCUMENT);
 
-  protected readonly homePage = signal<PublicPage | null>(null);
+  protected readonly homePage = signal<StaticPageContent | null>(null);
   protected readonly homePageLoading = signal(true);
   protected readonly site = signal<PublicSite | null>(null);
   protected readonly latestPosts = signal<PublicBlogPostList[]>([]);
@@ -204,7 +206,7 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadPublicSite();
-    this.pagesApi.getPublic('home').subscribe({
+    this.pagesApi.getPublicStaticPage('home').subscribe({
       next: page => {
         this.homePage.set(page);
         this.homePageLoading.set(false);
@@ -232,10 +234,17 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
     });
   }
 
-  protected homeBlockText(blockId: string, property: string, fallback: string): string {
-    const block = this.homePage()?.content.blocks.find(item => item.id === blockId);
-    const value = block?.props[property];
+  protected staticText(key: string, fallback: string): string {
+    const value = this.homePage()?.slots.find(slot => slot.key === key)?.text;
     return typeof value === 'string' && value.trim() ? value : fallback;
+  }
+
+  protected staticSlotImageUrl(key: string): string | null {
+    return this.homePage()?.slots.find(slot => slot.key === key)?.imageUrl ?? null;
+  }
+
+  protected staticSlotAlt(key: string, fallback: string): string {
+    return this.homePage()?.slots.find(slot => slot.key === key)?.alt || fallback;
   }
 
   protected loadPublicSite(): void {
