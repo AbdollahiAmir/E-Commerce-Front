@@ -261,6 +261,14 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                       </label>
                     }
                   </div>
+                  <div class="mt-4 border-t border-slate-100 pt-3">
+                    <app-media-center label="تصویر پس‌زمینه بلوک" [selectedIds]="blockBackgroundImageId(block) ? [blockBackgroundImageId(block)!] : []" (selectedIdsChange)="setBlockBackgroundImage(block,$event)" />
+                    <label class="mt-3 block text-[11px] font-semibold text-slate-600">پوشش تصویر
+                      <select [ngModel]="block.style?.backgroundOverlay ?? 'none'" (ngModelChange)="updateBlockStyle(block,'backgroundOverlay',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">
+                        @for (option of styleOptions('overlay'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }
+                      </select>
+                    </label>
+                  </div>
                   <div class="mt-4 space-y-2">
                     <p class="text-[11px] font-bold text-slate-600">نمایش در دستگاه‌ها</p>
                     @for (device of responsiveDevices; track device.key) {
@@ -450,7 +458,7 @@ export class PageBuilderPage implements OnInit {
     return this.availableBlockTypes().filter(type => PAGE_BLOCK_REGISTRY[type]?.category === category);
   }
   blockIcon(type: string): string {
-    const icons: Record<string, string> = { image: '▧', file: '¶', columns: '▥', message: '✉', pin: '⌖', newspaper: '☷', grid: '▦', 'map-pin': '⌖', video: '▷', 'shopping-bag': '▣', minus: '—', 'move-vertical': '↕' };
+    const icons: Record<string, string> = { image: '▧', file: '¶', columns: '▥', message: '✉', pin: '⌖', newspaper: '☷', grid: '▦', 'map-pin': '⌖', video: '▷', 'shopping-bag': '▣', layout: '▦', minus: '—', 'move-vertical': '↕' };
     return icons[PAGE_BLOCK_REGISTRY[type]?.icon ?? ''] ?? '＋';
   }
   dropCanvas(event: CdkDragDrop<PageBlock[]>): void {
@@ -481,12 +489,17 @@ export class PageBuilderPage implements OnInit {
   pageWidthStyle(): string { if (this.previewMode()) return this.previewWidth() + 'px'; const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
   paletteCss(value: string): string { const colors: Record<string,string> = { none:'#ffffff', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[value] ?? '#ffffff'; }
   updatePageSetting(key: keyof PageSettings, value: string): void { this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
-  blockStyleValue(block: PageBlock, key: 'background'|'textColor'|'textAlign'|'radius'|'shadow'|'borderWidth'|'borderColor'|'borderStyle'|'maxWidth'): string { return String(block.style?.[key] ?? 'none'); }
+  blockStyleValue(block: PageBlock, key: 'background'|'textColor'|'textAlign'|'radius'|'shadow'|'borderWidth'|'borderColor'|'borderStyle'|'maxWidth'|'backgroundOverlay'): string { return String(block.style?.[key] ?? 'none'); }
   updateBlockStyle(block: PageBlock, key: 'background'|'textColor'|'textAlign'|'radius'|'shadow', value: string): void {
     const style: PageBlockStyle = { ...(block.style ?? {}), [key]: value };
     this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, style } : item));
   }
-  blockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop'): boolean { return !!block.responsive?.[device]?.hidden; }
+  blockBackgroundImageId(block: PageBlock): string | null { return block.style?.backgroundImage?.mediaId ?? null; }
+  setBlockBackgroundImage(block: PageBlock, ids: string[]): void {
+    const style: PageBlockStyle = { ...(block.style ?? {}), backgroundImage: ids[0] ? { mediaId: ids[0] } : null };
+    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, style } : item));
+  }
+    blockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop'): boolean { return !!block.responsive?.[device]?.hidden; }
   responsiveStyleValue(block: PageBlock, device: 'mobile'|'tablet'|'desktop', key: 'textAlign'|'background'): string {
     return String(block.responsive?.[device]?.style?.[key] ?? '');
   }
