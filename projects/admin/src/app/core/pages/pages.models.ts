@@ -114,6 +114,12 @@ export interface PageConfig {
   palette: string[];
   icons: string[];
   styleTokens: Record<string, string[]>;
+  minColumns: number;
+  maxColumns: number;
+  maxBlocksPerColumn: number;
+  maxBlocksPerContainer: number;
+  layoutBlockTypes: string[];
+  nestedBlockTypes: string[];
   maxLayoutDepth: number;
   maxChildren: number;
   maxColumnSpan: number;
