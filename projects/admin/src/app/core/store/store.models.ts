@@ -41,6 +41,7 @@ export interface StoreVariant {
   price: number;
   inStock: boolean;
   maxQuantity: number;
+  isPurchasable: boolean;
   description: string | null;
   useProductImages: boolean;
   attributes: StoreVariantAttribute[];
@@ -58,6 +59,7 @@ export interface StoreProduct {
   minPrice: number;
   maxPrice: number;
   inStock: boolean;
+  isPurchasable: boolean;
   images: StoreImage[];
   variants: StoreVariant[];
   metaTitle: string | null;
