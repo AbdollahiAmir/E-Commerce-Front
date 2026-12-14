@@ -725,7 +725,7 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, responsive })));
   }
   setBlockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop', hidden: boolean): void {
-    if (this.isLocked()) return;
+    if (!this.canEditLayout()) return;
     const next = { ...(block.responsive ?? {}), [device]: { ...(block.responsive?.[device] ?? {}), hidden } };
     if (hidden && ['mobile','tablet','desktop'].every(key => key === device ? true : !!(next as Record<string, {hidden?:boolean}>)[key]?.hidden)) {
       this.error.set('بلوک باید دست‌کم در یکی از دستگاه‌ها قابل مشاهده باشد.');
@@ -736,7 +736,7 @@ export class PageBuilderPage implements OnInit {
   blockLabel(type: string): string { return PAGE_BLOCK_REGISTRY[type]?.label ?? type; }
   openInsert(index: number): void { this.insertIndex.set(index); }
   addBlock(type: string, index = this.blocks().length): void {
-    if (this.isLocked()) return;
+    if (!this.canAddBlocks()) return;
     const config = this.config();
     const definition = PAGE_BLOCK_REGISTRY[type];
     if (!config || !config.blockTypes.includes(type) || !definition || this.blockCount() >= config.maxBlocks) return;
@@ -943,7 +943,7 @@ export class PageBuilderPage implements OnInit {
     if (block.type === 'container' && this.containerBlocks(block).some(child => child.id === id || this.containsBlock(child,id))) return true;
     return block.type === 'columns' && this.columnsFor(block).some(column => this.columnBlocks(column).some(child => child.id === id || this.containsBlock(child,id)));
   }
-  applyCanvasResize(value: { id: string; width?: number; height?: number }): void { const block = this.findBlock(value.id); if (!block || this.isLocked()) return; if (value.width !== undefined) this.updateBlockSizing(block,'width',value.width + '%'); if (value.height !== undefined) this.updateBlockSizing(block,'height',value.height + 'px'); }
+  applyCanvasResize(value: { id: string; width?: number; height?: number }): void { const block = this.findBlock(value.id); if (!block || !this.canEditStyles() || !this.canEditLayout()) return; if (value.width !== undefined) this.updateBlockSizing(block,'width',value.width + '%'); if (value.height !== undefined) this.updateBlockSizing(block,'height',value.height + 'px'); }
   openBlockImagePicker(id: string): void { const block = this.findBlock(id); if (block && this.hasImage(block.type)) this.imagePickerBlock.set(block); }
   handleCanvasBlockAction(action: { id: string; action: 'duplicate' | 'delete' }): void {
     if (action.action === 'delete' ? !this.canDeleteBlocks() : !this.canAddBlocks()) return;
@@ -1096,7 +1096,7 @@ export class PageBuilderPage implements OnInit {
     this.updateColumns(block, columns);
   }
   setColumnChildType(block: PageBlock, columnIndex: number, childIndex: number, type: string): void {
-    if (this.isLocked()) return;
+    if (!this.canAddBlocks()) return;
     if (!this.nestedBlockTypes().includes(type) || !this.canAddNestedBlock(block, type)) return;
     const definition = PAGE_BLOCK_REGISTRY[type]; if (!definition) return;
     const child: PageBlock = { id: 'c' + Math.random().toString(36).slice(2, 11), type, props: JSON.parse(JSON.stringify(definition.defaultProps)) as Record<string, unknown> };
@@ -1129,7 +1129,7 @@ export class PageBuilderPage implements OnInit {
     });
   }
   removeColumnChild(block: PageBlock, columnIndex: number, childIndex: number): void {
-    if (!this.canEditLayout()) return;
+    if (!this.canDeleteBlocks()) return;
     const columns = this.columnsFor(block).map(item => ({ ...item }));
     if (!columns[columnIndex]) return;
     columns[columnIndex] = { ...columns[columnIndex], blocks: this.columnBlocks(columns[columnIndex]).filter((_, index) => index !== childIndex) };
@@ -1157,7 +1157,7 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, props: { ...item.props, blocks: children } })));
   }
   addContainerChild(block: PageBlock, type: string): void {
-    if (this.isLocked()) return;
+    if (!this.canAddBlocks()) return;
     const config = this.config();
     if (!(config?.nestedBlockTypes ?? this.availableBlockTypes()).includes(type) || !this.canAddNestedBlock(block, type) || this.containerBlocks(block).length >= (config?.maxBlocksPerContainer ?? config?.maxChildren ?? 20) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
     const definition = PAGE_BLOCK_REGISTRY[type];
@@ -1178,7 +1178,7 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(this.replaceBlockInTree(this.blocks(), block.id, item => ({ ...item, props: { ...item.props, blocks: this.containerBlocks(item).filter((_, i) => i !== index) } })));
   }
   setColumnSpan(block: PageBlock, index: number, key: 'span'|'tabletSpan'|'mobileSpan', value: unknown): void {
-    if (this.isLocked()) return;
+    if (!this.canEditLayout()) return;
     const parsed = value === '' || value === null ? null : Number(value);
     const maxSpan = this.config()?.maxColumnSpan ?? 12;
     if (parsed !== null && (!Number.isInteger(parsed) || parsed < 1 || parsed > maxSpan)) return;
@@ -1192,19 +1192,19 @@ export class PageBuilderPage implements OnInit {
   }
   columnStyleValue(column:Record<string,unknown>,key:'background'|'textColor'|'radius'):string { const style=column['style']; return style && typeof style==='object' ? String((style as Record<string,unknown>)[key] ?? 'none') : 'none'; }
   updateColumnStyle(block: PageBlock,index:number,key:'background'|'textColor'|'radius',value:string):void {
-    if (this.isLocked()) return;
+    if (!this.canEditStyles()) return;
     const columns=this.columnsFor(block).map((column,i)=>i===index?{...column,style:{...((column['style']&&typeof column['style']==='object')?column['style'] as Record<string,unknown>:{}),[key]:value||null}}:column);
     this.updateColumns(block,columns);
   }
   addColumn(block: PageBlock): void {
-    if (this.isLocked()) return;
+    if (!this.canEditLayout()) return;
     const config = this.config();
     const columns = this.columnsFor(block); if (columns.length >= (config?.maxColumns ?? 4) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
     const id = 'c' + Math.random().toString(36).slice(2, 11);
     this.updateColumns(block, [...columns, { blocks: [{ id, type: 'richText', props: { html: '<p>محتوای ستون جدید</p>' } }] }]);
   }
   addColumnChild(block: PageBlock, columnIndex: number, type: string): void {
-    if (this.isLocked()) return;
+    if (!this.canAddBlocks()) return;
     const config = this.config();
     if (!(config?.nestedBlockTypes ?? this.availableBlockTypes()).includes(type) || !this.canAddNestedBlock(block, type) || this.blockCount() >= (config?.maxBlocks ?? 100)) return;
     const definition = PAGE_BLOCK_REGISTRY[type];
@@ -1218,7 +1218,7 @@ export class PageBuilderPage implements OnInit {
     this.selectBlock(child.id);
   }
   removeColumn(block: PageBlock, index: number): void {
-    if (this.isLocked()) return;
+    if (!this.canEditLayout() || !this.canDeleteBlocks()) return;
     const columns = this.columnsFor(block); if (columns.length <= (this.config()?.minColumns ?? 2)) return;
     this.updateColumns(block, columns.filter((_, itemIndex) => itemIndex !== index));
     const selected = this.selectedColumn(); if (selected?.blockId === block.id && selected.index === index) this.selectedColumn.set(null); else if (selected?.blockId === block.id && selected.index > index) this.selectedColumn.set({ ...selected, index: selected.index - 1 });
@@ -1235,7 +1235,7 @@ export class PageBuilderPage implements OnInit {
     });
   }
   exitPreview(): void { this.previewMode.set(false); this.previewContent.set(null); }
-  startRootBlockDrag(event: DragEvent, id: string): void { if (this.isLocked()) { event.preventDefault(); return; } event.stopPropagation(); event.dataTransfer?.setData('text/plain', id); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; }
+  startRootBlockDrag(event: DragEvent, id: string): void { if (!this.canMoveBlocks()) { event.preventDefault(); return; } event.stopPropagation(); event.dataTransfer?.setData('text/plain', id); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; }
   private requestBody():SavePageRequest { return {title:this.title().trim(),slug:this.slug().trim()||null,seoTitle:this.seoTitle().trim()||null,seoDescription:this.seoDescription().trim()||null,ogImageMediaId:this.ogImageId(),showInHeader:this.showInHeader(),showInFooter:this.showInFooter(),menuOrder:this.menuOrder(),content:{version:1,settings:this.pageSettings(),blocks:this.blocks().map(block=>({...block,props:this.stripMediaUrls(block.props) as Record<string,unknown>}))}}; }
   private stripMediaUrls(value:unknown):unknown { if(Array.isArray(value))return value.map(item=>this.stripMediaUrls(item)); if(value&&typeof value==='object'){const source=value as Record<string,unknown>;const result:Record<string,unknown>={};for(const [key,item] of Object.entries(source)){if(key==='url'&&'mediaId' in source)continue;result[key]=this.stripMediaUrls(item);}return result;}return value; }
   savePage(silent = false): void {
