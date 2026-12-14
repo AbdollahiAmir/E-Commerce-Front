@@ -481,7 +481,6 @@ export class PageBuilderPage implements OnInit {
     const responsive = { ...(block.responsive ?? {}), [device]: { ...(block.responsive?.[device] ?? {}), hidden } };
     this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, responsive } : item));
   }
-  paletteCss(value: string): string { const colors: Record<string,string> = { none:'#ffffff', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[value] ?? '#ffffff'; }
   blockLabel(type: string): string { return PAGE_BLOCK_REGISTRY[type]?.label ?? type; }
   openInsert(index: number): void { this.insertIndex.set(index); }
   addBlock(type: string, index = this.blocks().length): void {
