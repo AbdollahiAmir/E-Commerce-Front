@@ -37,6 +37,10 @@ export class PagesApiService {
     return this.http.get<PageDetails>(`${this.adminUrl}/${id}`);
   }
 
+  create(request: SavePageRequest): Observable<PageDetails> {
+    return this.http.post<PageDetails>(this.adminUrl, request);
+  }
+
   edit(id: number, request: EditPageRequest): Observable<PageDetails> {
     return this.http.put<PageDetails>(`${this.adminUrl}/${id}`, request);
   }
