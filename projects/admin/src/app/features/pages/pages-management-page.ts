@@ -167,13 +167,13 @@ const STATIC_PAGE_DEFINITIONS: Record<StaticPageKey, { title: string; descriptio
           } @else {
             <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
               <div class="grid gap-4 sm:grid-cols-2">
-                <label class="text-xs font-semibold text-slate-600">عنوان صفحه<input [(ngModel)]="title" maxlength="150" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
-                <label class="text-xs font-semibold text-slate-600">نشانی (Slug)<input [(ngModel)]="slug" maxlength="100" dir="ltr" placeholder="about-us" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
-                <label class="text-xs font-semibold text-slate-600">عنوان سئو<input [(ngModel)]="seoTitle" maxlength="200" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
-                <label class="text-xs font-semibold text-slate-600">توضیحات سئو<input [(ngModel)]="seoDescription" maxlength="320" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
-                <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" [(ngModel)]="showInHeader" class="size-4 accent-indigo-600"> نمایش در منوی سربرگ</label>
-                <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" [(ngModel)]="showInFooter" class="size-4 accent-indigo-600"> نمایش در منوی پابرگ</label>
-                <label class="text-xs font-semibold text-slate-600">ترتیب نمایش<input type="number" [(ngModel)]="menuOrder" min="0" max="10000" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
+                <label class="text-xs font-semibold text-slate-600">عنوان صفحه<input [ngModel]="title()" (ngModelChange)="title.set($event); dirty = true" maxlength="150" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
+                <label class="text-xs font-semibold text-slate-600">نشانی (Slug)<input [ngModel]="slug()" (ngModelChange)="slug.set($event); dirty = true" maxlength="100" dir="ltr" placeholder="about-us" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
+                <label class="text-xs font-semibold text-slate-600">عنوان سئو<input [ngModel]="seoTitle()" (ngModelChange)="seoTitle.set($event); dirty = true" maxlength="200" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
+                <label class="text-xs font-semibold text-slate-600">توضیحات سئو<input [ngModel]="seoDescription()" (ngModelChange)="seoDescription.set($event); dirty = true" maxlength="320" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" [ngModel]="showInHeader()" (ngModelChange)="showInHeader.set($event); dirty = true" class="size-4 accent-indigo-600"> نمایش در منوی سربرگ</label>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" [ngModel]="showInFooter()" (ngModelChange)="showInFooter.set($event); dirty = true" class="size-4 accent-indigo-600"> نمایش در منوی پابرگ</label>
+                <label class="text-xs font-semibold text-slate-600">ترتیب نمایش<input type="number" [ngModel]="menuOrder()" (ngModelChange)="menuOrder.set(+$event); dirty = true" min="0" max="10000" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label>
               </div>
               <div class="mt-6"><div class="mb-2"><h2 class="text-sm font-bold text-slate-800">محتوای صفحه</h2><p class="mt-1 text-xs leading-6 text-slate-500">می‌توانید از ویرایشگر دیداری استفاده کنید یا HTML را از تب «کد HTML» وارد کنید. ساختار صفحه توسط قالب سایت تأمین می‌شود.</p></div>
                 <app-blog-rich-text-editor [value]="html()" (valueChange)="html.set($event)" />
@@ -222,7 +222,6 @@ export class PagesManagementPage implements OnInit {
 
   protected staticTitle(key: StaticPageKey): string { return STATIC_PAGE_DEFINITIONS[key].title; }
   protected staticDescription(key: StaticPageKey): string { return STATIC_PAGE_DEFINITIONS[key].description; }
-  protected activeDefinitions(): SlotDefinition[] { return this.activeDefinitions(); }
 
   protected loadCustomPages(): void {
     this.loading.set(true);
@@ -296,7 +295,7 @@ export class PagesManagementPage implements OnInit {
     this.error.set(''); this.notice.set(''); this.busy.set(true);
     const staticKey = this.activeStaticKey();
     if (staticKey) {
-      const slots = Object.values(this.slotValues()).filter(slot => slot.type === 'image' ? !!slot.mediaId : slot.type === 'link' ? !!slot.url?.trim() : !!slot.text?.trim());
+      const slots = Object.values(this.slotValues());
       this.api.saveStaticPage(staticKey, { slots }).subscribe({
         next: result => { this.activeStaticContent.set(result); this.dirty = false; this.notice.set('محتوای صفحه با موفقیت ذخیره شد.'); this.busy.set(false); },
         error: e => { this.error.set(this.errorText(e)); this.busy.set(false); },
