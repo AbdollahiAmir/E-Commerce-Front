@@ -195,6 +195,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                 }
                 @if (block.type === 'columns') {
                   <div class="mb-4 space-y-3">
+                    <p class="text-[10px] leading-5 text-slate-500">برای تعیین عرض سفارشی، مقدار هر ستون را مشخص کنید؛ مجموع عرض ستون‌ها در هر دستگاه نباید از ۱۲ بیشتر شود.</p>
                     <div class="grid grid-cols-2 gap-2">
                       <label class="text-xs font-semibold text-slate-600">فاصله ستون‌ها<select [ngModel]="block.props['gap'] ?? 'md'" (ngModelChange)="updateField('gap',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">@for (option of styleOptions('spacing'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
                       <label class="text-xs font-semibold text-slate-600">زیرهم‌شدن در<select [ngModel]="block.props['stackOn'] ?? 'mobile'" (ngModelChange)="updateField('stackOn',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">@for (option of styleOptions('stackOn'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
@@ -513,8 +514,12 @@ export class PageBuilderPage implements OnInit {
     this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, responsive } : item));
   }
   setBlockHidden(block: PageBlock, device: 'mobile'|'tablet'|'desktop', hidden: boolean): void {
-    const responsive = { ...(block.responsive ?? {}), [device]: { ...(block.responsive?.[device] ?? {}), hidden } };
-    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, responsive } : item));
+    const next = { ...(block.responsive ?? {}), [device]: { ...(block.responsive?.[device] ?? {}), hidden } };
+    if (hidden && ['mobile','tablet','desktop'].every(key => key === device ? true : !!(next as Record<string, {hidden?:boolean}>)[key]?.hidden)) {
+      this.error.set('بلوک باید دست‌کم در یکی از دستگاه‌ها قابل مشاهده باشد.');
+      return;
+    }
+    this.commitBlocks(this.blocks().map(item => item.id === block.id ? { ...item, responsive: next } : item));
   }
   blockLabel(type: string): string { return PAGE_BLOCK_REGISTRY[type]?.label ?? type; }
   openInsert(index: number): void { this.insertIndex.set(index); }
