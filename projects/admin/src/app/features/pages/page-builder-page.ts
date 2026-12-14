@@ -508,7 +508,7 @@ export class PageBuilderPage implements OnInit {
 
   requestDeletePage(id: number): void { const page = this.pages().find(item => item.id === id); if (!page?.capabilities.canDelete || !this.canManage()) return; this.pendingDeleteId.set(id); }
   cancelDeletePage(): void { this.pendingDeleteId.set(null); }
-  confirmDeletePage(id: number): void { if (this.pendingDeleteId() !== id || !this.canManage()) return; const page = this.pages().find(item => item.id === id); if (!page?.capabilities.canDelete) return; this.busy.set(true); this.api.delete(id).subscribe({ next: () => { this.busy.set(false); this.pendingDeleteId.set(null); this.notice.set('صفحه با موفقیت حذف شد.'); this.loadPages(); }, error: error => { this.busy.set(false); this.error.set(this.errorText(error)); } }); }
+  confirmDeletePage(id: number): void { if (this.pendingDeleteId() !== id || !this.canManage()) return; const page = this.pages().find(item => item.id === id); if (!page?.capabilities.canDelete) return; this.busy.set(true); this.api.delete(id).subscribe({ next: () => { this.busy.set(false); this.pendingDeleteId.set(null); this.notice.set('صفحه با موفقیت حذف شد.'); this.loadPages(); }, error: error => { this.busy.set(false); this.error.set(this.errorText(error,'حذف صفحه با مشکل روبه‌رو شد.')); } }); }
   loadPages(): void {
     this.loading.set(true); this.error.set('');
     this.api.getPaged(this.currentPage(), 20, { search: this.search(), status: (this.statusFilter() || undefined) as PageStatus | undefined }).subscribe({
