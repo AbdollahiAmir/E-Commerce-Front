@@ -14,7 +14,9 @@ import { PageBlock, PublicPage } from '../../../../../admin/src/app/core/pages/p
       @else if (error()) { <div class="py-24 text-center"><h1 class="text-2xl font-bold text-slate-800">صفحه پیدا نشد</h1><p class="mt-3 text-sm text-slate-500">{{ error() }}</p><a routerLink="/" class="mt-6 inline-flex rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white">بازگشت به خانه</a></div> }
       @else if (page(); as current) {
         <header class="mb-8"><h1 class="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">{{ current.title }}</h1></header>
-        <div class="space-y-8">@for (block of current.content.blocks; track block.id) { <app-public-page-block [block]="block" /> }</div>
+        <div class="space-y-8" [style.max-width]="pageContentWidth(current.content.settings?.contentWidth)" [style.background-color]="pageBackground(current.content.settings?.background)" style="margin-inline:auto">
+          @for (block of current.content.blocks; track block.id) { <app-public-page-block [block]="block" /> }
+        </div>
       }
     </section>
   `,
@@ -31,6 +33,9 @@ export class PublicPageComponent implements OnInit {
   readonly page = signal<PublicPage | null>(null);
   readonly loading = signal(true);
   readonly error = signal('');
+
+  pageContentWidth(token: string | null | undefined): string { const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[token ?? 'normal'] ?? '64rem'; }
+  pageBackground(token: string | null | undefined): string { const colors: Record<string,string> = { none:'transparent', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[token ?? 'none'] ?? 'transparent'; }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
