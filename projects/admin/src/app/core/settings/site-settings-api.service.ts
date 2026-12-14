@@ -56,6 +56,8 @@ export class SiteSettingsApiService {
     if (link.href !== new URL(href, document.baseURI).href) link.href = href;
   }
 
+  private refreshPublicSite(): void { this.getPublicSite().subscribe({ error: () => undefined }); }
+
   getSettings(): Observable<SettingItem[]> {
     return this.http.get<SettingItem[]>('/api/admin/settings');
   }
@@ -69,7 +71,7 @@ export class SiteSettingsApiService {
   }
 
   editProfile(request: EditStoreProfileRequest): Observable<StoreProfile> {
-    return this.http.put<StoreProfile>('/api/admin/site/profile', request);
+    return this.http.put<StoreProfile>('/api/admin/site/profile', request).pipe(tap(() => this.refreshPublicSite()));
   }
 
   getAppearance(): Observable<SiteAppearance> {
@@ -77,11 +79,11 @@ export class SiteSettingsApiService {
   }
 
   editAppearance(request: EditSiteAppearanceRequest): Observable<SiteAppearance> {
-    return this.http.patch<SiteAppearance>('/api/admin/site', request);
+    return this.http.patch<SiteAppearance>('/api/admin/site', request).pipe(tap(() => this.refreshPublicSite()));
   }
 
   editPalette(mode: 'light' | 'dark', request: EditThemePaletteRequest): Observable<SiteAppearance> {
-    return this.http.put<SiteAppearance>(`/api/admin/site/palettes/${mode}`, request);
+    return this.http.put<SiteAppearance>(`/api/admin/site/palettes/${mode}`, request).pipe(tap(() => this.refreshPublicSite()));
   }
 
   mediaFileUrl(mediaId: string): string {
