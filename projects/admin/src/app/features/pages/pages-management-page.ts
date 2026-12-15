@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth/auth.service';
@@ -87,7 +88,7 @@ const STATIC_PAGE_DEFINITIONS: Record<StaticPageKey, { title: string; descriptio
                 <span class="text-[10px] font-semibold text-indigo-600">ساختار ثابت · ویرایش محتوا</span>
                 <h3 class="mt-2 font-bold text-slate-900">{{ staticTitle(key) }}</h3>
                 <p class="mt-1 text-xs text-slate-500" dir="ltr">/{{ key === 'home' ? '' : key }}</p>
-                <button type="button" (click)="editStaticPage(key)" [disabled]="busy() || !canManage()" class="mt-4 h-9 rounded-lg border border-indigo-200 px-4 text-xs font-bold text-indigo-700 disabled:opacity-40">ویرایش محتوا</button>
+                <button type="button" (click)="openInlineStaticEditor(key)" [disabled]="busy() || !canManage()" class="mt-4 h-9 rounded-lg border border-indigo-200 px-4 text-xs font-bold text-indigo-700 disabled:opacity-40">ویرایش محتوا</button>
               </article>
             }
           </div>
@@ -189,6 +190,7 @@ const STATIC_PAGE_DEFINITIONS: Record<StaticPageKey, { title: string; descriptio
   `,
 })
 export class PagesManagementPage implements OnInit {
+  private readonly router = inject(Router);
   private readonly api = inject(PagesApiService);
   private readonly auth = inject(AuthService);
   protected readonly canManage = computed(() => this.auth.hasPermission('pages.manage'));
@@ -232,6 +234,11 @@ export class PagesManagementPage implements OnInit {
       next: result => { this.pages.set(result.items.filter(page => !page.isSystem)); this.loading.set(false); },
       error: e => { this.error.set(this.errorText(e)); this.loading.set(false); },
     });
+  }
+
+  protected openInlineStaticEditor(key: StaticPageKey): void {
+    if (key === 'home') { void this.router.navigate(['/admin/pages/static/home']); return; }
+    this.editStaticPage(key);
   }
 
   protected editStaticPage(key: StaticPageKey): void {
