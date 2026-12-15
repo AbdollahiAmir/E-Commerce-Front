@@ -50,6 +50,7 @@ export const routes: Routes = [
       { path: 'shipping', canActivate: [permissionGuard], data: { permission: 'shipping.manage' }, loadComponent: () => import('./features/shipping/shipping-page').then((m) => m.ShippingPage) },
       { path: 'settings', canActivate: [permissionGuard], data: { permission: 'settings.manage' }, loadComponent: () => import('./features/settings/settings-page').then((m) => m.SettingsPage) },
       { path: 'pages', canActivate: [permissionGuard], data: { permission: ['pages.view', 'pages.manage'] }, loadComponent: () => import('./features/pages/pages-management-page').then((m) => m.PagesManagementPage) },
+      { path: 'pages/static/home', canActivate: [permissionGuard], data: { permission: 'pages.manage', staticPageEditor: true }, loadComponent: () => import('../../../storefront/src/app/features/storefront/storefront-entry-page').then((m) => m.StorefrontEntryPage) },
       { path: 'contact-messages', canActivate: [permissionGuard], data: { permission: ['contact.view', 'contact.manage'] }, loadComponent: () => import('./features/pages/contact-messages-page').then((m) => m.ContactMessagesPage) },
     ],
   },
