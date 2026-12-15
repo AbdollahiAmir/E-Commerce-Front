@@ -51,6 +51,8 @@ export const routes: Routes = [
       { path: 'settings', canActivate: [permissionGuard], data: { permission: 'settings.manage' }, loadComponent: () => import('./features/settings/settings-page').then((m) => m.SettingsPage) },
       { path: 'pages', canActivate: [permissionGuard], data: { permission: ['pages.view', 'pages.manage'] }, loadComponent: () => import('./features/pages/pages-management-page').then((m) => m.PagesManagementPage) },
       { path: 'pages/static/home', canActivate: [permissionGuard], data: { permission: 'pages.manage', staticPageEditor: true }, loadComponent: () => import('../../../storefront/src/app/features/storefront/storefront-entry-page').then((m) => m.StorefrontEntryPage) },
+      { path: 'pages/static/products', canActivate: [permissionGuard], data: { permission: 'pages.manage', staticPageEditor: true }, loadComponent: () => import('../../../storefront/src/app/features/storefront/store-products-page').then((m) => m.StoreProductsPage) },
+      { path: 'pages/static/blog', canActivate: [permissionGuard], data: { permission: 'pages.manage', staticPageEditor: true }, loadComponent: () => import('../../../storefront/src/app/features/storefront/blog-index-page').then((m) => m.BlogIndexPage) },
       { path: 'contact-messages', canActivate: [permissionGuard], data: { permission: ['contact.view', 'contact.manage'] }, loadComponent: () => import('./features/pages/contact-messages-page').then((m) => m.ContactMessagesPage) },
     ],
   },
