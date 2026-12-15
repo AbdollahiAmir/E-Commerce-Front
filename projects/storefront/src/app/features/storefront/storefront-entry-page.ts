@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, Renderer2, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { RouterLink } from '@angular/router';
 import { BlogApiService } from '../../../../../admin/src/app/core/blog/blog-api.service';
 import { PublicBlogPostList } from '../../../../../admin/src/app/core/blog/blog.models';
@@ -18,6 +19,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
   imports: [RouterLink, IconComponent],
   template: `
     <section class="home-shell" aria-label="صفحه اصلی فروشگاه">
+      @if (isStaticEditMode()) { <div class="sticky top-0 z-50 flex items-center justify-between gap-3 border border-indigo-300 bg-white p-3 text-sm shadow-lg" dir="rtl"><span class="font-semibold text-slate-800">حالت ویرایش درجا · متن‌ها را در محل خود تغییر دهید</span><button type="button" (click)="saveStaticPage()" [disabled]="savingStaticPage()" class="rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white disabled:opacity-50">{{ savingStaticPage() ? 'در حال ذخیره…' : 'ذخیره تغییرات' }}</button></div> }
       @if (siteError()) {
         <div role="alert" class="home-alert">
           {{ siteError() }}
@@ -182,6 +184,9 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
   
 })
 export class StorefrontEntryPage implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly editMode = signal(false);
+  private readonly savingStaticPage = signal(false);
   private readonly api = inject(SiteSettingsApiService);
   private readonly pagesApi = inject(PagesApiService);
   private readonly blogApi = inject(BlogApiService);
@@ -205,8 +210,10 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   private faviconLink: HTMLLinkElement | null = null;
 
   ngOnInit(): void {
+    this.editMode.set(this.route.snapshot.data['staticPageEditor'] === true);
     this.loadPublicSite();
-    this.pagesApi.getPublicStaticPage('home').subscribe({
+    const pageRequest = this.editMode() ? this.pagesApi.getStaticPage('home') : this.pagesApi.getPublicStaticPage('home');
+    pageRequest.subscribe({
       next: page => {
         this.homePage.set(page);
         this.homePageLoading.set(false);
@@ -231,6 +238,29 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
     this.blogApi.getPublished(1, 3, { sort: 'newest' }).subscribe({
       next: result => { this.latestPosts.set(result.items); this.blogLoading.set(false); },
       error: () => this.blogLoading.set(false),
+    });
+  }
+
+  protected isStaticEditMode(): boolean { return this.editMode(); }
+
+  protected updateStaticText(key: string, event: Event): void {
+    if (!this.editMode()) return;
+    const text = (event.target as HTMLElement).innerText;
+    const current = this.homePage();
+    if (!current) return;
+    const slots = current.slots.map(slot => slot.key === key ? { ...slot, text } : slot);
+    if (!slots.some(slot => slot.key === key)) slots.push({ key, type: 'text', text, url: null, mediaId: null, imageUrl: null, alt: null });
+    this.homePage.set({ ...current, slots });
+  }
+
+  protected saveStaticPage(): void {
+    if (!this.editMode() || this.savingStaticPage()) return;
+    const current = this.homePage();
+    if (!current) return;
+    this.savingStaticPage.set(true);
+    this.pagesApi.saveStaticPage('home', { slots: current.slots.map(slot => ({ key: slot.key, type: slot.type, text: slot.text, url: slot.url, mediaId: slot.mediaId, alt: slot.alt })) }).subscribe({
+      next: saved => { this.homePage.set(saved); this.savingStaticPage.set(false); },
+      error: () => this.savingStaticPage.set(false),
     });
   }
 
