@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
 import { StaticPageContent } from '../../../../../admin/src/app/core/pages/pages.models';
@@ -13,6 +13,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
   imports: [ReactiveFormsModule, RouterLink, IconComponent],
   template: `
     <section>
+      @if (isStaticEditMode()) { <div class="sticky top-0 z-50 mb-4 flex items-center justify-between gap-3 border border-indigo-300 bg-white p-3 text-sm shadow-lg" dir="rtl"><span class="font-semibold text-slate-800">حالت ویرایش درجا · متن‌ها را در محل خود تغییر دهید</span><button type="button" (click)="saveStaticPage()" [disabled]="savingStaticPage()" class="rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white disabled:opacity-50">{{ savingStaticPage() ? 'در حال ذخیره…' : 'ذخیره تغییرات' }}</button></div> }
       <header class="products-page-heading">
         <div>
           <p class="products-page-heading__eyebrow">{{ staticText('heading.eyebrow', 'فروشگاه') }}</p>
@@ -206,6 +207,9 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
 `],
 })
 export class StoreProductsPage {
+  private readonly route = inject(ActivatedRoute);
+  private readonly editMode = signal(false);
+  protected readonly savingStaticPage = signal(false);
   private readonly api = inject(StoreApiService);
   private readonly pagesApi = inject(PagesApiService);
   protected readonly staticPage = signal<StaticPageContent | null>(null);
@@ -233,11 +237,36 @@ export class StoreProductsPage {
   protected readonly categoryPath = signal<StoreCategory[]>([]);
 
   constructor() {
-    this.pagesApi.getPublicStaticPage('products').subscribe({ next: page => this.staticPage.set(page), error: () => undefined });
+    this.editMode.set(this.route.snapshot.data['staticPageEditor'] === true);
+    const staticPageRequest = this.editMode() ? this.pagesApi.getStaticPage('products') : this.pagesApi.getPublicStaticPage('products');
+    staticPageRequest.subscribe({ next: page => this.staticPage.set(page), error: () => undefined });
     this.api.getCategories().subscribe({ next: (items) => this.categories.set(items), error: () => undefined });
     this.api.getBrands().subscribe({ next: (items) => this.brands.set(items), error: () => undefined });
     this.loadFilters();
     this.load();
+  }
+
+  protected isStaticEditMode(): boolean { return this.editMode(); }
+
+  protected updateStaticText(key: string, event: Event): void {
+    if (!this.editMode()) return;
+    const text = (event.target as HTMLElement).innerText;
+    const current = this.staticPage();
+    if (!current) return;
+    const slots = current.slots.map(slot => slot.key === key ? { ...slot, text } : slot);
+    if (!slots.some(slot => slot.key === key)) slots.push({ key, type: 'text', text, url: null, mediaId: null, imageUrl: null, alt: null });
+    this.staticPage.set({ ...current, slots });
+  }
+
+  protected saveStaticPage(): void {
+    if (!this.editMode() || this.savingStaticPage()) return;
+    const current = this.staticPage();
+    if (!current) return;
+    this.savingStaticPage.set(true);
+    this.pagesApi.saveStaticPage('products', { slots: current.slots.map(slot => ({ key: slot.key, type: slot.type, text: slot.text, url: slot.url, mediaId: slot.mediaId, alt: slot.alt })) }).subscribe({
+      next: saved => { this.staticPage.set(saved); this.savingStaticPage.set(false); },
+      error: () => this.savingStaticPage.set(false),
+    });
   }
 
   protected staticText(key: string, fallback: string): string {
