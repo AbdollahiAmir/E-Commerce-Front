@@ -16,9 +16,9 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       @if (isStaticEditMode()) { <div class="sticky top-0 z-50 mb-4 flex items-center justify-between gap-3 border border-indigo-300 bg-white p-3 text-sm shadow-lg" dir="rtl"><span class="font-semibold text-slate-800">حالت ویرایش درجا · متن‌ها را در محل خود تغییر دهید</span><button type="button" (click)="saveStaticPage()" [disabled]="savingStaticPage()" class="rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white disabled:opacity-50">{{ savingStaticPage() ? 'در حال ذخیره…' : 'ذخیره تغییرات' }}</button></div> }
       <header class="products-page-heading">
         <div>
-          <p class="products-page-heading__eyebrow">{{ staticText('heading.eyebrow', 'فروشگاه') }}</p>
-          <h1>{{ staticText('heading.title', 'محصولات') }}</h1>
-          <p>{{ staticText('heading.description', 'محصولات را بررسی کنید، جزئیات را مقایسه کنید و انتخابی آگاهانه داشته باشید.') }}</p>
+          <p class="products-page-heading__eyebrow"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="$event.preventDefault(); $event.stopPropagation()" (blur)="updateStaticText('heading.eyebrow', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('heading.eyebrow', 'فروشگاه') }}</span></p>
+          <h1><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="$event.preventDefault(); $event.stopPropagation()" (blur)="updateStaticText('heading.title', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('heading.title', 'محصولات') }}</span></h1>
+          <p><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="$event.preventDefault(); $event.stopPropagation()" (blur)="updateStaticText('heading.description', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('heading.description', 'محصولات را بررسی کنید، جزئیات را مقایسه کنید و انتخابی آگاهانه داشته باشید.') }}</span></p>
         </div>
         <span class="products-page-heading__count">{{ totalCount().toLocaleString('fa-IR') }} محصول</span>
       </header>
@@ -27,7 +27,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-bold text-[var(--color-heading)]">{{ categoryPath().length ? 'زیر‌دسته‌ها' : staticText('categories.title', 'دسته‌بندی‌های محصولات') }}</h2>
-            <p class="mt-1 text-xs leading-6 text-[var(--color-text-muted)]">{{ staticText('categories.description', 'برای دیدن زیر‌دسته‌ها یا محدود کردن محصولات، یک دسته را انتخاب کنید.') }}</p>
+            <p class="mt-1 text-xs leading-6 text-[var(--color-text-muted)]"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="$event.preventDefault(); $event.stopPropagation()" (blur)="updateStaticText('categories.description', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('categories.description', 'برای دیدن زیر‌دسته‌ها یا محدود کردن محصولات، یک دسته را انتخاب کنید.') }}</span></p>
           </div>
           @if (categoryPath().length) {
             <button type="button" (click)="goToParentCategory()" class="border border-[var(--color-border)] px-3 py-2 text-xs font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface)]">بازگشت</button>
