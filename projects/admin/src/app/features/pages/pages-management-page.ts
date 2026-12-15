@@ -237,8 +237,7 @@ export class PagesManagementPage implements OnInit {
   }
 
   protected openInlineStaticEditor(key: StaticPageKey): void {
-    if (key === 'home') { void this.router.navigate(['/admin/pages/static/home']); return; }
-    this.editStaticPage(key);
+    void this.router.navigate(['/admin/pages/static', key]);
   }
 
   protected editStaticPage(key: StaticPageKey): void {
