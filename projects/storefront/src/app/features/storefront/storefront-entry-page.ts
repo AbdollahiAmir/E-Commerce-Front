@@ -13,10 +13,11 @@ import { PublicSite } from '../../../../../admin/src/app/core/settings/site-sett
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
+import { MediaCenterComponent } from '../../../../../admin/src/app/shared/media-center/media-center.component';
 
 @Component({
   selector: 'app-storefront-entry',
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink, IconComponent, MediaCenterComponent],
   template: `
     <section class="home-shell" aria-label="صفحه اصلی فروشگاه">
       @if (isStaticEditMode()) { <div class="sticky top-0 z-50 flex items-center justify-between gap-3 border border-indigo-300 bg-white p-3 text-sm shadow-lg" dir="rtl"><span class="font-semibold text-slate-800">حالت ویرایش درجا · متن‌ها را در محل خود تغییر دهید</span><button type="button" (click)="saveStaticPage()" [disabled]="savingStaticPage()" class="rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white disabled:opacity-50">{{ savingStaticPage() ? 'در حال ذخیره…' : 'ذخیره تغییرات' }}</button></div> }
@@ -36,7 +37,9 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           <h1>{{ staticText('hero.title', 'انتخابی دقیق، خریدی آسان.') }}</h1>
           <p class="home-hero__description">{{ staticText('hero.subtitle', 'محصولات فروشگاه را بررسی کنید، جزئیات را مقایسه کنید و انتخابی متناسب با نیازتان داشته باشید.') }}</p>
           <div class="home-hero__actions">
+            @if (isStaticEditMode()) { <label class="w-full text-xs font-semibold text-slate-600">نشانی دکمه محصولات<input dir="ltr" [value]="staticUrl('hero.primaryLink', '/products')" (change)="updateStaticUrl('hero.primaryLink', $event)" class="mt-1 h-9 w-full rounded border border-indigo-200 bg-white px-2 text-slate-900"></label> }
             <a [href]="staticUrl('hero.primaryLink', '/products')" class="home-button home-button--primary">{{ staticText('hero.primaryLabel', 'مشاهده محصولات') }} <app-icon name="arrow-left" size="16" /></a>
+            @if (isStaticEditMode()) { <label class="w-full text-xs font-semibold text-slate-600">نشانی دکمه راهنمای خرید<input dir="ltr" [value]="staticUrl('hero.secondaryLink', '/blog')" (change)="updateStaticUrl('hero.secondaryLink', $event)" class="mt-1 h-9 w-full rounded border border-indigo-200 bg-white px-2 text-slate-900"></label> }
             <a [href]="staticUrl('hero.secondaryLink', '/blog')" class="home-button home-button--quiet">{{ staticText('hero.secondaryLabel', 'راهنمای خرید') }}</a>
           </div>
           <div class="home-hero__meta">
@@ -45,6 +48,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         </div>
 
         <div class="home-hero__visual">
+          @if (isStaticEditMode()) { <div class="mb-3 w-full rounded-lg border border-indigo-200 bg-white p-3"><app-media-center label="تصویر اصلی صفحه" [selectedIds]="staticSlotMediaId('hero.image') ? [staticSlotMediaId('hero.image')!] : []" (selectedIdsChange)="updateStaticImage('hero.image', $event)" /></div> }
           @if (staticSlotImageUrl('hero.image'); as heroImage) {
             <div class="home-featured-product__image home-hero-static-image"><img [src]="heroImage" [alt]="staticSlotAlt('hero.image', 'تصویر صفحه اصلی')" fetchpriority="high"></div>
           } @else if (heroProduct(); as product) {
@@ -242,6 +246,26 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   }
 
   protected isStaticEditMode(): boolean { return this.editMode(); }
+
+  protected staticSlotMediaId(key: string): string | null { return this.homePage()?.slots.find(slot => slot.key === key)?.mediaId ?? null; }
+
+  protected updateStaticUrl(key: string, event: Event): void {
+    if (!this.editMode()) return;
+    const url = (event.target as HTMLInputElement).value.trim();
+    const current = this.homePage(); if (!current) return;
+    const slots = current.slots.map(slot => slot.key === key ? { ...slot, type: 'link' as const, url } : slot);
+    if (!slots.some(slot => slot.key === key)) slots.push({ key, type: 'link', text: null, url, mediaId: null, imageUrl: null, alt: null });
+    this.homePage.set({ ...current, slots });
+  }
+
+  protected updateStaticImage(key: string, ids: string[]): void {
+    if (!this.editMode()) return;
+    const current = this.homePage(); if (!current) return;
+    const mediaId = ids[0] ?? null;
+    const slots = current.slots.map(slot => slot.key === key ? { ...slot, type: 'image' as const, mediaId } : slot);
+    if (!slots.some(slot => slot.key === key)) slots.push({ key, type: 'image', text: null, url: null, mediaId, imageUrl: null, alt: null });
+    this.homePage.set({ ...current, slots });
+  }
 
   protected updateStaticText(key: string, event: Event): void {
     if (!this.editMode()) return;
