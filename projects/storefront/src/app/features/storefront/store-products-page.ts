@@ -102,23 +102,47 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       </form>
 
       @if (filterOptions()?.attributes?.length) {
-        <details class="mb-6 border border-[var(--color-border)] bg-[var(--color-card-background)] p-4" open>
-          <summary class="cursor-pointer text-sm font-bold text-[var(--color-heading)]">فیلتر بر اساس ویژگی‌ها</summary>
-          <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            @for (attribute of filterOptions()!.attributes; track attribute.code) {
-              <fieldset class="min-w-0">
-                <legend class="mb-2 text-xs font-bold text-[var(--color-text)]">{{ attribute.name }}</legend>
-                <div class="flex flex-wrap gap-2">
-                  @for (option of attribute.values; track option.value) {
-                    <label class="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[var(--color-border)] px-2.5 py-2 text-xs text-[var(--color-text)]">
-                      <input type="checkbox" [checked]="isAttributeSelected(attribute.code,option.value)" (change)="toggleAttributeFilter(attribute.code,option.value,$any($event.target).checked)" class="accent-[var(--color-primary)]">
-                      @if (attribute.isColor && option.colorCode) { <span class="size-3 rounded-full border border-black/10" [style.background-color]="option.colorCode"></span> }
-                      <span>{{ option.value }}</span><span class="text-[10px] text-[var(--color-text-muted)]">({{ option.count }})</span>
-                    </label>
-                  }
-                </div>
-              </fieldset>
+        <details class="attribute-filter mb-6" open>
+          <summary class="attribute-filter__summary">
+            <span class="attribute-filter__summary-icon"><app-icon name="sliders-horizontal" size="18" /></span>
+            <span class="min-w-0 flex-1">
+              <strong>فیلتر بر اساس ویژگی‌ها</strong>
+              <small>ویژگی‌های موردنظر را انتخاب کنید تا محصولات دقیق‌تر نمایش داده شوند.</small>
+            </span>
+            @if (selectedAttributeFilters().length) {
+              <span class="attribute-filter__selected-count">{{ selectedAttributeFilters().length.toLocaleString('fa-IR') }} انتخاب</span>
             }
+            <span class="attribute-filter__chevron"><app-icon name="chevron-down" size="18" /></span>
+          </summary>
+          <div class="attribute-filter__body">
+            <div class="attribute-filter__toolbar">
+              <span>{{ filterOptions()!.attributes.length.toLocaleString('fa-IR') }} گروه ویژگی</span>
+              @if (selectedAttributeFilters().length) {
+                <button type="button" (click)="clearAttributeFilters()" class="attribute-filter__clear">حذف همه انتخاب‌ها</button>
+              }
+            </div>
+            <div class="attribute-filter__grid">
+              @for (attribute of filterOptions()!.attributes; track attribute.code) {
+                <fieldset class="attribute-filter__group">
+                  <legend>
+                    <span>{{ attribute.name }}</span>
+                    <span class="attribute-filter__group-count">{{ attribute.values.length.toLocaleString('fa-IR') }} گزینه</span>
+                  </legend>
+                  <div class="attribute-filter__options">
+                    @for (option of attribute.values; track option.value) {
+                      <label class="attribute-filter__option" [class.attribute-filter__option--selected]="isAttributeSelected(attribute.code,option.value)" [class.attribute-filter__option--color]="attribute.isColor">
+                        <input type="checkbox" [checked]="isAttributeSelected(attribute.code,option.value)" (change)="toggleAttributeFilter(attribute.code,option.value,$any($event.target).checked)">
+                        @if (attribute.isColor && option.colorCode) {
+                          <span class="attribute-filter__swatch" [style.background-color]="option.colorCode"></span>
+                        }
+                        <span class="attribute-filter__option-name">{{ option.value }}</span>
+                        <span class="attribute-filter__option-count">{{ option.count.toLocaleString('fa-IR') }}</span>
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+              }
+            </div>
           </div>
         </details>
       }
@@ -146,6 +170,77 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
   `,
   styles: [`
     :host { display: block; min-width: 0; }
+    .attribute-filter {
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      border-radius: 1rem;
+      background: var(--color-card-background);
+      box-shadow: 0 8px 24px rgb(15 23 42 / .035);
+    }
+    .attribute-filter__summary {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      min-height: 4.5rem;
+      padding: 1rem 1.15rem;
+      cursor: pointer;
+      list-style: none;
+      color: var(--color-heading);
+      transition: background-color .2s ease;
+    }
+    .attribute-filter__summary::-webkit-details-marker { display: none; }
+    .attribute-filter__summary:hover { background: var(--color-surface); }
+    .attribute-filter__summary-icon {
+      display: grid;
+      width: 2.5rem;
+      height: 2.5rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+      border-radius: .8rem;
+      background: color-mix(in srgb, var(--color-primary) 9%, var(--color-card-background));
+      color: var(--color-primary);
+    }
+    .attribute-filter__summary strong { display: block; font-size: .9rem; font-weight: 800; }
+    .attribute-filter__summary small { display: block; margin-top: .2rem; color: var(--color-text-muted); font-size: .7rem; font-weight: 400; line-height: 1.7; }
+    .attribute-filter__selected-count {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--color-primary) 11%, var(--color-card-background));
+      padding: .35rem .7rem;
+      color: var(--color-primary);
+      font-size: .68rem;
+      font-weight: 800;
+    }
+    .attribute-filter__chevron { display: grid; flex: 0 0 auto; color: var(--color-text-muted); transition: transform .2s ease; }
+    .attribute-filter[open] .attribute-filter__chevron { transform: rotate(180deg); }
+    .attribute-filter__body { border-top: 1px solid var(--color-border); padding: 1rem; }
+    .attribute-filter__toolbar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .9rem; color: var(--color-text-muted); font-size: .7rem; }
+    .attribute-filter__clear { color: var(--color-primary); font-size: .7rem; font-weight: 700; }
+    .attribute-filter__clear:hover { text-decoration: underline; }
+    .attribute-filter__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
+    .attribute-filter__group { min-width: 0; border: 1px solid var(--color-border); border-radius: .85rem; padding: .9rem; background: var(--color-card-background); }
+    .attribute-filter__group legend { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .5rem; color: var(--color-heading); font-size: .76rem; font-weight: 800; }
+    .attribute-filter__group-count { flex: 0 0 auto; border-radius: 999px; background: var(--color-surface); padding: .2rem .5rem; color: var(--color-text-muted); font-size: .62rem; font-weight: 500; }
+    .attribute-filter__options { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .8rem; }
+    .attribute-filter__option { display: inline-flex; min-height: 2.2rem; max-width: 100%; align-items: center; gap: .45rem; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-surface); padding: .4rem .6rem; color: var(--color-text); cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease, box-shadow .15s ease; }
+    .attribute-filter__option:hover { border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border)); }
+    .attribute-filter__option--selected { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 9%, var(--color-card-background)); color: var(--color-heading); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 18%, transparent); }
+    .attribute-filter__option input { width: .9rem; height: .9rem; flex: 0 0 auto; accent-color: var(--color-primary); cursor: pointer; }
+    .attribute-filter__option-name { overflow: hidden; font-size: .68rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .attribute-filter__option-count { flex: 0 0 auto; color: var(--color-text-muted); font-size: .6rem; }
+    .attribute-filter__swatch { width: 1rem; height: 1rem; flex: 0 0 auto; border: 1px solid rgb(0 0 0 / .14); border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+    @media (max-width: 900px) { .attribute-filter__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) {
+      .attribute-filter__summary { gap: .6rem; padding: .85rem; }
+      .attribute-filter__summary-icon { width: 2.2rem; height: 2.2rem; }
+      .attribute-filter__summary small { max-width: 15rem; }
+      .attribute-filter__selected-count { font-size: .6rem; padding: .3rem .5rem; }
+      .attribute-filter__body { padding: .75rem; }
+      .attribute-filter__grid { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+      .attribute-filter__group { padding: .8rem; }
+    }
+
     .products-page-heading, .blog-page-heading {
       box-sizing: border-box;
       display: grid;
@@ -325,6 +420,7 @@ export class StoreProductsPage {
   protected priceFloor(): number { return Math.max(0, this.filterOptions()?.minPrice ?? 0); }
   protected priceLimit(): number { return Math.max(this.priceFloor(), this.filterOptions()?.maxPrice ?? 100000000); }
   protected isAttributeSelected(code: string, value: string): boolean { return this.selectedAttributeFilters().includes(`${code}:${value}`); }
+  protected clearAttributeFilters(): void { this.selectedAttributeFilters.set([]); this.page.set(1); this.load(); }
   protected toggleAttributeFilter(code: string, value: string, checked: boolean): void {
     const key = `${code}:${value}`;
     this.selectedAttributeFilters.update(items => checked ? [...new Set([...items, key])] : items.filter(item => item !== key));
