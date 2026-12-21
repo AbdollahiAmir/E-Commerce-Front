@@ -314,7 +314,7 @@ export class PublicPageBlockComponent {
     return typeof token === 'string' ? this.tokenValue('radius',token) : '';
   }
   private paletteColor(token: string): string {
-    const colors: Record<string,string> = { primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a', none:'transparent' };
+    const colors: Record<string,string> = { primary:'var(--color-primary)', secondary:'var(--color-secondary)', accent:'var(--color-accent)', surface:'var(--color-surface)', muted:'var(--color-surface-alt)', dark:'var(--color-footer-background)', none:'transparent' };
     return colors[token] ?? 'transparent';
   }
   safeSize(value: unknown): string { if (typeof value !== 'string' && typeof value !== 'number') return ''; const raw = String(value).trim(); if (/^(auto|0|\d+(?:px|rem|%|vh))$/.test(raw)) return raw; return this.tokenValue('spacing', raw) || this.tokenValue('contentWidth', raw); }
@@ -349,7 +349,7 @@ export class PublicPageBlockComponent {
     }
     if (style.maxWidth) css.push(`max-width:${this.safeSize(style.maxWidth)}`);
     if (style.backgroundImage && typeof style.backgroundImage.url === 'string') {
-      const overlay = style.backgroundOverlay === 'dark' ? 'rgb(15 23 42 / .45)' : style.backgroundOverlay === 'light' ? 'rgb(255 255 255 / .45)' : 'transparent';
+      const overlay = style.backgroundOverlay === 'dark' ? 'var(--color-overlay)' : style.backgroundOverlay === 'light' ? 'color-mix(in srgb, var(--color-background) 45%, transparent)' : 'transparent';
       css.push(`background-image:linear-gradient(${overlay},${overlay}),url("${style.backgroundImage.url}")`, 'background-size:cover', 'background-position:center');
     }
     spacing(style.padding,'padding'); spacing(style.margin,'margin');
