@@ -299,7 +299,7 @@ export class PublicPageBlockComponent {
       spacing: { none:'0', xs:'.25rem', sm:'.5rem', md:'1rem', lg:'1.5rem', xl:'2rem' },
       contentWidth: { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' },
       radius: { none:'0', sm:'.25rem', md:'.5rem', lg:'.75rem', full:'9999px' },
-      shadow: { none:'none', sm:'0 1px 2px rgb(15 23 42 / .08)', md:'0 4px 12px rgb(15 23 42 / .10)', lg:'0 12px 28px rgb(15 23 42 / .14)' },
+      shadow: { none:'none', sm:'0 1px 2px var(--color-shadow)', md:'0 4px 12px var(--color-shadow)', lg:'0 12px 28px var(--color-shadow)' },
     };
     return values[group]?.[token] ?? '';
   }
