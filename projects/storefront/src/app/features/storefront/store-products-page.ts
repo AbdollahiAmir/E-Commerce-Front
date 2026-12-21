@@ -175,7 +175,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       border: 1px solid var(--color-border);
       border-radius: 1rem;
       background: var(--color-card-background);
-      box-shadow: 0 8px 24px rgb(15 23 42 / .035);
+      box-shadow: 0 8px 24px var(--color-shadow);
     }
     .attribute-filter__summary {
       display: flex;
@@ -229,7 +229,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     .attribute-filter__option input { width: .9rem; height: .9rem; flex: 0 0 auto; accent-color: var(--color-primary); cursor: pointer; }
     .attribute-filter__option-name { overflow: hidden; font-size: .68rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
     .attribute-filter__option-count { flex: 0 0 auto; color: var(--color-text-muted); font-size: .6rem; }
-    .attribute-filter__swatch { width: 1rem; height: 1rem; flex: 0 0 auto; border: 1px solid rgb(0 0 0 / .14); border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+    .attribute-filter__swatch { width: 1rem; height: 1rem; flex: 0 0 auto; border: 1px solid var(--color-border); border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-card-background) 20%, transparent); }
     @media (max-width: 900px) { .attribute-filter__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) {
       .attribute-filter__summary { gap: .6rem; padding: .85rem; }
