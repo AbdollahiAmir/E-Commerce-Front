@@ -26,9 +26,9 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
       min-height: 0;
       flex-direction: column;
       overflow: hidden;
-      background-color: var(--color-card-background, var(--color-background, #fff));
-      color: var(--color-text, #172033);
-      box-shadow: 0 20px 60px rgb(15 23 42 / 20%);
+      background-color: var(--color-card-background);
+      color: var(--color-text);
+      box-shadow: 0 20px 60px var(--color-shadow);
     }
   `],
   template: `
