@@ -76,7 +76,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
                           <button type="button" (click)="setGuestQuantity(item,item.quantity+1)" [disabled]="item.quantity>=item.maxQuantity" [attr.aria-label]="'افزایش تعداد ' + item.productName" class="flex size-8 items-center justify-center border border-[var(--color-border)] text-sm disabled:opacity-30">+</button>
                           <button type="button" (click)="removeGuest(item)" [attr.aria-label]="'حذف ' + item.productName" class="ms-1 text-xs font-semibold text-rose-600">حذف</button>
                         </div>
-                        <div class="text-end"><span class="block text-[10px] text-[var(--color-text-muted)]">مبلغ</span><b class="whitespace-nowrap text-sm text-[var(--color-heading)]">{{ money(item.unitPrice*item.quantity) }}</b></div>
+                        <div class="text-end"><span class="block text-[10px] text-[var(--color-text-muted)]">مبلغ</span><b class="whitespace-nowrap text-sm text-[var(--color-price)]">{{ money(item.unitPrice*item.quantity) }}</b></div>
                       </div>
                     </div>
                   </article>
@@ -98,7 +98,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
                           <button type="button" (click)="setQuantity(item,item.quantity+1)" [disabled]="busy() || !item.isAvailable || item.quantity>=item.availableQuantity" [attr.aria-label]="'افزایش تعداد ' + item.productName" class="flex size-8 items-center justify-center border border-[var(--color-border)] text-sm disabled:opacity-30">+</button>
                           <button type="button" (click)="removeItem(item)" [disabled]="busy()" [attr.aria-label]="'حذف ' + item.productName" class="ms-1 text-xs font-semibold text-rose-600 disabled:opacity-40">حذف</button>
                         </div>
-                        <div class="text-end"><span class="block text-[10px] text-[var(--color-text-muted)]">مبلغ</span><b class="whitespace-nowrap text-sm text-[var(--color-heading)]">{{ money(item.lineTotal) }}</b></div>
+                        <div class="text-end"><span class="block text-[10px] text-[var(--color-text-muted)]">مبلغ</span><b class="whitespace-nowrap text-sm text-[var(--color-price)]">{{ money(item.lineTotal) }}</b></div>
                       </div>
                     </div>
                   </article>
