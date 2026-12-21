@@ -66,7 +66,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
                   @for (variant of variants(); track variant.id) {
                     <tr>
                       <td class="px-5 py-4 text-sm font-semibold text-slate-800" dir="ltr">{{ variant.sku }}</td>
-                      <td class="px-4 py-4 text-sm text-slate-600">{{ formatMoney(variant.price) }}</td>
+                      <td class="px-4 py-4 text-sm text-[var(--color-price)]">{{ formatMoney(variant.price) }}</td>
                       <td class="px-4 py-4 text-sm text-slate-600">{{ variant.costPrice == null ? '—' : formatMoney(variant.costPrice) }}</td>
                       @if (product()?.type !== 'Downloadable') { <td class="px-4 py-4 text-sm text-slate-600">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</td> }
                       <td class="px-4 py-4"><button *appHasPermission="'products.activate'" type="button" (click)="toggleVariantActive(variant)" [disabled]="busyVariantId() === variant.id" [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></td>
@@ -90,7 +90,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
               @for (variant of variants(); track variant.id) {
                 <article class="rounded-xl border border-slate-100 p-4">
                   <div class="flex items-center justify-between gap-3"><strong class="text-sm" dir="ltr">{{ variant.sku }}</strong><button *appHasPermission="'products.activate'" type="button" (click)="toggleVariantActive(variant)" [disabled]="busyVariantId() === variant.id" [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1 text-xs disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></div>
-                  <div class="mt-3 grid grid-cols-2 gap-3 text-xs"><div><p class="text-slate-400">قیمت</p><p class="mt-1 font-semibold">{{ formatMoney(variant.price) }}</p></div>@if (product()?.type !== 'Downloadable') { <div><p class="text-slate-400">موجودی</p><p class="mt-1 font-semibold">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div> }</div>
+                  <div class="mt-3 grid grid-cols-2 gap-3 text-xs"><div><p class="text-slate-400">قیمت</p><p class="mt-1 font-semibold text-[var(--color-price)]">{{ formatMoney(variant.price) }}</p></div>@if (product()?.type !== 'Downloadable') { <div><p class="text-slate-400">موجودی</p><p class="mt-1 font-semibold">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div> }</div>
                   <div class="mt-4 flex flex-wrap gap-2">
                     <button *appHasPermission="'products.edit'" type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">ویرایش</button>
                     @if (product()?.type !== 'Downloadable') { <button *appHasPermission="'products.edit'" type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">اصلاح موجودی</button> }
