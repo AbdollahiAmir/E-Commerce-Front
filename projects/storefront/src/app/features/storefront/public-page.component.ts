@@ -35,7 +35,7 @@ export class PublicPageComponent implements OnInit {
   readonly error = signal('');
 
   pageContentWidth(token: string | null | undefined): string { const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[token ?? 'normal'] ?? '64rem'; }
-  pageBackground(token: string | null | undefined): string { const colors: Record<string,string> = { none:'transparent', primary:'#4f46e5', secondary:'#e2e8f0', accent:'#fef3c7', surface:'#ffffff', muted:'#f1f5f9', dark:'#0f172a' }; return colors[token ?? 'none'] ?? 'transparent'; }
+  pageBackground(token: string | null | undefined): string { const colors: Record<string,string> = { none:'transparent', primary:'var(--color-primary)', secondary:'var(--color-secondary)', accent:'var(--color-accent)', surface:'var(--color-surface)', muted:'var(--color-surface-alt)', dark:'var(--color-footer-background)' }; return colors[token ?? 'none'] ?? 'transparent'; }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
