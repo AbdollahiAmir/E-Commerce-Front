@@ -68,9 +68,9 @@ export class ThemeService {
         else document.documentElement.style.removeProperty(`--color-${key}`);
       }
       if (palette) {
-        document.documentElement.style.setProperty('--color-danger', palette['error'] ?? palette['primary'] ?? '#b91c1c');
-        document.documentElement.style.setProperty('--color-surface-hover', palette['surface-alt'] ?? palette['surface'] ?? '#eef0f4');
-        document.documentElement.style.setProperty('--color-selected-background', palette['surface-alt'] ?? palette['surface'] ?? '#eef0f4');
+        document.documentElement.style.setProperty('--color-danger', palette['error'] ?? palette['primary'] ?? 'var(--color-error, var(--color-primary))');
+        document.documentElement.style.setProperty('--color-surface-hover', palette['surface-alt'] ?? palette['surface'] ?? 'var(--color-surface)');
+        document.documentElement.style.setProperty('--color-selected-background', palette['surface-alt'] ?? palette['surface'] ?? 'var(--color-surface)');
       }
       this.appliedColorKeys = new Set(Object.keys(palette ?? {}));
     }
