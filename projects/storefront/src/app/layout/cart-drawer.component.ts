@@ -34,7 +34,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
   template: `
     <button #triggerButton type="button" (click)="openDrawer()" class="relative flex size-10 items-center justify-center rounded-none border border-[var(--color-border)] text-[var(--color-text)] transition hover:bg-[var(--color-surface)]" aria-label="باز کردن سبد خرید">
       <app-icon name="shopping-bag" size="20" />
-      @if (cartCount() > 0) { <span class="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-[var(--color-primary)] px-1 text-[10px] font-bold leading-5 text-white">{{ cartCount() > 99 ? '۹۹+' : cartCount().toLocaleString('fa-IR') }}</span> }
+      @if (cartCount() > 0) { <span class="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-[var(--color-primary)] px-1 text-[10px] font-bold leading-5 text-[var(--color-on-primary)]">{{ cartCount() > 99 ? '۹۹+' : cartCount().toLocaleString('fa-IR') }}</span> }
     </button>
 
     @if (opened()) {
