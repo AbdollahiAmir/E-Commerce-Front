@@ -159,7 +159,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
               <div class="p-4">
                 @if (product.brandName) { <p class="text-[11px] font-semibold text-[var(--color-primary)]">{{ product.brandName }}</p> }
                 <h2 class="mt-1 line-clamp-2 min-h-12 font-bold leading-6 text-[var(--color-heading)] group-hover:text-[var(--color-primary)]">{{ product.name }}</h2>
-                <div class="mt-4 flex items-center justify-between gap-2"><p class="text-sm font-bold text-[var(--color-heading)]">{{ priceRange(product) }}</p><span [class]="product.inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'" class="rounded-[3px] px-2.5 py-1 text-[10px] font-semibold">{{ product.inStock ? 'موجود' : 'ناموجود' }}</span></div>
+                <div class="mt-4 flex items-center justify-between gap-2"><p class="text-sm font-bold text-[var(--color-price)]">{{ priceRange(product) }}</p><span [class]="product.inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'" class="rounded-[3px] px-2.5 py-1 text-[10px] font-semibold">{{ product.inStock ? 'موجود' : 'ناموجود' }}</span></div>
               </div>
             </a>
           }
