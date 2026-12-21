@@ -126,7 +126,7 @@ export class PublicPageComponent implements OnInit {
                   <div class="p-3">
                     @if (product['brandName']) { <span class="text-[10px] font-semibold text-indigo-600">{{ product['brandName'] }}</span> }
                     <h3 class="mt-1 line-clamp-2 min-h-10 text-xs leading-5 font-bold text-slate-800 group-hover:text-indigo-700">{{ product['name'] }}</h3>
-                    <p class="mt-3 text-sm font-extrabold text-slate-900">{{ formatProductPrice(product['minPrice']) }} تومان</p>
+                    <p class="mt-3 text-sm font-extrabold text-[var(--color-price)]">{{ formatProductPrice(product['minPrice']) }} تومان</p>
                     @if (productHasPriceRange(product)) { <p class="mt-1 text-[10px] text-slate-400">تا {{ formatProductPrice(product['maxPrice']) }} تومان</p> }
                     <span class="mt-2 block text-[10px]" [class.text-emerald-700]="productCardInStock(product)" [class.text-rose-600]="!productCardInStock(product)">{{ productCardInStock(product) ? 'موجود' : 'ناموجود' }}</span>
                   </div>
