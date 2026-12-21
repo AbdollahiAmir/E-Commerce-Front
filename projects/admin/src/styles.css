@@ -114,8 +114,11 @@ footer.bg-white .text-slate-500 {
   background-color: var(--color-disabled-background) !important;
   color: var(--color-disabled-text) !important;
 }
-.text-white {
-  color: var(--color-on-primary);
+/* Use the backend's foreground token only on primary actions. Status buttons
+   (success/error/warning) keep their own high-contrast white foreground. */
+.bg-indigo-600.text-white,
+.bg-indigo-700.text-white {
+  color: var(--color-on-primary) !important;
 }
 .bg-indigo-600 {
   background-color: var(--color-primary) !important;
