@@ -394,17 +394,17 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
     }
   `,
   styles: [`
-    .page-builder-shell { color: #334155; isolation: isolate; }
-    .page-builder-topbar { box-shadow: 0 1px 3px rgb(15 23 42 / 4%); }
-    .page-builder-panel { min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .page-builder-shell { color: var(--color-text); isolation: isolate; }
+    .page-builder-topbar { background: var(--color-header-background); color: var(--color-header-text); border-color: var(--color-card-border); box-shadow: 0 1px 3px var(--color-shadow); }
+    .page-builder-panel { min-width: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--color-card-background); color: var(--color-text); border-color: var(--color-card-border); }
     .page-builder-workspace--preview { grid-template-columns: minmax(0, 1fr); }
     @media (min-width: 1024px) { .page-builder-workspace--locked:not(.page-builder-workspace--preview) { grid-template-columns: minmax(0, 1fr) 310px; } }
     .page-builder-workspace--preview > main { order: 1; width: 100%; max-width: none; padding: 20px; }
     .page-builder-canvas { width: 100%; container-type: inline-size; transition: max-width 240ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-    .page-builder-canvas__dropzone { background-image: radial-gradient(#dbe2ec 0.8px, transparent 0.8px); background-size: 18px 18px; transition: background-color 140ms ease, box-shadow 140ms ease; }
-    .page-builder-drop-active { outline:2px dashed #6366f1 !important; outline-offset:-3px; background-color:rgb(224 231 255 / .55) !important; }
+    .page-builder-canvas__dropzone { background-image: radial-gradient(var(--color-border) 0.8px, transparent 0.8px); background-size: 18px 18px; transition: background-color 140ms ease, box-shadow 140ms ease; }
+    .page-builder-drop-active { outline:2px dashed var(--color-primary) !important; outline-offset:-3px; background-color:color-mix(in srgb, var(--color-primary) 12%, transparent) !important; }
     .page-builder-block { border-color: transparent; }
-    .page-builder-block--selected { border-color: #6366f1; box-shadow: 0 0 0 3px rgb(99 102 241 / 10%); }
+    .page-builder-block--selected { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent); }
     .page-builder-block__toolbar { transition: opacity 120ms ease; }
     .page-builder-block__toolbar--active { opacity: 1 !important; }
     .page-builder-inline-editor { position: relative; z-index: 2; animation: page-builder-editor-in 140ms ease-out; }
