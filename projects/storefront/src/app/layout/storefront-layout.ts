@@ -127,14 +127,14 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
   `,
   styles: [`
     :host { display: block; width: 100%; min-width: 0; max-width: 100%; }
-    :host > .storefront-shell { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; background: var(--color-background, #f8fafc); color: var(--color-text, #0f172a); }
-    .storefront-header { background: var(--color-header-background, #fff); border-color: var(--color-border, #e2e8f0); color: var(--color-header-text, var(--color-text, #0f172a)); }
-    .storefront-header nav { color: var(--color-header-text, var(--color-text-muted, #475569)); }
-    .storefront-header a:hover { color: var(--color-link-hover, #1d4ed8); }
-    .storefront-footer { background: var(--color-footer-background, #111827); border-color: var(--color-border, #e2e8f0); color: var(--color-footer-text, #d1d5db); }
-    .storefront-footer h2, .storefront-footer p, .storefront-footer nav, .storefront-footer > div > div > p { color: var(--color-footer-text, #d1d5db); }
-    .storefront-footer a:hover { color: var(--color-link-hover, #8ab4ff); }
-    .storefront-footer .border-t { border-color: var(--color-border, #2e3440); }
+    :host > .storefront-shell { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; background: var(--color-background); color: var(--color-text); }
+    .storefront-header { background: var(--color-header-background); border-color: var(--color-border); color: var(--color-header-text); }
+    .storefront-header nav { color: var(--color-header-text); }
+    .storefront-header a:hover { color: var(--color-link-hover); }
+    .storefront-footer { background: var(--color-footer-background); border-color: var(--color-border); color: var(--color-footer-text); }
+    .storefront-footer h2, .storefront-footer p, .storefront-footer nav, .storefront-footer > div > div > p { color: var(--color-footer-text); }
+    .storefront-footer a:hover { color: var(--color-link-hover); }
+    .storefront-footer .border-t { border-color: var(--color-border); }
   `],
 })
 export class StorefrontLayout {
