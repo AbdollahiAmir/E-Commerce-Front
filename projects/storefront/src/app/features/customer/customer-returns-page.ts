@@ -32,7 +32,7 @@ import { ReturnDetails, ReturnListItem, ReturnStatus } from '../../../../../admi
                 <span [class]="statusClass(item.status)" class="rounded-full px-3 py-1 text-xs font-semibold">{{ statusLabel(item.status) }}</span>
               </div>
               <div class="mt-4 flex items-center justify-between border-t border-[var(--color-border)] pt-3">
-                <span class="text-xs text-[var(--color-text-muted)]">مبلغ بازگشت: {{ item.refundAmount === null ? 'در انتظار بررسی' : formatMoney(item.refundAmount) }}</span>
+                <span class="text-xs text-[var(--color-price)]">مبلغ بازگشت: {{ item.refundAmount === null ? 'در انتظار بررسی' : formatMoney(item.refundAmount) }}</span>
                 <button type="button" (click)="openReturn(item)" [disabled]="detailLoadingId() !== null" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs font-semibold text-[var(--color-primary)] disabled:opacity-40">{{ detailLoadingId() === item.id ? 'در حال دریافت...' : 'جزئیات' }}</button>
               </div>
             </article>
@@ -56,7 +56,7 @@ import { ReturnDetails, ReturnListItem, ReturnStatus } from '../../../../../admi
                 <div class="flex items-center justify-between gap-3 py-3"><div><p class="text-sm font-semibold text-[var(--color-heading)]">{{ line.productName }}</p><p class="mt-1 text-[11px] text-[var(--color-text-muted)]" dir="ltr">{{ line.sku }}{{ line.variantTitle ? ' · ' + line.variantTitle : '' }}</p></div><div class="text-left text-xs"><p class="font-semibold">{{ line.quantity }} عدد</p><p class="mt-1 text-[var(--color-text-muted)]">{{ formatMoney(line.netValue) }}</p></div></div>
               }
             </div>
-            <div class="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--color-border)] pt-4 text-sm"><div><p class="text-xs text-[var(--color-text-muted)]">مبلغ اقلام</p><p class="mt-1 font-semibold">{{ formatMoney(item.itemsValue) }}</p></div><div><p class="text-xs text-[var(--color-text-muted)]">مبلغ بازپرداخت</p><p class="mt-1 font-semibold">{{ item.refundAmount === null ? 'در انتظار بررسی' : formatMoney(item.refundAmount) }}</p></div></div>
+            <div class="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--color-border)] pt-4 text-sm"><div><p class="text-xs text-[var(--color-text-muted)]">مبلغ اقلام</p><p class="mt-1 font-semibold text-[var(--color-price)]">{{ formatMoney(item.itemsValue) }}</p></div><div><p class="text-xs text-[var(--color-text-muted)]">مبلغ بازپرداخت</p><p class="mt-1 font-semibold">{{ item.refundAmount === null ? 'در انتظار بررسی' : formatMoney(item.refundAmount) }}</p></div></div>
             @if (item.status === 'Requested') { <button type="button" (click)="cancelReturn(item)" [disabled]="busyId() !== null" class="mt-4 rounded-[4px] border border-rose-200 px-4 py-2.5 text-xs font-semibold text-rose-600 disabled:opacity-40">{{ busyId() === item.id ? 'در حال لغو...' : 'لغو درخواست مرجوعی' }}</button> }
           </section>
         </div>
