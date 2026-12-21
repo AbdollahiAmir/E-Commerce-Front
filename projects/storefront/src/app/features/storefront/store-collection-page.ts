@@ -93,7 +93,7 @@ type Collection = StoreBrand | StoreCategory;
                 @else { <div class="flex aspect-square items-center justify-center bg-slate-50 text-slate-300"><app-icon name="image" size="28" /></div> }
                 <div class="p-4">
                   <h3 class="line-clamp-2 min-h-12 text-sm font-semibold leading-6 text-slate-800">{{ product.name }}</h3>
-                  <div class="mt-3 flex items-center justify-between gap-2"><span class="text-sm font-bold text-slate-900">{{ priceRange(product) }}</span><span class="text-[11px]" [class.text-emerald-700]="product.inStock" [class.text-slate-500]="!product.inStock">{{ product.inStock ? 'موجود' : 'ناموجود' }}</span></div>
+                  <div class="mt-3 flex items-center justify-between gap-2"><span class="text-sm font-bold text-[var(--color-price)]">{{ priceRange(product) }}</span><span class="text-[11px]" [class.text-emerald-700]="product.inStock" [class.text-slate-500]="!product.inStock">{{ product.inStock ? 'موجود' : 'ناموجود' }}</span></div>
                 </div>
               </a>
             }
