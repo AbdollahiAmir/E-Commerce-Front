@@ -58,6 +58,9 @@ export class ThemeService {
       document.documentElement.dataset['theme'] = theme;
       document.documentElement.style.colorScheme = theme;
       const palette = theme === 'dark' ? this.darkPalette : this.lightPalette;
+      const browserThemeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      const themeColor = palette?.['header-background'] ?? palette?.['background'];
+      if (browserThemeColor && themeColor) browserThemeColor.content = themeColor;
       const keys = new Set([...this.appliedColorKeys, ...Object.keys(palette ?? {})]);
       for (const key of keys) {
         const value = palette?.[key];
