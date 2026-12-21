@@ -29,7 +29,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         <section>
           @if (item.brand) { <p class="text-sm font-semibold text-indigo-600">{{ item.brand.name }}</p> }
           <h1 class="mt-2 text-2xl leading-relaxed font-bold text-slate-900 sm:text-3xl">{{ item.name }}</h1>
-          <p class="mt-4 text-2xl font-black text-slate-900">{{ selectedVariant()?.price?.toLocaleString('fa-IR') ?? item.minPrice.toLocaleString('fa-IR') }} تومان</p>
+          <p class="mt-4 text-2xl font-black text-[var(--color-price)]">{{ selectedVariant()?.price?.toLocaleString('fa-IR') ?? item.minPrice.toLocaleString('fa-IR') }} تومان</p>
           <p class="mt-3 text-sm text-slate-500">{{ item.inStock ? 'موجود برای خرید' : 'در حال حاضر ناموجود' }}</p>
           @if (item.categories.length) { <div class="mt-4 flex flex-wrap gap-2">@for (category of item.categories; track category.id) { <a [routerLink]="['/categories', category.slug]" class="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 hover:bg-slate-200">{{ category.name }}</a> }</div> }
           @if (item.variants.length > 1) {
@@ -57,7 +57,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
                       }
                     </span>
                     <span class="mt-2 flex w-full items-center justify-between gap-2">
-                      <span class="text-sm font-black text-slate-900">{{ variant.price.toLocaleString('fa-IR') }} تومان</span>
+                      <span class="text-sm font-black text-[var(--color-price)]">{{ variant.price.toLocaleString('fa-IR') }} تومان</span>
                       <span [class.text-emerald-700]="variant.inStock" [class.text-rose-600]="!variant.inStock" class="text-[11px] font-medium">{{ variant.inStock ? 'موجود' : 'ناموجود' }}</span>
                     </span>
                   </button>
