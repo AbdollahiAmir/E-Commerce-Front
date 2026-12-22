@@ -83,8 +83,8 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-[var(--color-heading)]">{{ (filters.controls.minPrice.value ?? 0).toLocaleString('fa-IR') }} تا {{ (filters.controls.maxPrice.value ?? priceLimit()).toLocaleString('fa-IR') }} تومان</span></div>
           <div class="price-range mt-3">
             <div class="price-range__track" [style.--range-start]="(100 - maxPricePercent()) + '%'" [style.--range-end]="(100 - minPricePercent()) + '%'"></div>
-            <input type="range" [min]="priceFloor()" step="10000" formControlName="minPrice" [max]="filters.controls.maxPrice.value" (input)="normalizePriceRange('min')" aria-label="حداقل قیمت" class="price-range__input">
-            <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="maxPrice" [min]="filters.controls.minPrice.value" (input)="normalizePriceRange('max')" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
+            <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="minPrice" (input)="normalizePriceRange('min')" aria-label="حداقل قیمت" class="price-range__input price-range__input--min">
+            <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="maxPrice" (input)="normalizePriceRange('max')" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
           </div>
           <div class="mt-1 flex justify-between text-[10px] font-normal text-[var(--color-text-muted)]"><span>{{ priceFloor().toLocaleString('fa-IR') }} تومان</span><span>{{ priceLimit().toLocaleString('fa-IR') }} تومان</span></div>
         </div>
