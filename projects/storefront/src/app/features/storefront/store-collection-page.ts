@@ -42,15 +42,15 @@ type Collection = StoreBrand | StoreCategory;
           </nav>
         }
 
-        <form (ngSubmit)="applyPriceFilter()" class="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
-          <div class="text-xs font-semibold text-slate-600 sm:col-span-2">
-            <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-slate-800">{{ (minPrice() ?? priceFloor()).toLocaleString('fa-IR') }} تا {{ (maxPrice() ?? priceLimit()).toLocaleString('fa-IR') }} تومان</span></div>
+        <form (ngSubmit)="applyPriceFilter()" class="mt-6 grid gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 sm:grid-cols-3">
+          <div class="text-xs font-semibold text-[var(--color-text-muted)] sm:col-span-2">
+            <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-[var(--color-heading)]">{{ (minPrice() ?? priceFloor()).toLocaleString('fa-IR') }} تا {{ (maxPrice() ?? priceLimit()).toLocaleString('fa-IR') }} تومان</span></div>
             <div class="price-range mt-3">
               <div class="price-range__track" [style.--range-start]="(100 - maxPricePercent()) + '%'" [style.--range-end]="(100 - minPricePercent()) + '%'"></div>
               <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" [value]="minPrice() ?? priceFloor()" (input)="setMinPriceFromRange(+$any($event.target).value)" aria-label="حداقل قیمت" class="price-range__input price-range__input--min">
               <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" [value]="maxPrice() ?? priceLimit()" (input)="setMaxPriceFromRange(+$any($event.target).value)" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
             </div>
-            <div class="flex justify-between text-[10px] font-normal text-slate-400"><span>{{ priceFloor().toLocaleString('fa-IR') }} تومان</span><span>{{ priceLimit().toLocaleString('fa-IR') }} تومان</span></div>
+            <div class="mt-1 flex justify-between text-[10px] font-normal text-[var(--color-text-muted)]"><span>{{ priceFloor().toLocaleString('fa-IR') }} تومان</span><span>{{ priceLimit().toLocaleString('fa-IR') }} تومان</span></div>
           </div>
           <label class="flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" [checked]="inStockOnly()" (change)="inStockOnly.set($any($event.target).checked)" class="size-4 accent-indigo-600"> فقط کالاهای موجود</label>
           <div class="flex items-end gap-2">
