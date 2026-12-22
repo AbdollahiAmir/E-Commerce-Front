@@ -100,288 +100,29 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             <div class="sm:col-span-2 lg:col-span-4"><app-media-center label="تصویر شبکه‌های اجتماعی (اختیاری)" [selectedIds]="ogImageId() ? [ogImageId()!] : []" (selectedIdsChange)="ogImageId.set($event[0] ?? null); markDirty()" /></div>
           </div>
         </details> }
-        @if (config() && !isLocked()) { <p class="px-4 pt-2 text-[10px] text-slate-400">محدودیت سرور: حداکثر {{ config()!.maxBlocks }} بلوک، {{ (config()!.maxContentBytes / 1024).toFixed(0) }} کیلوبایت محتوا.</p> }
-        @if (!isLocked()) { <div class="page-builder-workspace grid min-h-0 flex-1 grid-cols-1 overflow-y-auto border-y border-slate-200 bg-slate-100 lg:grid-cols-[230px_minmax(0,1fr)_310px]" [class.page-builder-workspace--preview]="previewMode()" [class.page-builder-workspace--locked]="isLocked()">
-          @if (!previewMode() && canAddBlocks()) {
-          <aside class="page-builder-panel order-2 border-b border-slate-200 bg-white lg:order-1 lg:border-b-0 lg:border-l">
-            <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">المان‌ها</h2><p class="mt-1 text-[11px] text-slate-400">برای افزودن، انتخاب کنید.</p></div>
-            <div class="page-builder-palette grid grid-cols-2 gap-2 p-3 lg:grid-cols-1">
-              @for (category of ['content','media','conversion']; track category) {
-                <div class="col-span-2 pt-2 first:pt-0 lg:col-span-1"><p class="mb-2 text-[10px] font-bold text-slate-400">{{ categoryLabel(category) }}</p><div class="grid grid-cols-2 gap-2 lg:grid-cols-1">
-                  @for (type of blockTypesIn(category); track type) {
-                    <button type="button" (click)="addBlock(type)" class="page-builder-palette__item flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right text-xs font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-indigo-50 hover:shadow-sm">
-                      <span class="flex size-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-indigo-600">{{ blockIcon(type) }}</span><span>{{ blockLabel(type) }}</span>
-                    </button>
-                  }
-                </div></div>
-              }
-            </div>
-          </aside>
-          }
-          <main class="order-1 min-w-0 p-3 sm:p-5 lg:order-2">
-            <div class="mb-3 flex items-center justify-between gap-2"><div><p class="text-xs font-bold text-slate-700">بوم طراحی</p><p class="mt-1 text-[10px] text-slate-400">{{ blockCount() }} المان در صفحه</p></div><span class="rounded-full bg-white px-3 py-1 text-[10px] text-slate-500">{{ previewMode() ? 'حالت مشاهده' : 'حالت ویرایش' }}</span></div>
-            <div class="page-builder-canvas mx-auto min-h-[590px] overflow-hidden rounded-xl border border-slate-200 shadow-sm" [style.max-width]="pageWidthStyle()" [style.background-color]="paletteCss(pageSettings().background ?? 'none')" [class.page-builder-canvas--preview]="previewMode()">
-              <div class="border-b border-slate-100 px-5 py-3"><h1 class="text-xl font-extrabold text-slate-900">{{ title() || 'عنوان صفحه' }}</h1></div>
+        @if (!isLocked()) {
+          <main class="min-h-0 flex-1 overflow-y-auto border-y border-slate-200 bg-slate-100 p-3 sm:p-6">
+            <section class="mx-auto w-full max-w-5xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <header class="border-b border-slate-100 px-5 py-4">
+                <p class="text-sm font-bold text-slate-800">محتوای صفحه</p>
+                <p class="mt-1 text-xs text-slate-500">متن و محتوای صفحه را آزادانه ویرایش کنید؛ چیدمان و عنوان‌های مخصوص مقاله در این بخش وجود ندارند.</p>
+              </header>
               @if (previewMode()) {
                 @if (previewLoading()) {
-                  <div class="flex min-h-[420px] items-center justify-center p-8 text-sm text-slate-500">در حال آماده‌سازی پیش‌نمایش با پردازش سرور...</div>
+                  <div class="flex min-h-[420px] items-center justify-center p-8 text-sm text-slate-500">در حال آماده‌سازی پیش‌نمایش...</div>
                 } @else if (previewContent(); as serverPreview) {
-                  <div class="space-y-6 p-4 sm:p-6">@for (block of serverPreview.blocks; track block.id) { <app-public-page-block [block]="block" [preview]="true" /> }</div>
+                  <div class="public-page-content p-5 sm:p-8">@for (block of serverPreview.blocks; track block.id) { <app-public-page-block [block]="block" [preview]="true" /> }</div>
                 } @else {
-                  <div class="p-8 text-center text-sm text-slate-500">پیش‌نمایش سرور در دسترس نیست.</div>
+                  <div class="p-8 text-center text-sm text-slate-500">پیش‌نمایش در دسترس نیست.</div>
                 }
               } @else {
-                <div class="page-builder-canvas__dropzone min-h-[530px] space-y-3 p-3 sm:p-5" (dragover)="canMoveBlocks() && allowBlockDrop($event)" (dragleave)="canMoveBlocks() && clearBlockDrop($event)" (drop)="canMoveBlocks() && dropBlockToRoot($event)">
-                  @for (block of blocks(); track block.id; let i = $index) {
-                    <article (dragover)="!isLocked() && allowBlockDrop($event)" (dragleave)="!isLocked() && clearBlockDrop($event)" (drop)="canMoveBlocks() && dropBlockBefore($event,i)" (click)="selectBlock(block.id)" [class.page-builder-block--selected]="selectedBlockId() === block.id" class="page-builder-block group relative cursor-pointer rounded-lg border-2 border-transparent bg-white transition-[border-color,box-shadow] duration-150 hover:border-indigo-200">
-                      @if (canMoveBlocks() && canDeleteBlocks() && canEditStyles()) { <div class="hidden page-builder-block__toolbar absolute inset-x-2 top-2 z-10 flex items-center justify-between rounded-lg border border-slate-200 bg-white/95 px-2 py-1 opacity-100 shadow-sm sm:opacity-0 sm:group-hover:opacity-100" [class.page-builder-block__toolbar--active]="selectedBlockId() === block.id">
-                        <div class="flex items-center gap-2"><button type="button" draggable="true" (dragstart)="startRootBlockDrag($event,block.id)" (click)="$event.stopPropagation()" class="flex size-7 cursor-grab touch-none items-center justify-center rounded-md text-base text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 active:cursor-grabbing" title="برای جابه‌جایی داخل بوم بکشید" aria-label="دسته جابه‌جایی بلوک">⠿</button><span class="flex size-6 items-center justify-center rounded-md bg-indigo-50 text-xs font-bold text-indigo-600">{{ (i+1).toLocaleString('fa-IR') }}</span><span class="text-[10px] font-semibold text-slate-600">{{ blockLabel(block.type) }}</span></div>
-                        <div class="flex flex-wrap items-center justify-end gap-1">
-                          <select [ngModel]="blockStyleValue(block,'textAlign')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'textAlign',$event)" aria-label="تراز محتوا" title="تراز محتوا" class="h-7 max-w-20 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">تراز</option>@for (option of styleOptions('textAlign'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select>
-                          <select [ngModel]="blockStyleValue(block,'background')" (click)="$event.stopPropagation()" (ngModelChange)="updateBlockStyle(block,'background',$event)" aria-label="پس‌زمینه بلوک" title="پس‌زمینه" class="h-7 max-w-24 rounded-md border border-slate-200 bg-white px-1 text-[10px]"><option value="none">پس‌زمینه</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select><button type="button" (click)="moveBlock(i,-1,$event)" [disabled]="i===0" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به بالا">↑</button><button type="button" (click)="moveBlock(i,1,$event)" [disabled]="i===blocks().length-1" class="size-7 rounded-md text-xs hover:bg-slate-100 disabled:opacity-30" title="انتقال به پایین">↓</button><button type="button" (click)="duplicateBlock(block,$event)" class="size-7 rounded-md text-xs hover:bg-slate-100" title="تکثیر">⧉</button><button type="button" (click)="removeBlock(block.id,$event)" class="size-7 rounded-md text-xs text-rose-600 hover:bg-rose-50" title="حذف">×</button></div>
-                      </div> }
-                      <div class="px-1 pb-2 pt-2" (click)="selectBlock(block.id)">
-                        <app-public-page-block [block]="block" [preview]="true" [editMode]="true" [lockedMode]="!canMoveBlocks() || !canDeleteBlocks() || !canEditStyles() || !canEditLayout()" [selectedBlockId]="selectedBlockId()" [selectedColumnKey]="selectedColumnKey()" [siblingIndex]="i" (blockChange)="updateVisualBlock($event)" (blockSelect)="selectBlock($event)" (columnSelect)="selectColumn($event)" (blockMove)="moveBlockAcrossTree($event)" (imageRequest)="openBlockImagePicker($event)" (blockAction)="handleCanvasBlockAction($event)" (resizeChange)="applyCanvasResize($event)" />
-                      </div>
-                    </article>
-                  }
-                  @if (!blocks().length) { <div class="flex min-h-[480px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 p-8 text-center"><span class="mb-4 flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-2xl text-indigo-600">＋</span><h3 class="font-bold text-slate-700">صفحه‌ات را از اینجا بساز</h3><p class="mt-2 max-w-xs text-xs leading-6 text-slate-400">برای شروع، یک المان را از پنل کناری انتخاب کن. بعد از افزودن، روی همان بخش کلیک کن تا ابزارهای ویرایشش را ببینی.</p></div> }
+                <div class="p-4 sm:p-6">
+                  <app-page-builder-rich-text-editor [value]="pageRichText()" (valueChange)="updatePageRichText($event)" />
                 </div>
               }
-            </div>
-          </main>
-          @if (!previewMode()) {
-          <aside class="page-builder-panel order-3 border-t border-slate-200 bg-white lg:border-t-0 lg:border-r">
-            <div class="border-b border-slate-100 px-4 py-4"><h2 class="text-sm font-bold text-slate-800">ویرایشگر</h2><p class="mt-1 text-[11px] text-slate-400">تنظیمات المان انتخاب‌شده</p></div>
-            <div class="space-y-4 p-3">
-            <section class="rounded-xl border border-slate-200 bg-white p-4">
-              <h2 class="mb-4 font-bold text-slate-800">تنظیمات بلوک</h2>
-              @if (selectedColumn(); as columnSelection) {
-                @if (selectedBlock(); as columnParent) {
-                  <section class="mb-4 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3">
-                    <div class="mb-3 flex items-center justify-between"><div><p class="text-xs font-bold text-indigo-800">تنظیمات ستون {{ (columnSelection.index + 1).toLocaleString('fa-IR') }}</p><p class="mt-1 text-[10px] text-indigo-600">ستون به‌صورت مستقل انتخاب شده است.</p></div><button type="button" (click)="selectedColumn.set(null)" class="text-xs text-indigo-700">بستن</button></div>
-                    @if (columnsFor(columnParent)[columnSelection.index]; as column) {
-                      <div class="grid grid-cols-3 gap-2">
-                        <label class="text-[10px] font-semibold text-slate-600">دسکتاپ<input type="number" min="1" max="12" [ngModel]="column['span'] ?? 12" (ngModelChange)="setColumnSpan(columnParent,columnSelection.index,'span',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"></label>
-                        <label class="text-[10px] font-semibold text-slate-600">تبلت<input type="number" min="1" max="12" [ngModel]="column['tabletSpan'] ?? 12" (ngModelChange)="setColumnSpan(columnParent,columnSelection.index,'tabletSpan',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"></label>
-                        <label class="text-[10px] font-semibold text-slate-600">موبایل<input type="number" min="1" max="12" [ngModel]="column['mobileSpan'] ?? 12" (ngModelChange)="setColumnSpan(columnParent,columnSelection.index,'mobileSpan',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"></label>
-                      </div>
-                      <div class="mt-3 grid grid-cols-2 gap-2">
-                        <label class="text-[10px] font-semibold text-slate-600">پس‌زمینه ستون<select [ngModel]="columnStyleValue(column,'background')" (ngModelChange)="updateColumnStyle(columnParent,columnSelection.index,'background',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"><option value="none">بدون رنگ</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                        <label class="text-[10px] font-semibold text-slate-600">رنگ متن<select [ngModel]="columnStyleValue(column,'textColor')" (ngModelChange)="updateColumnStyle(columnParent,columnSelection.index,'textColor',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"><option value="none">پیش‌فرض</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                        <label class="col-span-2 text-[10px] font-semibold text-slate-600">گردی گوشه<select [ngModel]="columnStyleValue(column,'radius')" (ngModelChange)="updateColumnStyle(columnParent,columnSelection.index,'radius',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-xs">@for (option of styleOptions('radius'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                      </div>
-                    }
-                  </section>
-                }
-              }
-              @if (selectedBlock(); as block) {
-                <p class="mb-4 text-sm font-semibold text-indigo-700">{{ blockLabel(block.type) }}</p>
-                @if (block.type === 'productList' && stringValue(block,'mode') === 'featured') {
-                  <section class="mb-4 space-y-3 rounded-lg border border-slate-200 p-3">
-                    <div class="flex items-center justify-between gap-2"><p class="text-xs font-bold text-slate-700">انتخاب محصولات</p><span class="text-[11px] text-slate-500">{{ selectedProductIds(block).length.toLocaleString('fa-IR') }} از ۲۴</span></div>
-                    <p class="text-[11px] leading-5 text-slate-500">محصولات از فهرست عمومی فروشگاه انتخاب می‌شوند.</p>
-                    @if (productsLoading()) { <p class="py-3 text-xs text-slate-500">در حال دریافت محصولات...</p> }
-                    @else if (productsForSelection().length) {
-                      <div class="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-slate-100 p-2">
-                        @for (product of productsForSelection(); track product.id) {
-                          <label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-xs hover:bg-slate-50">
-                            <input type="checkbox" [checked]="selectedProductIds(block).includes(product.id)" [disabled]="!selectedProductIds(block).includes(product.id) && selectedProductIds(block).length >= 24" (change)="toggleProduct(block,product.id,checkedValue($event))" class="size-4 accent-indigo-600">
-                            <span class="min-w-0 flex-1 truncate">{{ product.name }}</span><span class="text-[10px] text-slate-400">#{{ product.id }}</span>
-                          </label>
-                        }
-                      </div>
-                    } @else { <p class="text-xs text-slate-500">محصولی برای انتخاب پیدا نشد.</p> }
-                  </section>
-                }
-                @if (block.type === 'productList' && stringValue(block,'mode') === 'category') {
-                  <label class="mb-4 block text-xs font-semibold text-slate-600">دسته‌بندی محصولات
-                    <select [ngModel]="selectedCategoryId(block)" (ngModelChange)="setCategoryId($event)" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal">
-                      <option [ngValue]="null">انتخاب دسته‌بندی</option>
-                      @for (category of categoriesForSelection(); track category.id) { <option [ngValue]="category.id">{{ category.name }}</option> }
-                    </select>
-                  </label>
-                }
-                @if (block.type === 'gallery' && imageIds(block).length === 0) { <p class="mb-3 text-xs text-amber-700">برای ذخیره گالری، دست‌کم یک تصویر انتخاب کنید.</p> }
-                @if (block.type === 'container' && canEditLayout()) {
-                  <section class="mb-4 space-y-3 rounded-lg border border-slate-200 p-3">
-                    <p class="text-xs font-semibold text-slate-700">محتوای کانتینر</p>
-                    @for (child of containerBlocks(block); track child.id; let childIndex = $index) {
-                      <div class="space-y-2 rounded-md bg-slate-50 p-3">
-                        <div class="flex items-center justify-between gap-2"><span class="min-w-0 flex-1 truncate text-xs font-semibold">{{ blockLabel(child.type) }}</span><button type="button" (click)="removeContainerChild(block,childIndex)" class="rounded-md border border-rose-200 px-2 py-1 text-xs text-rose-600">حذف</button></div>
-                        @if (child.type === 'richText') { <app-page-builder-rich-text-editor [value]="columnHtml(child)" (valueChange)="updateContainerChildField(block,childIndex,'html',$event)" /> }
-                        @else if (child.type === 'image') { <app-media-center label="تصویر بلوک داخلی" [selectedIds]="columnImageIds(child)" (selectedIdsChange)="updateContainerChildImage(block,childIndex,$event)" /> }
-                        @else {
-                          @for (field of nestedFields(child); track field.key) {
-                            <label class="block text-[11px] font-medium text-slate-600">{{ field.label }}
-                              @if (field.kind === 'textarea') { <textarea [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateContainerChildField(block,childIndex,field.key,$event)" rows="2" class="mt-1 w-full rounded border border-slate-200 p-2 text-xs"></textarea> }
-                              @else if (field.kind === 'select') { <select [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateContainerChildField(block,childIndex,field.key,$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs">@for (option of field.options ?? []; track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select> }
-                              @else if (field.kind === 'checkbox') { <input type="checkbox" [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateContainerChildField(block,childIndex,field.key,$event)" class="ms-2 size-4 accent-indigo-600"> }
-                              @else { <input [type]="field.kind === 'number' ? 'number' : 'text'" [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateContainerChildField(block,childIndex,field.key,$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"> }
-                            </label>
-                          }
-                        }
-                      </div>
-                    }
-                    <div class="flex gap-2">
-                      <select #containerType class="h-9 min-w-0 flex-1 rounded-md border border-slate-200 px-2 text-xs">
-                        @for (type of nestedBlockTypes(); track type) { <option [value]="type">{{ blockLabel(type) }}</option> }
-                      </select>
-                      <button type="button" (click)="addContainerChild(block,containerType.value)" [disabled]="containerBlocks(block).length >= (config()?.maxChildren ?? 20)" class="rounded-md bg-indigo-600 px-3 text-xs font-semibold text-white disabled:opacity-40">افزودن</button>
-                    </div>
-                  </section>
-                }
-                @if (block.type === 'columns' && canEditLayout()) {
-                  <div class="mb-4 space-y-3">
-                    <p class="text-[10px] leading-5 text-slate-500">برای تعیین عرض سفارشی، مقدار هر ستون را مشخص کنید؛ مجموع عرض ستون‌ها در هر دستگاه نباید از ۱۲ بیشتر شود.</p>
-                    <div class="grid grid-cols-2 gap-2">
-                      <label class="text-xs font-semibold text-slate-600">فاصله ستون‌ها<select [ngModel]="block.props['gap'] ?? 'md'" (ngModelChange)="updateField('gap',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">@for (option of styleOptions('spacing'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                      <label class="text-xs font-semibold text-slate-600">زیرهم‌شدن در<select [ngModel]="block.props['stackOn'] ?? 'mobile'" (ngModelChange)="updateField('stackOn',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">@for (option of styleOptions('stackOn'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                      <label class="text-xs font-semibold text-slate-600">حداکثر عرض<input [ngModel]="block.props['maxWidth'] ?? 'full'" (ngModelChange)="updateField('maxWidth',$event)" placeholder="مثلاً wide یا 1200px" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs"></label>
-                      <label class="text-xs font-semibold text-slate-600">تراز عمودی<select [ngModel]="block.props['verticalAlign'] ?? 'stretch'" (ngModelChange)="updateField('verticalAlign',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">@for (option of styleOptions('verticalAlign'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                    </div>
-                    <p class="text-xs leading-6 text-slate-500">هر ستون می‌تواند چند بلوک متن، تصویر یا فراخوان اقدام داشته باشد.</p>
-                    @for (column of columnsFor(block); track $index; let columnIndex = $index) {
-                      <section class="space-y-3 rounded-lg border border-slate-200 p-3">
-                        <div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-700">ستون {{ (columnIndex + 1).toLocaleString('fa-IR') }}</span><div class="flex gap-1"><label class="text-[10px] text-slate-500">عرض دسکتاپ<input type="number" min="1" max="12" [ngModel]="column['span'] ?? null" (ngModelChange)="setColumnSpan(block,columnIndex,'span',$event)" class="mt-1 h-8 w-12 rounded border border-slate-200 px-1 text-xs"></label><label class="text-[10px] text-slate-500">تبلت<input type="number" min="1" max="12" [ngModel]="column['tabletSpan'] ?? null" (ngModelChange)="setColumnSpan(block,columnIndex,'tabletSpan',$event)" class="mt-1 h-8 w-12 rounded border border-slate-200 px-1 text-xs"></label><label class="text-[10px] text-slate-500">موبایل<input type="number" min="1" max="12" [ngModel]="column['mobileSpan'] ?? null" (ngModelChange)="setColumnSpan(block,columnIndex,'mobileSpan',$event)" class="mt-1 h-8 w-12 rounded border border-slate-200 px-1 text-xs"></label></div><button type="button" (click)="removeColumn(block,columnIndex)" [disabled]="columnsFor(block).length <= (config()?.minColumns ?? 2)" class="text-xs text-rose-600 disabled:opacity-30">حذف ستون</button></div>
-                        @for (child of columnBlocks(column); track child.id; let childIndex = $index) {
-                          <div class="space-y-3 rounded-lg bg-slate-50 p-3">
-                            <div class="flex items-center justify-between gap-2">
-                              <span class="text-xs font-semibold text-slate-600">بلوک {{ (childIndex + 1).toLocaleString('fa-IR') }}</span>
-                              <div class="flex items-center gap-2">
-                                <select [value]="child.type" (change)="setColumnChildType(block,columnIndex,childIndex,eventValue($event))" aria-label="نوع بلوک داخل ستون" class="h-9 rounded-md border border-slate-200 bg-white px-2 text-xs">
-                                  @for (type of availableBlockTypes(); track type) { <option [value]="type">{{ blockLabel(type) }}</option> }
-                                </select>
-                                <button type="button" (click)="removeColumnChild(block,columnIndex,childIndex)" aria-label="حذف بلوک از ستون" class="size-8 rounded-md border border-rose-200 text-sm text-rose-600">×</button>
-                              </div>
-                            </div>
-                            @if (child.type === 'richText') { <app-page-builder-rich-text-editor [value]="columnHtml(child)" (valueChange)="updateColumnHtml(block,columnIndex,childIndex,$event)" /> }
-                            @else if (child.type === 'image') {
-                              <app-media-center label="تصویر ستون" [selectedIds]="columnImageIds(child)" (selectedIdsChange)="setColumnImage(block,columnIndex,childIndex,$event)" />
-                              <label class="block text-xs font-semibold text-slate-600">متن جایگزین تصویر<input [value]="columnImageAlt(child)" (input)="updateColumnImageAlt(block,columnIndex,childIndex,eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
-                            } @else if (child.type === 'cta') {
-                              <label class="block text-xs font-semibold text-slate-600">عنوان<input [value]="columnCtaValue(child,'title')" (input)="updateColumnCta(block,columnIndex,childIndex,'title',eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
-                              <label class="block text-xs font-semibold text-slate-600">متن<textarea [value]="columnCtaValue(child,'text')" (input)="updateColumnCta(block,columnIndex,childIndex,'text',eventValue($event))" rows="2" class="mt-2 w-full rounded-md border border-slate-200 bg-white p-2 text-sm font-normal"></textarea></label>
-                              <label class="block text-xs font-semibold text-slate-600">عنوان دکمه<input [value]="columnCtaValue(child,'button.label')" (input)="updateColumnCta(block,columnIndex,childIndex,'button.label',eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
-                              <label class="block text-xs font-semibold text-slate-600">نشانی دکمه<input [value]="columnCtaValue(child,'button.url')" (input)="updateColumnCta(block,columnIndex,childIndex,'button.url',eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
-                            } @else {
-                              @for (field of nestedFields(child); track field.key) {
-                                <label class="block text-[11px] font-medium text-slate-600">{{ field.label }}
-                                  @if (field.kind === 'textarea') { <textarea [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" rows="2" class="mt-1 w-full rounded border border-slate-200 p-2 text-xs"></textarea> }
-                                  @else if (field.kind === 'select') { <select [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs">@for (option of field.options ?? []; track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select> }
-                                  @else if (field.kind === 'checkbox') { <input type="checkbox" [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" class="ms-2 size-4 accent-indigo-600"> }
-                                  @else { <input [type]="field.kind === 'number' ? 'number' : 'text'" [ngModel]="nestedValue(child,field.key)" (ngModelChange)="updateColumnChildField(block,columnIndex,childIndex,field.key,$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"> }
-                                </label>
-                              }
-                            }
-                          </div>
-                        }
-                        <div class="flex flex-wrap gap-2">
-                          <select #nestedType class="h-9 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2 text-xs">@for (type of availableBlockTypes(); track type) { <option [value]="type">{{ blockLabel(type) }}</option> }</select>
-                          <button type="button" (click)="addColumnChild(block,columnIndex,nestedType.value)" [disabled]="columnBlocks(column).length >= (config()?.maxChildren ?? 20)" class="rounded-md border border-indigo-200 bg-white px-3 py-2 text-[11px] font-semibold text-indigo-700 disabled:opacity-40">افزودن بلوک +</button>
-                        </div>
-                      </section>
-                    }
-                    <button type="button" (click)="addColumn(block)" [disabled]="columnsFor(block).length >= (config()?.maxColumns ?? 4)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 disabled:opacity-40">افزودن ستون +</button>
-                  </div>
-                }
-                @for (field of fieldsFor(block); track field.key) {
-                  <label class="mb-3 block text-xs font-semibold text-slate-600">{{ field.label }}
-                    @if (field.kind === 'textarea') { <textarea [ngModel]="readField(block,field.key)" (ngModelChange)="updateField(field.key,$event)" rows="3" class="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm font-normal"></textarea> }
-                    @else if (field.kind === 'number') { <input type="number" [ngModel]="readField(block,field.key)" (ngModelChange)="updateField(field.key,$event)" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"> }
-                    @else if (field.kind === 'checkbox') { <input type="checkbox" [ngModel]="readField(block,field.key)" (ngModelChange)="updateField(field.key,$event)" class="ms-2 size-4 accent-indigo-600"> }
-                    @else if (field.kind === 'select') { <select [ngModel]="readField(block,field.key)" (ngModelChange)="updateField(field.key,$event)" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal">@for (option of field.options ?? []; track option) { <option [value]="option">{{ option }}</option> }</select> }
-                    @else if (field.kind === 'lines') { <textarea [ngModel]="linesField(block,field.key)" (ngModelChange)="updateLinesField(field.key,$event)" rows="3" class="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm font-normal"></textarea> }
-                    @else if (field.kind === 'repeater') { <div class="mt-2 space-y-3">@for (item of repeaterItems(block,field.key); track $index; let i = $index) { <div class="rounded-lg border border-slate-200 p-3">@for (itemField of field.itemFields ?? []; track itemField.key) { <label class="mb-2 block text-xs font-medium text-slate-600">{{ itemField.label }}@if (itemField.kind === 'textarea') { <textarea [ngModel]="item[itemField.key]" (ngModelChange)="updateRepeaterItem(field.key,i,itemField.key,$event)" rows="3" class="mt-1 w-full rounded-md border border-slate-200 p-2 text-sm font-normal"></textarea> } @else if (itemField.kind === 'select') { <select [ngModel]="item[itemField.key]" (ngModelChange)="updateRepeaterItem(field.key,i,itemField.key,$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-sm font-normal">@for (option of itemField.options ?? []; track option) { <option [value]="option">{{ option }}</option> }</select> } @else { <input [ngModel]="item[itemField.key]" (ngModelChange)="updateRepeaterItem(field.key,i,itemField.key,$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-sm font-normal"> }</label> }<button type="button" (click)="removeRepeaterItem(field.key,i)" class="text-xs font-semibold text-rose-600">حذف این مورد</button></div> }<button type="button" (click)="addRepeaterItem(field.key)" class="rounded-md border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700">افزودن مورد +</button></div> }
-                    @else { <input type="text" [ngModel]="readField(block,field.key)" (ngModelChange)="updateField(field.key,$event)" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"> }
-                  </label>
-                }
-                @if (hasImage(block.type)) {
-                  <div class="mt-4 border-t border-slate-100 pt-4"><app-media-center label="تصویر بلوک" [selectedIds]="imageIds(block)" [multiple]="block.type === 'gallery'" (selectedIdsChange)="setBlockImages(block,$event)" /></div>
-                  @if (block.type !== 'gallery') { <label class="mt-3 block text-xs font-semibold text-slate-600">متن جایگزین تصویر<input [ngModel]="imageAlt(block)" (ngModelChange)="setImageAlt(block,$event)" maxlength="200" class="mt-2 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"></label> }
-                }
-                @if (canEditStyles()) { <section class="mt-4 border-t border-slate-100 pt-4">
-                  <h3 class="mb-3 text-xs font-bold text-slate-700">ظاهر و فاصله‌ها</h3>
-                  <div class="grid grid-cols-2 gap-2">
-                    @for (field of blockStyleFields; track field.key) {
-                      <label class="text-[11px] font-semibold text-slate-600">{{ field.label }}
-                        <select [ngModel]="blockStyleValue(block,field.key)" (ngModelChange)="updateBlockStyle(block,field.key,$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">
-                          @for (option of styleOptions(field.group); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }
-                        </select>
-                      </label>
-                    }
-                  </div>
-                  <div class="mt-4 border-t border-slate-100 pt-3">
-                    <p class="mb-3 text-[11px] font-bold text-slate-600">اندازه و رفتار المان در چیدمان</p>
-                    <div class="grid grid-cols-2 gap-2">
-                      @for (field of blockSizingFields; track field.key) {
-                        <label class="text-[10px] font-semibold text-slate-600">{{ field.label }}
-                          @if (field.kind === 'select') {
-                            <select [ngModel]="blockSizingValue(block,field.key)" (ngModelChange)="updateBlockSizing(block,field.key,$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">
-                              <option value="">پیش‌فرض</option>
-                              @for (option of styleOptions(field.group ?? 'alignSelf'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }
-                            </select>
-                          } @else {
-                            <input [type]="field.kind === 'number' ? 'number' : 'text'" [min]="field.min ?? null" [max]="field.max ?? null" [ngModel]="blockSizingValue(block,field.key)" (ngModelChange)="updateBlockSizing(block,field.key,$event)" [placeholder]="field.kind === 'size' ? 'مثلاً 50% یا 320px' : ''" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">
-                          }
-                        </label>
-                      }
-                    </div>
-                  </div>
-                  <div class="mt-4 border-t border-slate-100 pt-3">
-                    <app-media-center label="تصویر پس‌زمینه بلوک" [selectedIds]="blockBackgroundImageId(block) ? [blockBackgroundImageId(block)!] : []" (selectedIdsChange)="setBlockBackgroundImage(block,$event)" />
-                    <label class="mt-3 block text-[11px] font-semibold text-slate-600">پوشش تصویر
-                      <select [ngModel]="block.style?.backgroundOverlay ?? 'none'" (ngModelChange)="updateBlockStyle(block,'backgroundOverlay',$event)" class="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs">
-                        @for (option of styleOptions('overlay'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }
-                      </select>
-                    </label>
-                  </div>
-                  <div class="mt-4 space-y-2">
-                    <p class="text-[11px] font-bold text-slate-600">نمایش در دستگاه‌ها</p>
-                    @for (device of responsiveDevices; track device.key) {
-                      <div class="rounded-md bg-slate-50 p-3">
-                        <label class="flex items-center justify-between text-xs"><span class="font-semibold">{{ device.label }}</span><span class="flex items-center gap-2 text-[10px] text-slate-500">مخفی شود<input type="checkbox" [checked]="blockHidden(block,device.key)" (change)="setBlockHidden(block,device.key,checkedValue($event))" class="size-4 accent-indigo-600"></span></label>
-                        <div class="mt-2 grid grid-cols-2 gap-2">
-                          <label class="text-[10px] text-slate-500">تراز متن<select [ngModel]="responsiveStyleValue(block,device.key,'textAlign')" (ngModelChange)="updateResponsiveStyle(block,device.key,'textAlign',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('textAlign'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                          <label class="text-[10px] text-slate-500">پس‌زمینه<select [ngModel]="responsiveStyleValue(block,device.key,'background')" (ngModelChange)="updateResponsiveStyle(block,device.key,'background',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('palette'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                        </div>
-                        <div class="mt-2 grid grid-cols-2 gap-2 border-t border-slate-200 pt-2">
-                          <label class="text-[10px] text-slate-500">عرض<input [ngModel]="responsiveStyleValue(block,device.key,'width')" (ngModelChange)="updateResponsiveStyle(block,device.key,'width',$event)" placeholder="مثلاً 100%" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
-                          <label class="text-[10px] text-slate-500">ارتفاع<input [ngModel]="responsiveStyleValue(block,device.key,'height')" (ngModelChange)="updateResponsiveStyle(block,device.key,'height',$event)" placeholder="مثلاً auto" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
-                          <label class="text-[10px] text-slate-500">حداقل عرض<input [ngModel]="responsiveStyleValue(block,device.key,'minWidth')" (ngModelChange)="updateResponsiveStyle(block,device.key,'minWidth',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
-                          <label class="text-[10px] text-slate-500">حداقل ارتفاع<input [ngModel]="responsiveStyleValue(block,device.key,'minHeight')" (ngModelChange)="updateResponsiveStyle(block,device.key,'minHeight',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
-                          <label class="text-[10px] text-slate-500">حداکثر عرض<input [ngModel]="responsiveStyleValue(block,device.key,'maxWidth')" (ngModelChange)="updateResponsiveStyle(block,device.key,'maxWidth',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
-                          <label class="text-[10px] text-slate-500">حداکثر ارتفاع<input [ngModel]="responsiveStyleValue(block,device.key,'maxHeight')" (ngModelChange)="updateResponsiveStyle(block,device.key,'maxHeight',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
-                          <label class="text-[10px] text-slate-500">اندازه پایه Flex<input [ngModel]="responsiveStyleValue(block,device.key,'flexBasis')" (ngModelChange)="updateResponsiveStyle(block,device.key,'flexBasis',$event)" placeholder="مثلاً 50%" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
-                          <label class="text-[10px] text-slate-500">رشد Flex<input type="number" min="0" max="12" [ngModel]="responsiveStyleValue(block,device.key,'flexGrow')" (ngModelChange)="updateResponsiveStyle(block,device.key,'flexGrow',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
-                          <label class="text-[10px] text-slate-500">جمع‌شدن Flex<input type="number" min="0" max="12" [ngModel]="responsiveStyleValue(block,device.key,'flexShrink')" (ngModelChange)="updateResponsiveStyle(block,device.key,'flexShrink',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
-                          <label class="text-[10px] text-slate-500">تراز مستقل<select [ngModel]="responsiveStyleValue(block,device.key,'alignSelf')" (ngModelChange)="updateResponsiveStyle(block,device.key,'alignSelf',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('alignSelf'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                          <label class="text-[10px] text-slate-500">ترتیب<input type="number" min="-50" max="50" [ngModel]="responsiveStyleValue(block,device.key,'order')" (ngModelChange)="updateResponsiveStyle(block,device.key,'order',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-2 text-xs"></label>
-                        </div>
-                        @if (block.type === 'container') {
-                          <div class="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3">
-                            <label class="text-[10px] text-slate-500">جهت چیدمان<select [ngModel]="responsiveLayoutValue(block,device.key,'direction')" (ngModelChange)="updateResponsiveLayout(block,device.key,'direction',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('direction'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                            <label class="text-[10px] text-slate-500">شکستن المان‌ها<select [ngModel]="responsiveLayoutValue(block,device.key,'wrap')" (ngModelChange)="updateResponsiveLayout(block,device.key,'wrap',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('wrap'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                            <label class="text-[10px] text-slate-500">توزیع افقی<select [ngModel]="responsiveLayoutValue(block,device.key,'justifyContent')" (ngModelChange)="updateResponsiveLayout(block,device.key,'justifyContent',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('justifyContent'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                            <label class="text-[10px] text-slate-500">تراز عمودی<select [ngModel]="responsiveLayoutValue(block,device.key,'alignItems')" (ngModelChange)="updateResponsiveLayout(block,device.key,'alignItems',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('alignItems'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                            <label class="text-[10px] text-slate-500">تراز ردیف‌ها<select [ngModel]="responsiveLayoutValue(block,device.key,'alignContent')" (ngModelChange)="updateResponsiveLayout(block,device.key,'alignContent',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('alignContent'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                            <label class="text-[10px] text-slate-500">فاصله کلی<select [ngModel]="responsiveLayoutValue(block,device.key,'gap')" (ngModelChange)="updateResponsiveLayout(block,device.key,'gap',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('spacing'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                            <label class="text-[10px] text-slate-500">فاصله ردیف‌ها<select [ngModel]="responsiveLayoutValue(block,device.key,'rowGap')" (ngModelChange)="updateResponsiveLayout(block,device.key,'rowGap',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('spacing'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                            <label class="text-[10px] text-slate-500">فاصله ستون‌ها<select [ngModel]="responsiveLayoutValue(block,device.key,'columnGap')" (ngModelChange)="updateResponsiveLayout(block,device.key,'columnGap',$event)" class="mt-1 h-8 w-full rounded border border-slate-200 px-1 text-xs"><option value="">پیش‌فرض</option>@for (option of styleOptions('spacing'); track option) { <option [value]="option">{{ styleLabel(option) }}</option> }</select></label>
-                          </div>
-                        } 
-                      </div>
-                    }
-                  </div>
-                </section> }
-              } @else { <p class="text-sm leading-7 text-slate-500">برای ویرایش، یک بلوک را از چیدمان انتخاب کنید.</p> }
             </section>
-
-              @if (config()) { <section class="rounded-xl bg-slate-50 p-3"><h3 class="text-[11px] font-bold text-slate-700">قوانین صفحه‌ساز</h3><p class="mt-2 text-[10px] leading-5 text-slate-500">نوع المان‌ها و رنگ‌های قابل استفاده از تنظیمات سرور دریافت می‌شوند. اعتبارسنجی نهایی سمت سرور انجام می‌شود.</p></section> }
-            </div>
-          </aside>
-          }
-        </div>
+          </main>
+        }
         @if (imagePickerBlock(); as imageBlock) {
           <div class="fixed inset-0 z-[160] overflow-y-auto bg-slate-950/45 p-2 sm:p-5" (click)="imagePickerBlock.set(null)">
             <div class="mx-auto my-4 max-w-6xl rounded-2xl bg-white p-3 shadow-2xl sm:p-5" (click)="$event.stopPropagation()">
@@ -524,15 +265,47 @@ export class PageBuilderPage implements OnInit {
   changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.loading()) return; this.currentPage.set(page); this.loadPages(); }
   startCreate(): void {
     this.pageId.set(null); this.currentDetails.set(null); this.title.set(''); this.slug.set(''); this.seoTitle.set(''); this.seoDescription.set('');
-    this.ogImageId.set(null); this.showInHeader.set(false); this.showInFooter.set(false); this.menuOrder.set(0); this.pageSettings.set({ contentWidth: 'normal', background: 'none' }); this.blocks.set([]); this.selectedBlockId.set(null); this.error.set(''); this.notice.set(''); this.dirty.set(false); this.resetHistory(); this.previewMode.set(false); this.editing.set(true);
+    this.ogImageId.set(null); this.showInHeader.set(false); this.showInFooter.set(false); this.menuOrder.set(0); this.pageSettings.set({ contentWidth: 'normal', background: 'none' }); this.blocks.set([{ id: 'page-content', type: 'richText', props: { html: '<p></p>' } }]); this.selectedBlockId.set(null); this.error.set(''); this.notice.set(''); this.dirty.set(false); this.resetHistory(); this.previewMode.set(false); this.editing.set(true);
   }
   editPage(page: PageListItem): void {
     this.busy.set(true); this.error.set('');
     this.api.getById(page.id).subscribe({
-      next: detail => { this.busy.set(false); this.pageId.set(detail.id); this.currentDetails.set(detail); this.title.set(detail.title); this.slug.set(detail.slug); this.seoTitle.set(detail.seoTitle ?? ''); this.seoDescription.set(detail.seoDescription ?? ''); this.ogImageId.set(detail.ogImageMediaId); this.showInHeader.set(detail.showInHeader); this.showInFooter.set(detail.showInFooter); this.menuOrder.set(detail.menuOrder); this.pageSettings.set(detail.content?.settings ?? { contentWidth: 'normal', background: 'none' }); this.blocks.set(detail.content?.blocks ?? []); this.selectedBlockId.set(null); this.dirty.set(false); this.resetHistory(); this.previewMode.set(false); this.editing.set(true); },
+      next: detail => { this.busy.set(false); this.pageId.set(detail.id); this.currentDetails.set(detail); this.title.set(detail.title); this.slug.set(detail.slug); this.seoTitle.set(detail.seoTitle ?? ''); this.seoDescription.set(detail.seoDescription ?? ''); this.ogImageId.set(detail.ogImageMediaId); this.showInHeader.set(detail.showInHeader); this.showInFooter.set(detail.showInFooter); this.menuOrder.set(detail.menuOrder); this.pageSettings.set(detail.content?.settings ?? { contentWidth: 'normal', background: 'none' }); this.blocks.set(this.toRichTextBlocks(detail.content?.blocks ?? [])); this.selectedBlockId.set(null); this.dirty.set(false); this.resetHistory(); this.previewMode.set(false); this.editing.set(true); },
       error: error => { this.busy.set(false); this.error.set(this.errorText(error, 'دریافت صفحه انجام نشد.')); },
     });
   }
+  pageRichText(): string {
+    const block = this.blocks().find(item => item.type === 'richText');
+    return typeof block?.props['html'] === 'string' ? block.props['html'] as string : '';
+  }
+  updatePageRichText(html: string): void {
+    const current = this.blocks().find(item => item.type === 'richText');
+    const block: PageBlock = current
+      ? { ...current, props: { ...current.props, html } }
+      : { id: 'page-content', type: 'richText', props: { html } };
+    this.blocks.set([block]);
+    this.markDirty();
+  }
+  private toRichTextBlocks(source: PageBlock[]): PageBlock[] {
+    const html = source.map(block => {
+      const props = block.props ?? {};
+      if (block.type === 'richText' && typeof props['html'] === 'string') return props['html'] as string;
+      if (block.type === 'hero' || block.type === 'cta') {
+        const title = typeof props['title'] === 'string' ? props['title'] : '';
+        const text = typeof props['subtitle'] === 'string' ? props['subtitle'] : typeof props['text'] === 'string' ? props['text'] : '';
+        return (title ? '<h2>' + title + '</h2>' : '') + (text ? '<p>' + text + '</p>' : '');
+      }
+      if (block.type === 'contactInfo') {
+        const title = typeof props['title'] === 'string' ? '<h2>' + props['title'] + '</h2>' : '';
+        const details = ['address','email','workingHours'].map(key => typeof props[key] === 'string' && props[key] ? '<p>' + props[key] + '</p>' : '').join('');
+        return title + details;
+      }
+      if (block.type === 'contactForm') return '<h2>فرم تماس</h2><p>برای نمایش فرم تماس، محتوای فرم را در بخش محتوای صفحه اضافه کنید.</p>';
+      return '';
+    }).filter(Boolean).join('\n');
+    return [{ id: 'page-content', type: 'richText', props: { html: html || '<p></p>' } }];
+  }
+
   canDeactivate(): boolean {
     if (this.busy()) return false;
     return !this.dirty() || window.confirm('تغییرات ذخیره‌نشده دارید. بدون ذخیره از صفحه خارج می‌شوید؟');
