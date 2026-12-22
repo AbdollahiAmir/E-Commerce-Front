@@ -87,7 +87,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
           </div>
           <div class="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row">
             <p class="text-xs text-slate-500">صفحه {{ currentPage().toLocaleString('fa-IR') }} از {{ totalPages().toLocaleString('fa-IR') }}</p>
-            <div class="flex gap-2"><button type="button" (click)="changePage(currentPage() - 1)" [disabled]="currentPage() <= 1 || isLoading()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold disabled:opacity-40" aria-label="صفحه قبل">→</button><button type="button" (click)="changePage(currentPage() + 1)" [disabled]="currentPage()  aria-label="صفحه بعد">←</button></div>
+            <div class="flex gap-2"><button type="button" (click)="changePage(currentPage() - 1)" [disabled]="currentPage() <= 1 || isLoading()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold disabled:opacity-40" aria-label="صفحه قبل">→</button><button type="button" (click)="changePage(currentPage() + 1)" [disabled]="currentPage() >= totalPages() || isLoading()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold disabled:opacity-40" aria-label="صفحه بعد">←</button></div>
           </div>
         } @else {
           <div class="px-5 py-16 text-center"><h3 class="font-bold text-slate-900">کاربری پیدا نشد</h3><p class="mt-2 text-sm text-slate-500">عبارت جست‌وجو یا فیلتر وضعیت را تغییر دهید.</p><button type="button" (click)="clearFilters()" class="mt-4 text-sm font-semibold text-indigo-600">پاک‌کردن فیلترها</button></div>

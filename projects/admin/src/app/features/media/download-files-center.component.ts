@@ -37,7 +37,7 @@ import { PagedResult, ProductListItem } from '../../core/products/product.models
           </div>
         } @else { <p class="py-6 text-center text-sm text-slate-500">محصولی در این صفحه پیدا نشد.</p> }
         @if (productPages() > 1) {
-          <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-5 text-xs text-slate-500"><span>صفحه {{ productPage().toLocaleString('fa-IR') }} از {{ productPages().toLocaleString('fa-IR') }}</span><div class="flex gap-2"><button type="button" (click)="changeProductPage(productPage()-1)" [disabled]="productPage() <= 1 || loadingProducts()" class="rounded-lg border border-slate-200 px-4 py-2.5 disabled:opacity-40" aria-label="صفحه قبل">→</button><button type="button" (click)="changeProductPage(productPage()+1)" [disabled]="productPage()  aria-label="صفحه بعد">←</button></div></div>
+          <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-5 text-xs text-slate-500"><span>صفحه {{ productPage().toLocaleString('fa-IR') }} از {{ productPages().toLocaleString('fa-IR') }}</span><div class="flex gap-2"><button type="button" (click)="changeProductPage(productPage()-1)" [disabled]="productPage() <= 1 || loadingProducts()" class="rounded-lg border border-slate-200 px-4 py-2.5 disabled:opacity-40" aria-label="صفحه قبل">→</button><button type="button" (click)="changeProductPage(productPage()+1)" [disabled]="productPage() >= productPages() || loadingProducts()" class="rounded-lg border border-slate-200 px-4 py-2.5 disabled:opacity-40" aria-label="صفحه بعد">←</button></div></div>
         }
       </section>
 
