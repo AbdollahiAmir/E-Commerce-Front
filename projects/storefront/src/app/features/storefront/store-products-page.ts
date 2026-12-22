@@ -86,14 +86,6 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
             <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="minPrice" [max]="filters.controls.maxPrice.value" (input)="normalizePriceRange('min')" aria-label="حداقل قیمت" class="price-range__input">
             <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="maxPrice" [min]="filters.controls.minPrice.value" (input)="normalizePriceRange('max')" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
           </div>
-          <div class="mt-2 grid grid-cols-2 gap-2">
-            <label class="text-[10px] font-medium text-[var(--color-text-muted)]">حداقل قیمت
-              <input type="number" formControlName="minPrice" [min]="priceFloor()" [max]="filters.controls.maxPrice.value" step="10000" (input)="normalizePriceRange('min')" class="mt-1 h-9 w-full rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-xs font-semibold text-[var(--color-text)]" inputmode="numeric">
-            </label>
-            <label class="text-[10px] font-medium text-[var(--color-text-muted)]">حداکثر قیمت
-              <input type="number" formControlName="maxPrice" [min]="filters.controls.minPrice.value" [max]="priceLimit()" step="10000" (input)="normalizePriceRange('max')" class="mt-1 h-9 w-full rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-xs font-semibold text-[var(--color-text)]" inputmode="numeric">
-            </label>
-          </div>
           <div class="mt-1 flex justify-between text-[10px] font-normal text-[var(--color-text-muted)]"><span>{{ priceFloor().toLocaleString('fa-IR') }} تومان</span><span>{{ priceLimit().toLocaleString('fa-IR') }} تومان</span></div>
         </div>
         <label class="text-xs font-semibold text-[var(--color-text-muted)]">مرتب‌سازی
