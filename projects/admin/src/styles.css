@@ -1168,7 +1168,7 @@ label:has(input:disabled) {
 .price-range__input {
   position: absolute;
   inset: 50% 9px auto;
-  z-index: 2;
+  z-index: 1;
   width: calc(100% - 18px);
   height: 2rem;
   margin: 0;
@@ -1184,10 +1184,9 @@ label:has(input:disabled) {
   min-height: 0 !important;
   pointer-events: none;
 }
-.price-range__input { z-index: 2; }
-.price-range__input--max { z-index: 1; }
-/* Bring the handle being operated to the front when the two thumbs meet. */
-.price-range__input:focus { z-index: 4; }
+/* Only the native thumbs receive pointer input, so the stacked tracks never block each other. */
+.price-range__input:focus { z-index: 3; }
+.price-range__input:active { z-index: 4; }
 .price-range__input::-webkit-slider-runnable-track { height: 5px; background: transparent; }
 .price-range__input::-moz-range-track { height: 5px; background: transparent; }
 .price-range__input::-webkit-slider-thumb {
