@@ -8,17 +8,16 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { PagesApiService } from '../../core/pages/pages-api.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { PageBlock, PageConfig, PageDetails, PageDocument, PageListItem, PageStatus, SavePageRequest, PageBlockStyle, PageSettings } from '../../core/pages/pages.models';
+import { PageBlock, PageConfig, PageDetails, PageListItem, PageStatus, SavePageRequest, PageBlockStyle, PageSettings } from '../../core/pages/pages.models';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { PageBuilderRichTextEditorComponent } from './page-builder-rich-text-editor.component';
 import { PAGE_BLOCK_REGISTRY, BlockFieldSchema } from './page-blocks.registry';
 import { StoreApiService } from '../../core/store/store-api.service';
 import { StoreCategory, StoreProductListItem } from '../../core/store/store.models';
-import { PublicPageBlockComponent } from '../../../../../storefront/src/app/features/storefront/public-page.component';
 
 @Component({
   selector: 'app-page-builder-page',
-  imports: [FormsModule, RouterLink, MediaCenterComponent, PageBuilderRichTextEditorComponent, PublicPageBlockComponent, OverlayModule],
+  imports: [FormsModule, RouterLink, MediaCenterComponent, PageBuilderRichTextEditorComponent, OverlayModule],
   template: `
     @if (!editing()) {
       <section class="space-y-6" dir="rtl">
@@ -53,17 +52,6 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             <span class="hidden rounded-full bg-slate-100 px-2.5 py-1 text-[10px] text-slate-500 sm:inline-flex">{{ dirty() ? 'ذخیره‌نشده' : 'ذخیره شده' }}</span>
           </div>
           <div class="flex flex-wrap items-center justify-end gap-2">
-            <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
-              <button type="button" (click)="exitPreview()" [class]="!previewMode() ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100' : 'text-slate-600 hover:bg-white/80'" class="h-9 rounded-lg px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">ویرایش</button>
-              <button type="button" (click)="enterPreview()" [class]="previewMode() ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100' : 'text-slate-600 hover:bg-white/80'" class="h-9 rounded-lg px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">پیش‌نمایش</button>
-            </div>
-            @if (previewMode()) {
-              <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
-                <button type="button" (click)="previewDevice.set('desktop')" [attr.aria-pressed]="previewDevice() === 'desktop'" [class]="previewDevice() === 'desktop' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><span aria-hidden="true" class="text-sm">▣</span><span>دسکتاپ</span></button>
-                <button type="button" (click)="previewDevice.set('tablet')" [attr.aria-pressed]="previewDevice() === 'tablet'" [class]="previewDevice() === 'tablet' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><span aria-hidden="true" class="text-sm">▤</span><span>تبلت</span></button>
-                <button type="button" (click)="previewDevice.set('mobile')" [attr.aria-pressed]="previewDevice() === 'mobile'" [class]="previewDevice() === 'mobile' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'" class="flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><span aria-hidden="true" class="text-sm">▯</span><span>موبایل</span></button>
-              </div>
-            }
             @if (pageId() && !isLocked() && currentDetails()?.status === 'published' && canManage()) { <button type="button" (click)="changeStatus(pageId()!, false)" [disabled]="busy()" class="h-9 rounded-lg border border-amber-200 px-3 text-xs font-semibold text-amber-700">لغو انتشار</button> }
             <button type="button" (click)="savePage()" [disabled]="busy() || !canManage() || (!canEditContent() && !canEditSeo())" title="ذخیره (Ctrl+S)" aria-keyshortcuts="Control+S Meta+S" class="h-9 rounded-lg bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-40">{{ busy() ? 'در حال ذخیره...' : (isLocked() ? 'ذخیره سئو' : 'ذخیره') }} <span class="mr-1 hidden text-[10px] font-medium opacity-70 xl:inline">⌘/Ctrl S</span></button>
             @if (pageId() && !isLocked() && currentDetails()?.status !== 'published' && canManage()) { <button type="button" (click)="publishCurrent()" [disabled]="busy() || dirty()" class="h-9 rounded-lg border border-emerald-200 px-3 text-xs font-semibold text-emerald-700 disabled:opacity-40">انتشار</button> }
@@ -102,19 +90,9 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                 <p class="text-sm font-bold text-slate-800">محتوای صفحه</p>
                 <p class="mt-1 text-xs text-slate-500">متن و محتوای صفحه را آزادانه ویرایش کنید؛ چیدمان و عنوان‌های مخصوص مقاله در این بخش وجود ندارند.</p>
               </header>
-              @if (previewMode()) {
-                @if (previewLoading()) {
-                  <div class="flex min-h-[420px] items-center justify-center p-8 text-sm text-slate-500">در حال آماده‌سازی پیش‌نمایش...</div>
-                } @else if (previewContent(); as serverPreview) {
-                  <div class="public-page-content p-5 sm:p-8">@for (block of serverPreview.blocks; track block.id) { <app-public-page-block [block]="block" [preview]="true" /> }</div>
-                } @else {
-                  <div class="p-8 text-center text-sm text-slate-500">پیش‌نمایش در دسترس نیست.</div>
-                }
-              } @else {
-                <div class="p-4 sm:p-6">
-                  <app-page-builder-rich-text-editor [value]="pageRichText()" (valueChange)="updatePageRichText($event)" />
-                </div>
-              }
+              <div class="p-4 sm:p-6">
+                <app-page-builder-rich-text-editor [value]="pageRichText()" (valueChange)="updatePageRichText($event)" />
+              </div>
             </section>
           </main>
         }
@@ -220,10 +198,6 @@ export class PageBuilderPage implements OnInit {
   readonly canEditStyles = computed(() => this.pageCapabilities()?.canEditStyles ?? !this.isLocked());
   readonly canEditLayout = computed(() => this.pageCapabilities()?.canEditLayout ?? !this.isLocked());
   readonly pendingDeleteId = signal<number | null>(null);
-  readonly previewMode = signal(false);
-  readonly previewContent = signal<PageDocument | null>(null);
-  readonly previewLoading = signal(false);
-  readonly previewDevice = signal<'desktop' | 'tablet' | 'mobile'>('desktop');
   readonly insertIndex = signal<number | null>(null);
   readonly productsForSelection = signal<StoreProductListItem[]>([]);
   readonly categoriesForSelection = signal<StoreCategory[]>([]);
@@ -256,12 +230,12 @@ export class PageBuilderPage implements OnInit {
   changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.loading()) return; this.currentPage.set(page); this.loadPages(); }
   startCreate(): void {
     this.pageId.set(null); this.currentDetails.set(null); this.title.set(''); this.slug.set(''); this.seoTitle.set(''); this.seoDescription.set('');
-    this.ogImageId.set(null); this.showInHeader.set(false); this.showInFooter.set(false); this.menuOrder.set(0); this.pageSettings.set({ contentWidth: 'normal', background: 'none' }); this.blocks.set([{ id: 'page-content', type: 'richText', props: { html: '<p></p>' } }]); this.selectedBlockId.set(null); this.error.set(''); this.notice.set(''); this.dirty.set(false); this.previewMode.set(false); this.editing.set(true);
+    this.ogImageId.set(null); this.showInHeader.set(false); this.showInFooter.set(false); this.menuOrder.set(0); this.pageSettings.set({ contentWidth: 'normal', background: 'none' }); this.blocks.set([{ id: 'page-content', type: 'richText', props: { html: '<p></p>' } }]); this.selectedBlockId.set(null); this.error.set(''); this.notice.set(''); this.dirty.set(false); this.editing.set(true);
   }
   editPage(page: PageListItem): void {
     this.busy.set(true); this.error.set('');
     this.api.getById(page.id).subscribe({
-      next: detail => { this.busy.set(false); this.pageId.set(detail.id); this.currentDetails.set(detail); this.title.set(detail.title); this.slug.set(detail.slug); this.seoTitle.set(detail.seoTitle ?? ''); this.seoDescription.set(detail.seoDescription ?? ''); this.ogImageId.set(detail.ogImageMediaId); this.showInHeader.set(detail.showInHeader); this.showInFooter.set(detail.showInFooter); this.menuOrder.set(detail.menuOrder); this.pageSettings.set(detail.content?.settings ?? { contentWidth: 'normal', background: 'none' }); this.blocks.set(this.toRichTextBlocks(detail.content?.blocks ?? [])); this.selectedBlockId.set(null); this.dirty.set(false); this.previewMode.set(false); this.editing.set(true); },
+      next: detail => { this.busy.set(false); this.pageId.set(detail.id); this.currentDetails.set(detail); this.title.set(detail.title); this.slug.set(detail.slug); this.seoTitle.set(detail.seoTitle ?? ''); this.seoDescription.set(detail.seoDescription ?? ''); this.ogImageId.set(detail.ogImageMediaId); this.showInHeader.set(detail.showInHeader); this.showInFooter.set(detail.showInFooter); this.menuOrder.set(detail.menuOrder); this.pageSettings.set(detail.content?.settings ?? { contentWidth: 'normal', background: 'none' }); this.blocks.set(this.toRichTextBlocks(detail.content?.blocks ?? [])); this.selectedBlockId.set(null); this.dirty.set(false); this.editing.set(true); },
       error: error => { this.busy.set(false); this.error.set(this.errorText(error, 'دریافت صفحه انجام نشد.')); },
     });
   }
@@ -336,13 +310,7 @@ export class PageBuilderPage implements OnInit {
     }
 
     if (isTextEntry) return;
-    if (event.key === 'Escape') {
-      if (this.previewMode()) {
-        event.preventDefault();
-        this.exitPreview();
-      }
-      return;
-    }
+    if (event.key === 'Escape') return;
   }
 
   @HostListener('window:beforeunload', ['$event'])
@@ -351,7 +319,6 @@ export class PageBuilderPage implements OnInit {
     event.preventDefault();
     event.returnValue = '';
   }
-  previewWidth(): number { return this.previewDevice() === 'mobile' ? 375 : this.previewDevice() === 'tablet' ? 820 : 1440; }
   private cloneBlocks(value: PageBlock[]): PageBlock[] { return JSON.parse(JSON.stringify(value)) as PageBlock[]; }
   private commitBlocks(next: PageBlock[]): void {
     const current = this.blocks();
@@ -415,7 +382,7 @@ export class PageBuilderPage implements OnInit {
     const labels: Record<string,string> = { none:'بدون', xs:'خیلی کم', sm:'کم', md:'متوسط', lg:'زیاد', xl:'خیلی زیاد', primary:'اصلی', secondary:'ثانویه', accent:'تأکیدی', surface:'سطح', muted:'ملایم', dark:'تیره', narrow:'باریک', normal:'معمولی', wide:'عریض', full:'تمام‌عرض', start:'ابتدا', center:'وسط', end:'انتها', mobile:'موبایل', tablet:'تبلت', row:'افقی', column:'عمودی', rowReverse:'افقی معکوس', columnReverse:'عمودی معکوس', wrap:'مجاز', wrapReverse:'شکست معکوس', nowrap:'بدون شکست', spaceBetween:'فاصله بین المان‌ها', spaceAround:'فاصله پیرامونی', spaceEvenly:'فاصله مساوی', baseline:'خط مبنا', auto:'خودکار', 'flex-start':'ابتدا', 'flex-end':'انتها', 'space-between':'فاصله یکنواخت', 'space-around':'فاصله پیرامونی', stretch:'کشیده' };
     return labels[value] ?? value;
   }
-  pageWidthStyle(): string { if (this.previewMode()) return this.previewWidth() + 'px'; const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
+  pageWidthStyle(): string { const widths: Record<string,string> = { narrow:'42rem', normal:'64rem', wide:'80rem', full:'100%' }; return widths[this.pageSettings().contentWidth ?? 'normal'] ?? '64rem'; }
   paletteCss(value: string): string { const colors: Record<string,string> = { none:'transparent', primary:'var(--color-primary)', secondary:'var(--color-secondary)', accent:'var(--color-accent)', surface:'var(--color-surface)', muted:'var(--color-surface-alt)', dark:'var(--color-footer-background)' }; return colors[value] ?? 'transparent'; }
   updatePageSetting(key: keyof PageSettings, value: string): void { if (!this.canEditLayout() || !this.canEditStyles()) return; this.pageSettings.set({ ...this.pageSettings(), [key]: value }); this.markDirty(); }
   blockStyleValue(block: PageBlock, key: string): string { return String((block.style as Record<string, unknown> | null | undefined)?.[key] ?? 'none'); }
@@ -977,18 +944,6 @@ export class PageBuilderPage implements OnInit {
     this.updateColumns(block, columns.filter((_, itemIndex) => itemIndex !== index));
     const selected = this.selectedColumn(); if (selected?.blockId === block.id && selected.index === index) this.selectedColumn.set(null); else if (selected?.blockId === block.id && selected.index > index) this.selectedColumn.set({ ...selected, index: selected.index - 1 });
   }
-  enterPreview(): void {
-    if (this.previewLoading()) return;
-    this.previewMode.set(true);
-    this.previewContent.set(null);
-    this.previewLoading.set(true);
-    this.error.set('');
-    this.api.preview(this.requestBody()).subscribe({
-      next: page => { this.previewContent.set(page.content); this.previewLoading.set(false); },
-      error: error => { this.previewLoading.set(false); this.previewMode.set(false); this.error.set(this.errorText(error, 'پیش‌نمایش صفحه از سرور دریافت نشد.')); },
-    });
-  }
-  exitPreview(): void { this.previewMode.set(false); this.previewContent.set(null); }
   startRootBlockDrag(event: DragEvent, id: string): void { if (!this.canMoveBlocks()) { event.preventDefault(); return; } event.stopPropagation(); event.dataTransfer?.setData('text/plain', id); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'; }
   private requestBody():SavePageRequest { return {title:this.title().trim(),slug:this.slug().trim()||null,seoTitle:this.seoTitle().trim()||null,seoDescription:this.seoDescription().trim()||null,ogImageMediaId:this.ogImageId(),showInHeader:this.showInHeader(),showInFooter:this.showInFooter(),menuOrder:this.menuOrder(),content:{version:1,settings:this.pageSettings(),blocks:this.blocks().map(block=>({...block,props:this.stripMediaUrls(block.props) as Record<string,unknown>}))}}; }
   private stripMediaUrls(value:unknown):unknown { if(Array.isArray(value))return value.map(item=>this.stripMediaUrls(item)); if(value&&typeof value==='object'){const source=value as Record<string,unknown>;const result:Record<string,unknown>={};for(const [key,item] of Object.entries(source)){if(key==='url'&&'mediaId' in source)continue;result[key]=this.stripMediaUrls(item);}return result;}return value; }
