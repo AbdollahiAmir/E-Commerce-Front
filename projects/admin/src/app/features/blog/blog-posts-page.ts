@@ -145,6 +145,7 @@ export class BlogPostsPage {
   }
 
   protected editPost(post: BlogPostListItem): void {
+    this.editorStep.set(0);
     if (this.editorLoadingId() !== null || this.saving()) return;
     this.editorLoadingId.set(post.id);
     this.api.getById(post.id).subscribe({
