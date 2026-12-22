@@ -261,7 +261,7 @@ export class PageBuilderPage implements OnInit {
   editPage(page: PageListItem): void {
     this.busy.set(true); this.error.set('');
     this.api.getById(page.id).subscribe({
-      next: detail => { this.busy.set(false); this.pageId.set(detail.id); this.currentDetails.set(detail); this.title.set(detail.title); this.slug.set(detail.slug); this.seoTitle.set(detail.seoTitle ?? ''); this.seoDescription.set(detail.seoDescription ?? ''); this.ogImageId.set(detail.ogImageMediaId); this.showInHeader.set(detail.showInHeader); this.showInFooter.set(detail.showInFooter); this.menuOrder.set(detail.menuOrder); this.pageSettings.set(detail.content?.settings ?? { contentWidth: 'normal', background: 'none' }); this.blocks.set(this.toRichTextBlocks(detail.content?.blocks ?? [])); this.selectedBlockId.set(null); this.dirty.set(false); this.resetHistory(); this.previewMode.set(false); this.editing.set(true); },
+      next: detail => { this.busy.set(false); this.pageId.set(detail.id); this.currentDetails.set(detail); this.title.set(detail.title); this.slug.set(detail.slug); this.seoTitle.set(detail.seoTitle ?? ''); this.seoDescription.set(detail.seoDescription ?? ''); this.ogImageId.set(detail.ogImageMediaId); this.showInHeader.set(detail.showInHeader); this.showInFooter.set(detail.showInFooter); this.menuOrder.set(detail.menuOrder); this.pageSettings.set(detail.content?.settings ?? { contentWidth: 'normal', background: 'none' }); this.blocks.set(this.toRichTextBlocks(detail.content?.blocks ?? [])); this.selectedBlockId.set(null); this.dirty.set(false); this.previewMode.set(false); this.editing.set(true); },
       error: error => { this.busy.set(false); this.error.set(this.errorText(error, 'دریافت صفحه انجام نشد.')); },
     });
   }
