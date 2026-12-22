@@ -131,7 +131,6 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             </div>
           </div>
         }
-        }
       </section>
     }
   `,
