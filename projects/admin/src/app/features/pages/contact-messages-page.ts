@@ -33,7 +33,7 @@ import { ContactMessage } from '../../core/pages/contact-messages.models';
                 </button>
               }
             </div>
-            <footer class="flex items-center justify-between border-t border-slate-100 px-4 py-3"><span class="text-xs text-slate-500">{{ totalCount().toLocaleString('fa-IR') }} پیام · صفحه {{ currentPage() }} از {{ totalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changePage(currentPage()-1)" [disabled]="currentPage()<=1" class="rounded-md border border-slate-200 px-3 py-2 text-xs disabled:opacity-40" aria-label="صفحه قبل">→</button><button type="button" (click)="changePage(currentPage()+1)" [disabled]="currentPage()>=totalPages()" class="rounded-md border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">بعدی</button></div></footer>
+            <footer class="flex items-center justify-between border-t border-slate-100 px-4 py-3"><span class="text-xs text-slate-500">{{ totalCount().toLocaleString('fa-IR') }} پیام · صفحه {{ currentPage() }} از {{ totalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changePage(currentPage()-1)" [disabled]="currentPage()<=1" class="rounded-md border border-slate-200 px-3 py-2 text-xs disabled:opacity-40" aria-label="صفحه قبل">→</button><button type="button" (click)="changePage(currentPage()+1)" [disabled]="currentPage() aria-label="صفحه بعد">←</button></div></footer>
           } @else { <div class="p-10 text-center"><p class="font-semibold text-slate-700">پیامی پیدا نشد.</p><p class="mt-2 text-sm text-slate-500">با تغییر فیلترها دوباره جست‌وجو کنید.</p></div> }
         </section>
         <aside class="min-w-0 rounded-xl border border-slate-200 bg-white">

@@ -122,7 +122,7 @@ import { HasPermissionDirective } from '../../core/auth/has-permission.directive
               <span class="text-xs text-slate-500">صفحه {{ page().toLocaleString('fa-IR') }} از {{ pages().toLocaleString('fa-IR') }}</span>
               <div class="flex w-full gap-2 sm:w-auto">
                 <button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" class="h-9 flex-1 rounded-lg border border-slate-200 px-5 text-xs font-semibold disabled:opacity-40 sm:flex-none" aria-label="صفحه قبل">→</button>
-                <button type="button" (click)="changePage(page()+1)" [disabled]="page() >= pages() || loading()" class="h-10 flex-1 rounded-lg border border-slate-200 px-5 text-xs font-semibold disabled:opacity-40 sm:flex-none">بعدی</button>
+                <button type="button" (click)="changePage(page()+1)" [disabled]="page()  aria-label="صفحه بعد">←</button>
               </div>
               @if (!pageMode) {
                 <div class="flex w-full gap-2 sm:w-auto">
