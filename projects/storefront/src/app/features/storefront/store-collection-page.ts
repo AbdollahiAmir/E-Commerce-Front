@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
@@ -13,7 +13,7 @@ type Collection = StoreBrand | StoreCategory;
 
 @Component({
   selector: 'app-store-collection-page',
-  imports: [RouterLink, FormsModule, IconComponent],
+  imports: [RouterLink, ReactiveFormsModule, IconComponent],
   template: `
     <section>
       <a routerLink="/products" class="text-xs font-semibold text-slate-500 hover:text-slate-800">بازگشت به محصولات</a>
@@ -42,13 +42,13 @@ type Collection = StoreBrand | StoreCategory;
           </nav>
         }
 
-        <form (ngSubmit)="applyPriceFilter()" class="mt-6 grid gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 sm:grid-cols-3">
+        <form [formGroup]="priceFilters" (ngSubmit)="applyPriceFilter()" class="mt-6 grid gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 sm:grid-cols-3">
           <div class="text-xs font-semibold text-[var(--color-text-muted)] sm:col-span-2">
-            <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-[var(--color-heading)]">{{ (minPrice() ?? priceFloor()).toLocaleString('fa-IR') }} تا {{ (maxPrice() ?? priceLimit()).toLocaleString('fa-IR') }} تومان</span></div>
+            <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-[var(--color-heading)]">{{ (priceFilters.controls.minPrice.value ?? 0).toLocaleString('fa-IR') }} تا {{ (priceFilters.controls.maxPrice.value ?? priceLimit()).toLocaleString('fa-IR') }} تومان</span></div>
             <div class="price-range mt-3">
               <div class="price-range__track" [style.--range-start]="(100 - maxPricePercent()) + '%'" [style.--range-end]="(100 - minPricePercent()) + '%'"></div>
-              <input type="range" [min]="priceFloor()" [max]="maxPrice() ?? priceLimit()" step="10000" [value]="minPrice() ?? priceFloor()" (input)="setMinPriceFromRange(+$any($event.target).value)" aria-label="حداقل قیمت" class="price-range__input price-range__input--min">
-              <input type="range" [min]="minPrice() ?? priceFloor()" [max]="priceLimit()" step="10000" [value]="maxPrice() ?? priceLimit()" (input)="setMaxPriceFromRange(+$any($event.target).value)" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
+              <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="minPrice" (input)="normalizePriceRange('min')" aria-label="حداقل قیمت" class="price-range__input price-range__input--min">
+              <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="maxPrice" (input)="normalizePriceRange('max')" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
             </div>
             <div class="mt-1 flex justify-between text-[10px] font-normal text-[var(--color-text-muted)]"><span>{{ priceFloor().toLocaleString('fa-IR') }} تومان</span><span>{{ priceLimit().toLocaleString('fa-IR') }} تومان</span></div>
           </div>
@@ -130,8 +130,7 @@ export class StoreCollectionPage implements OnDestroy {
   protected readonly page = signal(1);
   protected readonly totalPages = signal(1);
   protected readonly totalCount = signal(0);
-  protected readonly minPrice = signal<number | null>(null);
-  protected readonly maxPrice = signal<number | null>(null);
+  protected readonly priceFilters = new FormGroup({ minPrice: new FormControl<number>(0, { nonNullable: true }), maxPrice: new FormControl<number>(100000000, { nonNullable: true }) });
   protected readonly inStockOnly = signal(false);
   protected readonly priceFilterError = signal('');
   protected readonly skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -161,28 +160,20 @@ export class StoreCollectionPage implements OnDestroy {
     return (this.isCategory(item) ? item.imageAlt : item.logoAlt) || item.name;
   }
 
-  protected setMinPriceFromRange(value: number): void {
-    const floor = this.priceFloor();
-    const ceiling = this.priceLimit();
-    const max = this.maxPrice() ?? ceiling;
-    const min = Math.min(max, Math.max(floor, value));
-    this.minPrice.set(min);
-    this.priceFilterError.set('');
-  }
-
-  protected setMaxPriceFromRange(value: number): void {
-    const floor = this.priceFloor();
-    const ceiling = this.priceLimit();
-    const min = this.minPrice() ?? floor;
-    const max = Math.max(min, Math.min(ceiling, value));
-    this.maxPrice.set(max);
+  protected normalizePriceRange(changed: 'min' | 'max'): void {
+    const floor = this.priceFloor(), ceiling = this.priceLimit();
+    const minControl = this.priceFilters.controls.minPrice, maxControl = this.priceFilters.controls.maxPrice;
+    const min = Math.min(ceiling, Math.max(floor, minControl.value || floor));
+    const max = Math.min(ceiling, Math.max(floor, maxControl.value || floor));
+    if (changed === 'min') { minControl.setValue(Math.min(min, max), { emitEvent: false }); if (max < min) maxControl.setValue(min, { emitEvent: false }); }
+    else { maxControl.setValue(Math.max(max, min), { emitEvent: false }); if (min > max) minControl.setValue(max, { emitEvent: false }); }
     this.priceFilterError.set('');
   }
 
   protected priceFloor(): number { return Math.max(0, this.filterOptions()?.minPrice ?? 0); }
   protected priceLimit(): number { return Math.max(this.priceFloor(), this.filterOptions()?.maxPrice ?? 100000000); }
-  protected minPricePercent(): number { const range = this.priceLimit() - this.priceFloor(); return range > 0 ? ((this.minPrice() ?? this.priceFloor()) - this.priceFloor()) / range * 100 : 0; }
-  protected maxPricePercent(): number { const range = this.priceLimit() - this.priceFloor(); return range > 0 ? ((this.maxPrice() ?? this.priceLimit()) - this.priceFloor()) / range * 100 : 100; }
+  protected minPricePercent(): number { const range = this.priceLimit() - this.priceFloor(); return range > 0 ? (this.priceFilters.controls.minPrice.value - this.priceFloor()) / range * 100 : 0; }
+  protected maxPricePercent(): number { const range = this.priceLimit() - this.priceFloor(); return range > 0 ? (this.priceFilters.controls.maxPrice.value - this.priceFloor()) / range * 100 : 100; }
 
   protected isAttributeSelected(code: string, value: string): boolean { return this.selectedAttributeFilters().includes(`${code}:${value}`); }
   protected toggleAttributeFilter(code: string, value: string, checked: boolean): void {
@@ -193,8 +184,7 @@ export class StoreCollectionPage implements OnDestroy {
   }
 
   protected applyPriceFilter(): void {
-    const min = this.minPrice();
-    const max = this.maxPrice();
+    const { minPrice: min, maxPrice: max } = this.priceFilters.getRawValue();
     if ((min !== null && min < 0) || (max !== null && max < 0) || (min !== null && max !== null && min > max)) {
       this.priceFilterError.set('محدوده قیمت واردشده معتبر نیست.');
       return;
@@ -205,8 +195,7 @@ export class StoreCollectionPage implements OnDestroy {
   }
 
   protected clearPriceFilter(): void {
-    this.minPrice.set(this.priceFloor());
-    this.maxPrice.set(this.priceLimit());
+    this.priceFilters.reset({ minPrice: this.priceFloor(), maxPrice: this.priceLimit() });
     this.priceFilterError.set('');
     this.page.set(1);
     this.loadProducts();
@@ -232,8 +221,7 @@ export class StoreCollectionPage implements OnDestroy {
     this.products.set([]);
     this.page.set(1);
     this.selectedAttributeFilters.set([]);
-    this.minPrice.set(0);
-    this.maxPrice.set(100000000);
+    this.priceFilters.reset({ minPrice: 0, maxPrice: 100000000 });
     this.inStockOnly.set(false);
     this.filterOptions.set(null);
     const request: Observable<Collection> = this.isBrand ? this.api.getBrand(slug) : this.api.getCategory(slug);
@@ -253,15 +241,13 @@ export class StoreCollectionPage implements OnDestroy {
               this.filterOptions.set(filters);
               const floor = Math.max(0, filters.minPrice ?? 0);
               const ceiling = Math.max(floor, filters.maxPrice ?? 100000000);
-              this.minPrice.set(floor);
-              this.maxPrice.set(ceiling);
+              this.priceFilters.reset({ minPrice: floor, maxPrice: ceiling });
             },
             error: () => this.filterOptions.set(null),
           });
         } else {
           this.filterOptions.set(null);
-          this.minPrice.set(0);
-          this.maxPrice.set(100000000);
+          this.priceFilters.reset({ minPrice: 0, maxPrice: 100000000 });
         }
         this.loadProducts();
       },
@@ -277,7 +263,7 @@ export class StoreCollectionPage implements OnDestroy {
     if (!item) return;
     this.loadingProducts.set(true);
     const filters = this.isBrand
-      ? { brand: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice(), inStock: this.inStockOnly(), attributes: this.selectedAttributeFilters() }
+      ? { brand: item.slug, minPrice: this.priceFilters.controls.minPrice.value, maxPrice: this.priceFilters.controls.maxPrice.value, inStock: this.inStockOnly(), attributes: this.selectedAttributeFilters() }
       : { category: item.slug, minPrice: this.priceFilters.controls.minPrice.value, maxPrice: this.priceFilters.controls.maxPrice.value, inStock: this.inStockOnly(), attributes: this.selectedAttributeFilters() };
     this.subscription.add(this.api.getProducts(this.page(), 24, filters).subscribe({
       next: result => {
