@@ -283,7 +283,8 @@ export class PageBuilderPage implements OnInit {
     const block: PageBlock = current
       ? { ...current, props: { ...current.props, html } }
       : { id: 'page-content', type: 'richText', props: { html } };
-    this.blocks.set([block]);
+    const preserved = this.blocks().filter(item => item.type !== 'richText');
+    this.blocks.set([block, ...preserved]);
     this.markDirty();
   }
   private toRichTextBlocks(source: PageBlock[]): PageBlock[] {
@@ -300,10 +301,23 @@ export class PageBuilderPage implements OnInit {
         const details = ['address','email','workingHours'].map(key => typeof props[key] === 'string' && props[key] ? '<p>' + props[key] + '</p>' : '').join('');
         return title + details;
       }
-      if (block.type === 'contactForm') return '<h2>فرم تماس</h2><p>برای نمایش فرم تماس، محتوای فرم را در بخش محتوای صفحه اضافه کنید.</p>';
+      if (block.type === 'image' || block.type === 'imageText') {
+        const image = props['image'] as Record<string, unknown> | null;
+        const url = typeof image?.['url'] === 'string' ? image['url'] as string : '';
+        const alt = typeof image?.['alt'] === 'string' ? image['alt'] as string : '';
+        const caption = typeof props['caption'] === 'string' ? '<figcaption>' + props['caption'] + '</figcaption>' : '';
+        const text = typeof props['html'] === 'string' ? props['html'] as string : '';
+        return (url ? '<figure><img src="' + url + '" alt="' + alt + '">' + caption + '</figure>' : '') + text;
+      }
+      if (block.type === 'faq') {
+        const title = typeof props['title'] === 'string' ? '<h2>' + props['title'] + '</h2>' : '';
+        const items = Array.isArray(props['items']) ? (props['items'] as Record<string, unknown>[]).map(item => '<h3>' + String(item['question'] ?? '') + '</h3><p>' + String(item['answer'] ?? '') + '</p>').join('') : '';
+        return title + items;
+      }
       return '';
     }).filter(Boolean).join('\n');
-    return [{ id: 'page-content', type: 'richText', props: { html: html || '<p></p>' } }];
+    const preserved = source.filter(block => ['contactForm','productList','gallery','columns','container'].includes(block.type));
+    return [{ id: 'page-content', type: 'richText', props: { html: html || '<p></p>' } }, ...preserved];
   }
 
   canDeactivate(): boolean {
