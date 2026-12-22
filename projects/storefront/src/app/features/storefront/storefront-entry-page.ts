@@ -48,7 +48,16 @@ import { MediaCenterComponent } from '../../../../../admin/src/app/shared/media-
         </div>
 
         <div class="home-hero__visual">
-          @if (isStaticEditMode()) { <div class="mb-3 w-full rounded-lg border border-indigo-200 bg-white p-3"><app-media-center label="تصویر اصلی صفحه" [selectedIds]="staticSlotMediaId('hero.image') ? [staticSlotMediaId('hero.image')!] : []" (selectedIdsChange)="updateStaticImage('hero.image', $event)" /></div> }
+          @if (isStaticEditMode()) {
+            <div class="mb-3 w-full space-y-3 rounded-lg border border-indigo-200 bg-white p-3">
+              <app-media-center label="تصویر اصلی صفحه" [selectedIds]="staticSlotMediaId('hero.image') ? [staticSlotMediaId('hero.image')!] : []" (selectedIdsChange)="updateStaticImage('hero.image', $event)" />
+              @if (staticSlotMediaId('hero.image')) {
+                <label class="block text-xs font-semibold text-slate-700">متن جایگزین تصویر (Alt) <span class="text-rose-600">*</span>
+                  <input type="text" [value]="staticSlotAlt('hero.image', '')" (input)="updateStaticAlt('hero.image', $event)" maxlength="200" required placeholder="توضیح کوتاه و دقیق از تصویر" class="mt-2 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900 outline-none focus:border-indigo-400">
+                </label>
+              }
+            </div>
+          }
           @if (staticSlotImageUrl('hero.image'); as heroImage) {
             <div class="home-featured-product__image home-hero-static-image"><img [src]="heroImage" [alt]="staticSlotAlt('hero.image', 'تصویر صفحه اصلی')" fetchpriority="high"></div>
           } @else if (heroProduct(); as product) {
@@ -268,6 +277,16 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
     this.homePage.set({ ...current, slots });
   }
 
+  protected updateStaticAlt(key: string, event: Event): void {
+    if (!this.editMode()) return;
+    const alt = (event.target as HTMLInputElement).value;
+    const current = this.homePage(); if (!current) return;
+    const slots = current.slots.map(slot => slot.key === key ? { ...slot, type: 'image' as const, alt } : slot);
+    if (!slots.some(slot => slot.key === key)) slots.push({ key, type: 'image', text: null, url: null, mediaId: null, imageUrl: null, alt });
+    this.homePage.set({ ...current, slots });
+    this.siteError.set('');
+  }
+
   protected updateStaticText(key: string, event: Event): void {
     if (!this.editMode()) return;
     const text = (event.target as HTMLElement).innerText;
@@ -282,6 +301,12 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
     if (!this.editMode() || this.savingStaticPage()) return;
     const current = this.homePage();
     if (!current) return;
+    const heroImage = current.slots.find(slot => slot.key === 'hero.image');
+    if (heroImage?.mediaId && !heroImage.alt?.trim()) {
+      this.siteError.set('برای تصویر اصلی، وارد کردن متن جایگزین (Alt) الزامی است.');
+      return;
+    }
+    this.siteError.set('');
     this.savingStaticPage.set(true);
     this.pagesApi.saveStaticPage('home', { slots: current.slots.map(slot => ({ key: slot.key, type: slot.type, text: slot.text, url: slot.url, mediaId: slot.mediaId, alt: slot.alt })) }).subscribe({
       next: saved => { this.homePage.set(saved); this.savingStaticPage.set(false); },
