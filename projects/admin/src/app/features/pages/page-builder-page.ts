@@ -111,9 +111,6 @@ import { StoreCategory, StoreProductListItem } from '../../core/store/store.mode
     .page-builder-shell { color: var(--color-text); isolation: isolate; }
     .page-builder-topbar { background: var(--color-header-background); color: var(--color-header-text); border-color: var(--color-card-border); box-shadow: 0 1px 3px var(--color-shadow); }
     .page-builder-panel { min-width: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--color-card-background); color: var(--color-text); border-color: var(--color-card-border); }
-    .page-builder-workspace--preview { grid-template-columns: minmax(0, 1fr); }
-    @media (min-width: 1024px) { .page-builder-workspace--locked:not(.page-builder-workspace--preview) { grid-template-columns: minmax(0, 1fr) 310px; } }
-    .page-builder-workspace--preview > main { order: 1; width: 100%; max-width: none; padding: 20px; }
     .page-builder-canvas { width: 100%; container-type: inline-size; transition: max-width 240ms cubic-bezier(0.2, 0.7, 0.2, 1); }
     .page-builder-canvas__dropzone { background-image: radial-gradient(var(--color-border) 0.8px, transparent 0.8px); background-size: 18px 18px; transition: background-color 140ms ease, box-shadow 140ms ease; }
     .page-builder-drop-active { outline:2px dashed var(--color-primary) !important; outline-offset:-3px; background-color:color-mix(in srgb, var(--color-primary) 12%, transparent) !important; }
@@ -125,7 +122,6 @@ import { StoreCategory, StoreProductListItem } from '../../core/store/store.mode
     .page-builder-inline-editor input, .page-builder-inline-editor textarea, .page-builder-inline-editor select { cursor: text; }
     .page-builder-inline-editor select, .page-builder-inline-editor input[type="checkbox"] { cursor: pointer; }
     @keyframes page-builder-editor-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-    .page-builder-canvas--preview .page-builder-block__toolbar { display: none; }
     @media (max-width: 1023px) { .page-builder-panel { border-left: 0; border-right: 0; } }
   `],
 
