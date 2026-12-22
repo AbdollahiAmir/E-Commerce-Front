@@ -5,11 +5,12 @@ import { DestroyRef, Component, HostListener, OnInit, computed, inject, signal }
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, Subject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { PagesApiService } from '../../core/pages/pages-api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { PageBlock, PageConfig, PageDetails, PageDocument, PageListItem, PageStatus, SavePageRequest, PageBlockStyle, PageSettings } from '../../core/pages/pages.models';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
-import { BlogRichTextEditorComponent } from '../blog/blog-rich-text-editor.component';
+import { PageBuilderRichTextEditorComponent } from './page-builder-rich-text-editor.component';
 import { PAGE_BLOCK_REGISTRY, BlockFieldSchema } from './page-blocks.registry';
 import { PageBuilderHistory } from './page-builder-history';
 import { StoreApiService } from '../../core/store/store-api.service';
@@ -18,13 +19,13 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
 
 @Component({
   selector: 'app-page-builder-page',
-  imports: [FormsModule, MediaCenterComponent, BlogRichTextEditorComponent, PublicPageBlockComponent, OverlayModule],
+  imports: [FormsModule, RouterLink, MediaCenterComponent, PageBuilderRichTextEditorComponent, PublicPageBlockComponent, OverlayModule],
   template: `
     @if (!editing()) {
       <section class="space-y-6" dir="rtl">
         <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div><p class="text-sm font-semibold text-indigo-600">مدیریت محتوا</p><h1 class="mt-2 text-2xl font-bold text-slate-900">صفحه‌ساز</h1><p class="mt-2 text-sm text-slate-500">تمام صفحات فروشگاه، از صفحات اصلی تا صفحات سفارشی را مدیریت کنید.</p></div>
-          @if (canManage()) { <button type="button" (click)="startCreate()" class="h-11 rounded-lg bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">ایجاد صفحه جدید</button> }
+          <div class="flex flex-wrap gap-2">@if (canManage()) { <button type="button" (click)="startCreate()" class="h-11 rounded-lg bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">ایجاد صفحه جدید</button> }<a routerLink="/admin/pages/content" class="inline-flex h-11 items-center rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700">ویرایش صفحات ثابت</a></div>
         </header>
         @if (error()) { <p role="alert" class="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ error() }}</p> }
         <section class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row">
@@ -40,7 +41,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
               @for (page of pages(); track page.id) { <tr><td class="px-5 py-4 text-sm font-semibold text-slate-800">{{ page.title }} @if (page.kind === 'locked') { <span class="mr-2 rounded bg-indigo-50 px-2 py-1 text-[10px] text-indigo-700">صفحه سیستمی · فقط سئو</span> } @else { <span class="mr-2 rounded bg-emerald-50 px-2 py-1 text-[10px] text-emerald-700">صفحه قابل طراحی</span> }</td><td class="px-4 py-4 text-xs text-slate-500" dir="ltr">/{{ page.slug }}</td><td class="px-4 py-4"><span [class]="page.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-md px-2.5 py-1 text-xs font-semibold">{{ page.kind === 'locked' ? 'سیستمی' : (page.status === 'published' ? 'منتشرشده' : 'پیش‌نویس') }}</span></td><td class="px-5 py-4"><div class="flex flex-wrap gap-2">@if (canManage()) { <button type="button" (click)="editPage(page)" [disabled]="busy() || (!page.capabilities.canEditContent && !page.capabilities.canEditSeo)" class="rounded-md border border-slate-200 px-3 py-2 text-xs font-semibold">ویرایش</button> }@if (canManage() && page.kind !== 'locked') { @if (page.status === 'published') { <button type="button" (click)="changeStatus(page.id, false)" [disabled]="busy()" class="rounded-md border border-amber-200 px-3 py-2 text-xs text-amber-700">لغو انتشار</button> } @else { <button type="button" (click)="changeStatus(page.id, true)" [disabled]="busy()" class="rounded-md border border-emerald-200 px-3 py-2 text-xs text-emerald-700">انتشار</button> } } @if (canManage() && page.capabilities.canDelete) { @if (pendingDeleteId() === page.id) { <button type="button" (click)="confirmDeletePage(page.id)" [disabled]="busy()" class="rounded-md bg-rose-600 px-3 py-2 text-xs font-semibold text-white">تأیید حذف</button><button type="button" (click)="cancelDeletePage()" [disabled]="busy()" class="rounded-md border border-slate-200 px-3 py-2 text-xs">انصراف</button> } @else { <button type="button" (click)="requestDeletePage(page.id)" [disabled]="busy()" class="rounded-md border border-rose-200 px-3 py-2 text-xs text-rose-700">حذف</button> } } </div></td></tr> }
             </tbody></table></div>
             <div class="grid gap-3 p-3 md:hidden">@for (page of pages(); track page.id) { <article class="rounded-lg border border-slate-200 p-4"><div class="flex items-start justify-between gap-3"><div><h3 class="font-semibold text-slate-800">{{ page.title }}</h3>@if (page.kind === 'locked') { <span class="mt-1 inline-flex rounded bg-indigo-50 px-2 py-1 text-[10px] text-indigo-700">صفحه سیستمی · فقط سئو</span> } @else { <span class="mt-1 inline-flex rounded bg-emerald-50 px-2 py-1 text-[10px] text-emerald-700">صفحه قابل طراحی</span> }</div><span [class]="page.status === 'published' ? 'text-emerald-700' : 'text-slate-500'" class="shrink-0 text-xs">{{ page.kind === 'locked' ? 'سیستمی' : (page.status === 'published' ? 'منتشرشده' : 'پیش‌نویس') }}</span></div><p class="mt-2 text-xs text-slate-500" dir="ltr">/{{ page.slug }}</p><div class="mt-3 flex flex-wrap gap-2">@if (canManage()) { <button type="button" (click)="editPage(page)" [disabled]="!page.capabilities.canEditContent && !page.capabilities.canEditSeo" class="rounded-md border border-slate-200 px-3 py-2 text-xs">ویرایش</button> }@if (canManage() && page.kind !== 'locked') { <button type="button" (click)="changeStatus(page.id, page.status !== 'published')" class="rounded-md border border-slate-200 px-3 py-2 text-xs">{{ page.status === 'published' ? 'لغو انتشار' : 'انتشار' }}</button> } @if (canManage() && page.capabilities.canDelete) { @if (pendingDeleteId() === page.id) { <button type="button" (click)="confirmDeletePage(page.id)" [disabled]="busy()" class="rounded-md bg-rose-600 px-3 py-2 text-xs font-semibold text-white">تأیید حذف</button><button type="button" (click)="cancelDeletePage()" [disabled]="busy()" class="rounded-md border border-slate-200 px-3 py-2 text-xs">انصراف</button> } @else { <button type="button" (click)="requestDeletePage(page.id)" [disabled]="busy()" class="rounded-md border border-rose-200 px-3 py-2 text-xs text-rose-700">حذف</button> } }</div></article> }</div>
-            <footer class="flex items-center justify-between border-t border-slate-100 px-5 py-3"><span class="text-xs text-slate-500">صفحه {{ currentPage() }} از {{ totalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changePage(currentPage()-1)" [disabled]="currentPage() <= 1 || loading()" class="rounded-md border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(currentPage()+1)" [disabled]="currentPage() >= totalPages() || loading()" class="rounded-md border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">بعدی</button></div></footer>
+            <footer class="flex items-center justify-between border-t border-slate-100 px-5 py-3"><span class="text-xs text-slate-500">صفحه {{ currentPage() }} از {{ totalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changePage(currentPage()-1)" [disabled]="currentPage() <= 1 || loading()" class="rounded-md border border-slate-200 px-3 py-2 text-xs disabled:opacity-40" aria-label="صفحه قبل">→</button><button type="button" (click)="changePage(currentPage()+1)" [disabled]="currentPage() >= totalPages() || loading()" class="rounded-md border border-slate-200 px-3 py-2 text-xs disabled:opacity-40">بعدی</button></div></footer>
           } @else { <div class="p-10 text-center"><p class="font-semibold text-slate-700">هنوز صفحه‌ای ساخته نشده است.</p><p class="mt-2 text-sm text-slate-500">با ایجاد صفحه جدید می‌توانید محتوای دلخواه را با بلوک‌ها بچینید.</p></div> }
         </section>
       </section>
@@ -208,7 +209,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                     @for (child of containerBlocks(block); track child.id; let childIndex = $index) {
                       <div class="space-y-2 rounded-md bg-slate-50 p-3">
                         <div class="flex items-center justify-between gap-2"><span class="min-w-0 flex-1 truncate text-xs font-semibold">{{ blockLabel(child.type) }}</span><button type="button" (click)="removeContainerChild(block,childIndex)" class="rounded-md border border-rose-200 px-2 py-1 text-xs text-rose-600">حذف</button></div>
-                        @if (child.type === 'richText') { <app-blog-rich-text-editor [compact]="true" [value]="columnHtml(child)" (valueChange)="updateContainerChildField(block,childIndex,'html',$event)" /> }
+                        @if (child.type === 'richText') { <app-page-builder-rich-text-editor [compact]="true" [value]="columnHtml(child)" (valueChange)="updateContainerChildField(block,childIndex,'html',$event)" /> }
                         @else if (child.type === 'image') { <app-media-center label="تصویر بلوک داخلی" [selectedIds]="columnImageIds(child)" (selectedIdsChange)="updateContainerChildImage(block,childIndex,$event)" /> }
                         @else {
                           @for (field of nestedFields(child); track field.key) {
@@ -254,7 +255,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                                 <button type="button" (click)="removeColumnChild(block,columnIndex,childIndex)" aria-label="حذف بلوک از ستون" class="size-8 rounded-md border border-rose-200 text-sm text-rose-600">×</button>
                               </div>
                             </div>
-                            @if (child.type === 'richText') { <app-blog-rich-text-editor [compact]="true" [value]="columnHtml(child)" (valueChange)="updateColumnHtml(block,columnIndex,childIndex,$event)" /> }
+                            @if (child.type === 'richText') { <app-page-builder-rich-text-editor [compact]="true" [value]="columnHtml(child)" (valueChange)="updateColumnHtml(block,columnIndex,childIndex,$event)" /> }
                             @else if (child.type === 'image') {
                               <app-media-center label="تصویر ستون" [selectedIds]="columnImageIds(child)" (selectedIdsChange)="setColumnImage(block,columnIndex,childIndex,$event)" />
                               <label class="block text-xs font-semibold text-slate-600">متن جایگزین تصویر<input [value]="columnImageAlt(child)" (input)="updateColumnImageAlt(block,columnIndex,childIndex,eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>

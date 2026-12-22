@@ -83,10 +83,18 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-[var(--color-heading)]">{{ (filters.controls.minPrice.value ?? 0).toLocaleString('fa-IR') }} تا {{ (filters.controls.maxPrice.value ?? priceLimit()).toLocaleString('fa-IR') }} تومان</span></div>
           <div class="price-range mt-3">
             <div class="price-range__track" [style.--range-start]="(100 - maxPricePercent()) + '%'" [style.--range-end]="(100 - minPricePercent()) + '%'"></div>
-            <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="minPrice" [max]="filters.controls.maxPrice.value" aria-label="حداقل قیمت" class="price-range__input">
-            <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="maxPrice" [min]="filters.controls.minPrice.value" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
+            <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="minPrice" [max]="filters.controls.maxPrice.value" (input)="normalizePriceRange('min')" aria-label="حداقل قیمت" class="price-range__input">
+            <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" formControlName="maxPrice" [min]="filters.controls.minPrice.value" (input)="normalizePriceRange('max')" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
           </div>
-          <div class="flex justify-between text-[10px] font-normal text-[var(--color-text-muted)]"><span>{{ priceFloor().toLocaleString('fa-IR') }} تومان</span><span>{{ priceLimit().toLocaleString('fa-IR') }} تومان</span></div>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <label class="text-[10px] font-medium text-[var(--color-text-muted)]">حداقل قیمت
+              <input type="number" formControlName="minPrice" [min]="priceFloor()" [max]="filters.controls.maxPrice.value" step="10000" (input)="normalizePriceRange('min')" class="mt-1 h-9 w-full rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-xs font-semibold text-[var(--color-text)]" inputmode="numeric">
+            </label>
+            <label class="text-[10px] font-medium text-[var(--color-text-muted)]">حداکثر قیمت
+              <input type="number" formControlName="maxPrice" [min]="filters.controls.minPrice.value" [max]="priceLimit()" step="10000" (input)="normalizePriceRange('max')" class="mt-1 h-9 w-full rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-xs font-semibold text-[var(--color-text)]" inputmode="numeric">
+            </label>
+          </div>
+          <div class="mt-1 flex justify-between text-[10px] font-normal text-[var(--color-text-muted)]"><span>{{ priceFloor().toLocaleString('fa-IR') }} تومان</span><span>{{ priceLimit().toLocaleString('fa-IR') }} تومان</span></div>
         </div>
         <label class="text-xs font-semibold text-[var(--color-text-muted)]">مرتب‌سازی
           <select formControlName="sort" class="mt-2 h-11 w-full rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm font-normal text-[var(--color-text)]">
@@ -164,7 +172,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
             </a>
           }
         </div>
-        <div class="mt-7 flex items-center justify-between border border-[var(--color-border)] bg-[var(--color-card-background)] px-4 py-3"><span class="text-xs text-[var(--color-text-muted)]">{{ totalCount().toLocaleString('fa-IR') }} محصول · صفحه {{ page() }} از {{ totalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-text)] disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(page()+1)" [disabled]="page() >= totalPages() || loading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-text)] disabled:opacity-40">بعدی</button></div></div>
+        <div class="mt-7 flex items-center justify-between border border-[var(--color-border)] bg-[var(--color-card-background)] px-4 py-3"><span class="text-xs text-[var(--color-text-muted)]">{{ totalCount().toLocaleString('fa-IR') }} محصول · صفحه {{ page() }} از {{ totalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-text)] disabled:opacity-40" aria-label="صفحه قبل">→</button><button type="button" (click)="changePage(page()+1)" [disabled]="page() >= totalPages() || loading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-text)] disabled:opacity-40" aria-label="صفحه بعد">←</button></div></div>
       } @else { <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center"><h2 class="font-bold text-[var(--color-heading)]">محصولی پیدا نشد</h2><p class="mt-2 text-sm text-slate-500">فیلترها را تغییر دهید یا بعداً دوباره سر بزنید.</p></div> }
     </section>
   `,
@@ -411,12 +419,34 @@ export class StoreProductsPage {
     this.api.getFilters(this.filters.controls.category.value || undefined).subscribe({
       next: result => {
         this.filterOptions.set(result);
-        if (this.filters.controls.minPrice.pristine) this.filters.controls.minPrice.setValue(result.minPrice ?? 0);
-        if (this.filters.controls.maxPrice.pristine) this.filters.controls.maxPrice.setValue(result.maxPrice ?? 100000000);
+        const floor = Math.max(0, result.minPrice ?? 0);
+        const ceiling = Math.max(floor, result.maxPrice ?? 100000000);
+        const currentMin = this.filters.controls.minPrice.pristine ? floor : this.filters.controls.minPrice.value;
+        const min = Math.min(ceiling, Math.max(floor, currentMin));
+        const currentMax = this.filters.controls.maxPrice.pristine ? ceiling : this.filters.controls.maxPrice.value;
+        const max = Math.min(ceiling, Math.max(min, currentMax));
+        this.filters.controls.minPrice.setValue(min, { emitEvent: false });
+        this.filters.controls.maxPrice.setValue(max, { emitEvent: false });
       },
       error: () => this.filterOptions.set(null),
     });
   }
+  protected normalizePriceRange(changed: 'min' | 'max'): void {
+    const floor = this.priceFloor();
+    const ceiling = this.priceLimit();
+    const minControl = this.filters.controls.minPrice;
+    const maxControl = this.filters.controls.maxPrice;
+    const min = Math.min(ceiling, Math.max(floor, minControl.value || floor));
+    const max = Math.min(ceiling, Math.max(floor, maxControl.value || floor));
+    if (changed === 'min') {
+      minControl.setValue(Math.min(min, max), { emitEvent: false });
+      if (max < min) maxControl.setValue(min, { emitEvent: false });
+    } else {
+      maxControl.setValue(Math.max(max, min), { emitEvent: false });
+      if (min > max) minControl.setValue(max, { emitEvent: false });
+    }
+  }
+
   protected priceFloor(): number { return Math.max(0, this.filterOptions()?.minPrice ?? 0); }
   protected priceLimit(): number { return Math.max(this.priceFloor(), this.filterOptions()?.maxPrice ?? 100000000); }
   protected isAttributeSelected(code: string, value: string): boolean { return this.selectedAttributeFilters().includes(`${code}:${value}`); }

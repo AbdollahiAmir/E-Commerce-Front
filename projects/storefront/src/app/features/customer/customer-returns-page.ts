@@ -40,7 +40,7 @@ import { ReturnDetails, ReturnListItem, ReturnStatus } from '../../../../../admi
         </div>
         <div class="mt-5 flex items-center justify-between rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] px-4 py-3">
           <span class="text-xs text-[var(--color-text-muted)]">صفحه {{ currentPage() }} از {{ totalPages() }}</span>
-          <div class="flex gap-2"><button type="button" (click)="changePage(currentPage()-1)" [disabled]="currentPage()<=1 || isLoading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(currentPage()+1)" [disabled]="currentPage()>=totalPages() || isLoading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs disabled:opacity-40">بعدی</button></div>
+          <div class="flex gap-2"><button type="button" (click)="changePage(currentPage()-1)" [disabled]="currentPage()<=1 || isLoading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs disabled:opacity-40" aria-label="صفحه قبل">→</button><button type="button" (click)="changePage(currentPage()+1)" [disabled]="currentPage()>=totalPages() || isLoading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs disabled:opacity-40">بعدی</button></div>
         </div>
       } @else {
         <div class="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] p-12 text-center"><h2 class="font-bold text-[var(--color-heading)]">درخواست مرجوعی ندارید</h2><p class="mt-2 text-sm text-[var(--color-text-muted)]">اگر سفارشی تحویل گرفته‌اید و در مهلت مجاز هستید، از جزئیات سفارش درخواست ثبت کنید.</p></div>

@@ -98,7 +98,7 @@ import { FileManagerSettings, ManagedFile, ManagedFileDetails } from '../../core
           </div>
           <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-5 text-xs text-slate-500">
             <span>صفحه {{ page().toLocaleString('fa-IR') }} از {{ totalPages().toLocaleString('fa-IR') }} · {{ totalCount().toLocaleString('fa-IR') }} فایل</span>
-            <div class="flex gap-2"><button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" class="rounded-lg border border-slate-200 px-3 py-2 disabled:opacity-40">قبلی</button><button type="button" (click)="changePage(page()+1)" [disabled]="page() >= totalPages() || loading()" class="rounded-lg border border-slate-200 px-3 py-2 disabled:opacity-40">بعدی</button></div>
+            <div class="flex gap-2"><button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" class="rounded-lg border border-slate-200 px-3 py-2 disabled:opacity-40" aria-label="صفحه قبل">→</button><button type="button" (click)="changePage(page()+1)" [disabled]="page() >= totalPages() || loading()" class="rounded-lg border border-slate-200 px-3 py-2 disabled:opacity-40">بعدی</button></div>
           </div>
         } @else {
           <div class="mt-6 rounded-xl border border-dashed border-slate-200 p-8 text-center sm:p-10"><p class="text-sm font-semibold text-slate-700">فایلی پیدا نشد</p><p class="mt-2 text-xs text-slate-500">فیلترها را تغییر دهید یا فایل جدیدی بارگذاری کنید.</p></div>

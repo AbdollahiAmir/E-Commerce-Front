@@ -101,7 +101,7 @@ type Collection = StoreBrand | StoreCategory;
           <div class="mt-6 flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
             <span class="text-xs text-slate-500">صفحه {{ page() }} از {{ totalPages() }}</span>
             <div class="flex gap-2">
-              <button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loadingProducts()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40">قبلی</button>
+              <button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loadingProducts()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40" aria-label="صفحه قبل">→</button>
               <button type="button" (click)="changePage(page()+1)" [disabled]="page() >= totalPages() || loadingProducts()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs disabled:opacity-40">بعدی</button>
             </div>
           </div>
