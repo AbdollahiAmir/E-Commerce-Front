@@ -209,7 +209,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                     @for (child of containerBlocks(block); track child.id; let childIndex = $index) {
                       <div class="space-y-2 rounded-md bg-slate-50 p-3">
                         <div class="flex items-center justify-between gap-2"><span class="min-w-0 flex-1 truncate text-xs font-semibold">{{ blockLabel(child.type) }}</span><button type="button" (click)="removeContainerChild(block,childIndex)" class="rounded-md border border-rose-200 px-2 py-1 text-xs text-rose-600">حذف</button></div>
-                        @if (child.type === 'richText') { <app-page-builder-rich-text-editor [compact]="true" [value]="columnHtml(child)" (valueChange)="updateContainerChildField(block,childIndex,'html',$event)" /> }
+                        @if (child.type === 'richText') { <app-page-builder-rich-text-editor [value]="columnHtml(child)" (valueChange)="updateContainerChildField(block,childIndex,'html',$event)" /> }
                         @else if (child.type === 'image') { <app-media-center label="تصویر بلوک داخلی" [selectedIds]="columnImageIds(child)" (selectedIdsChange)="updateContainerChildImage(block,childIndex,$event)" /> }
                         @else {
                           @for (field of nestedFields(child); track field.key) {
@@ -255,7 +255,7 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
                                 <button type="button" (click)="removeColumnChild(block,columnIndex,childIndex)" aria-label="حذف بلوک از ستون" class="size-8 rounded-md border border-rose-200 text-sm text-rose-600">×</button>
                               </div>
                             </div>
-                            @if (child.type === 'richText') { <app-page-builder-rich-text-editor [compact]="true" [value]="columnHtml(child)" (valueChange)="updateColumnHtml(block,columnIndex,childIndex,$event)" /> }
+                            @if (child.type === 'richText') { <app-page-builder-rich-text-editor [value]="columnHtml(child)" (valueChange)="updateColumnHtml(block,columnIndex,childIndex,$event)" /> }
                             @else if (child.type === 'image') {
                               <app-media-center label="تصویر ستون" [selectedIds]="columnImageIds(child)" (selectedIdsChange)="setColumnImage(block,columnIndex,childIndex,$event)" />
                               <label class="block text-xs font-semibold text-slate-600">متن جایگزین تصویر<input [value]="columnImageAlt(child)" (input)="updateColumnImageAlt(block,columnIndex,childIndex,eventValue($event))" class="mt-2 h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm font-normal"></label>
