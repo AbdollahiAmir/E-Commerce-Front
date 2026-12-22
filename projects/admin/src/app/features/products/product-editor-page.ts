@@ -23,7 +23,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
   selector: 'app-product-editor',
   imports: [IconComponent, ReactiveFormsModule, RouterLink, MediaCenterComponent, HasPermissionDirective],
   template: `
-    <section class="mx-auto max-w-4xl">
+    <section class="fixed inset-0 z-[90] overflow-y-auto bg-slate-950/45 p-3 sm:p-6"><div class="mx-auto max-w-4xl rounded-2xl bg-[var(--color-background)]">
       <div class="mb-6">
         <a routerLink="/admin/products" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700"><app-icon name="arrow-left" size="15" /> بازگشت به محصولات</a>
         <p class="mt-5 text-sm font-semibold text-indigo-600">مدیریت فروشگاه</p>
@@ -38,7 +38,8 @@ import { IconComponent } from '../../shared/ui/icon.component';
           <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-7 text-rose-700">{{ errorMessage() }} @if (createdProductId(); as createdId) { <a [routerLink]="['/admin/products', createdId, 'variants']" class="mr-2 font-bold underline">مدیریت تنوع‌های محصول</a> }</div>
         }
         <form [formGroup]="form" (ngSubmit)="save()" class="rounded-2xl border border-slate-200 bg-white px-5 py-6 shadow-sm sm:px-7 sm:py-8">
-          <section class="pb-7">
+          <div class="mb-6 grid grid-cols-3 gap-2">@for (label of ['اطلاعات محصول','دسته‌بندی و تنوع','تصاویر']; track $index) { <button type="button" (click)="formStep.set($index)" [disabled]="$index > formStep()" [class.bg-indigo-600]="formStep()===$index" [class.text-white]="formStep()===$index" class="rounded-lg bg-slate-100 px-2 py-3 text-xs font-semibold">{{ label }}</button> }</div>
+          <section class="pb-7" [hidden]="formStep() !== 0">
             <h2 class="font-bold text-slate-900">اطلاعات عمومی</h2>
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
               @if (!productId) { <label class="block sm:col-span-2"><span class="mb-2 block text-sm font-semibold text-slate-700">نوع محصول</span><select formControlName="type" class="h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="Variable">متغیر (دارای چند تنوع)</option><option value="Simple">ساده (یک قیمت و موجودی)</option><option value="Downloadable">دانلودی (فایل یا لینک)</option></select><span class="mt-1 block text-xs text-slate-400">نوع محصول پس از ایجاد قابل تغییر نیست.</span></label> }
@@ -75,7 +76,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
             </div>
           </section>
 
-                    <section class="border-t border-slate-100 py-7">
+                    <section class="border-t border-slate-100 py-7" [hidden]="formStep() !== 1">
             <div class="flex items-center justify-between gap-3">
               <div>
                 <h2 class="font-bold text-slate-900">دسته‌بندی‌ها</h2>
@@ -103,7 +104,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
           </section>
 
           @if (!productId && form.controls.type.value === 'Variable') {
-            <section class="border-t border-slate-100 py-7">
+            <section class="border-t border-slate-100 py-7" [hidden]="formStep() !== 1">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div><h2 class="font-bold text-slate-900">تنوع‌های محصول</h2><p class="mt-1 text-xs leading-6 text-slate-500">تنوع‌ها همراه محصول ثبت می‌شوند؛ SKU خالی را بک‌اند به‌صورت یکتا تولید می‌کند.</p></div>
                 <button type="button" (click)="addVariantDraft()" class="h-9 rounded-lg border border-indigo-200 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">افزودن تنوع</button>
@@ -137,7 +138,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
             </section>
           }
 
-          <section class="border-t border-slate-100 py-7">
+          <section class="border-t border-slate-100 py-7" [hidden]="formStep() !== 2">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div><h2 class="font-bold text-slate-900">تصاویر محصول</h2><p class="mt-1 text-xs leading-6 text-slate-500">{{ productId ? 'مدیریت تصاویر ثبت‌شده برای محصول' : 'تصاویر پس از ایجاد محصول به گالری آن اضافه می‌شوند.' }}</p></div>
               @if (productId && product?.type === 'Variable') { <a *appHasPermission="'products.edit'" [routerLink]="['/admin/products', productId, 'variants']" class="inline-flex min-h-10 items-center rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">مدیریت تنوع‌ها و تصاویر آن‌ها</a> }
@@ -175,15 +176,18 @@ import { IconComponent } from '../../shared/ui/icon.component';
 
 
 
-          <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-6">
+            <button type="button" (click)="formStep.update(step => Math.max(0,step-1))" [disabled]="formStep()===0" class="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold disabled:opacity-40">مرحله قبل</button>
+            <div class="flex flex-wrap gap-2">
             <a routerLink="/admin/products" class="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-600 hover:bg-slate-50">انصراف</a>
-            <button *appHasPermission="['products.create', 'products.edit']" type="submit" [disabled]="isSaving() || !!createdProductId()" class="inline-flex h-12 items-center justify-center rounded-xl bg-indigo-600 px-8 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+            @if (formStep() < 2) { <button type="button" (click)="nextFormStep()" class="h-11 rounded-xl bg-indigo-600 px-7 text-sm font-bold text-white">مرحله بعد</button> } @else { <button *appHasPermission="['products.create', 'products.edit']" type="submit" [disabled]="isSaving() || !!createdProductId()" class="inline-flex h-12 items-center justify-center rounded-xl bg-indigo-600 px-8 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
               {{ isSaving() ? 'در حال ذخیره...' : (productId ? 'ذخیره تغییرات' : 'ایجاد محصول') }}
-            </button>
+            </button> }
+            </div>
           </div>
         </form>
       }
-    </section>
+    </div></section>
   `,
 })
 export class ProductEditorPage {
@@ -197,6 +201,7 @@ export class ProductEditorPage {
   private readonly seoApi = inject(SeoApiService);
 
   readonly productId = Number(this.route.snapshot.paramMap.get('id')) || null;
+  protected readonly formStep = signal(0);
   protected readonly isLoading = signal(true);
   protected readonly isSaving = signal(false);
   protected readonly errorMessage = signal('');
@@ -268,6 +273,12 @@ export class ProductEditorPage {
     });
   }
 
+
+  protected nextFormStep(): void {
+    if (this.formStep() === 0) { this.form.controls.name.markAsTouched(); if (this.form.controls.name.invalid) { this.errorMessage.set('نام محصول را وارد کنید.'); return; } }
+    this.errorMessage.set('');
+    this.formStep.update(step => Math.min(2, step + 1));
+  }
 
   protected productImageUrl(mediaId: string): string {
     return '/api/Media/' + encodeURIComponent(mediaId) + '/file?thumbnail=true';
