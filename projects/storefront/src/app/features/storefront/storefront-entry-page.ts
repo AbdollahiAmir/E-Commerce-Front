@@ -121,7 +121,7 @@ import { MediaCenterComponent } from '../../../../../admin/src/app/shared/media-
         } @else if (products().length) {
           <div class="home-product-grid">
             @for (product of products().slice(0, 4); track product.id) {
-              <a [routerLink]="['/products', product.slug]" class="home-product-card" [class.home-product-card--lead]="$first">
+              <a [routerLink]="['/products', product.slug]" class="home-product-card">
                 <span class="home-product-card__image">
                   @if (product.imageMediaId) {
                     <img [src]="productImageUrl(product.imageMediaId)" [alt]="product.imageAlt || product.name" loading="lazy" decoding="async">
@@ -156,7 +156,7 @@ import { MediaCenterComponent } from '../../../../../admin/src/app/shared/media-
             @for (item of blogSkeletons; track item) { <div class="home-post-skeleton"></div> }
           } @else if (latestPosts().length) {
             @for (post of latestPosts().slice(0, 3); track post.slug) {
-              <a [routerLink]="['/blog', post.slug]" class="home-post" [class.home-post--lead]="$first">
+              <a [routerLink]="['/blog', post.slug]" class="home-post">
                 @if (post.coverMediaId) {
                   <img [src]="coverUrl(post.coverMediaId)" [alt]="post.coverAlt || post.title" loading="lazy" decoding="async">
                 } @else {
