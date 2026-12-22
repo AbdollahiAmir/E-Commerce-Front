@@ -47,8 +47,8 @@ type Collection = StoreBrand | StoreCategory;
             <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-slate-800">{{ (minPrice() ?? 0).toLocaleString('fa-IR') }} تا {{ (maxPrice() ?? 100000000).toLocaleString('fa-IR') }} تومان</span></div>
             <div class="price-range mt-3">
               <div class="price-range__track" [style.--range-start]="(100 - maxPricePercent()) + '%'" [style.--range-end]="(100 - minPricePercent()) + '%'"></div>
-              <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" [value]="minPrice() ?? priceFloor()" (input)="minPrice.set(+$any($event.target).value)" [max]="maxPrice() ?? priceLimit()" aria-label="حداقل قیمت" class="price-range__input">
-              <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" [value]="maxPrice() ?? priceLimit()" (input)="maxPrice.set(+$any($event.target).value)" [min]="minPrice() ?? priceFloor()" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
+              <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" [value]="minPrice() ?? priceFloor()" (input)="setMinPriceFromRange(+$any($event.target).value)" aria-label="حداقل قیمت" class="price-range__input price-range__input--min">
+              <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" [value]="maxPrice() ?? priceLimit()" (input)="setMaxPriceFromRange(+$any($event.target).value)" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
             </div>
             <div class="flex justify-between text-[10px] font-normal text-slate-400"><span>{{ priceFloor().toLocaleString('fa-IR') }} تومان</span><span>{{ priceLimit().toLocaleString('fa-IR') }} تومان</span></div>
           </div>
@@ -159,6 +159,22 @@ export class StoreCollectionPage implements OnDestroy {
 
   protected imageAlt(item: Collection): string {
     return (this.isCategory(item) ? item.imageAlt : item.logoAlt) || item.name;
+  }
+
+  protected setMinPriceFromRange(value: number): void {
+    const floor = this.priceFloor();
+    const ceiling = this.priceLimit();
+    const max = this.maxPrice() ?? ceiling;
+    this.minPrice.set(Math.min(max, Math.max(floor, value)));
+    this.priceFilterError.set('');
+  }
+
+  protected setMaxPriceFromRange(value: number): void {
+    const floor = this.priceFloor();
+    const ceiling = this.priceLimit();
+    const min = this.minPrice() ?? floor;
+    this.maxPrice.set(Math.max(min, Math.min(ceiling, value)));
+    this.priceFilterError.set('');
   }
 
   protected priceFloor(): number { return Math.max(0, this.filterOptions()?.minPrice ?? 0); }
