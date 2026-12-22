@@ -44,7 +44,7 @@ type Collection = StoreBrand | StoreCategory;
 
         <form (ngSubmit)="applyPriceFilter()" class="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
           <div class="text-xs font-semibold text-slate-600 sm:col-span-2">
-            <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-slate-800">{{ (minPrice() ?? 0).toLocaleString('fa-IR') }} تا {{ (maxPrice() ?? 100000000).toLocaleString('fa-IR') }} تومان</span></div>
+            <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-slate-800">{{ (minPrice() ?? priceFloor()).toLocaleString('fa-IR') }} تا {{ (maxPrice() ?? priceLimit()).toLocaleString('fa-IR') }} تومان</span></div>
             <div class="price-range mt-3">
               <div class="price-range__track" [style.--range-start]="(100 - maxPricePercent()) + '%'" [style.--range-end]="(100 - minPricePercent()) + '%'"></div>
               <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" [value]="minPrice() ?? priceFloor()" (input)="setMinPriceFromRange(+$any($event.target).value)" aria-label="حداقل قیمت" class="price-range__input price-range__input--min">
@@ -203,8 +203,8 @@ export class StoreCollectionPage implements OnDestroy {
   }
 
   protected clearPriceFilter(): void {
-    this.minPrice.set(null);
-    this.maxPrice.set(null);
+    this.minPrice.set(this.priceFloor());
+    this.maxPrice.set(this.priceLimit());
     this.priceFilterError.set('');
     this.page.set(1);
     this.loadProducts();
@@ -230,8 +230,8 @@ export class StoreCollectionPage implements OnDestroy {
     this.products.set([]);
     this.page.set(1);
     this.selectedAttributeFilters.set([]);
-    this.minPrice.set(null);
-    this.maxPrice.set(null);
+    this.minPrice.set(0);
+    this.maxPrice.set(100000000);
     this.inStockOnly.set(false);
     this.filterOptions.set(null);
     const request: Observable<Collection> = this.isBrand ? this.api.getBrand(slug) : this.api.getCategory(slug);
@@ -245,8 +245,22 @@ export class StoreCollectionPage implements OnDestroy {
         this.meta.updateTag({ name: 'description', content: item.metaDescription || item.description || '' });
         this.meta.updateTag({ name: 'robots', content: item.noIndex ? 'noindex, nofollow' : 'index, follow' });
         this.setCanonical(item.canonicalUrl);
-        if (!this.isBrand) this.api.getFilters(item.slug).subscribe({ next: filters => this.filterOptions.set(filters), error: () => this.filterOptions.set(null) });
-        else this.filterOptions.set(null);
+        if (!this.isBrand) {
+          this.api.getFilters(item.slug).subscribe({
+            next: filters => {
+              this.filterOptions.set(filters);
+              const floor = Math.max(0, filters.minPrice ?? 0);
+              const ceiling = Math.max(floor, filters.maxPrice ?? 100000000);
+              this.minPrice.set(floor);
+              this.maxPrice.set(ceiling);
+            },
+            error: () => this.filterOptions.set(null),
+          });
+        } else {
+          this.filterOptions.set(null);
+          this.minPrice.set(0);
+          this.maxPrice.set(100000000);
+        }
         this.loadProducts();
       },
       error: (error: unknown) => {
