@@ -9,7 +9,7 @@ function localizedHttpError(error: unknown): unknown {
   if (!(error instanceof HttpErrorResponse)) return error;
   const body = error.error && typeof error.error === 'object' ? error.error as Record<string, unknown> : {};
   const raw = [body['detail'], body['message'], body['title']].find(value => typeof value === 'string') as string | undefined;
-  if (raw && /[\u0600-\u06FF]/.test(raw)) return error;
+  if (raw && /[\u0600-\u06FF]/.test(raw) && !/[A-Za-z]{2,}/.test(raw)) return error;
   const message = error.status === 0 ? 'ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کنید.'
     : error.status === 400 || error.status === 422 ? 'اطلاعات واردشده درست نیست؛ موارد مشخص‌شده را بررسی کنید.'
     : error.status === 401 ? 'برای ادامه دوباره وارد حساب شوید.'
