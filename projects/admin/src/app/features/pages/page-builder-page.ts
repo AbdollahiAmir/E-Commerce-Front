@@ -972,7 +972,7 @@ export class PageBuilderPage implements OnInit {
         this.busy.set(false); this.pageId.set(detail.id); this.currentDetails.set(detail); this.editing.set(true);
         const unchanged = JSON.stringify(this.requestBody()) === JSON.stringify(request);
         if (unchanged) {
-          this.blocks.set(detail.content.blocks); this.dirty.set(false); this.resetHistory();
+          this.blocks.set(detail.content.blocks); this.dirty.set(false);
           this.notice.set(silent ? 'پیش‌نویس به‌صورت خودکار ذخیره شد.' : 'صفحه با موفقیت ذخیره شد.');
         } else {
           this.dirty.set(true); this.notice.set('تغییرات جدیدتر باقی مانده‌اند و دوباره ذخیره می‌شوند.'); this.autoSaveChanges.next();
