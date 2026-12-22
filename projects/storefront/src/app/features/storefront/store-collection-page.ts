@@ -47,8 +47,8 @@ type Collection = StoreBrand | StoreCategory;
             <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-[var(--color-heading)]">{{ (minPrice() ?? priceFloor()).toLocaleString('fa-IR') }} تا {{ (maxPrice() ?? priceLimit()).toLocaleString('fa-IR') }} تومان</span></div>
             <div class="price-range mt-3">
               <div class="price-range__track" [style.--range-start]="(100 - maxPricePercent()) + '%'" [style.--range-end]="(100 - minPricePercent()) + '%'"></div>
-              <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" [value]="minPrice() ?? priceFloor()" (input)="setMinPriceFromRange(+$any($event.target).value)" aria-label="حداقل قیمت" class="price-range__input price-range__input--min">
-              <input type="range" [min]="priceFloor()" [max]="priceLimit()" step="10000" [value]="maxPrice() ?? priceLimit()" (input)="setMaxPriceFromRange(+$any($event.target).value)" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
+              <input type="range" [min]="priceFloor()" [max]="maxPrice() ?? priceLimit()" step="10000" [value]="minPrice() ?? priceFloor()" (input)="setMinPriceFromRange(+$any($event.target).value)" aria-label="حداقل قیمت" class="price-range__input price-range__input--min">
+              <input type="range" [min]="minPrice() ?? priceFloor()" [max]="priceLimit()" step="10000" [value]="maxPrice() ?? priceLimit()" (input)="setMaxPriceFromRange(+$any($event.target).value)" aria-label="حداکثر قیمت" class="price-range__input price-range__input--max">
             </div>
             <div class="mt-1 flex justify-between text-[10px] font-normal text-[var(--color-text-muted)]"><span>{{ priceFloor().toLocaleString('fa-IR') }} تومان</span><span>{{ priceLimit().toLocaleString('fa-IR') }} تومان</span></div>
           </div>
@@ -165,7 +165,8 @@ export class StoreCollectionPage implements OnDestroy {
     const floor = this.priceFloor();
     const ceiling = this.priceLimit();
     const max = this.maxPrice() ?? ceiling;
-    this.minPrice.set(Math.min(max, Math.max(floor, value)));
+    const min = Math.min(max, Math.max(floor, value));
+    this.minPrice.set(min);
     this.priceFilterError.set('');
   }
 
@@ -173,7 +174,8 @@ export class StoreCollectionPage implements OnDestroy {
     const floor = this.priceFloor();
     const ceiling = this.priceLimit();
     const min = this.minPrice() ?? floor;
-    this.maxPrice.set(Math.max(min, Math.min(ceiling, value)));
+    const max = Math.max(min, Math.min(ceiling, value));
+    this.maxPrice.set(max);
     this.priceFilterError.set('');
   }
 
