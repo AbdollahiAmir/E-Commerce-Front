@@ -278,7 +278,7 @@ export class StoreCollectionPage implements OnDestroy {
     this.loadingProducts.set(true);
     const filters = this.isBrand
       ? { brand: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice(), inStock: this.inStockOnly(), attributes: this.selectedAttributeFilters() }
-      : { category: item.slug, minPrice: this.minPrice(), maxPrice: this.maxPrice(), inStock: this.inStockOnly(), attributes: this.selectedAttributeFilters() };
+      : { category: item.slug, minPrice: this.priceFilters.controls.minPrice.value, maxPrice: this.priceFilters.controls.maxPrice.value, inStock: this.inStockOnly(), attributes: this.selectedAttributeFilters() };
     this.subscription.add(this.api.getProducts(this.page(), 24, filters).subscribe({
       next: result => {
         this.products.set(result.items);
