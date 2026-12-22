@@ -177,7 +177,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
 
 
           <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-6">
-            <button type="button" (click)="formStep.update(step => Math.max(0,step-1))" [disabled]="formStep()===0" class="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold disabled:opacity-40">مرحله قبل</button>
+            <button type="button" (click)="previousFormStep()" [disabled]="formStep()===0" class="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold disabled:opacity-40">مرحله قبل</button>
             <div class="flex flex-wrap gap-2">
             <a routerLink="/admin/products" class="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 text-sm font-semibold text-slate-600 hover:bg-slate-50">انصراف</a>
             @if (formStep() < 2) { <button type="button" (click)="nextFormStep()" class="h-11 rounded-xl bg-indigo-600 px-7 text-sm font-bold text-white">مرحله بعد</button> } @else { <button *appHasPermission="['products.create', 'products.edit']" type="submit" [disabled]="isSaving() || !!createdProductId()" class="inline-flex h-12 items-center justify-center rounded-xl bg-indigo-600 px-8 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
@@ -274,6 +274,7 @@ export class ProductEditorPage {
   }
 
 
+  protected previousFormStep(): void { this.formStep.update(step => Math.max(0, step - 1)); }
   protected nextFormStep(): void {
     if (this.formStep() === 0) { this.form.controls.name.markAsTouched(); if (this.form.controls.name.invalid) { this.errorMessage.set('نام محصول را وارد کنید.'); return; } }
     this.errorMessage.set('');
