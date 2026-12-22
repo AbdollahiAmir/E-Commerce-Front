@@ -78,6 +78,34 @@ import { MediaCenterComponent } from '../../../../../admin/src/app/shared/media-
         </div>
       </section>
 
+      @if (categories().length) {
+        <section class="home-section home-categories" aria-labelledby="home-categories-title">
+          <div class="home-section-heading">
+            <div>
+              <p class="home-section-kicker"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="$event.preventDefault(); $event.stopPropagation()" (blur)="updateStaticText('categories.eyebrow', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('categories.eyebrow', 'دسته‌بندی‌ها') }}</span></p>
+              <h2 id="home-categories-title"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="$event.preventDefault(); $event.stopPropagation()" (blur)="updateStaticText('categories.title', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('categories.title', 'از کجا شروع کنیم؟') }}</span></h2>
+            </div>
+            <a routerLink="/products" class="home-text-link"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="$event.preventDefault(); $event.stopPropagation()" (blur)="updateStaticText('categories.allLabel', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('categories.allLabel', 'مشاهده همه محصولات') }}</span> <app-icon name="arrow-left" size="16" /></a>
+          </div>
+          <div class="home-category-grid">
+            @for (category of categories().slice(0, 6); track category.id) {
+              <a [routerLink]="['/categories', category.slug]" class="home-category">
+                <span class="home-category__image">
+                  @if (category.imageMediaId) {
+                    <img [src]="categoryImageUrl(category.imageMediaId)" [alt]="category.imageAlt || category.name" loading="lazy" decoding="async">
+                  } @else {
+                    <app-icon name="image" size="28" />
+                  }
+                </span>
+                <span class="home-category__name">{{ category.name }}</span>
+                <span class="home-category__count">{{ category.productCount.toLocaleString('fa-IR') }} محصول</span>
+              </a>
+            }
+          </div>
+        </section>
+      }
+
+
       <section class="home-section" aria-labelledby="home-products-title">
         <div class="home-section-heading">
           <div>
@@ -115,33 +143,6 @@ import { MediaCenterComponent } from '../../../../../admin/src/app/shared/media-
         }
       </section>
 
-
-      @if (categories().length) {
-        <section class="home-section home-categories" aria-labelledby="home-categories-title">
-          <div class="home-section-heading">
-            <div>
-              <p class="home-section-kicker"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="$event.preventDefault(); $event.stopPropagation()" (blur)="updateStaticText('categories.eyebrow', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('categories.eyebrow', 'دسته‌بندی‌ها') }}</span></p>
-              <h2 id="home-categories-title"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="$event.preventDefault(); $event.stopPropagation()" (blur)="updateStaticText('categories.title', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('categories.title', 'از کجا شروع کنیم؟') }}</span></h2>
-            </div>
-            <a routerLink="/products" class="home-text-link"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="$event.preventDefault(); $event.stopPropagation()" (blur)="updateStaticText('categories.allLabel', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('categories.allLabel', 'مشاهده همه محصولات') }}</span> <app-icon name="arrow-left" size="16" /></a>
-          </div>
-          <div class="home-category-grid">
-            @for (category of categories().slice(0, 6); track category.id) {
-              <a [routerLink]="['/categories', category.slug]" class="home-category">
-                <span class="home-category__image">
-                  @if (category.imageMediaId) {
-                    <img [src]="categoryImageUrl(category.imageMediaId)" [alt]="category.imageAlt || category.name" loading="lazy" decoding="async">
-                  } @else {
-                    <app-icon name="image" size="28" />
-                  }
-                </span>
-                <span class="home-category__name">{{ category.name }}</span>
-                <span class="home-category__count">{{ category.productCount.toLocaleString('fa-IR') }} محصول</span>
-              </a>
-            }
-          </div>
-        </section>
-      }
 
       <section class="home-editorial">
         <div class="home-editorial__copy">
