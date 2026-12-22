@@ -12,7 +12,6 @@ import { PageBlock, PageConfig, PageDetails, PageDocument, PageListItem, PageSta
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 import { PageBuilderRichTextEditorComponent } from './page-builder-rich-text-editor.component';
 import { PAGE_BLOCK_REGISTRY, BlockFieldSchema } from './page-blocks.registry';
-import { PageBuilderHistory } from './page-builder-history';
 import { StoreApiService } from '../../core/store/store-api.service';
 import { StoreCategory, StoreProductListItem } from '../../core/store/store.models';
 import { PublicPageBlockComponent } from '../../../../../storefront/src/app/features/storefront/public-page.component';
@@ -54,10 +53,6 @@ import { PublicPageBlockComponent } from '../../../../../storefront/src/app/feat
             <span class="hidden rounded-full bg-slate-100 px-2.5 py-1 text-[10px] text-slate-500 sm:inline-flex">{{ dirty() ? 'ذخیره‌نشده' : 'ذخیره شده' }}</span>
           </div>
           <div class="flex flex-wrap items-center justify-end gap-2">
-            <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
-              <button type="button" (click)="undo()" [disabled]="!canUndo() || busy()" title="واگرد" aria-label="واگرد" class="flex size-9 items-center justify-center rounded-lg text-xl text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-30">↶</button>
-              <button type="button" (click)="redo()" [disabled]="!canRedo() || busy()" title="از نو" aria-label="از نو" class="flex size-9 items-center justify-center rounded-lg text-xl text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-30">↷</button>
-            </div>
             <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
               <button type="button" (click)="exitPreview()" [class]="!previewMode() ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100' : 'text-slate-600 hover:bg-white/80'" class="h-9 rounded-lg px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">ویرایش</button>
               <button type="button" (click)="enterPreview()" [class]="previewMode() ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100' : 'text-slate-600 hover:bg-white/80'" class="h-9 rounded-lg px-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">پیش‌نمایش</button>
@@ -234,9 +229,6 @@ export class PageBuilderPage implements OnInit {
   readonly categoriesForSelection = signal<StoreCategory[]>([]);
   readonly productsLoading = signal(false);
   readonly dirty = signal(false);
-  private readonly blockHistory = new PageBuilderHistory<PageBlock>(50, value => JSON.parse(JSON.stringify(value)) as PageBlock[]);
-  readonly canUndo = signal(false);
-  readonly canRedo = signal(false);
   private readonly autoSaveChanges = new Subject<void>();
   private readonly destroyRef = inject(DestroyRef);
 
@@ -264,7 +256,7 @@ export class PageBuilderPage implements OnInit {
   changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.loading()) return; this.currentPage.set(page); this.loadPages(); }
   startCreate(): void {
     this.pageId.set(null); this.currentDetails.set(null); this.title.set(''); this.slug.set(''); this.seoTitle.set(''); this.seoDescription.set('');
-    this.ogImageId.set(null); this.showInHeader.set(false); this.showInFooter.set(false); this.menuOrder.set(0); this.pageSettings.set({ contentWidth: 'normal', background: 'none' }); this.blocks.set([{ id: 'page-content', type: 'richText', props: { html: '<p></p>' } }]); this.selectedBlockId.set(null); this.error.set(''); this.notice.set(''); this.dirty.set(false); this.resetHistory(); this.previewMode.set(false); this.editing.set(true);
+    this.ogImageId.set(null); this.showInHeader.set(false); this.showInFooter.set(false); this.menuOrder.set(0); this.pageSettings.set({ contentWidth: 'normal', background: 'none' }); this.blocks.set([{ id: 'page-content', type: 'richText', props: { html: '<p></p>' } }]); this.selectedBlockId.set(null); this.error.set(''); this.notice.set(''); this.dirty.set(false); this.previewMode.set(false); this.editing.set(true);
   }
   editPage(page: PageListItem): void {
     this.busy.set(true); this.error.set('');
@@ -351,20 +343,6 @@ export class PageBuilderPage implements OnInit {
       }
       return;
     }
-    if (!modifier || this.busy() || this.previewMode()) return;
-
-    const key = event.key.toLowerCase();
-    if (key === 'z' && event.shiftKey || key === 'y') {
-      if (this.canRedo()) {
-        event.preventDefault();
-        this.redo();
-      }
-    } else if (key === 'z') {
-      if (this.canUndo()) {
-        event.preventDefault();
-        this.undo();
-      }
-    }
   }
 
   @HostListener('window:beforeunload', ['$event'])
@@ -375,13 +353,9 @@ export class PageBuilderPage implements OnInit {
   }
   previewWidth(): number { return this.previewDevice() === 'mobile' ? 375 : this.previewDevice() === 'tablet' ? 820 : 1440; }
   private cloneBlocks(value: PageBlock[]): PageBlock[] { return JSON.parse(JSON.stringify(value)) as PageBlock[]; }
-  private syncHistoryControls(): void { this.canUndo.set(this.blockHistory.canUndo); this.canRedo.set(this.blockHistory.canRedo); }
-  private resetHistory(): void { this.blockHistory.clear(); this.syncHistoryControls(); }
   private commitBlocks(next: PageBlock[]): void {
     const current = this.blocks();
     if (JSON.stringify(current) === JSON.stringify(next)) return;
-    this.blockHistory.record(current);
-    this.syncHistoryControls();
     this.blocks.set(next);
     this.markDirty();
   }
@@ -390,16 +364,6 @@ export class PageBuilderPage implements OnInit {
     this.dirty.set(true);
     this.notice.set('');
     this.autoSaveChanges.next();
-  }
-  undo(): void {
-    const previous = this.blockHistory.undo(this.blocks());
-    if (!previous) return;
-    this.blocks.set(previous); this.syncHistoryControls(); this.markDirty();
-  }
-  redo(): void {
-    const next = this.blockHistory.redo(this.blocks());
-    if (!next) return;
-    this.blocks.set(next); this.syncHistoryControls(); this.markDirty();
   }
   categoryLabel(category: string): string {
     const labels: Record<string, string> = { content: 'محتوا', media: 'رسانه', conversion: 'تعامل و فروش' };
