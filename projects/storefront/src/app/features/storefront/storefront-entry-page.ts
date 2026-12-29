@@ -52,7 +52,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           </div>
           <div class="home-hero__product-stage">
             @if (products()[0]; as product) {
-              <article class="home-hero__product-card home-hero__product-card--main">
+              <a [routerLink]="['/products', product.slug]" class="home-hero__product-card home-hero__product-card--main" [attr.aria-label]="'مشاهده محصول ' + product.name">
                 <div class="home-hero__product-image">
                   @if (product.imageMediaId) {
                     <img [src]="productImageUrl(product.imageMediaId)" [alt]="product.imageAlt || ''" loading="eager" decoding="async">
@@ -65,7 +65,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
                   <strong>{{ product.name }}</strong>
                   <small>{{ priceRange(product) }}</small>
                 </div>
-              </article>
+              </a>
             } @else {
               <div class="home-hero__product-empty">
                 <app-icon name="package" size="38" />
@@ -74,7 +74,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
               </div>
             }
             @if (products()[1]; as product) {
-              <article class="home-hero__product-card home-hero__product-card--top">
+              <a [routerLink]="['/products', product.slug]" class="home-hero__product-card home-hero__product-card--top" [attr.aria-label]="'مشاهده محصول ' + product.name">
                 <div class="home-hero__product-image">
                   @if (product.imageMediaId) {
                     <img [src]="productImageUrl(product.imageMediaId)" [alt]="product.imageAlt || ''" loading="eager" decoding="async">
@@ -86,10 +86,10 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
                   <span>{{ product.brandName || 'از محصولات فروشگاه' }}</span>
                   <strong>{{ product.name }}</strong>
                 </div>
-              </article>
+              </a>
             }
             @if (products()[2]; as product) {
-              <article class="home-hero__product-card home-hero__product-card--bottom">
+              <a [routerLink]="['/products', product.slug]" class="home-hero__product-card home-hero__product-card--bottom" [attr.aria-label]="'مشاهده محصول ' + product.name">
                 <div class="home-hero__product-image">
                   @if (product.imageMediaId) {
                     <img [src]="productImageUrl(product.imageMediaId)" [alt]="product.imageAlt || ''" loading="eager" decoding="async">
@@ -101,7 +101,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
                   <span>{{ product.brandName || 'پیشنهاد فروشگاه' }}</span>
                   <strong>{{ product.name }}</strong>
                 </div>
-              </article>
+              </a>
             }
           </div>
           <span class="home-hero__visual-note"><app-icon name="sparkles" size="14" /> چند محصول برای شروع</span>
