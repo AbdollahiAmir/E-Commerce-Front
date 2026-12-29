@@ -38,6 +38,7 @@ import { Component, input, numberAttribute } from '@angular/core';
         @case ('download') { <path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/> }
         @case ('pin') { <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/> }
         @case ('file') { <path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/> }
+        @case ('arrow-up') { <path d="M12 19V5m-7 7 7-7 7 7"/> }
         @case ('arrow-left') { <path d="M19 12H5m7 7-7-7 7-7"/> }
         @case ('arrow-up-right') { <path d="M7 17 17 7M8 7h9v9"/> }
         @case ('check') { <path d="m5 12 4 4L19 6"/> }
