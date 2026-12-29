@@ -13,14 +13,14 @@ import {
   PublicPage,
   SavePageRequest,
   StaticPageContent,
-  SaveStaticPageContent,
+  SaveStaticPageContent,\n  UnifiedPage,\n  UnifiedPageListItem,\n  UnifiedPageRequest,\n  UnifiedPublicPage,
 } from './pages.models';
 
 @Injectable({ providedIn: 'root' })
 export class PagesApiService {
   private readonly http = inject(HttpClient);
   private readonly adminUrl = '/api/admin/pages';
-  private readonly staticAdminUrl = '/api/admin/static-pages';
+  private readonly staticAdminUrl = '/api/admin/static-pages';\n\n  getUnifiedPages(page = 1, pageSize = 100, search = '', type = ''): Observable<PagedResult<UnifiedPageListItem>> {\n    let params = new HttpParams().set('page', page).set('pageSize', pageSize);\n    if (search.trim()) params = params.set('search', search.trim());\n    if (type) params = params.set('type', type);\n    return this.http.get<PagedResult<UnifiedPageListItem>>(this.adminUrl, { params });\n  }\n\n  getUnifiedById(id: number): Observable<UnifiedPage> {\n    return this.http.get<UnifiedPage>(\u0060${this.adminUrl}/${id}\u0060);\n  }\n\n  createUnified(request: UnifiedPageRequest): Observable<UnifiedPage> {\n    return this.http.post<UnifiedPage>(this.adminUrl, request);\n  }\n\n  editUnified(id: number, request: UnifiedPageRequest): Observable<UnifiedPage> {\n    return this.http.put<UnifiedPage>(\u0060${this.adminUrl}/${id}\u0060, request);\n  }\n\n  setUnifiedActive(id: number, isActive: boolean): Observable<UnifiedPage> {\n    return this.http.patch<UnifiedPage>(\u0060${this.adminUrl}/${id}/active\u0060, { isActive });\n  }
 
   getPaged(
     page: number,
