@@ -226,7 +226,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     :host ::ng-deep .storefront-main .accent-indigo-600 { accent-color:var(--color-primary)!important; }
     :host ::ng-deep .storefront-main .bg-indigo-700,
     :host ::ng-deep .storefront-main .hover\\:bg-indigo-700:hover { background-color:var(--color-primary-hover)!important; }
-    :host ::ng-deep .storefront-main .bg-amber-700 { background-color:var(--color-warning)!important; }
+    :host ::ng-deep .storefront-main .bg-amber-700 { background-color:var(--color-primary)!important; color:var(--color-on-primary)!important; }
     :host ::ng-deep .storefront-main .border-indigo-300,
     :host ::ng-deep .storefront-main .border-indigo-400,
     :host ::ng-deep .storefront-main .border-indigo-500 { border-color:var(--color-primary)!important; }
@@ -244,6 +244,8 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     :host ::ng-deep .storefront-main .border-violet-100 { border-color:var(--color-info)!important; }
     :host ::ng-deep .storefront-main .bg-slate-100 { background-color:var(--color-surface-alt)!important; }
     :host ::ng-deep .storefront-main .text-slate-300 { color:var(--color-text-muted)!important; }
+    :host ::ng-deep .storefront-main .text-white { color:var(--color-on-primary)!important; }
+    :host ::ng-deep .storefront-shell .bg-slate-950\\/40 { background-color:color-mix(in srgb,var(--color-overlay) 40%,transparent)!important; }
     :host ::ng-deep .storefront-main .hover\\:bg-indigo-700:hover { background-color:var(--color-primary-hover)!important; }
     :host ::ng-deep .storefront-main .border-slate-100,
     :host ::ng-deep .storefront-main .border-slate-200 { border-color:var(--color-border)!important; }
