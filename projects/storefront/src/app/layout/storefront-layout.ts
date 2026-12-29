@@ -16,7 +16,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
   selector: 'app-storefront-layout',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent, CartDrawerComponent, IconComponent],
   template: `
-    <div class="storefront-shell min-h-screen w-full min-w-0 max-w-full" dir="rtl">
+    <div id="top" class="storefront-shell min-h-screen w-full min-w-0 max-w-full" dir="rtl">
       <header class="storefront-header sticky top-0 z-40 border-b shadow-sm backdrop-blur">
         <div class="storefront-header__inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a routerLink="/" class="storefront-brand flex min-h-10 max-w-40 shrink-0 items-center gap-2 font-bold text-slate-900" aria-label="صفحه اصلی">
@@ -121,7 +121,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
           </div>
         }
         <div class="storefront-footer__bottom border-t border-slate-200">
-          <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6"><span>تمام حقوق این فروشگاه محفوظ است.</span><a routerLink="/" class="storefront-footer__top-link">بازگشت به بالای صفحه <app-icon name="arrow-up" size="14" /></a></div>
+          <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6"><span>تمام حقوق این فروشگاه محفوظ است.</span><a href="#top" class="storefront-footer__top-link">بازگشت به بالای صفحه <app-icon name="arrow-up" size="14" /></a></div>
         </div>
       </footer>
     </div>
