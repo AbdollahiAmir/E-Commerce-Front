@@ -3,16 +3,18 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CustomerReturnsApiService } from '../../../../../admin/src/app/core/customer/customer-returns-api.service';
+import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
 import { ReturnDetails, ReturnListItem, ReturnStatus } from '../../../../../admin/src/app/core/orders/returns.models';
 
 @Component({
   selector: 'app-customer-returns-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent],
   template: `
     <section class="account-page">
       <div class="mb-6"><p class="text-sm font-semibold text-[var(--color-primary)]">حساب مشتری</p><h1 class="mt-2 text-2xl font-bold text-[var(--color-heading)]">مرجوعی‌های من</h1><p class="mt-2 text-sm text-[var(--color-text-muted)]">وضعیت درخواست‌های مرجوعی و بازگشت وجه را پیگیری کنید.</p></div>
       @if (pageError()) { <p role="alert" class="mb-4 rounded-[4px] bg-rose-50 p-4 text-sm text-rose-700">{{ pageError() }}</p> }
-      <form [formGroup]="filterForm" (ngSubmit)="applyFilter()" class="mb-5 flex flex-wrap items-end gap-3 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] p-4">
+      <section class="account-catalog-layout"><aside class="account-sidebar"><div class="account-filter-panel"><input id="returns-filter-toggle" class="account-filter-panel__toggle" type="checkbox" aria-label="باز و بسته کردن فیلترها"><label for="returns-filter-toggle" class="account-filter-panel__backdrop" aria-label="بستن فیلترها"></label><label for="returns-filter-toggle" class="account-filter-panel__summary"><app-icon name="sliders-horizontal" size="17" /> فیلترها <app-icon name="chevron-down" size="15" /></label><div class="account-filter-panel__content"><div class="account-filter-panel__drawer-heading"><strong>فیلتر مرجوعی‌ها</strong><label for="returns-filter-toggle" class="account-filter-panel__close"><app-icon name="x" size="18" /> بستن</label></div>
+      <form [formGroup]="filterForm" (ngSubmit)="applyFilter()" class="account-filter-form">
         <label class="block min-w-48 flex-1 text-xs font-semibold text-[var(--color-text-muted)]">وضعیت درخواست
           <select formControlName="status" class="mt-2 h-10 w-full rounded-[4px] border border-[var(--color-border)] px-3 text-sm font-normal">
             <option value="all">همه</option>
@@ -22,6 +24,7 @@ import { ReturnDetails, ReturnListItem, ReturnStatus } from '../../../../../admi
         <button type="submit" [disabled]="isLoading()" class="h-10 rounded-[4px] bg-[var(--color-primary)] px-5 text-xs font-bold text-white disabled:opacity-40">فیلتر</button>
         <a routerLink="/account/orders" class="h-10 rounded-[4px] border border-[var(--color-border)] px-4 py-2.5 text-xs font-semibold text-[var(--color-text)]">مشاهده سفارش‌ها</a>
       </form>
+      </div></div></aside><div class="account-results">
       @if (isLoading()) { <p class="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] p-8 text-sm text-[var(--color-text-muted)]">در حال دریافت درخواست‌ها...</p> }
       @else if (returns().length) {
         <div class="space-y-3">
@@ -45,6 +48,7 @@ import { ReturnDetails, ReturnListItem, ReturnStatus } from '../../../../../admi
       } @else {
         <div class="rounded-[4px] border border-[var(--color-border)] bg-[var(--color-card-background)] p-12 text-center"><h2 class="font-bold text-[var(--color-heading)]">درخواست مرجوعی ندارید</h2><p class="mt-2 text-sm text-[var(--color-text-muted)]">اگر سفارشی تحویل گرفته‌اید و در مهلت مجاز هستید، از جزئیات سفارش درخواست ثبت کنید.</p></div>
       }
+      </div></section>
       @if (selectedReturn(); as item) {
         <div class="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-label="جزئیات درخواست مرجوعی">
           <section class="my-6 w-full max-w-2xl rounded-[4px] bg-[var(--color-card-background)] p-6 shadow-xl">
@@ -80,6 +84,17 @@ import { ReturnDetails, ReturnListItem, ReturnStatus } from '../../../../../admi
     .account-page [class*="text-indigo-600"], .account-page [class*="text-indigo-700"] { color:var(--color-primary) !important; }
     .account-page [class*="border-indigo-"] { border-color:var(--color-border) !important; }
     .account-page input, .account-page select, .account-page textarea { border-radius:4px !important; border-color:var(--color-border) !important; background:var(--color-card-background); color:var(--color-text); }
+    .account-catalog-layout { display:grid; grid-template-columns:minmax(14rem,17rem) minmax(0,1fr); align-items:start; gap:1.25rem; }
+    .account-sidebar,.account-results { min-width:0; }
+    .account-filter-panel__toggle { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+    .account-filter-panel__backdrop,.account-filter-panel__drawer-heading,.account-filter-panel__summary { display:none; }
+    .account-filter-panel__content { display:block; }
+    .account-filter-form { display:grid; gap:.9rem; border:1px solid var(--color-border); background:var(--color-card-background); padding:1rem; }
+    .account-filter-form label { display:grid; gap:.45rem; color:var(--color-text-muted); font-size:.7rem; font-weight:750; }
+    .account-filter-form select { width:100%; min-width:0; height:2.7rem; padding-inline:.7rem; font-size:.75rem; }
+    .account-filter-form button { min-height:2.7rem; background:var(--color-primary); color:var(--color-on-primary); font-size:.72rem; font-weight:800; }
+    @media(max-width:900px) { .account-catalog-layout { grid-template-columns:minmax(0,1fr); gap:1rem; } .account-filter-panel__summary { display:inline-flex; min-height:2.75rem; align-items:center; gap:.55rem; padding:.55rem .85rem; border:1px solid var(--color-border); background:var(--color-card-background); color:var(--color-text); cursor:pointer; font-size:.78rem; font-weight:750; } .account-filter-panel__content { display:none; padding:.75rem; } .account-filter-panel__toggle:checked~.account-filter-panel__backdrop { position:fixed; inset:0; z-index:1000; display:block; background:color-mix(in srgb,var(--color-shadow) 58%,transparent); } .account-filter-panel__toggle:checked~.account-filter-panel__content { position:fixed; top:0; right:0; bottom:0; z-index:1001; display:flex; width:50vw; max-width:26rem; flex-direction:column; gap:.75rem; overflow-y:auto; overscroll-behavior:contain; padding:.8rem; border-left:1px solid var(--color-border); background:var(--color-card-background); box-shadow:-12px 0 36px color-mix(in srgb,var(--color-shadow) 28%,transparent); } .account-filter-panel__drawer-heading { display:flex; align-items:center; justify-content:space-between; padding-bottom:.7rem; border-bottom:1px solid var(--color-border); color:var(--color-heading); font-size:.8rem; } .account-filter-panel__close { display:inline-flex; align-items:center; gap:.25rem; border:1px solid var(--color-border); padding:.35rem .45rem; color:var(--color-text-muted); cursor:pointer; font-size:.65rem; } .account-filter-form { padding:.8rem; } }
+    @media(prefers-reduced-motion:reduce) { .account-filter-panel__summary { transition:none!important; } }
 `],
 })
 export class CustomerReturnsPage {
