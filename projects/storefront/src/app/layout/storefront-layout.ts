@@ -219,6 +219,20 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     :host ::ng-deep .storefront-main .text-indigo-600,
     :host ::ng-deep .storefront-main .text-indigo-700 { color:var(--color-primary)!important; }
     :host ::ng-deep .storefront-main .bg-indigo-600 { background-color:var(--color-primary)!important; color:var(--color-on-primary)!important; }
+    :host ::ng-deep .storefront-main .bg-indigo-50 { background-color:color-mix(in srgb,var(--color-primary) 8%,var(--color-card-background))!important; }
+    :host ::ng-deep .storefront-main .text-indigo-800 { color:var(--color-primary)!important; }
+    :host ::ng-deep .storefront-main .border-indigo-100,
+    :host ::ng-deep .storefront-main .border-indigo-200 { border-color:color-mix(in srgb,var(--color-primary) 28%,var(--color-border))!important; }
+    :host ::ng-deep .storefront-main .accent-indigo-600 { accent-color:var(--color-primary)!important; }
+    :host ::ng-deep .storefront-main .bg-violet-50,
+    :host ::ng-deep .storefront-main .bg-sky-50 { background-color:var(--color-info-background)!important; }
+    :host ::ng-deep .storefront-main .text-violet-800,
+    :host ::ng-deep .storefront-main .text-violet-900,
+    :host ::ng-deep .storefront-main .text-violet-700,
+    :host ::ng-deep .storefront-main .text-sky-700 { color:var(--color-info)!important; }
+    :host ::ng-deep .storefront-main .border-violet-100 { border-color:var(--color-info)!important; }
+    :host ::ng-deep .storefront-main .bg-slate-100 { background-color:var(--color-surface-alt)!important; }
+    :host ::ng-deep .storefront-main .text-slate-300 { color:var(--color-text-muted)!important; }
     :host ::ng-deep .storefront-main .hover\\:bg-indigo-700:hover { background-color:var(--color-primary-hover)!important; }
     :host ::ng-deep .storefront-main .border-slate-100,
     :host ::ng-deep .storefront-main .border-slate-200 { border-color:var(--color-border)!important; }
