@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth/auth.service';
@@ -8,7 +9,7 @@ import { BlogRichTextEditorComponent } from '../blog/blog-rich-text-editor.compo
 
 @Component({
   selector: 'app-pages-management-page',
-  imports: [FormsModule, BlogRichTextEditorComponent],
+  imports: [FormsModule, BlogRichTextEditorComponent, DatePipe],
   template: `
     <section class="space-y-6" dir="rtl">
       <header class="flex flex-wrap items-end justify-between gap-4">
