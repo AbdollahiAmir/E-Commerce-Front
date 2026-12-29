@@ -13,19 +13,28 @@ import { BlogIndexPage } from './blog-index-page';
   selector: 'app-public-page',
   imports: [RouterLink, NgComponentOutlet],
   template: `
-    <section class="mx-auto w-full max-w-5xl px-4 py-10" dir="rtl">
-      @if (loading()) { <p class="py-24 text-center text-sm text-slate-500">در حال دریافت صفحه...</p> }
-      @else if (error()) { <div class="py-24 text-center"><h1 class="text-2xl font-bold text-slate-800">صفحه پیدا نشد</h1><p class="mt-3 text-sm text-slate-500">{{ error() }}</p><a routerLink="/" class="mt-6 inline-flex rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white">بازگشت به خانه</a></div> }
-      @else if (page(); as current) {
-        @if (current.type === 'CUSTOM') {
+    @if (loading()) {
+      <section class="py-24 text-center text-sm text-slate-500">در حال دریافت صفحه...</section>
+    } @else if (error()) {
+      <section class="py-24 text-center">
+        <h1 class="text-2xl font-bold text-slate-800">صفحه پیدا نشد</h1>
+        <p class="mt-3 text-sm text-slate-500">{{ error() }}</p>
+        <a routerLink="/" class="mt-6 inline-flex rounded-lg bg-indigo-600 px-5 py-3 text-sm font-bold text-white">بازگشت به خانه</a>
+      </section>
+    } @else if (page(); as current) {
+      @if (current.type === 'CUSTOM') {
+        <section class="mx-auto w-full max-w-5xl px-4 py-10" dir="rtl">
           <h1 class="mb-8 text-3xl font-extrabold text-slate-900">{{ current.title }}</h1>
           <article class="prose prose-slate max-w-none leading-8" [innerHTML]="current.content || ''"></article>
+        </section>
+      } @else {
+        @if (systemComponent(current.systemKey); as component) {
+          <ng-container *ngComponentOutlet="component"></ng-container>
         } @else {
-          @if (systemComponent(current.systemKey); as component) { <ng-container *ngComponentOutlet="component"></ng-container> }
-          @else { <h1 class="text-3xl font-bold">{{ current.title }}</h1> }
+          <section class="mx-auto w-full max-w-5xl px-4 py-10" dir="rtl"><h1 class="text-3xl font-bold">{{ current.title }}</h1></section>
         }
       }
-    </section>
+    }
   `
 })
 export class PublicPageComponent implements OnInit {
