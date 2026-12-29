@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CustomerReturnsApiService } from '../../../../../admin/src/app/core/customer/customer-returns-api.service';
 import { ReturnDetails, ReturnListItem, ReturnStatus } from '../../../../../admin/src/app/core/orders/returns.models';
 
@@ -84,6 +84,8 @@ import { ReturnDetails, ReturnListItem, ReturnStatus } from '../../../../../admi
 })
 export class CustomerReturnsPage {
   private readonly api = inject(CustomerReturnsApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private requestNumber = 0;
   protected readonly filterForm = new FormGroup({ status: new FormControl('all', { nonNullable: true }) });
   protected readonly returns = signal<ReturnListItem[]>([]);
@@ -99,9 +101,22 @@ export class CustomerReturnsPage {
     { value: 'Requested', label: 'در انتظار بررسی' }, { value: 'Approved', label: 'تأییدشده' }, { value: 'Rejected', label: 'ردشده' }, { value: 'Received', label: 'دریافت‌شده' }, { value: 'Refunded', label: 'بازپرداخت‌شده' }, { value: 'Cancelled', label: 'لغوشده' },
   ];
 
-  constructor() { this.loadReturns(); }
-  protected applyFilter(): void { this.currentPage.set(1); this.loadReturns(); }
-  protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.isLoading()) return; this.currentPage.set(page); this.loadReturns(); }
+  constructor() {
+    this.route.queryParamMap.subscribe(params => {
+      const status = params.get('status') ?? 'all';
+      this.filterForm.controls.status.setValue(this.statuses.some(item => item.value === status) ? status : 'all', { emitEvent: false });
+      const rawPage = Number(params.get('page') ?? 1);
+      this.currentPage.set(Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1);
+      this.loadReturns();
+    });
+  }
+  protected applyFilter(): void { this.currentPage.set(1); this.syncUrl(); }
+  protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.isLoading()) return; this.currentPage.set(page); this.syncUrl(); }
+
+  private syncUrl(): void {
+    const status = this.filterForm.controls.status.value;
+    this.router.navigate([], { relativeTo: this.route, queryParams: { status: status === 'all' ? null : status, page: this.currentPage() > 1 ? this.currentPage() : null } });
+  }
 
   private loadReturns(): void {
     const requestId = ++this.requestNumber;
