@@ -316,6 +316,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       .products-category-tile:hover,.products-card:hover { transform:none; }
     }
 
+    .products-categories,.products-filter,.attribute-filter,.products-results__heading {
       animation:products-soft-enter .48s cubic-bezier(.2,.7,.2,1) both;
     }
     .products-categories { animation-delay:.1s; }
@@ -367,6 +368,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       to { opacity:1; filter:blur(0); }
     }
     @media(prefers-reduced-motion:reduce) {
+      .products-categories,.products-filter,.attribute-filter,.products-results__heading,.products-category-tile,.products-card {
         animation:none!important;
       }
       .products-category-tile,.products-card,.products-category-tile__image img,.products-card__media>img,.products-card__quick-view,.products-filter__footer button,.products-pagination button {
