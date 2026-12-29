@@ -183,7 +183,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       }
     </section>
   `,
-  styles: [\`
+  styles: [`
     :host { display:block; min-width:0; color:var(--color-text); }
     .products-page-heading {
       display:grid;
@@ -539,6 +539,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       height:100%;
       padding:.65rem;
       object-fit:contain;
+      mix-blend-mode:normal;
       transition:transform .35s cubic-bezier(.2,.7,.2,1);
     }
     .products-card:hover .products-card__media img { transform:scale(1.055); }
@@ -660,7 +661,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       .products-category-card:hover,.products-filter-panel__actions button:hover,.products-card:hover { transform:none; }
       .products-card-skeleton { animation:none; }
     }
-  \`],
+  `],
 })
 export class StoreProductsPage {
   private readonly route = inject(ActivatedRoute);
