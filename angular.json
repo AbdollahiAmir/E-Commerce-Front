@@ -31,7 +31,8 @@
               }
             ],
             "styles": [
-              "projects/admin/src/styles.css"
+              "projects/admin/src/styles.css",
+              "projects/storefront/src/storefront-pages.css"
             ],
             "outputPath": "dist/application"
           },
