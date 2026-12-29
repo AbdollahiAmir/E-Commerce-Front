@@ -2420,7 +2420,6 @@ app-storefront-layout main button[class*="border-slate-200"]:not([class*="bg-ind
   height: 100%;
   max-height: 225px;
   object-fit: contain;
-  mix-blend-mode: multiply;
   transition: transform .35s ease;
 }
 .home-hero__product-card:hover .home-hero__product-image img {
@@ -2807,7 +2806,6 @@ app-storefront-layout main button[class*="border-slate-200"]:not([class*="bg-ind
 }
 .home-product-card__image img {
   padding: .65rem;
-  mix-blend-mode: multiply;
   transition: transform .35s cubic-bezier(.2,.7,.2,1);
 }
 .home-product-card:hover .home-product-card__image img {
