@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BlogApiService } from '../../../../../admin/src/app/core/blog/blog-api.service';
 import { StorefrontCopyState } from './storefront-copy-state';
 import { PublicBlogCategory, PublicBlogPostList, PublicBlogTag } from '../../../../../admin/src/app/core/blog/blog.models';
@@ -210,6 +210,7 @@ export class BlogIndexPage {
   private readonly api = inject(BlogApiService);
   protected readonly staticPage = signal<StorefrontCopyState | null>(null);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly mediaApi = inject(MediaApiService);
   private requestNumber = 0;
   protected readonly filterForm = new FormGroup({
@@ -233,8 +234,15 @@ export class BlogIndexPage {
     this.api.getPublicCategories().subscribe({ next: (items) => this.categories.set(items), error: () => this.categories.set([]) });
     this.api.getPublicTags().subscribe({ next: (items) => this.tags.set(items), error: () => this.tags.set([]) });
     this.route.queryParamMap.subscribe((params) => {
-      this.filterForm.controls.tag.setValue(params.get('tag') ?? '');
-      this.currentPage.set(1);
+      const rawPage = Number(params.get('page') ?? 1);
+      const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+      this.filterForm.patchValue({
+        search: params.get('search') ?? '',
+        category: params.get('category') ?? '',
+        tag: params.get('tag') ?? '',
+        sort: params.get('sort') === 'popular' ? 'popular' : 'newest',
+      }, { emitEvent: false });
+      this.currentPage.set(page);
       this.loadPosts();
     });
   }
@@ -264,9 +272,35 @@ export class BlogIndexPage {
     return value?.trim() ? value : fallback;
   }
 
-  protected applyFilters(): void { this.currentPage.set(1); this.loadPosts(); }
-  protected clearFilters(): void { this.filterForm.reset({ search: '', category: '', tag: '', sort: 'newest' }); this.currentPage.set(1); this.loadPosts(); }
-  protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.isLoading()) return; this.currentPage.set(page); this.loadPosts(); }
+  protected applyFilters(): void {
+    this.currentPage.set(1);
+    this.updateFilterUrl(1);
+  }
+
+  protected clearFilters(): void {
+    this.filterForm.reset({ search: '', category: '', tag: '', sort: 'newest' });
+    this.currentPage.set(1);
+    this.updateFilterUrl(1);
+  }
+
+  protected changePage(page: number): void {
+    if (page < 1 || page > this.totalPages() || this.isLoading()) return;
+    this.updateFilterUrl(page);
+  }
+
+  private updateFilterUrl(page: number): void {
+    const value = this.filterForm.getRawValue();
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        search: value.search.trim() || null,
+        category: value.category || null,
+        tag: value.tag || null,
+        sort: value.sort === 'popular' ? 'popular' : null,
+        page: page > 1 ? page : null,
+      },
+    });
+  }
 
   private loadPosts(): void {
     const requestId = ++this.requestNumber;
