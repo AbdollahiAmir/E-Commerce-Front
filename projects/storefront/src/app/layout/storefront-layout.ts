@@ -206,7 +206,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     }
 
     .storefront-main { min-height:42vh; }
-    :host ::ng-deep .storefront-main > * { display:block; min-width:0; animation:storefront-page-enter .42s cubic-bezier(.2,.7,.25,1) both; }
+    :host ::ng-deep .storefront-main > :not(router-outlet) { display:block; min-width:0; animation:storefront-page-enter .42s cubic-bezier(.2,.7,.25,1) both; }
     :host ::ng-deep .storefront-main h1,
     :host ::ng-deep .storefront-main h2,
     :host ::ng-deep .storefront-main h3 { color:var(--color-heading); letter-spacing:-.025em; }
@@ -309,12 +309,15 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     :host ::ng-deep .storefront-main > app-public-page .public-page-content article { color:var(--color-text); line-height:2.1; }
     :host ::ng-deep .storefront-main > app-public-page .public-page-content article h2,
     :host ::ng-deep .storefront-main > app-public-page .public-page-content article h3 { margin:1.8rem 0 .7rem; font-weight:800; }
+    @media(max-width:1023px) {
+      :host ::ng-deep .storefront-main > app-customer-checkout-page aside { position:static; }
+    }
     @media(max-width:640px) {
       .storefront-main { padding-top:1.15rem; padding-bottom:1.5rem; }
       :host ::ng-deep .storefront-main article:has(a):hover { transform:none; box-shadow:none; }
     }
     @media(prefers-reduced-motion:reduce) {
-      :host ::ng-deep .storefront-main > * { animation:none!important; }
+      :host ::ng-deep .storefront-main > :not(router-outlet) { animation:none!important; }
       :host ::ng-deep .storefront-main article,
       :host ::ng-deep .storefront-main article img,
       :host ::ng-deep .storefront-main button { transition:none!important; }
