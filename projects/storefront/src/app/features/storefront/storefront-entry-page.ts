@@ -6,7 +6,6 @@ import { RouterLink } from '@angular/router';
 import { BlogApiService } from '../../../../../admin/src/app/core/blog/blog-api.service';
 import { PublicBlogPostList } from '../../../../../admin/src/app/core/blog/blog.models';
 import { MediaApiService } from '../../../../../admin/src/app/core/media/media-api.service';
-import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
 import { StaticPageContent } from '../../../../../admin/src/app/core/pages/pages.models';
 import { SiteSettingsApiService } from '../../../../../admin/src/app/core/settings/site-settings-api.service';
 import { PublicSite } from '../../../../../admin/src/app/core/settings/site-settings.models';
@@ -202,7 +201,6 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   private readonly editMode = signal(false);
   private readonly savingStaticPage = signal(false);
   private readonly api = inject(SiteSettingsApiService);
-  private readonly pagesApi = inject(PagesApiService);
   private readonly blogApi = inject(BlogApiService);
   private readonly mediaApi = inject(MediaApiService);
   private readonly storeApi = inject(StoreApiService);
@@ -287,22 +285,7 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
     this.homePage.set({ ...current, slots });
   }
 
-  protected saveStaticPage(): void {
-    if (!this.editMode() || this.savingStaticPage()) return;
-    const current = this.homePage();
-    if (!current) return;
-    const heroImage = current.slots.find(slot => slot.key === 'hero.image');
-    if (heroImage?.mediaId && !heroImage.alt?.trim()) {
-      this.siteError.set('برای تصویر اصلی، وارد کردن متن جایگزین (Alt) الزامی است.');
-      return;
-    }
-    this.siteError.set('');
-    this.savingStaticPage.set(true);
-    this.pagesApi.saveStaticPage('home', { slots: current.slots.map(slot => ({ key: slot.key, type: slot.type, text: slot.text, url: slot.url, mediaId: slot.mediaId, alt: slot.alt })) }).subscribe({
-      next: saved => { this.homePage.set(saved); this.savingStaticPage.set(false); },
-      error: () => this.savingStaticPage.set(false),
-    });
-  }
+  protected saveStaticPage(): void {}
 
   protected staticText(key: string, fallback: string): string {
     const value = this.homePage()?.slots.find(slot => slot.key === key)?.text;
