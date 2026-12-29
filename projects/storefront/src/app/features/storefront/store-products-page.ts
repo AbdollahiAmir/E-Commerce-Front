@@ -16,15 +16,6 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         <div class="products-edit-bar"><span>حالت ویرایش درجا · متن‌ها را در محل خود تغییر دهید</span><button type="button" (click)="saveStaticPage()" [disabled]="savingStaticPage()">{{ savingStaticPage() ? 'در حال ذخیره…' : 'ذخیره تغییرات' }}</button></div>
       }
 
-      <header class="products-hero">
-        <div class="products-hero__copy">
-          <span class="products-eyebrow"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('heading.eyebrow', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('heading.eyebrow', 'فروشگاه آنلاین') }}</span></span>
-          <h1><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('heading.title', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('heading.title', 'همه محصولات') }}</span></h1>
-          <p><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('heading.description', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('heading.description', 'محصول موردنظرتان را پیدا کنید، مقایسه کنید و با خیال راحت انتخاب کنید.') }}</span></p>
-        </div>
-        <div class="products-hero__count"><span>تعداد محصولات</span><strong>{{ totalCount().toLocaleString('fa-IR') }}</strong></div>
-      </header>
-
       <section class="products-categories" aria-label="دسته‌بندی محصولات">
         <div class="products-section-title">
           <div><span class="products-eyebrow">انتخاب سریع</span><h2>{{ categoryPath().length ? 'دسته‌بندی‌های مرتبط' : staticText('categories.title', 'خرید بر اساس دسته‌بندی') }}</h2><p><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('categories.description', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('categories.description', 'از میان دسته‌ها وارد گروه کالایی موردنظرتان شوید.') }}</span></p></div>
@@ -127,14 +118,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     .products-edit-bar { position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem; border:1px solid var(--color-primary); background:var(--color-card-background); padding:.8rem 1rem; box-shadow:0 8px 24px color-mix(in srgb,var(--color-shadow) 22%,transparent); font-size:.78rem; }
     .products-edit-bar button { background:var(--color-primary); padding:.6rem 1rem; color:var(--color-on-primary); font-weight:750; }
     .products-edit-bar button:disabled { opacity:.5; }
-    .products-hero { display:flex; align-items:flex-end; justify-content:space-between; gap:2rem; margin-bottom:1.8rem; padding:1.5rem 0 1.7rem; border-bottom:1px solid var(--color-border); }
-    .products-hero__copy { max-width:48rem; }
     .products-eyebrow { display:block; margin-bottom:.4rem; color:var(--color-primary); font-size:.67rem; font-weight:800; letter-spacing:.025em; }
-    .products-hero h1 { margin:0; color:var(--color-heading); font-size:clamp(1.7rem,3.2vw,2.4rem); font-weight:850; line-height:1.45; letter-spacing:-.04em; }
-    .products-hero__copy>p { max-width:42rem; margin:.55rem 0 0; color:var(--color-text-muted); font-size:.86rem; line-height:2; }
-    .products-hero__count { display:flex; flex:0 0 auto; flex-direction:column; gap:.1rem; min-width:7rem; border-right:2px solid var(--color-primary); padding:.2rem .85rem .2rem 0; }
-    .products-hero__count span { color:var(--color-text-muted); font-size:.67rem; }
-    .products-hero__count strong { color:var(--color-heading); font-size:1.35rem; font-weight:850; font-variant-numeric:tabular-nums; }
     .products-categories { margin-bottom:1.4rem; border:1px solid var(--color-border); background:var(--color-card-background); padding:1.2rem; }
     .products-section-title { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
     .products-section-title h2,.products-filter__heading h2,.products-results__heading h2 { margin:0; color:var(--color-heading); font-size:1rem; font-weight:850; }
@@ -258,8 +242,6 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     .products-empty-state p { margin-top:.35rem; color:var(--color-text-muted); font-size:.75rem; }
     .products-empty-state button { min-height:2.5rem; margin-top:1.1rem; background:var(--color-primary); padding:0 1rem; color:var(--color-on-primary); font-size:.72rem; font-weight:800; }
     @media(max-width:1100px) { .products-filter__fields { grid-template-columns:repeat(2,minmax(0,1fr)); } .products-results-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .attribute-filter__grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media(max-width:700px) { .products-hero { align-items:flex-start; gap:1rem; } .products-hero__count { min-width:5.2rem; } .products-results-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; } .products-card__content { min-height:8.7rem; padding:.7rem; } .products-card__bottom { align-items:flex-start; flex-direction:column; gap:.25rem; } .products-card__quick-view { display:none; } }
-    @media(max-width:520px) { .products-hero { flex-direction:column; margin-bottom:1.2rem; padding:1.1rem 0 1.25rem; } .products-hero__count { flex-direction:row; align-items:baseline; gap:.45rem; border-right:0; border-top:2px solid var(--color-primary); padding:.4rem 0 0; } .products-categories,.products-filter { padding:.85rem; } .products-filter__fields { grid-template-columns:minmax(0,1fr); gap:.8rem; } .products-filter__footer { align-items:stretch; flex-direction:column; } .products-filter__footer button { width:100%; } .products-section-title { align-items:flex-start; } .products-category-list { grid-auto-columns:minmax(13rem,78%); } .products-results__heading { align-items:flex-start; flex-direction:column; gap:.35rem; } .products-card__content h3 { font-size:.72rem; } .products-card__price { font-size:.67rem; } .products-card__detail { display:none; } .attribute-filter__summary { gap:.55rem; padding:.8rem; } .attribute-filter__summary-icon { width:2.15rem; height:2.15rem; } .attribute-filter__summary-copy small { max-width:14rem; line-height:1.6; } .attribute-filter__body { padding:.8rem; } .attribute-filter__grid { grid-template-columns:minmax(0,1fr); } .attribute-filter__group { padding:.75rem; } }
     @media(max-width:360px) { .products-results-grid { gap:.45rem; } .products-card__media { margin:.35rem .35rem 0; } .products-card__content { padding:.6rem; } .products-card__availability { top:.4rem; right:.4rem; font-size:.54rem; } }
     @media(prefers-reduced-motion:reduce) { .products-category-tile,.products-card,.products-card__media img,.products-card__quick-view,.products-pagination button { transition:none!important; } .products-category-tile:hover,.products-card:hover { transform:none; } .products-card-skeleton { animation:none; } }
     .products-catalog-layout { display:grid; grid-template-columns:minmax(16rem,19rem) minmax(0,1fr); align-items:start; gap:1.15rem; }
@@ -334,10 +316,8 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       .products-category-tile:hover,.products-card:hover { transform:none; }
     }
 
-    .products-hero__copy,.products-hero__count,.products-categories,.products-filter,.attribute-filter,.products-results__heading {
       animation:products-soft-enter .48s cubic-bezier(.2,.7,.2,1) both;
     }
-    .products-hero__count { animation-delay:.06s; }
     .products-categories { animation-delay:.1s; }
     .products-filter { animation-delay:.08s; }
     .attribute-filter { animation-delay:.14s; }
@@ -387,7 +367,6 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       to { opacity:1; filter:blur(0); }
     }
     @media(prefers-reduced-motion:reduce) {
-      .products-hero__copy,.products-hero__count,.products-categories,.products-filter,.attribute-filter,.products-results__heading,.products-category-tile,.products-card {
         animation:none!important;
       }
       .products-category-tile,.products-card,.products-category-tile__image img,.products-card__media>img,.products-card__quick-view,.products-filter__footer button,.products-pagination button {
