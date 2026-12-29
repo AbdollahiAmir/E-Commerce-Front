@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StoreBrand, StoreCategory, StoreFilters, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
@@ -115,6 +115,7 @@ type Collection = StoreBrand | StoreCategory;
 export class StoreCollectionPage implements OnDestroy {
   protected readonly api = inject(StoreApiService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
@@ -141,6 +142,37 @@ export class StoreCollectionPage implements OnDestroy {
       const slug = params.get('slug');
       if (slug) this.loadCollection(slug);
     }));
+    this.subscription.add(this.route.queryParamMap.subscribe(params => {
+      const minPrice = this.readQueryNumber(params.get('minPrice'));
+      const maxPrice = this.readQueryNumber(params.get('maxPrice'));
+      this.priceFilters.patchValue({ minPrice: minPrice ?? this.priceFloor(), maxPrice: maxPrice ?? this.priceLimit() }, { emitEvent: false });
+      this.inStockOnly.set(params.get('inStock') === 'true');
+      this.selectedAttributeFilters.set(params.getAll('attr'));
+      const rawPage = Number(params.get('page') ?? 1);
+      this.page.set(Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1);
+      if (this.collection()) this.loadProducts();
+    }));
+  }
+
+  private readQueryNumber(value: string | null): number | null {
+    if (value === null || value.trim() === '') return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+  }
+
+  private syncUrl(): void {
+    const minPrice = this.priceFilters.controls.minPrice.value;
+    const maxPrice = this.priceFilters.controls.maxPrice.value;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        minPrice: minPrice > this.priceFloor() ? minPrice : null,
+        maxPrice: maxPrice < this.priceLimit() ? maxPrice : null,
+        inStock: this.inStockOnly() ? 'true' : null,
+        attr: this.selectedAttributeFilters().length ? this.selectedAttributeFilters() : null,
+        page: this.page() > 1 ? this.page() : null,
+      },
+    });
   }
 
   ngOnDestroy(): void {
@@ -180,7 +212,7 @@ export class StoreCollectionPage implements OnDestroy {
     const key = `${code}:${value}`;
     this.selectedAttributeFilters.update(items => checked ? [...new Set([...items, key])] : items.filter(item => item !== key));
     this.page.set(1);
-    this.loadProducts();
+    this.syncUrl();
   }
 
   protected applyPriceFilter(): void {
@@ -191,20 +223,20 @@ export class StoreCollectionPage implements OnDestroy {
     }
     this.priceFilterError.set('');
     this.page.set(1);
-    this.loadProducts();
+    this.syncUrl();
   }
 
   protected clearPriceFilter(): void {
     this.priceFilters.reset({ minPrice: this.priceFloor(), maxPrice: this.priceLimit() });
     this.priceFilterError.set('');
     this.page.set(1);
-    this.loadProducts();
+    this.syncUrl();
   }
 
   protected changePage(next: number): void {
     if (next < 1 || next > this.totalPages() || this.loadingProducts()) return;
     this.page.set(next);
-    this.loadProducts();
+    this.syncUrl();
   }
 
   protected priceRange(product: StoreProductListItem): string {
@@ -221,8 +253,13 @@ export class StoreCollectionPage implements OnDestroy {
     this.products.set([]);
     this.page.set(1);
     this.selectedAttributeFilters.set([]);
-    this.priceFilters.reset({ minPrice: 0, maxPrice: 100000000 });
-    this.inStockOnly.set(false);
+    this.priceFilters.patchValue({ minPrice: this.readQueryNumber(this.route.snapshot.queryParamMap.get('minPrice')) ?? 0, maxPrice: this.readQueryNumber(this.route.snapshot.queryParamMap.get('maxPrice')) ?? 100000000 }, { emitEvent: false });
+    const query = this.route.snapshot.queryParamMap;
+    this.inStockOnly.set(query.get('inStock') === 'true');
+    this.selectedAttributeFilters.set(query.getAll('attr'));
+    const rawPage = Number(query.get('page') ?? 1);
+    this.page.set(Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1);
+    this.priceFilters.patchValue({ minPrice: this.readQueryNumber(query.get('minPrice')) ?? 0, maxPrice: this.readQueryNumber(query.get('maxPrice')) ?? 100000000 }, { emitEvent: false });
     this.filterOptions.set(null);
     const request: Observable<Collection> = this.isBrand ? this.api.getBrand(slug) : this.api.getCategory(slug);
     this.subscription.add(request.subscribe({
@@ -241,7 +278,10 @@ export class StoreCollectionPage implements OnDestroy {
               this.filterOptions.set(filters);
               const floor = Math.max(0, filters.minPrice ?? 0);
               const ceiling = Math.max(floor, filters.maxPrice ?? 100000000);
-              this.priceFilters.reset({ minPrice: floor, maxPrice: ceiling });
+              const query = this.route.snapshot.queryParamMap;
+              const min = this.readQueryNumber(query.get('minPrice')) ?? floor;
+              const max = this.readQueryNumber(query.get('maxPrice')) ?? ceiling;
+              this.priceFilters.reset({ minPrice: Math.min(ceiling, Math.max(floor, min)), maxPrice: Math.max(Math.min(ceiling, Math.max(floor, min)), Math.min(ceiling, Math.max(floor, max))) });
             },
             error: () => this.filterOptions.set(null),
           });
