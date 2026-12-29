@@ -118,9 +118,7 @@ export class BlogIndexPage {
   protected readonly skeletons = [1, 2, 3, 4, 5, 6];
 
   constructor() {
-    this.editMode.set(this.route.snapshot.data['staticPageEditor'] === true);
-    const staticPageRequest = this.editMode() ? this.pagesApi.getStaticPage('blog') : this.pagesApi.getPublicStaticPage('blog');
-    staticPageRequest.subscribe({ next: page => this.staticPage.set(page), error: () => undefined });
+    this.editMode.set(false);
     this.api.getPublicCategories().subscribe({ next: (items) => this.categories.set(items), error: () => this.categories.set([]) });
     this.api.getPublicTags().subscribe({ next: (items) => this.tags.set(items), error: () => this.tags.set([]) });
     this.route.queryParamMap.subscribe((params) => {
