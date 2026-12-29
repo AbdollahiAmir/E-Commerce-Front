@@ -45,19 +45,60 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           </div>
         </div>
 
-        <div class="home-hero__visual" aria-hidden="true">
-          <div class="home-hero__orbit">
-            <span class="home-hero__orbit-index">01</span>
-            <span class="home-hero__orbit-word">انتخاب</span>
-            <span class="home-hero__orbit-ring home-hero__orbit-ring--outer"></span>
-            <span class="home-hero__orbit-ring home-hero__orbit-ring--inner"></span>
-            <span class="home-hero__orbit-dot"></span>
+        <div class="home-hero__visual" aria-label="نمونه‌ای از محصولات فروشگاه">
+          <div class="home-hero__visual-heading">
+            <span>از میان محصولات فروشگاه</span>
+            <span class="home-hero__visual-count">۰۱ — ۰۳</span>
           </div>
-          <div class="home-hero__floating home-hero__floating--top"><span>01</span> کشف کن</div>
-          <div class="home-hero__floating home-hero__floating--bottom"><span>02</span> مقایسه کن</div>
-          <span class="home-hero__visual-caption">از جست‌وجو تا انتخاب</span>
-          <span class="home-hero__visual-cross home-hero__visual-cross--one"></span>
-          <span class="home-hero__visual-cross home-hero__visual-cross--two"></span>
+          <div class="home-hero__product-stage">
+            @if (products()[0]; as product) {
+              <article class="home-hero__product-card home-hero__product-card--main">
+                <div class="home-hero__product-image">
+                  @if (product.imageMediaId) {
+                    <img [src]="productImageUrl(product.imageMediaId)" [alt]="product.imageAlt || ''" loading="eager" decoding="async">
+                  } @else {
+                    <app-icon name="package" size="42" />
+                  }
+                </div>
+                <div class="home-hero__product-info">
+                  <span>محصول منتخب</span>
+                  <strong>{{ product.name }}</strong>
+                  <small>{{ priceRange(product) }}</small>
+                </div>
+              </article>
+            }
+            @if (products()[1]; as product) {
+              <article class="home-hero__product-card home-hero__product-card--top">
+                <div class="home-hero__product-image">
+                  @if (product.imageMediaId) {
+                    <img [src]="productImageUrl(product.imageMediaId)" [alt]="product.imageAlt || ''" loading="eager" decoding="async">
+                  } @else {
+                    <app-icon name="package" size="30" />
+                  }
+                </div>
+                <div class="home-hero__product-info">
+                  <span>{{ product.brandName || 'پیشنهاد فروشگاه' }}</span>
+                  <strong>{{ product.name }}</strong>
+                </div>
+              </article>
+            }
+            @if (products()[2]; as product) {
+              <article class="home-hero__product-card home-hero__product-card--bottom">
+                <div class="home-hero__product-image">
+                  @if (product.imageMediaId) {
+                    <img [src]="productImageUrl(product.imageMediaId)" [alt]="product.imageAlt || ''" loading="eager" decoding="async">
+                  } @else {
+                    <app-icon name="package" size="30" />
+                  }
+                </div>
+                <div class="home-hero__product-info">
+                  <span>{{ product.brandName || 'پیشنهاد فروشگاه' }}</span>
+                  <strong>{{ product.name }}</strong>
+                </div>
+              </article>
+            }
+          </div>
+          <span class="home-hero__visual-note"><app-icon name="sparkles" size="14" /> انتخاب‌های متنوع، در یک نگاه</span>
         </div>
       </section>
 
