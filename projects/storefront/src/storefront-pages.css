@@ -1,0 +1,594 @@
+app-storefront-layout,
+app-public-page,
+app-storefront-entry,
+app-store-products-page,
+app-store-product-detail-page,
+app-store-collection-page,
+app-blog-index-page,
+app-blog-detail-page,
+app-customer-account-page,
+app-customer-addresses-page,
+app-customer-cart-page,
+app-customer-checkout-page,
+app-customer-downloads-page,
+app-customer-order-detail-page,
+app-customer-orders-page,
+app-customer-returns-page,
+app-payment-result-page,
+app-cart-drawer {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+app-storefront-layout,
+app-storefront-layout .storefront-shell,
+app-storefront-layout main {
+  min-width: 0;
+  max-width: 100%;
+}
+
+app-storefront-layout {
+  overflow-x: clip;
+}
+
+app-storefront-layout main > * {
+  min-width: 0;
+}
+
+app-public-page .public-page-content {
+  width: min(100%, 76rem);
+  min-width: 0;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(.75rem, 2vw, 1.5rem);
+  color: var(--color-text);
+}
+
+app-public-page .public-page-content h1 {
+  margin-bottom: 1.5rem;
+  color: var(--color-heading);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.7;
+}
+
+app-public-page .public-page-content .prose {
+  max-width: none;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+app-public-page .public-page-content .prose :where(h2, h3, h4) {
+  color: var(--color-heading);
+  line-height: 1.7;
+}
+
+app-public-page .public-page-content .prose :where(img, video, iframe) {
+  max-width: 100%;
+  height: auto;
+}
+
+app-public-page .public-page-content .prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+app-store-collection-page > section {
+  min-width: 0;
+  color: var(--color-text);
+}
+
+app-store-collection-page > section > header {
+  border-radius: 6px;
+  border-color: var(--color-card-border);
+  background: var(--color-card-background);
+}
+
+app-store-collection-page > section > header img {
+  width: clamp(4.5rem, 12vw, 7rem);
+  height: clamp(4.5rem, 12vw, 7rem);
+  object-fit: contain;
+}
+
+app-store-collection-page > section > form,
+app-store-collection-page > section > details,
+app-store-collection-page > section > div.mt-4.grid > a,
+app-store-collection-page > section > div.mt-6.flex {
+  border-radius: 6px;
+}
+
+app-store-collection-page > section > form {
+  align-items: end;
+  min-width: 0;
+  border-color: var(--color-border);
+  background: var(--color-card-background);
+}
+
+app-store-collection-page > section > form > * {
+  min-width: 0;
+}
+
+app-store-collection-page > section > details {
+  border-color: var(--color-border);
+  background: var(--color-card-background);
+}
+
+app-store-collection-page > section > div.mt-4.grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+app-store-collection-page > section > div.mt-4.grid > a {
+  min-width: 0;
+  border-color: var(--color-card-border);
+  background: var(--color-card-background);
+  transition: border-color .18s ease, transform .18s ease;
+}
+
+app-store-collection-page > section > div.mt-4.grid > a:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+app-store-collection-page > section > div.mt-4.grid > a img {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+app-store-collection-page .price-range {
+  min-width: 0;
+}
+
+app-blog-detail-page > article {
+  width: min(100%, 72rem);
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--color-text);
+}
+
+app-blog-detail-page > article > header h1 {
+  color: var(--color-heading);
+  font-size: clamp(1.55rem, 3.4vw, 2.5rem);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+app-blog-detail-page > article > img {
+  display: block;
+  width: 100%;
+  max-height: min(62vw, 34rem);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+app-blog-detail-page .blog-content {
+  min-width: 0;
+  color: var(--color-text);
+  line-height: 2.15;
+  overflow-wrap: anywhere;
+}
+
+app-blog-detail-page .blog-content :where(h1, h2, h3, h4) {
+  margin-block: 1.8em .65em;
+  color: var(--color-heading);
+  font-weight: 800;
+  line-height: 1.8;
+}
+
+app-blog-detail-page .blog-content :where(p, ul, ol, blockquote, pre, table) {
+  margin-block: 1em;
+}
+
+app-blog-detail-page .blog-content :where(img, video, iframe) {
+  max-width: 100%;
+  height: auto;
+}
+
+app-blog-detail-page .blog-content img {
+  display: block;
+  margin-inline: auto;
+  border-radius: 6px;
+}
+
+app-blog-detail-page .blog-content table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+app-blog-detail-page .blog-content :where(th, td) {
+  padding: .65rem .8rem;
+  border: 1px solid var(--color-border);
+}
+
+app-blog-detail-page .blog-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  direction: ltr;
+  text-align: left;
+}
+
+app-blog-detail-page .blog-content blockquote {
+  margin-inline: 0;
+  padding: .75rem 1rem;
+  border-inline-start: 3px solid var(--color-primary);
+  background: var(--color-surface);
+}
+
+app-blog-detail-page form,
+app-blog-detail-page article article,
+app-blog-detail-page nav a,
+app-blog-detail-page section > p {
+  min-width: 0;
+  border-radius: 6px;
+}
+
+app-blog-detail-page textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+app-customer-checkout-page > section {
+  min-width: 0;
+  color: var(--color-text);
+}
+
+app-customer-checkout-page > section > div:first-child {
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+app-customer-checkout-page > section > div:first-child h1 {
+  color: var(--color-heading);
+  font-size: clamp(1.4rem, 2.8vw, 1.8rem);
+  line-height: 1.7;
+}
+
+app-customer-checkout-page > section nav[aria-label="مراحل تکمیل سفارش"] > div {
+  min-width: 0;
+  border-radius: 4px 4px 0 0;
+}
+
+app-customer-checkout-page > section nav[aria-label="مراحل تکمیل سفارش"] > div > span:last-child {
+  min-width: 0;
+  line-height: 1.7;
+}
+
+app-customer-checkout-page > section .grid.gap-5 > section,
+app-customer-checkout-page > section .grid.gap-5 > aside,
+app-customer-checkout-page > section .grid.gap-5 section > section {
+  min-width: 0;
+  border-radius: 6px;
+  border-color: var(--color-card-border);
+  background-color: var(--color-card-background);
+  box-shadow: none;
+}
+
+app-customer-checkout-page > section .grid.gap-5 > aside {
+  position: sticky;
+  top: 6rem;
+  align-self: start;
+}
+
+app-customer-checkout-page label {
+  min-width: 0;
+}
+
+app-customer-checkout-page input:not([type="radio"]):not([type="checkbox"]) {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+app-customer-checkout-page button,
+app-payment-result-page a {
+  min-height: 2.75rem;
+}
+
+app-customer-checkout-page [class*="rounded-xl"],
+app-customer-checkout-page [class*="rounded-2xl"] {
+  border-radius: 6px;
+}
+
+app-payment-result-page > section {
+  width: min(100%, 48rem);
+  min-width: 0;
+  margin-inline: auto;
+  padding-block: clamp(2rem, 7vw, 5rem);
+}
+
+app-payment-result-page article {
+  min-width: 0;
+  border-radius: 8px;
+  border-color: var(--color-card-border);
+  background: var(--color-card-background);
+  box-shadow: none;
+}
+
+app-payment-result-page h1 {
+  color: var(--color-heading);
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  line-height: 1.8;
+}
+
+app-payment-result-page p {
+  overflow-wrap: anywhere;
+}
+
+app-customer-addresses-page .account-page > div:first-child,
+app-customer-downloads-page .account-page > div:first-child,
+app-customer-orders-page .account-page > div:first-child,
+app-customer-returns-page .account-page > div:first-child {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+app-customer-addresses-page .account-page article,
+app-customer-downloads-page .account-page article,
+app-customer-orders-page .account-page article,
+app-customer-returns-page .account-page article,
+app-customer-order-detail-page .account-page > section > section {
+  min-width: 0;
+  border-color: var(--color-card-border);
+  background: var(--color-card-background);
+  box-shadow: none;
+}
+
+app-customer-addresses-page .account-page article,
+app-customer-downloads-page .account-page article,
+app-customer-orders-page .account-page article,
+app-customer-returns-page .account-page article {
+  border-radius: 6px;
+}
+
+app-customer-addresses-page .account-page article p,
+app-customer-orders-page .account-page article p,
+app-customer-returns-page .account-page article p,
+app-customer-order-detail-page .account-page p {
+  overflow-wrap: anywhere;
+}
+
+app-customer-addresses-page .account-page input,
+app-customer-addresses-page .account-page select,
+app-customer-addresses-page .account-page textarea,
+app-customer-order-detail-page .account-page input,
+app-customer-order-detail-page .account-page textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+app-customer-addresses-page .account-page [role="dialog"],
+app-customer-order-detail-page .account-page [role="dialog"],
+app-customer-returns-page .account-page [role="dialog"] {
+  overscroll-behavior: contain;
+}
+
+app-customer-cart-page .cart-page {
+  min-width: 0;
+}
+
+app-customer-cart-page .cart-page > div[class*="grid"] {
+  min-width: 0;
+}
+
+app-customer-cart-page .cart-page article {
+  min-width: 0;
+}
+
+app-customer-cart-page .cart-page aside {
+  position: sticky;
+  top: 6rem;
+  align-self: start;
+}
+
+app-customer-cart-page .cart-page img {
+  max-width: 100%;
+}
+
+app-customer-account-page .account-page,
+app-customer-addresses-page .account-page,
+app-customer-downloads-page .account-page,
+app-customer-orders-page .account-page,
+app-customer-returns-page .account-page,
+app-customer-order-detail-page .account-page {
+  width: 100%;
+  min-width: 0;
+}
+
+app-customer-account-page .account-page a,
+app-customer-addresses-page .account-page a,
+app-customer-downloads-page .account-page a,
+app-customer-orders-page .account-page a,
+app-customer-returns-page .account-page a,
+app-customer-order-detail-page .account-page a {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  app-store-collection-page > section > div.mt-4.grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  app-store-collection-page > section > div.mt-4.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  app-customer-checkout-page > section .grid.gap-5 > aside,
+  app-customer-cart-page .cart-page aside {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  app-storefront-layout main {
+    padding-inline: .75rem;
+    padding-block: 1.25rem;
+  }
+
+  app-store-collection-page > section > div.mt-4.grid {
+    gap: .65rem;
+  }
+
+  app-store-collection-page > section > div.mt-4.grid > a > div {
+    padding: .75rem;
+  }
+
+  app-store-collection-page > section > form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .8rem;
+    padding: .85rem;
+  }
+
+  app-store-collection-page > section > form > div:first-child {
+    grid-column: 1;
+  }
+
+  app-store-collection-page > section > form > div:last-of-type {
+    grid-column: 1;
+  }
+
+  app-blog-detail-page > article > img {
+    max-height: 22rem;
+  }
+
+  app-blog-detail-page .blog-content {
+    margin-top: 1.5rem;
+    font-size: .92rem;
+    line-height: 2.05;
+  }
+
+  app-blog-detail-page form > div:last-child {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  app-blog-detail-page form > div:last-child button {
+    width: 100%;
+  }
+
+  app-customer-checkout-page > section nav[aria-label="مراحل تکمیل سفارش"] {
+    gap: .35rem;
+  }
+
+  app-customer-checkout-page > section nav[aria-label="مراحل تکمیل سفارش"] > div {
+    align-items: flex-start;
+    padding: .65rem .4rem;
+  }
+
+  app-customer-checkout-page > section nav[aria-label="مراحل تکمیل سفارش"] > div > span:last-child {
+    font-size: .65rem;
+    overflow-wrap: anywhere;
+  }
+
+  app-payment-result-page > section {
+    min-height: 0;
+    padding-block: 1.5rem;
+  }
+
+  app-payment-result-page article {
+    padding: 1.25rem;
+  }
+
+  app-customer-addresses-page .account-page > div:first-child {
+    align-items: stretch;
+  }
+
+  app-customer-addresses-page .account-page > div:first-child > button {
+    width: 100%;
+  }
+
+  app-customer-addresses-page .account-page article > div:last-child {
+    flex-wrap: wrap;
+  }
+
+  app-customer-addresses-page .account-page [role="dialog"] {
+    align-items: flex-start;
+    padding: .65rem;
+  }
+
+  app-customer-addresses-page .account-page [role="dialog"] > section {
+    margin-block: .5rem;
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+    padding: 1rem;
+  }
+
+  app-customer-order-detail-page .account-page [role="dialog"] {
+    align-items: flex-start;
+    padding: .65rem;
+  }
+
+  app-customer-order-detail-page .account-page [role="dialog"] > section {
+    margin-block: .5rem;
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+    padding: 1rem;
+  }
+
+  app-customer-returns-page .account-page [role="dialog"] {
+    align-items: flex-start;
+    padding: .65rem;
+  }
+
+  app-customer-returns-page .account-page [role="dialog"] > section {
+    margin-block: .5rem;
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+    padding: 1rem;
+  }
+
+  app-customer-cart-page .cart-page article > div {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  app-customer-checkout-page > section nav[aria-label="مراحل تکمیل سفارش"] > div > span:last-child {
+    font-size: .58rem;
+  }
+
+  app-customer-cart-page .cart-page article > div.flex {
+    gap: .65rem;
+  }
+
+  app-customer-cart-page .cart-page article img,
+  app-customer-cart-page .cart-page article > div > div:first-child {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  app-store-collection-page > section > div.mt-4.grid {
+    gap: .5rem;
+  }
+
+  app-store-collection-page > section > div.mt-4.grid > a > div {
+    padding: .6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-store-collection-page *,
+  app-blog-detail-page *,
+  app-customer-checkout-page *,
+  app-payment-result-page *,
+  app-customer-cart-page * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
