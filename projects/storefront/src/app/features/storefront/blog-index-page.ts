@@ -23,16 +23,29 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         </div>
         <span class="blog-page-heading__count">{{ totalCount().toLocaleString('fa-IR') }} مطلب</span>
       </header>
-      <section id="blog-articles" class="blog-filters">
-        <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="blog-filters__form">
-          <label class="blog-field">جست‌وجو<input formControlName="search" placeholder="عنوان یا متن مطلب..." class="blog-field__control"></label>
-          <label class="blog-field">دسته‌بندی<select formControlName="category" class="blog-field__control"><option value="">همه دسته‌ها</option>@for (category of categories(); track category.slug) { <option [value]="category.slug">{{ category.name }} ({{ category.postCount }})</option> }</select></label>
-          <label class="blog-field">تگ<select formControlName="tag" class="blog-field__control"><option value="">همه تگ‌ها</option>@for (tag of tags(); track tag.slug) { <option [value]="tag.slug">{{ tag.name }}</option> }</select></label>
-          <label class="blog-field">مرتب‌سازی<select formControlName="sort" class="blog-field__control"><option value="newest">جدیدترین</option><option value="popular">محبوب‌ترین</option></select></label>
-          <div class="blog-filters__actions"><button type="submit" [disabled]="isLoading()" class="blog-button blog-button--primary">جست‌وجو و فیلتر</button><button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="blog-button blog-button--secondary">پاک‌کردن</button></div>
-        </form>
-      </section>
-      @if (pageError()) { <div role="alert" class="blog-message blog-message--error">{{ pageError() }}</div> }
+      <section id="blog-articles" class="blog-catalog-layout">
+        <aside class="blog-sidebar">
+          <div class="blog-filter-panel">
+            <input id="blog-filter-toggle" class="blog-filter-panel__toggle" type="checkbox" aria-label="باز و بسته کردن فیلترها">
+            <label for="blog-filter-toggle" class="blog-filter-panel__backdrop" aria-label="بستن فیلترها"></label>
+            <label for="blog-filter-toggle" class="blog-filter-panel__summary"><app-icon name="sliders-horizontal" size="17" /><span>فیلترها</span><app-icon name="chevron-down" size="15" class="blog-filter-panel__chevron" /></label>
+            <div class="blog-filter-panel__content">
+              <div class="blog-filter-panel__drawer-heading"><strong>فیلتر مقالات</strong><label for="blog-filter-toggle" class="blog-filter-panel__close"><app-icon name="x" size="19" /> بستن</label></div>
+              <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="blog-filters">
+                <div class="blog-filters__heading"><div><span class="blog-eyebrow">جست‌وجوی دقیق‌تر</span><h2>فیلتر مقالات</h2></div><button type="button" (click)="clearFilters()" [disabled]="isLoading()" class="blog-filters__reset"><app-icon name="rotate-ccw" size="15" /> پاک‌کردن فیلترها</button></div>
+                <div class="blog-filters__form">
+                  <label class="blog-field blog-field--search"><span>جست‌وجو در مقالات</span><span class="blog-field__search"><app-icon name="search" size="17" /><input formControlName="search" placeholder="عنوان یا متن مطلب..." class="blog-field__control"></span></label>
+                  <label class="blog-field"><span>دسته‌بندی</span><select formControlName="category" class="blog-field__control"><option value="">همه دسته‌ها</option>@for (category of categories(); track category.slug) { <option [value]="category.slug">{{ category.name }} ({{ category.postCount }})</option> }</select></label>
+                  <label class="blog-field"><span>تگ</span><select formControlName="tag" class="blog-field__control"><option value="">همه تگ‌ها</option>@for (tag of tags(); track tag.slug) { <option [value]="tag.slug">{{ tag.name }}</option> }</select></label>
+                  <label class="blog-field"><span>مرتب‌سازی</span><select formControlName="sort" class="blog-field__control"><option value="newest">جدیدترین</option><option value="popular">محبوب‌ترین</option></select></label>
+                </div>
+                <div class="blog-filters__footer"><span>پس از انتخاب فیلترها، نتایج را به‌روزرسانی کنید.</span><button type="submit" [disabled]="isLoading()"><app-icon name="sliders-horizontal" size="16" /> اعمال فیلترها</button></div>
+              </form>
+            </div>
+          </div>
+        </aside>
+        <div class="blog-main">
+          @if (pageError()) { <div role="alert" class="blog-message blog-message--error">{{ pageError() }}</div> }
       @if (isLoading()) {
         <div class="blog-post-grid" aria-label="در حال بارگذاری مطالب">
           @for (n of skeletons; track n) { <div class="blog-post-skeleton"><div class="blog-post-skeleton__media"></div><div class="blog-post-skeleton__body"><div></div><div></div><div></div></div></div> }
@@ -58,7 +71,8 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       } @else {
         <div class="blog-empty"><app-icon name="newspaper" size="30" /><h2>مطلبی پیدا نشد</h2><p>فیلترها را تغییر دهید یا بعداً دوباره سر بزنید.</p></div>
       }
-    </section>
+        </div>
+      </section>
   `,
   styles: [`
     :host { display:block; min-width:0; }
@@ -72,12 +86,32 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     .blog-page-heading h1 { margin:0; color:var(--color-heading); font-size:clamp(1.4rem,2.5vw,1.8rem); font-weight:850; line-height:1.5; }
     .blog-page-heading > div > p:last-child { max-width:46rem; margin:.5rem 0 0; color:var(--color-text-muted); font-size:.8rem; line-height:1.9; }
     .blog-page-heading__count { padding:.45rem .75rem; border:1px solid var(--color-border); background:var(--color-card-background); color:var(--color-text-muted); font-size:.7rem; white-space:nowrap; }
-    .blog-filters { margin-bottom:1.15rem; border:1px solid var(--color-border); background:var(--color-card-background); padding:1rem; }
-    .blog-filters__form { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; align-items:end; }
+    .blog-catalog-layout { display:grid; grid-template-columns:minmax(15rem,18rem) minmax(0,1fr); align-items:start; gap:1.25rem; }
+    .blog-sidebar,.blog-main { min-width:0; }
+    .blog-filter-panel { display:block; min-width:0; }
+    .blog-filter-panel__toggle { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+    .blog-filter-panel__backdrop,.blog-filter-panel__drawer-heading,.blog-filter-panel__summary { display:none; }
+    .blog-filter-panel__content { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
+    .blog-filters { margin:0; border:1px solid var(--color-border); background:var(--color-card-background); padding:1rem; }
+    .blog-filters__heading { display:flex; align-items:flex-start; justify-content:space-between; gap:.6rem; margin-bottom:1rem; }
+    .blog-filters__heading h2 { margin:0; color:var(--color-heading); font-size:.95rem; font-weight:850; }
+    .blog-eyebrow { color:var(--color-primary); font-size:.62rem; font-weight:800; }
+    .blog-filters__reset { display:inline-flex; min-height:2.4rem; align-items:center; gap:.35rem; color:var(--color-text-muted); font-size:.65rem; font-weight:700; }
+    .blog-filters__reset:hover { color:var(--color-primary); }
+    .blog-filters__reset:disabled { opacity:.45; }
+    .blog-filters__form { display:grid; grid-template-columns:minmax(0,1fr); gap:.8rem; align-items:end; }
     .blog-field { display:grid; min-width:0; gap:.45rem; color:var(--color-text-muted); font-size:.68rem; font-weight:750; }
-    .blog-field__control { box-sizing:border-box; width:100%; min-width:0; height:2.75rem; border:1px solid var(--color-border); border-radius:0; background:var(--color-surface); padding:0 .75rem; color:var(--color-text); font:inherit; font-size:.76rem; font-weight:450; outline:none; transition:border-color .2s,box-shadow .2s; }
-    .blog-field__control:focus { border-color:var(--color-primary); box-shadow:0 0 0 2px color-mix(in srgb,var(--color-primary) 13%,transparent); }
-    .blog-filters__actions { display:flex; grid-column:1/-1; gap:.5rem; }
+    .blog-field__control { box-sizing:border-box; width:100%; min-width:0; height:2.75rem; border:1px solid var(--color-border); border-radius:2px; background:var(--color-surface); padding:0 .75rem; color:var(--color-text); font:inherit; font-size:.76rem; font-weight:450; outline:none; transition:border-color .2s,box-shadow .2s; }
+    .blog-field__control:focus { border-color:var(--color-primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--color-primary) 12%,transparent); }
+    .blog-field__search { position:relative; display:block; }
+    .blog-field__search app-icon { position:absolute; top:50%; right:.75rem; color:var(--color-text-muted); transform:translateY(-50%); pointer-events:none; }
+    .blog-field__search input { padding-right:2.35rem; }
+    .blog-filters__footer { display:flex; align-items:stretch; flex-direction:column; gap:.65rem; margin-top:1rem; padding-top:.9rem; border-top:1px solid var(--color-border); }
+    .blog-filters__footer>span { color:var(--color-text-muted); font-size:.64rem; line-height:1.8; }
+    .blog-filters__footer button { display:inline-flex; min-height:2.75rem; align-items:center; justify-content:center; gap:.45rem; background:var(--color-primary); padding:0 1rem; color:var(--color-on-primary); font-size:.72rem; font-weight:800; transition:opacity .2s,transform .2s; }
+    .blog-filters__footer button:hover:not(:disabled) { opacity:.9; transform:translateY(-1px); }
+    .blog-filters__footer button:disabled { opacity:.5; }
+    .blog-filter-panel__summary:focus-visible,.blog-filter-panel__close:focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }
     .blog-button { min-height:2.55rem; padding:.55rem 1rem; font-size:.72rem; font-weight:800; transition:background-color .2s,border-color .2s,color .2s,transform .2s; }
     .blog-button:disabled { cursor:not-allowed; opacity:.5; }
     .blog-button--primary { border:1px solid var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); }
@@ -120,11 +154,24 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     @media(max-width:640px) {
       .blog-page-heading { grid-template-columns:minmax(0,1fr); gap:.65rem; padding:1rem .1rem 1.1rem; }
       .blog-page-heading__count { justify-self:start; }
-      .blog-filters { padding:.8rem; }
+      .blog-catalog-layout { grid-template-columns:minmax(0,1fr); gap:1rem; }
+      .blog-sidebar { display:block; }
+      .blog-filter-panel { overflow:visible; border:0; background:transparent; box-shadow:none; }
+      .blog-filter-panel__summary { display:inline-flex; min-height:2.75rem; align-items:center; justify-content:center; gap:.55rem; padding:.55rem .85rem; border:1px solid var(--color-border); border-radius:.5rem; background:var(--color-card-background); color:var(--color-text); cursor:pointer; font-size:.78rem; font-weight:750; transition:border-color .2s ease,background-color .2s ease,color .2s ease; }
+      .blog-filter-panel__summary:hover { border-color:var(--color-primary); color:var(--color-primary); }
+      .blog-filter-panel__chevron { display:grid; flex:0 0 auto; color:var(--color-text-muted); transition:transform .2s ease; }
+      .blog-filter-panel__content { display:none; padding:.75rem; }
+      .blog-filter-panel__backdrop { display:none; }
+      .blog-filter-panel__toggle:checked ~ .blog-filter-panel__backdrop { display:block; position:fixed; inset:0; z-index:1000; background:color-mix(in srgb,var(--color-shadow) 58%,transparent); }
+      .blog-filter-panel__toggle:checked ~ .blog-filter-panel__content { position:fixed; top:0; right:0; bottom:0; z-index:1001; display:flex; width:min(88vw,26rem); max-width:100%; flex-direction:column; gap:.75rem; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; padding:1rem; border-left:1px solid var(--color-border); background:var(--color-card-background); box-shadow:-12px 0 36px color-mix(in srgb,var(--color-shadow) 28%,transparent); }
+      .blog-filter-panel__drawer-heading { display:flex; flex:0 0 auto; align-items:center; justify-content:space-between; gap:1rem; padding-bottom:.8rem; border-bottom:1px solid var(--color-border); color:var(--color-heading); }
+      .blog-filter-panel__close { display:inline-flex; align-items:center; gap:.3rem; padding:.4rem .55rem; border:1px solid var(--color-border); color:var(--color-text-muted); cursor:pointer; font-size:.72rem; }
+      .blog-filter-panel__toggle:checked ~ .blog-filter-panel__summary .blog-filter-panel__chevron { transform:rotate(180deg); }
+      .blog-filters { min-width:0; padding:.9rem; }
       .blog-filters__form { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; }
-      .blog-field__control { height:2.6rem; padding-inline:.55rem; font-size:.7rem; }
-      .blog-filters__actions { flex-direction:column; }
-      .blog-button { width:100%; }
+      .blog-field--search { grid-column:1/-1; }
+      .blog-field__control { height:2.75rem; padding-inline:.6rem; font-size:.72rem; }
+      .blog-filters__footer button { width:100%; }
       .blog-post-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
       .blog-post-card__media { margin:.3rem .3rem 0; }
       .blog-post-card__body { padding:.65rem; }
