@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CustomerOrdersApiService } from '../../../../../admin/src/app/core/customer/customer-orders-api.service';
 import { OrderListItem, OrderStatus } from '../../../../../admin/src/app/core/orders/orders.models';
 
@@ -38,6 +38,8 @@ import { OrderListItem, OrderStatus } from '../../../../../admin/src/app/core/or
 })
 export class CustomerOrdersPage {
   private readonly api = inject(CustomerOrdersApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private requestNumber = 0;
   protected readonly filterForm = new FormGroup({ status: new FormControl('all', { nonNullable: true }) });
   protected readonly orders = signal<OrderListItem[]>([]);
@@ -49,9 +51,22 @@ export class CustomerOrdersPage {
     { value: 'PendingPayment', label: 'در انتظار پرداخت' }, { value: 'Paid', label: 'پرداخت‌شده' }, { value: 'Processing', label: 'در حال پردازش' }, { value: 'Shipped', label: 'ارسال‌شده' }, { value: 'Delivered', label: 'تحویل‌شده' }, { value: 'Cancelled', label: 'لغوشده' }, { value: 'Expired', label: 'منقضی‌شده' },
   ];
 
-  constructor() { this.loadOrders(); }
-  protected applyFilter(): void { this.currentPage.set(1); this.loadOrders(); }
-  protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.isLoading()) return; this.currentPage.set(page); this.loadOrders(); }
+  constructor() {
+    this.route.queryParamMap.subscribe(params => {
+      const status = params.get('status') ?? 'all';
+      this.filterForm.controls.status.setValue(this.statuses.some(item => item.value === status) ? status : 'all', { emitEvent: false });
+      const rawPage = Number(params.get('page') ?? 1);
+      this.currentPage.set(Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1);
+      this.loadOrders();
+    });
+  }
+  protected applyFilter(): void { this.currentPage.set(1); this.syncUrl(); }
+  protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.isLoading()) return; this.currentPage.set(page); this.syncUrl(); }
+
+  private syncUrl(): void {
+    const status = this.filterForm.controls.status.value;
+    this.router.navigate([], { relativeTo: this.route, queryParams: { status: status === 'all' ? null : status, page: this.currentPage() > 1 ? this.currentPage() : null } });
+  }
 
   private loadOrders(): void {
     const requestId = ++this.requestNumber;
