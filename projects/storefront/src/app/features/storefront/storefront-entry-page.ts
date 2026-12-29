@@ -66,6 +66,12 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
                   <small>{{ priceRange(product) }}</small>
                 </div>
               </article>
+            } @else {
+              <div class="home-hero__product-empty">
+                <app-icon name="package" size="38" />
+                <strong>محصولات فروشگاه</strong>
+                <span>برای دیدن مجموعه، وارد فروشگاه شوید.</span>
+              </div>
             }
             @if (products()[1]; as product) {
               <article class="home-hero__product-card home-hero__product-card--top">
