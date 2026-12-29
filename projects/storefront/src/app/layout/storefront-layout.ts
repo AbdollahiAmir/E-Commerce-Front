@@ -232,8 +232,8 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     :host ::ng-deep .storefront-main .hover\:text-indigo-700:hover { color:var(--color-primary)!important; }
     :host ::ng-deep .storefront-main .focus\:border-indigo-500:focus { border-color:var(--color-primary)!important; }
     :host ::ng-deep .storefront-main .focus-visible\:outline-indigo-600:focus-visible { outline-color:var(--color-focus-ring)!important; }
-    :host ::ng-deep .storefront-main .bg-slate-950\\/50,
-    :host ::ng-deep .storefront-shell .bg-slate-950\\/50 { background-color:color-mix(in srgb,var(--color-overlay) 50%,transparent)!important; }
+    :host ::ng-deep .storefront-main .bg-slate-950\/50,
+    :host ::ng-deep .storefront-shell .bg-slate-950\/50 { background-color:color-mix(in srgb,var(--color-overlay) 50%,transparent)!important; }
     :host ::ng-deep .storefront-main .bg-amber-700 { background-color:var(--color-primary)!important; color:var(--color-on-primary)!important; }
     :host ::ng-deep .storefront-main .border-indigo-300,
     :host ::ng-deep .storefront-main .border-indigo-400,
@@ -242,7 +242,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     :host ::ng-deep .storefront-main .ring-indigo-600 { --tw-ring-color:var(--color-focus-ring)!important; }
     :host ::ng-deep .storefront-main .outline-indigo-600 { outline-color:var(--color-focus-ring)!important; }
     :host ::ng-deep .storefront-main .bg-slate-200 { background-color:var(--color-disabled-background)!important; }
-    :host ::ng-deep .storefront-main .bg-slate-950\\/40 { background-color:color-mix(in srgb,var(--color-overlay) 40%,transparent)!important; }
+    :host ::ng-deep .storefront-main .bg-slate-950\/40 { background-color:color-mix(in srgb,var(--color-overlay) 40%,transparent)!important; }
     :host ::ng-deep .storefront-main .bg-violet-50,
     :host ::ng-deep .storefront-main .bg-sky-50 { background-color:var(--color-info-background)!important; }
     :host ::ng-deep .storefront-main .text-violet-800,
@@ -253,7 +253,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     :host ::ng-deep .storefront-main .bg-slate-100 { background-color:var(--color-surface-alt)!important; }
     :host ::ng-deep .storefront-main .text-slate-300 { color:var(--color-text-muted)!important; }
     :host ::ng-deep .storefront-main .text-white { color:var(--color-on-primary)!important; }
-    :host ::ng-deep .storefront-shell .bg-slate-950\\/40 { background-color:color-mix(in srgb,var(--color-overlay) 40%,transparent)!important; }
+    :host ::ng-deep .storefront-shell .bg-slate-950\/40 { background-color:color-mix(in srgb,var(--color-overlay) 40%,transparent)!important; }
     :host ::ng-deep .storefront-main .hover\:bg-indigo-700:hover { background-color:var(--color-primary-hover)!important; }
     :host ::ng-deep .storefront-main .border-slate-100,
     :host ::ng-deep .storefront-main .border-slate-200 { border-color:var(--color-border)!important; }
