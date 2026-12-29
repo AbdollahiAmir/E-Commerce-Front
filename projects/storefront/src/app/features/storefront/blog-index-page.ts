@@ -15,14 +15,6 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       @if (isStaticEditMode()) {
         <div class="blog-edit-bar"><span>حالت ویرایش درجا · متن‌ها را در محل خود تغییر دهید</span><button type="button" (click)="saveStaticPage()" [disabled]="savingStaticPage()">{{ savingStaticPage() ? 'در حال ذخیره…' : 'ذخیره تغییرات' }}</button></div>
       }
-      <header class="blog-page-heading">
-        <div>
-          <p class="blog-page-heading__eyebrow"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('heading.eyebrow', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('heading.eyebrow', 'مجله فروشگاه') }}</span></p>
-          <h1><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('heading.title', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('heading.title', 'مقالات') }}</span></h1>
-          <p><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('heading.description', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('heading.description', 'راهنماها، نکته‌های کاربردی و تازه‌های دنیای محصولات') }}</span></p>
-        </div>
-        <span class="blog-page-heading__count">{{ totalCount().toLocaleString('fa-IR') }} مطلب</span>
-      </header>
       <section id="blog-articles" class="blog-catalog-layout">
         <aside class="blog-sidebar">
           <div class="blog-filter-panel">
