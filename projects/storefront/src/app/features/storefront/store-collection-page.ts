@@ -172,6 +172,7 @@ export class StoreCollectionPage implements OnDestroy {
         attr: this.selectedAttributeFilters().length ? this.selectedAttributeFilters() : null,
         page: this.page() > 1 ? this.page() : null,
       },
+      queryParamsHandling: 'merge',
     });
   }
 
@@ -282,14 +283,16 @@ export class StoreCollectionPage implements OnDestroy {
               const min = this.readQueryNumber(query.get('minPrice')) ?? floor;
               const max = this.readQueryNumber(query.get('maxPrice')) ?? ceiling;
               this.priceFilters.reset({ minPrice: Math.min(ceiling, Math.max(floor, min)), maxPrice: Math.max(Math.min(ceiling, Math.max(floor, min)), Math.min(ceiling, Math.max(floor, max))) });
+              this.loadProducts();
             },
-            error: () => this.filterOptions.set(null),
+            error: () => { this.filterOptions.set(null); this.loadProducts(); },
           });
         } else {
           this.filterOptions.set(null);
-          this.priceFilters.reset({ minPrice: 0, maxPrice: 100000000 });
+          const query = this.route.snapshot.queryParamMap;
+          this.priceFilters.reset({ minPrice: this.readQueryNumber(query.get('minPrice')) ?? 0, maxPrice: this.readQueryNumber(query.get('maxPrice')) ?? 100000000 });
+          this.loadProducts();
         }
-        this.loadProducts();
       },
       error: (error: unknown) => {
         this.loadingDetails.set(false);
