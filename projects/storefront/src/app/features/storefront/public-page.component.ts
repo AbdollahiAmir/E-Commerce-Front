@@ -23,7 +23,7 @@ import { BlogIndexPage } from './blog-index-page';
       </section>
     } @else if (page(); as current) {
       @if (current.type === 'CUSTOM') {
-        <section class="mx-auto w-full max-w-5xl px-4 py-10" dir="rtl">
+        <section class="public-page-content" dir="rtl">
           <h1 class="mb-8 text-3xl font-extrabold text-slate-900">{{ current.title }}</h1>
           <article class="prose prose-slate max-w-none leading-8" [innerHTML]="current.content || ''"></article>
         </section>
