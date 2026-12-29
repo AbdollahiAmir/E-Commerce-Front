@@ -51,10 +51,9 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
             <input id="products-filter-toggle" class="products-filter-panel__toggle" type="checkbox" aria-label="باز و بسته کردن فیلترها">
             <label for="products-filter-toggle" class="products-filter-panel__backdrop" aria-label="بستن فیلترها"></label>
             <label for="products-filter-toggle" class="products-filter-panel__summary">
-              <span class="products-filter-panel__summary-icon"><app-icon name="sliders-horizontal" size="19" /></span>
-              <span class="products-filter-panel__summary-copy"><strong>فیلتر و مرتب‌سازی محصولات</strong><small>جست‌وجو، برند، محدوده قیمت و ویژگی‌ها</small></span>
-              <span class="products-filter-panel__summary-action">نمایش فیلترها</span>
-              <span class="products-filter-panel__chevron"><app-icon name="chevron-down" size="19" /></span>
+              <app-icon name="sliders-horizontal" size="17" />
+              <span>فیلترها</span>
+              <app-icon name="chevron-down" size="15" class="products-filter-panel__chevron" />
             </label>
             <div class="products-filter-panel__content">
               <div class="products-filter-panel__drawer-heading"><strong>فیلتر محصولات</strong><label for="products-filter-toggle" class="products-filter-panel__close"><app-icon name="x" size="19" /> بستن</label></div>
@@ -469,46 +468,29 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     @media(max-width:900px) {
       .products-sidebar { display:block; }
       .products-filter-panel {
-        overflow:hidden;
-        border:1px solid var(--color-border);
-        background:var(--color-card-background);
-        box-shadow:0 4px 16px color-mix(in srgb,var(--color-shadow) 18%,transparent);
+        overflow:visible;
+        border:0;
+        background:transparent;
+        box-shadow:none;
       }
       .products-filter-panel__summary {
-        display:flex;
-        min-height:4.25rem;
+        display:inline-flex;
+        min-height:2.75rem;
         align-items:center;
-        gap:.75rem;
-        padding:.75rem .9rem;
-        cursor:pointer;
-        list-style:none;
-      }
-      .products-filter-panel__summary-icon {
-        display:grid;
-        width:2.6rem;
-        height:2.6rem;
-        flex:0 0 auto;
-        place-items:center;
-        background:var(--color-surface);
-        color:var(--color-primary);
-      }
-      .products-filter-panel__summary-copy {
-        display:flex;
-        min-width:0;
-        flex:1;
-        flex-direction:column;
-        gap:.2rem;
-      }
-      .products-filter-panel__summary-copy strong { color:var(--color-heading); font-size:.78rem; font-weight:850; }
-      .products-filter-panel__summary-copy small { color:var(--color-text-muted); font-size:.64rem; line-height:1.6; }
-      .products-filter-panel__summary-action {
-        flex:0 0 auto;
+        justify-content:center;
+        gap:.55rem;
+        padding:.55rem .85rem;
         border:1px solid var(--color-border);
-        padding:.4rem .55rem;
-        color:var(--color-primary);
-        font-size:.65rem;
-        font-weight:800;
+        border-radius:.5rem;
+        background:var(--color-card-background);
+        color:var(--color-text);
+        cursor:pointer;
+        font-size:.78rem;
+        font-weight:750;
+        transition:border-color .2s ease,background-color .2s ease,color .2s ease;
       }
+      .products-filter-panel__summary:hover { border-color:var(--color-primary); color:var(--color-primary); }
+      .products-filter-panel__summary:focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }
       .products-filter-panel__chevron { display:grid; flex:0 0 auto; color:var(--color-text-muted); transition:transform .2s ease; }
       .products-filter-panel__content { display:none; padding:.75rem; }
       .products-filter-panel__backdrop { display:none; }
@@ -530,10 +512,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       .products-section-title { align-items:flex-start; }
       .products-section-title p { max-width:100%; }
       .products-category-list { grid-auto-columns:minmax(11.5rem,82%); }
-      .products-filter-panel__summary { gap:.55rem; padding:.7rem; }
-      .products-filter-panel__summary-copy strong { font-size:.74rem; }
-      .products-filter-panel__summary-copy small { font-size:.6rem; }
-      .products-filter-panel__summary-action { padding:.35rem .45rem; }
+      .products-filter-panel__summary { min-height:2.65rem; padding:.5rem .75rem; font-size:.74rem; }
       .products-filter-panel__content { padding:.6rem; }
       .products-filter__heading { align-items:flex-start; flex-wrap:wrap; }
       .products-filter__fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; }
