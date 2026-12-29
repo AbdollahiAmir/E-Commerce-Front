@@ -3,7 +3,6 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
-import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
 import { StaticPageContent } from '../../../../../admin/src/app/core/pages/pages.models';
 import { StoreBrand, StoreCategory, StoreFilters, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
@@ -306,7 +305,6 @@ export class StoreProductsPage {
   private readonly editMode = signal(false);
   protected readonly savingStaticPage = signal(false);
   private readonly api = inject(StoreApiService);
-  private readonly pagesApi = inject(PagesApiService);
   protected readonly staticPage = signal<StaticPageContent | null>(null);
   protected readonly filters = new FormGroup({
     search: new FormControl('', { nonNullable: true }),
@@ -351,16 +349,7 @@ export class StoreProductsPage {
     this.staticPage.set({ ...current, slots });
   }
 
-  protected saveStaticPage(): void {
-    if (!this.editMode() || this.savingStaticPage()) return;
-    const current = this.staticPage();
-    if (!current) return;
-    this.savingStaticPage.set(true);
-    this.pagesApi.saveStaticPage('products', { slots: current.slots.map(slot => ({ key: slot.key, type: slot.type, text: slot.text, url: slot.url, mediaId: slot.mediaId, alt: slot.alt })) }).subscribe({
-      next: saved => { this.staticPage.set(saved); this.savingStaticPage.set(false); },
-      error: () => this.savingStaticPage.set(false),
-    });
-  }
+  protected saveStaticPage(): void {}
 
   protected staticText(key: string, fallback: string): string {
     const value = this.staticPage()?.slots.find(slot => slot.key === key)?.text;
