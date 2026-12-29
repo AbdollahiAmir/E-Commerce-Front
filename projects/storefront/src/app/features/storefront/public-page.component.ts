@@ -1,13 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DOCUMENT, OnInit, inject, signal } from '@angular/core';
+import { Component, DOCUMENT, OnInit, Type, inject, signal } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
 import { UnifiedPublicPage } from '../../../../../admin/src/app/core/pages/pages.models';
+import { StorefrontEntryPage } from './storefront-entry-page';
+import { StoreProductsPage } from './store-products-page';
+import { BlogIndexPage } from './blog-index-page';
 
 @Component({
   selector: 'app-public-page',
-  imports: [RouterLink],
+  imports: [RouterLink, NgComponentOutlet],
   template: `
     <section class="mx-auto w-full max-w-5xl px-4 py-10" dir="rtl">
       @if (loading()) { <p class="py-24 text-center text-sm text-slate-500">در حال دریافت صفحه...</p> }
@@ -17,14 +21,8 @@ import { UnifiedPublicPage } from '../../../../../admin/src/app/core/pages/pages
           <h1 class="mb-8 text-3xl font-extrabold text-slate-900">{{ current.title }}</h1>
           <article class="prose prose-slate max-w-none leading-8" [innerHTML]="current.content || ''"></article>
         } @else {
-          <ng-container>
-            @switch (current.systemKey) {
-              @case ('home') { <a routerLink="/" class="text-indigo-700">رفتن به صفحه اصلی</a> }
-              @case ('products') { <a routerLink="/products" class="text-indigo-700">مشاهده محصولات</a> }
-              @case ('blog') { <a routerLink="/blog" class="text-indigo-700">مشاهده مقالات</a> }
-              @default { <h1 class="text-3xl font-bold">{{ current.title }}</h1> }
-            }
-          </ng-container>
+          @if (systemComponent(current.systemKey); as component) { <ng-container *ngComponentOutlet="component"></ng-container> }
+          @else { <h1 class="text-3xl font-bold">{{ current.title }}</h1> }
         }
       }
     </section>
@@ -39,9 +37,11 @@ export class PublicPageComponent implements OnInit {
   readonly page = signal<UnifiedPublicPage | null>(null);
   readonly loading = signal(true);
   readonly error = signal('');
+  private readonly systemRegistry: Record<string, Type<unknown>> = { home: StorefrontEntryPage, products: StoreProductsPage, blog: BlogIndexPage };
+  systemComponent(key: string | null): Type<unknown> | null { return key ? this.systemRegistry[key] ?? null : null; }
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
-      const slug = params.get('slug');
+      const slug = params.get('slug') ?? 'home';
       if (!slug) return;
       this.loading.set(true);
       this.error.set('');
