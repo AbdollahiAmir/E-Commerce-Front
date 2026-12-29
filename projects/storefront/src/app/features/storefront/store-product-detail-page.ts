@@ -261,7 +261,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       .product-gallery__thumbnails button,.product-variant-option,.product-detail-add-button,.product-detail-cart-link { transition:none; }
       .product-detail-add-button:hover:not(:disabled) { transform:none; }
     }
-  `,
+  `],
 })
 export class StoreProductDetailPage {
   private readonly route = inject(ActivatedRoute);
