@@ -2440,6 +2440,32 @@ app-storefront-layout main button[class*="border-slate-200"]:not([class*="bg-ind
 .home-hero__product-card--bottom .home-hero__product-image img {
   max-height: 105px;
 }
+.home-hero__product-card--top .home-hero__product-info,
+.home-hero__product-card--bottom .home-hero__product-info {
+  width: auto;
+  flex: 1;
+}
+.home-hero__product-empty {
+  display: flex;
+  min-height: 280px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  grid-column: 1 / -1;
+  border: 1px dashed rgba(52,68,58,.2);
+  border-radius: 8px;
+  background: rgba(255,255,255,.48);
+  color: #78847c;
+  text-align: center;
+}
+.home-hero__product-empty strong {
+  color: #3b4941;
+  font-size: .9rem;
+}
+.home-hero__product-empty span {
+  font-size: .72rem;
+}
 .home-hero__product-info {
   display: flex;
   width: 100%;
