@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StorefrontCopyState } from './storefront-copy-state';
 import { StoreBrand, StoreCategory, StoreFilters, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
@@ -256,6 +256,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
 
 export class StoreProductsPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly editMode = signal(false);
   protected readonly savingStaticPage = signal(false);
   private readonly api = inject(StoreApiService);
@@ -284,10 +285,75 @@ export class StoreProductsPage {
 
   constructor() {
     this.editMode.set(false);
-    this.api.getCategories().subscribe({ next: (items) => this.categories.set(items), error: () => undefined });
-    this.api.getBrands().subscribe({ next: (items) => this.brands.set(items), error: () => undefined });
-    this.loadFilters();
-    this.load();
+    this.api.getCategories().subscribe({
+      next: items => {
+        this.categories.set(items);
+        this.restoreCategoryPath(this.filters.controls.category.value);
+      },
+      error: () => undefined,
+    });
+    this.api.getBrands().subscribe({ next: items => this.brands.set(items), error: () => undefined });
+    this.route.queryParamMap.subscribe(params => {
+      const minPrice = this.readQueryNumber(params.get('minPrice'));
+      const maxPrice = this.readQueryNumber(params.get('maxPrice'));
+      this.filters.patchValue({
+        search: params.get('search') ?? '',
+        category: params.get('category') ?? '',
+        brand: params.get('brand') ?? '',
+        sort: params.get('sort') ?? 'newest',
+        minPrice: minPrice ?? this.priceFloor(),
+        maxPrice: maxPrice ?? this.priceLimit(),
+      }, { emitEvent: false });
+      if (minPrice !== null) this.filters.controls.minPrice.markAsDirty();
+      if (maxPrice !== null) this.filters.controls.maxPrice.markAsDirty();
+      this.selectedAttributeFilters.set(params.getAll('attr'));
+      this.page.set(Math.max(1, this.readQueryNumber(params.get('page')) ?? 1));
+      this.filterError.set('');
+      this.restoreCategoryPath(this.filters.controls.category.value);
+      this.loadFilters();
+      this.load();
+    });
+  }
+
+  private readQueryNumber(value: string | null): number | null {
+    if (value === null || value.trim() === '') return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+  }
+
+  private restoreCategoryPath(slug: string): void {
+    if (!slug) {
+      this.categoryPath.set([]);
+      return;
+    }
+    const findPath = (items: StoreCategory[], path: StoreCategory[] = []): StoreCategory[] | null => {
+      for (const item of items) {
+        const nextPath = [...path, item];
+        if (item.slug === slug) return nextPath;
+        const nested = findPath(item.children ?? [], nextPath);
+        if (nested) return nested;
+      }
+      return null;
+    };
+    this.categoryPath.set(findPath(this.categories()) ?? []);
+  }
+
+  private syncUrl(): void {
+    const values = this.filters.getRawValue();
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        search: values.search || null,
+        category: values.category || null,
+        brand: values.brand || null,
+        sort: values.sort === 'newest' ? null : values.sort,
+        minPrice: values.minPrice > this.priceFloor() ? values.minPrice : null,
+        maxPrice: values.maxPrice < this.priceLimit() ? values.maxPrice : null,
+        attr: this.selectedAttributeFilters().length ? this.selectedAttributeFilters() : null,
+        page: this.page() > 1 ? this.page() : null,
+      },
+      queryParamsHandling: 'merge',
+    });
   }
 
   protected isStaticEditMode(): boolean { return this.editMode(); }
@@ -326,32 +392,28 @@ export class StoreProductsPage {
     this.categoryPath.update(path => [...path, category]);
     this.filters.controls.category.setValue(category.slug);
     this.selectedAttributeFilters.set([]);
-    this.loadFilters();
     this.page.set(1);
-    this.load();
+    this.syncUrl();
   }
   protected goToRoot(): void {
     this.categoryPath.set([]);
     this.filters.controls.category.setValue('');
-    this.loadFilters();
     this.selectedAttributeFilters.set([]);
     this.page.set(1);
-    this.load();
+    this.syncUrl();
   }
   protected goToParentCategory(): void {
     this.categoryPath.update(path => path.slice(0, -1));
     this.filters.controls.category.setValue(this.categoryPath().at(-1)?.slug ?? '');
     this.selectedAttributeFilters.set([]);
-    this.loadFilters();
     this.page.set(1);
-    this.load();
+    this.syncUrl();
   }
   protected goToPath(index: number): void {
     this.categoryPath.update(path => path.slice(0, index + 1));
     this.filters.controls.category.setValue(this.categoryPath().at(-1)?.slug ?? '');
-    this.loadFilters();
     this.page.set(1);
-    this.load();
+    this.syncUrl();
   }
   private loadFilters(): void {
     this.api.getFilters(this.filters.controls.category.value || undefined).subscribe({
@@ -388,12 +450,12 @@ export class StoreProductsPage {
   protected priceFloor(): number { return Math.max(0, this.filterOptions()?.minPrice ?? 0); }
   protected priceLimit(): number { return Math.max(this.priceFloor(), this.filterOptions()?.maxPrice ?? 100000000); }
   protected isAttributeSelected(code: string, value: string): boolean { return this.selectedAttributeFilters().includes(`${code}:${value}`); }
-  protected clearAttributeFilters(): void { this.selectedAttributeFilters.set([]); this.page.set(1); this.load(); }
+  protected clearAttributeFilters(): void { this.selectedAttributeFilters.set([]); this.page.set(1); this.syncUrl(); }
   protected toggleAttributeFilter(code: string, value: string, checked: boolean): void {
     const key = `${code}:${value}`;
     this.selectedAttributeFilters.update(items => checked ? [...new Set([...items, key])] : items.filter(item => item !== key));
     this.page.set(1);
-    this.load();
+    this.syncUrl();
   }
   protected minPricePercent(): number { const range = this.priceLimit() - this.priceFloor(); return range > 0 ? (this.filters.controls.minPrice.value - this.priceFloor()) / range * 100 : 0; }
   protected maxPricePercent(): number { const range = this.priceLimit() - this.priceFloor(); return range > 0 ? (this.filters.controls.maxPrice.value - this.priceFloor()) / range * 100 : 100; }
@@ -410,18 +472,21 @@ export class StoreProductsPage {
     }
     this.filterError.set('');
     this.page.set(1);
-    this.load();
+    this.syncUrl();
   }
   protected clearFilters(): void {
     this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', minPrice: this.priceFloor(), maxPrice: this.priceLimit() });
     this.filterError.set('');
     this.categoryPath.set([]);
     this.selectedAttributeFilters.set([]);
-    this.loadFilters();
     this.page.set(1);
-    this.load();
+    this.syncUrl();
   }
-  protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.loading()) return; this.page.set(page); this.load(); }
+  protected changePage(page: number): void {
+    if (page < 1 || page > this.totalPages() || this.loading()) return;
+    this.page.set(page);
+    this.syncUrl();
+  }
 
   private load(): void {
     this.loading.set(true);
