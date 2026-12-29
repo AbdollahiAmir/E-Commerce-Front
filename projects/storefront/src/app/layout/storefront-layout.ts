@@ -18,18 +18,18 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
   template: `
     <div class="storefront-shell min-h-screen w-full min-w-0 max-w-full" dir="rtl">
       <header class="storefront-header sticky top-0 z-40 border-b shadow-sm backdrop-blur">
-        <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <a routerLink="/" class="flex min-h-10 max-w-40 shrink-0 items-center gap-2 font-bold text-slate-900" aria-label="صفحه اصلی">
+        <div class="storefront-header__inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <a routerLink="/" class="storefront-brand flex min-h-10 max-w-40 shrink-0 items-center gap-2 font-bold text-slate-900" aria-label="صفحه اصلی">
             @if (logoUrl()) { <img [src]="logoUrl()" [alt]="publicSite()?.logoAlt || publicSite()?.profile?.shortName || publicSite()?.profile?.name || 'لوگوی سایت'" class="max-h-10 max-w-40 object-contain"> }
             @else { <span>{{ publicSite()?.profile?.shortName || publicSite()?.profile?.name || 'فروشگاه' }}</span> }
           </a>
-          <nav class="hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-semibold text-slate-600 md:flex">
+          <nav class="storefront-primary-nav hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-semibold text-slate-600 md:flex">
             <a routerLink="/" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="transition hover:text-indigo-700">خانه</a>
             <a routerLink="/products" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">محصولات</a>
             <a routerLink="/blog" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">مقالات</a>
             @for (item of headerPages(); track item.slug) { <a [routerLink]="'/' + item.slug" routerLinkActive="text-indigo-700" class="transition hover:text-indigo-700">{{ item.title }}</a> }
           </nav>
-          <div class="flex items-center gap-2">
+          <div class="storefront-header__actions flex items-center gap-2">
             @if (showCart()) { <app-cart-drawer /> }
             <app-theme-toggle />
             <button type="button" class="flex size-10 items-center justify-center border border-slate-200 text-slate-700 transition hover:bg-slate-50 md:hidden" (click)="mobileMenuOpen.update(open => !open)" [attr.aria-expanded]="mobileMenuOpen()" aria-controls="storefront-mobile-menu" [attr.aria-label]="mobileMenuOpen() ? 'بستن منو' : 'باز کردن منو'">
@@ -45,8 +45,8 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
           </div>
         </div>
         @if (mobileMenuOpen()) {
-          <nav id="storefront-mobile-menu" class="storefront-header absolute inset-x-0 top-full z-50 border-t px-4 py-3 shadow-lg md:hidden" aria-label="ناوبری فروشگاه">
-            <div class="mx-auto grid max-w-7xl gap-1 text-sm font-semibold text-slate-700">
+          <nav id="storefront-mobile-menu" class="storefront-mobile-panel absolute inset-x-0 top-full z-50 border-t px-4 py-3 shadow-lg md:hidden" aria-label="ناوبری فروشگاه">
+            <div class="storefront-mobile-panel__links mx-auto grid max-w-7xl gap-1 text-sm font-semibold text-slate-700">
               <a routerLink="/" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" [routerLinkActiveOptions]="{ exact: true }" class="px-3 py-3 hover:bg-slate-50">خانه</a>
               <a routerLink="/products" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" class="px-3 py-3 hover:bg-slate-50">محصولات</a>
               <a routerLink="/blog" (click)="closeMobileMenu()" routerLinkActive="text-indigo-700" class="px-3 py-3 hover:bg-slate-50">مقالات</a>
@@ -62,8 +62,9 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
         <router-outlet />
       </main>
       <footer class="storefront-footer mt-16 border-t">
-        <div class="mx-auto grid max-w-7xl gap-9 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.2fr] md:py-12">
-          <div class="max-w-sm">
+        <div class="storefront-footer__accent" aria-hidden="true"></div>
+        <div class="storefront-footer__grid mx-auto grid max-w-7xl gap-9 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.2fr] md:py-12">
+          <div class="storefront-footer__brand max-w-sm">
             <a routerLink="/" aria-label="صفحه اصلی" class="inline-flex min-h-10 items-center">
               @if (logoUrl()) { <img [src]="logoUrl()" [alt]="publicSite()?.logoAlt || publicSite()?.profile?.shortName || publicSite()?.profile?.name || 'لوگوی فروشگاه'" class="max-h-10 max-w-40 object-contain"> }
               @else { <span class="text-base font-extrabold text-slate-900">{{ publicSite()?.profile?.shortName || publicSite()?.profile?.name || 'فروشگاه' }}</span> }
@@ -119,8 +120,8 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
             </div>
           </div>
         }
-        <div class="border-t border-slate-200">
-          <div class="mx-auto max-w-7xl px-4 py-4 text-xs text-slate-500 sm:px-6">تمام حقوق این فروشگاه محفوظ است.</div>
+        <div class="storefront-footer__bottom border-t border-slate-200">
+          <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6"><span>تمام حقوق این فروشگاه محفوظ است.</span><a routerLink="/" class="storefront-footer__top-link">بازگشت به بالای صفحه <app-icon name="arrow-up" size="14" /></a></div>
         </div>
       </footer>
     </div>
@@ -135,6 +136,46 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     .storefront-footer h2, .storefront-footer p, .storefront-footer nav, .storefront-footer > div > div > p { color: var(--color-footer-text); }
     .storefront-footer a:hover { color: var(--color-link-hover); }
     .storefront-footer .border-t { border-color: var(--color-border); }
+    .storefront-header { isolation:isolate; border-bottom-width:1px; box-shadow:0 5px 22px color-mix(in srgb,var(--color-shadow) 12%,transparent); }
+    .storefront-header__inner { min-height:76px; }
+    .storefront-brand { color:var(--color-header-text); letter-spacing:-.025em; transition:opacity .2s ease; }
+    .storefront-brand:hover { opacity:.78; }
+    .storefront-brand img { max-height:42px; }
+    .storefront-primary-nav { gap:.25rem; }
+    .storefront-primary-nav a { position:relative; display:inline-flex; min-height:42px; align-items:center; padding:.55rem .85rem; border-radius:5px; color:var(--color-header-text); transition:color .2s ease,background-color .2s ease; }
+    .storefront-primary-nav a:hover,.storefront-primary-nav a.router-link-active { background:color-mix(in srgb,var(--color-primary) 9%,var(--color-header-background)); color:var(--color-primary); }
+    .storefront-primary-nav a.router-link-active::after { position:absolute; inset-inline:.85rem; bottom:3px; height:2px; background:var(--color-primary); content:""; }
+    .storefront-header__actions { flex-shrink:0; }
+    .storefront-header__actions > a,.storefront-header__actions > button { min-width:42px; min-height:42px; border-color:var(--color-border); border-radius:5px; color:var(--color-header-text); transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .2s ease; }
+    .storefront-header__actions > a:hover,.storefront-header__actions > button:hover { border-color:var(--color-primary); background:var(--color-surface-alt); color:var(--color-primary); }
+    .storefront-header__actions > a[routerLink="/login"],.storefront-header__actions > a[routerLink="/admin"] { border:1px solid var(--color-primary); background:var(--color-primary); color:var(--color-on-primary); }
+    .storefront-header__actions > a[routerLink="/login"]:hover,.storefront-header__actions > a[routerLink="/admin"]:hover { background:var(--color-primary-hover); color:var(--color-on-primary); }
+    .storefront-mobile-panel { border-color:var(--color-border); background:var(--color-header-background); box-shadow:0 18px 32px color-mix(in srgb,var(--color-shadow) 22%,transparent); }
+    .storefront-mobile-panel__links a { min-height:46px; display:flex; align-items:center; border-radius:4px; color:var(--color-header-text); transition:background-color .18s ease,color .18s ease,padding .18s ease; }
+    .storefront-mobile-panel__links a:hover,.storefront-mobile-panel__links a.router-link-active { padding-inline-start:1rem; background:color-mix(in srgb,var(--color-primary) 9%,var(--color-header-background)); color:var(--color-primary); }
+    .storefront-footer { position:relative; margin-top:clamp(4rem,7vw,6.5rem); border-color:var(--color-border); }
+    .storefront-footer__accent { width:100%; height:3px; background:linear-gradient(90deg,transparent,var(--color-primary),transparent); opacity:.7; }
+    .storefront-footer__grid { padding-top:clamp(2.5rem,5vw,4rem); padding-bottom:clamp(2.5rem,5vw,4rem); }
+    .storefront-footer__brand > a { margin-bottom:.35rem; }
+    .storefront-footer h2 { position:relative; width:fit-content; margin-bottom:.9rem; padding-bottom:.65rem; color:var(--color-footer-text); font-size:.88rem; font-weight:850; }
+    .storefront-footer h2::after { position:absolute; right:0; bottom:0; width:26px; height:2px; background:var(--color-primary); content:""; }
+    .storefront-footer nav a,.storefront-footer > div a { width:fit-content; color:color-mix(in srgb,var(--color-footer-text) 78%,transparent); transition:color .18s ease,transform .18s ease; }
+    .storefront-footer nav a:hover,.storefront-footer > div a:hover { color:var(--color-primary); transform:translateX(-2px); }
+    .storefront-footer__bottom { border-color:var(--color-border); }
+    .storefront-footer__top-link { display:inline-flex; align-items:center; gap:.4rem; color:var(--color-footer-text); }
+    @media (max-width:767px) {
+      .storefront-header__inner { min-height:66px; gap:.55rem; padding-block:.65rem; }
+      .storefront-header__actions { gap:.35rem; }
+      .storefront-brand { max-width:112px; font-size:.88rem; }
+      .storefront-brand img { max-width:112px; max-height:36px; }
+      .storefront-mobile-panel { max-height:calc(100dvh - 66px); overflow-y:auto; overscroll-behavior:contain; }
+      .storefront-footer__grid { gap:2rem; }
+      .storefront-footer__brand { max-width:none; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .storefront-brand,.storefront-primary-nav a,.storefront-header__actions > a,.storefront-header__actions > button,.storefront-mobile-panel__links a,.storefront-footer a { transition:none !important; }
+    }
+
   `],
 })
 export class StorefrontLayout {
