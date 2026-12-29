@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth/auth.service';
 import { PagesApiService } from '../../core/pages/pages-api.service';
-import { UnifiedPage, UnifiedPageListItem, UnifiedPageRequest, UnifiedPageType } from '../../core/pages/pages.models';
+import { UnifiedPage, UnifiedPageListItem, UnifiedPageRequest } from '../../core/pages/pages.models';
 import { BlogRichTextEditorComponent } from '../blog/blog-rich-text-editor.component';
 import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 
