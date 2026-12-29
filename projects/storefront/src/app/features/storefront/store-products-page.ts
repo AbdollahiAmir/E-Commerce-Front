@@ -455,6 +455,12 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     .products-filter-panel__summary { display:none; }
     .products-filter-panel__content { display:contents; }
 
+    @media(min-width:901px) {
+      .products-filter-panel { display:block; overflow:visible; border:0; background:transparent; box-shadow:none; }
+      .products-filter-panel__summary { display:none; }
+      .products-filter-panel__content { display:grid!important; grid-template-columns:minmax(0,1fr); gap:1rem; padding:0; }
+    }
+
     @media(max-width:900px) {
       .products-sidebar { display:block; }
       .products-filter-panel {
