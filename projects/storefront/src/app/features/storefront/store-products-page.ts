@@ -177,7 +177,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     .price-range__base,.price-range__selected { position:absolute; top:50%; right:0; left:0; height:5px; border-radius:999px; transform:translateY(-50%); pointer-events:none; }
     .price-range__base { background:var(--color-border); }
     .price-range__selected { right:auto; left:var(--range-start,0%); width:calc(var(--range-end,100%) - var(--range-start,0%)); background:var(--color-primary); }
-    .price-range__input { position:absolute; inset:0; width:100%; height:100%; margin:0; appearance:none; -webkit-appearance:none; background:transparent; pointer-events:none; outline:none; }
+    .price-range__input { position:absolute; top:50%; right:0; left:0; width:100%; height:5px; margin:0; transform:translateY(-50%); appearance:none; -webkit-appearance:none; background:transparent; pointer-events:none; outline:none; }
     .price-range__input::-webkit-slider-runnable-track { height:5px; background:transparent; }
     .price-range__input::-moz-range-track { height:5px; border:0; background:transparent; }
     .price-range__input::-webkit-slider-thumb { width:20px; height:20px; margin-top:-7.5px; appearance:none; -webkit-appearance:none; border:3px solid var(--color-card-background); border-radius:50%; background:var(--color-primary); box-shadow:0 0 0 1px var(--color-primary),0 2px 6px color-mix(in srgb,var(--color-shadow) 28%,transparent); pointer-events:auto; cursor:grab; transition:box-shadow .16s,transform .16s; }
