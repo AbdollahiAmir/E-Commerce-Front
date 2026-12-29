@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, HostListener, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { CartApiService } from '../../../../admin/src/app/core/customer/cart-api.service';
@@ -16,7 +16,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
   selector: 'app-storefront-layout',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent, CartDrawerComponent, IconComponent],
   template: `
-    <div id="top" class="storefront-shell min-h-screen w-full min-w-0 max-w-full" dir="rtl">
+    <div class="storefront-shell min-h-screen w-full min-w-0 max-w-full" dir="rtl">
       <header class="storefront-header sticky top-0 z-40 border-b shadow-sm backdrop-blur">
         <div class="storefront-header__inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a routerLink="/" class="storefront-brand flex min-h-10 max-w-40 shrink-0 items-center gap-2 font-bold text-slate-900" aria-label="صفحه اصلی">
@@ -61,6 +61,11 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
       <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         <router-outlet />
       </main>
+      @if (showBackToTop()) {
+        <button type="button" class="storefront-back-to-top is-visible" (click)="scrollToTop()" aria-label="بازگشت به ابتدای صفحه" title="بازگشت به بالا">
+          <app-icon name="arrow-up" size="20" />
+        </button>
+      }
       <footer class="storefront-footer mt-16 border-t">
         <div class="storefront-footer__accent" aria-hidden="true"></div>
         <div class="storefront-footer__grid mx-auto grid max-w-7xl gap-9 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.2fr] md:py-12">
@@ -121,7 +126,7 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
           </div>
         }
         <div class="storefront-footer__bottom border-t border-slate-200">
-          <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6"><span>تمام حقوق این فروشگاه محفوظ است.</span><a href="#top" class="storefront-footer__top-link">بازگشت به بالای صفحه <app-icon name="arrow-up" size="14" /></a></div>
+          <div class="mx-auto max-w-7xl px-4 py-4 text-xs text-slate-500 sm:px-6">تمام حقوق این فروشگاه محفوظ است.</div>
         </div>
       </footer>
     </div>
@@ -162,7 +167,31 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     .storefront-footer nav a,.storefront-footer > div a { width:fit-content; color:color-mix(in srgb,var(--color-footer-text) 78%,transparent); transition:color .18s ease,transform .18s ease; }
     .storefront-footer nav a:hover,.storefront-footer > div a:hover { color:var(--color-primary); transform:translateX(-2px); }
     .storefront-footer__bottom { border-color:var(--color-border); }
-    .storefront-footer__top-link { display:inline-flex; align-items:center; gap:.4rem; color:var(--color-footer-text); }
+    .storefront-back-to-top {
+      position:fixed;
+      z-index:60;
+      inset-inline-end:max(1.25rem,env(safe-area-inset-right));
+      bottom:max(1.25rem,env(safe-area-inset-bottom));
+      display:grid;
+      width:46px;
+      height:46px;
+      place-items:center;
+      border:1px solid color-mix(in srgb,var(--color-primary) 28%,var(--color-border));
+      border-radius:50%;
+      background:var(--color-primary);
+      color:var(--color-on-primary);
+      box-shadow:0 7px 22px color-mix(in srgb,var(--color-shadow) 24%,transparent);
+      opacity:0;
+      transform:translateY(10px);
+      pointer-events:none;
+      transition:opacity .2s ease,transform .2s ease,background-color .2s ease;
+    }
+    .storefront-back-to-top.is-visible { opacity:1; transform:translateY(0); pointer-events:auto; }
+    .storefront-back-to-top:hover { background:var(--color-primary-hover); }
+    .storefront-back-to-top:focus-visible { outline:3px solid var(--color-focus-ring); outline-offset:3px; }
+    @media (max-width:767px) {
+      .storefront-back-to-top { inset-inline-end:max(1rem,env(safe-area-inset-right)); bottom:max(1rem,env(safe-area-inset-bottom)); width:44px; height:44px; }
+    }
     @media (max-width:767px) {
       .storefront-header__inner { min-height:66px; gap:.55rem; padding-block:.65rem; }
       .storefront-header__actions { gap:.35rem; }
@@ -173,13 +202,23 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
       .storefront-footer__brand { max-width:none; }
     }
     @media (prefers-reduced-motion:reduce) {
-      .storefront-brand,.storefront-primary-nav a,.storefront-header__actions > a,.storefront-header__actions > button,.storefront-mobile-panel__links a,.storefront-footer a { transition:none !important; }
+      .storefront-brand,.storefront-primary-nav a,.storefront-header__actions > a,.storefront-header__actions > button,.storefront-mobile-panel__links a,.storefront-footer a,.storefront-back-to-top { transition:none !important; }
     }
 
   `],
 })
 export class StorefrontLayout {
   protected readonly mobileMenuOpen = signal(false);
+  protected readonly showBackToTop = signal(false);
+
+  @HostListener('window:scroll')
+  protected onWindowScroll(): void {
+    this.showBackToTop.set(window.scrollY > 400);
+  }
+
+  protected scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   protected closeMobileMenu(): void { this.mobileMenuOpen.set(false); }
   private readonly auth = inject(AuthService);
