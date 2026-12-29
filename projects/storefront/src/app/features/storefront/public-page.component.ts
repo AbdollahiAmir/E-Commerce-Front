@@ -43,7 +43,6 @@ export class PublicPageComponent implements OnInit {
     this.route.paramMap.subscribe(params => {
       const slug = params.get('slug');
       const systemKey = this.route.snapshot.data['systemKey'] as string | undefined;
-      if (!slug) return;
       this.loading.set(true);
       this.error.set('');
       const request = slug ? this.api.getPublic(slug) : this.api.getSystemPage(systemKey || 'home');
