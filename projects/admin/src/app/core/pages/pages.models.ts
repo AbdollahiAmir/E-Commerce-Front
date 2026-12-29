@@ -60,6 +60,9 @@ export interface UnifiedPageListItem {
   type: UnifiedPageType;
   systemKey: string | null;
   isActive: boolean;
+  showInHeader: boolean;
+  showInFooter: boolean;
+  menuOrder: number;
   createdAt: string;
   updatedAt: string | null;
 }
@@ -78,6 +81,9 @@ export interface UnifiedPageRequest {
   slug: string;
   content: string | null;
   isActive: boolean;
+  showInHeader: boolean;
+  showInFooter: boolean;
+  menuOrder: number;
   metaTitle: string | null;
   metaDescription: string | null;
   metaKeywords: string | null;
