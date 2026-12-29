@@ -1,12 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import {
   PageMenuItem,
   PageSlug,
   PagedResult,
-  SaveStaticPageContent,
-  StaticPageContent,
   UnifiedPage,
   UnifiedPageListItem,
   UnifiedPageRequest,
@@ -61,19 +59,4 @@ export class PagesApiService {
     return this.http.get<PageMenuItem[]>('/api/pages-info/menu');
   }
 
-  getStaticPageKeys(): Observable<string[]> {
-    return of([]);
-  }
-
-  getStaticPage(page: string): Observable<StaticPageContent> {
-    return of({ pageKey: page as StaticPageContent['pageKey'], slots: [], updatedAt: null });
-  }
-
-  getPublicStaticPage(page: string): Observable<StaticPageContent> {
-    return of({ pageKey: page as StaticPageContent['pageKey'], slots: [], updatedAt: null });
-  }
-
-  saveStaticPage(page: string, request: SaveStaticPageContent): Observable<StaticPageContent> {
-    return of({ pageKey: page as StaticPageContent['pageKey'], slots: request.slots as StaticPageContent['slots'], updatedAt: null });
-  }
 }
