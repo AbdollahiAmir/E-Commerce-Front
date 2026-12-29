@@ -224,20 +224,10 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   private faviconLink: HTMLLinkElement | null = null;
 
   ngOnInit(): void {
-    this.editMode.set(this.route.snapshot.data['staticPageEditor'] === true);
+    this.editMode.set(false);
     this.loadPublicSite();
-    const pageRequest = this.editMode() ? this.pagesApi.getStaticPage('home') : this.pagesApi.getPublicStaticPage('home');
-    pageRequest.subscribe({
-      next: page => {
-        this.homePage.set(page);
-        this.homePageLoading.set(false);
-        this.loadLegacyHomeData();
-      },
-      error: () => {
-        this.homePageLoading.set(false);
-        this.loadLegacyHomeData();
-      },
-    });
+    this.homePageLoading.set(false);
+    this.loadLegacyHomeData();
   }
 
   private loadLegacyHomeData(): void {
