@@ -31,23 +31,23 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       } @else {
       <section class="home-hero">
         <div class="home-hero__copy">
-          <p class="home-eyebrow"><span class="home-eyebrow__dot"></span> <span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.eyebrow', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.eyebrow', 'فروشگاه آنلاین') }}</span></p>
-          <h1><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.title', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.title', 'انتخابی دقیق، خریدی آسان.') }}</span></h1>
-          <p class="home-hero__description"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.subtitle', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.subtitle', 'محصولات فروشگاه را بررسی کنید، جزئیات را مقایسه کنید و انتخابی متناسب با نیازتان داشته باشید.') }}</span></p>
+          <p class="home-eyebrow"><span class="home-eyebrow__dot"></span> <span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.eyebrow', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.eyebrow', 'به فروشگاه خوش اومدی') }}</span></p>
+          <h1><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.title', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.title', 'برای خرید بعدی‌ات، از اینجا شروع کن.') }}</span></h1>
+          <p class="home-hero__description"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.subtitle', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.subtitle', 'محصولات رو ببین، قیمت و مشخصاتشون رو بررسی کن و بعد با خیال راحت‌تر تصمیم بگیر.') }}</span></p>
           <div class="home-hero__actions">
             @if (isStaticEditMode()) { <label class="w-full text-xs font-semibold text-slate-600">نشانی دکمه محصولات<input dir="ltr" [value]="staticUrl('hero.primaryLink', '/products')" (change)="updateStaticUrl('hero.primaryLink', $event)" class="mt-1 h-9 w-full rounded border border-indigo-200 bg-white px-2 text-slate-900"></label> }
-            <a [href]="staticUrl('hero.primaryLink', '/products')" class="home-button home-button--primary"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.primaryLabel', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.primaryLabel', 'مشاهده محصولات') }}</span> <app-icon name="arrow-left" size="16" /></a>
+            <a [href]="staticUrl('hero.primaryLink', '/products')" class="home-button home-button--primary"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.primaryLabel', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.primaryLabel', 'دیدن محصولات') }}</span> <app-icon name="arrow-left" size="16" /></a>
             @if (isStaticEditMode()) { <label class="w-full text-xs font-semibold text-slate-600">نشانی دکمه راهنمای خرید<input dir="ltr" [value]="staticUrl('hero.secondaryLink', '/blog')" (change)="updateStaticUrl('hero.secondaryLink', $event)" class="mt-1 h-9 w-full rounded border border-indigo-200 bg-white px-2 text-slate-900"></label> }
-            <a [href]="staticUrl('hero.secondaryLink', '/blog')" class="home-button home-button--quiet"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.secondaryLabel', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.secondaryLabel', 'راهنمای خرید') }}</span></a>
+            <a [href]="staticUrl('hero.secondaryLink', '/blog')" class="home-button home-button--quiet"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.secondaryLabel', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.secondaryLabel', 'مطالب و راهنماها') }}</span></a>
           </div>
           <div class="home-hero__meta">
-            <span><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.metaPrimary', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.metaPrimary', 'تنوع محصولات') }}</span></span><span class="home-meta-separator"></span><span><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.metaSecondary', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.metaSecondary', 'خرید آسان و مطمئن') }}</span></span>
+            <span><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.metaPrimary', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.metaPrimary', 'محصولات تازه فروشگاه') }}</span></span><span class="home-meta-separator"></span><span><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="stopStaticEditClick($event)" (blur)="updateStaticText('hero.metaSecondary', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.metaSecondary', 'نکته‌ها و راهنماهای خرید') }}</span></span>
           </div>
         </div>
 
         <div class="home-hero__visual" aria-label="نمونه‌ای از محصولات فروشگاه">
           <div class="home-hero__visual-heading">
-            <span>از میان محصولات فروشگاه</span>
+            <span>یه نگاهی به محصولات بنداز</span>
             <span class="home-hero__visual-count">۰۱ — ۰۳</span>
           </div>
           <div class="home-hero__product-stage">
@@ -61,7 +61,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
                   }
                 </div>
                 <div class="home-hero__product-info">
-                  <span>محصول منتخب</span>
+                  <span>از محصولات فروشگاه</span>
                   <strong>{{ product.name }}</strong>
                   <small>{{ priceRange(product) }}</small>
                 </div>
@@ -83,7 +83,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
                   }
                 </div>
                 <div class="home-hero__product-info">
-                  <span>{{ product.brandName || 'پیشنهاد فروشگاه' }}</span>
+                  <span>{{ product.brandName || 'از محصولات فروشگاه' }}</span>
                   <strong>{{ product.name }}</strong>
                 </div>
               </article>
@@ -104,7 +104,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
               </article>
             }
           </div>
-          <span class="home-hero__visual-note"><app-icon name="sparkles" size="14" /> انتخاب‌های متنوع، در یک نگاه</span>
+          <span class="home-hero__visual-note"><app-icon name="sparkles" size="14" /> چند محصول برای شروع</span>
         </div>
       </section>
 
