@@ -704,7 +704,13 @@ export class StoreProductsPage {
         minPrice: minPrice === null ? this.priceFloor() : Math.max(0, Number(minPrice) || 0),
         maxPrice: maxPrice === null ? this.priceLimit() : Math.max(0, Number(maxPrice) || 0),
       }, { emitEvent: false });
-      if (minPrice !== null || maxPrice !== null) this.filters.markAsDirty();
+      if (minPrice !== null || maxPrice !== null) {
+        this.filters.controls.minPrice.markAsDirty();
+        this.filters.controls.maxPrice.markAsDirty();
+      } else {
+        this.filters.controls.minPrice.markAsPristine();
+        this.filters.controls.maxPrice.markAsPristine();
+      }
       this.selectedAttributeFilters.set(params.getAll('attr'));
       this.page.set(Number.isInteger(page) && page > 0 ? page : 1);
       this.categoryPath.set(this.findCategoryPath(this.categories(), this.filters.controls.category.value));
