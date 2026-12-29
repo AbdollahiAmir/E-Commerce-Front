@@ -22,7 +22,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         <span class="products-page-heading__count">{{ totalCount().toLocaleString('fa-IR') }} محصول</span>
       </header>
 
-      <section class="mb-6 border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 sm:p-5" aria-label="دسته‌بندی محصولات">
+      <section class="products-categories-panel mb-6 border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 sm:p-5" aria-label="دسته‌بندی محصولات">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-bold text-[var(--color-heading)]">{{ categoryPath().length ? 'زیر‌دسته‌ها' : staticText('categories.title', 'دسته‌بندی‌های محصولات') }}</h2>
@@ -68,7 +68,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         }
       </section>
 
-      <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="mb-6 grid gap-3 border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 sm:grid-cols-2 lg:grid-cols-6">
+      <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="products-filter-panel mb-6 grid gap-3 border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 sm:grid-cols-2 lg:grid-cols-6">
         <label class="text-xs font-semibold text-[var(--color-text-muted)] lg:col-span-2">جست‌وجو
           <input formControlName="search" placeholder="نام محصول، برند یا SKU..." class="mt-2 h-11 w-full rounded-[4px] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm font-normal text-[var(--color-text)]">
         </label>
@@ -92,7 +92,6 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
             <option value="newest">جدیدترین</option><option value="oldest">قدیمی‌ترین</option><option value="price_asc">ارزان‌ترین</option><option value="price_desc">گران‌ترین</option><option value="name">نام محصول</option>
           </select>
         </label>
-        <label class="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-muted)]"><input type="checkbox" formControlName="inStock" class="size-4 accent-[var(--color-primary)]"> فقط کالاهای موجود</label>
         @if (filterError()) { <p role="alert" class="text-xs text-rose-600 sm:col-span-2 lg:col-span-6">{{ filterError() }}</p> }
         <div class="flex gap-2 sm:col-span-2 lg:col-span-6">
           <button type="submit" [disabled]="loading()" class="h-10 rounded-[4px] bg-[var(--color-primary)] px-5 text-xs font-bold text-[var(--color-on-primary)] disabled:opacity-50">اعمال فیلتر</button>
@@ -198,6 +197,79 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
   `,
   styles: [`
     :host { display: block; min-width: 0; }
+    .products-categories-panel {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      box-shadow: 0 5px 20px color-mix(in srgb, var(--color-shadow) 24%, transparent);
+    }
+    .products-categories-panel > div:first-child h2 {
+      font-size: .95rem;
+      font-weight: 850;
+      letter-spacing: -.015em;
+    }
+    .products-categories-panel [aria-label="کاروسل دسته‌بندی‌ها"] {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-border) transparent;
+    }
+    .products-categories-panel [aria-label="کاروسل دسته‌بندی‌ها"] > button {
+      width: clamp(9rem, 16vw, 11rem);
+      border-radius: 6px;
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+    .products-categories-panel [aria-label="کاروسل دسته‌بندی‌ها"] > button:hover {
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--color-shadow) 28%, transparent);
+      transform: translateY(-2px);
+    }
+    .products-categories-panel [aria-label="کاروسل دسته‌بندی‌ها"] > button > div:first-child {
+      aspect-ratio: 5 / 3;
+    }
+    .products-filter-panel {
+      align-items: end;
+      border-radius: 8px;
+      box-shadow: 0 5px 20px color-mix(in srgb, var(--color-shadow) 22%, transparent);
+    }
+    .products-filter-panel label,
+    .products-filter-panel > div.text-xs {
+      min-width: 0;
+      line-height: 1.8;
+    }
+    .products-filter-panel input:not([type="range"]):not([type="checkbox"]),
+    .products-filter-panel select {
+      outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    }
+    .products-filter-panel input:not([type="range"]):not([type="checkbox"]):focus,
+    .products-filter-panel select:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 13%, transparent);
+    }
+    .products-filter-panel button {
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+    }
+    .products-filter-panel button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .products-results-toolbar {
+      padding: .8rem 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .products-page-heading {
+      padding-inline: .25rem;
+      border-bottom-color: color-mix(in srgb, var(--color-border) 80%, transparent);
+    }
+    .products-page-heading__count {
+      border-radius: 6px;
+      color: var(--color-heading);
+      font-weight: 750;
+    }
+    @media (max-width: 640px) {
+      .products-categories-panel { padding: .9rem; }
+      .products-categories-panel [aria-label="کاروسل دسته‌بندی‌ها"] { gap: .65rem; }
+      .products-categories-panel [aria-label="کاروسل دسته‌بندی‌ها"] > button { width: 8.75rem; }
+      .products-filter-panel { padding: .9rem; }
+      .products-results-toolbar { align-items: flex-start; flex-direction: column; gap: .25rem; }
+    }
     .attribute-filter {
       overflow: hidden;
       border: 1px solid var(--color-border);
@@ -592,7 +664,6 @@ export class StoreProductsPage {
     category: new FormControl('', { nonNullable: true }),
     brand: new FormControl('', { nonNullable: true }),
     sort: new FormControl('newest', { nonNullable: true }),
-    inStock: new FormControl(false, { nonNullable: true }),
     minPrice: new FormControl<number>(0, { nonNullable: true }),
     maxPrice: new FormControl<number>(100000000, { nonNullable: true }),
   });
@@ -741,7 +812,7 @@ export class StoreProductsPage {
     this.load();
   }
   protected clearFilters(): void {
-    this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', inStock: false, minPrice: this.priceFloor(), maxPrice: this.priceLimit() });
+    this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', minPrice: this.priceFloor(), maxPrice: this.priceLimit() });
     this.filterError.set('');
     this.categoryPath.set([]);
     this.selectedAttributeFilters.set([]);
