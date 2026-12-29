@@ -139,6 +139,26 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         </details>
       }
 
+      @if (hasActiveFilters()) {
+        <section class="products-active-filters" aria-label="فیلترهای فعال">
+          <div class="products-active-filters__heading"><strong>فیلترهای انتخاب‌شده</strong><span>برای حذف هر مورد، روی آن بزنید.</span></div>
+          <div class="products-active-filters__chips">
+            @if (filters.controls.search.value) {
+              <button type="button" (click)="clearSearchFilter()">جست‌وجو: {{ filters.controls.search.value }} <span aria-hidden="true">×</span></button>
+            }
+            @if (filters.controls.brand.value) {
+              <button type="button" (click)="clearBrandFilter()">برند: {{ brandFilterLabel() }} <span aria-hidden="true">×</span></button>
+            }
+            @if (filters.controls.minPrice.value > priceFloor() || filters.controls.maxPrice.value < priceLimit()) {
+              <button type="button" (click)="clearPriceFilter()">محدوده قیمت <span aria-hidden="true">×</span></button>
+            }
+            @for (filter of selectedAttributeFilters(); track filter) {
+              <button type="button" (click)="removeAttributeFilter(filter)">{{ selectedAttributeLabel(filter) }} <span aria-hidden="true">×</span></button>
+            }
+          </div>
+        </section>
+      }
+
       @if (error()) { <div role="alert" class="mb-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{{ error() }}</div> }
       @if (loading()) {
         <div class="products-results-grid" aria-label="در حال بارگذاری محصولات">@for (item of skeletons; track item) { <div class="products-card-skeleton"></div> }</div>
@@ -486,6 +506,33 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     .attribute-filter__option-name { overflow:hidden; font-size:.67rem; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
     .attribute-filter__option-count { color:var(--color-text-muted); font-size:.6rem; }
     .attribute-filter__swatch { width:.95rem; height:.95rem; flex:0 0 auto; border:1px solid var(--color-border); border-radius:50%; }
+    .products-active-filters {
+      display:grid;
+      gap:.65rem;
+      margin-top:1rem;
+      padding:.85rem 1rem;
+      border:1px solid var(--color-border);
+      background:var(--color-card-background);
+    }
+    .products-active-filters__heading { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+    .products-active-filters__heading strong { color:var(--color-heading); font-size:.73rem; font-weight:850; }
+    .products-active-filters__heading span { color:var(--color-text-muted); font-size:.65rem; }
+    .products-active-filters__chips { display:flex; flex-wrap:wrap; gap:.45rem; }
+    .products-active-filters__chips button {
+      display:inline-flex;
+      min-height:30px;
+      align-items:center;
+      gap:.45rem;
+      padding:.3rem .55rem;
+      border:1px solid color-mix(in srgb,var(--color-primary) 25%,var(--color-border));
+      background:var(--color-surface-alt);
+      color:var(--color-text);
+      font-size:.65rem;
+      font-weight:700;
+      transition:border-color .16s ease,color .16s ease,background-color .16s ease;
+    }
+    .products-active-filters__chips button:hover { border-color:var(--color-primary); color:var(--color-primary); }
+    .products-active-filters__chips button span { color:var(--color-text-muted); font-size:1rem; line-height:1; }
     .products-results-toolbar {
       display:flex;
       align-items:center;
@@ -820,6 +867,47 @@ export class StoreProductsPage {
   protected priceFloor(): number { return Math.max(0, this.filterOptions()?.minPrice ?? 0); }
   protected priceLimit(): number { return Math.max(this.priceFloor(), this.filterOptions()?.maxPrice ?? 100000000); }
   protected isAttributeSelected(code: string, value: string): boolean { return this.selectedAttributeFilters().includes(`${code}:${value}`); }
+  protected hasActiveFilters(): boolean {
+    return !!this.filters.controls.search.value.trim()
+      || !!this.filters.controls.brand.value
+      || this.filters.controls.minPrice.value > this.priceFloor()
+      || this.filters.controls.maxPrice.value < this.priceLimit()
+      || this.selectedAttributeFilters().length > 0;
+  }
+  protected brandFilterLabel(): string {
+    const slug = this.filters.controls.brand.value;
+    return this.brands().find(brand => brand.slug === slug)?.name ?? slug;
+  }
+  protected selectedAttributeLabel(key: string): string {
+    const separator = key.indexOf(':');
+    const code = separator >= 0 ? key.slice(0, separator) : key;
+    const value = separator >= 0 ? key.slice(separator + 1) : '';
+    const name = this.filterOptions()?.attributes.find(attribute => attribute.code === code)?.name ?? code;
+    return name + ': ' + value;
+  }
+  protected clearSearchFilter(): void {
+    this.filters.controls.search.setValue('');
+    this.page.set(1);
+    this.updateUrl();
+  }
+  protected clearBrandFilter(): void {
+    this.filters.controls.brand.setValue('');
+    this.page.set(1);
+    this.updateUrl();
+  }
+  protected clearPriceFilter(): void {
+    this.filters.controls.minPrice.setValue(this.priceFloor());
+    this.filters.controls.maxPrice.setValue(this.priceLimit());
+    this.filters.controls.minPrice.markAsPristine();
+    this.filters.controls.maxPrice.markAsPristine();
+    this.page.set(1);
+    this.updateUrl();
+  }
+  protected removeAttributeFilter(key: string): void {
+    this.selectedAttributeFilters.update(items => items.filter(item => item !== key));
+    this.page.set(1);
+    this.updateUrl();
+  }
   protected clearAttributeFilters(): void { this.selectedAttributeFilters.set([]); this.page.set(1); this.updateUrl(); }
   protected toggleAttributeFilter(code: string, value: string, checked: boolean): void {
     const key = `${code}:${value}`;
