@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BlogApiService } from '../../../../../admin/src/app/core/blog/blog-api.service';
-import { StaticPageContent } from '../../../../../admin/src/app/core/pages/pages.models';
+import { StorefrontCopyState } from './storefront-copy-state';
 import { PublicBlogCategory, PublicBlogPostList, PublicBlogTag } from '../../../../../admin/src/app/core/blog/blog.models';
 import { MediaApiService } from '../../../../../admin/src/app/core/media/media-api.service';
 import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
@@ -95,7 +95,7 @@ export class BlogIndexPage {
   private readonly editMode = signal(false);
   protected readonly savingStaticPage = signal(false);
   private readonly api = inject(BlogApiService);
-  protected readonly staticPage = signal<StaticPageContent | null>(null);
+  protected readonly staticPage = signal<StorefrontCopyState | null>(null);
   private readonly route = inject(ActivatedRoute);
   private readonly mediaApi = inject(MediaApiService);
   private requestNumber = 0;
