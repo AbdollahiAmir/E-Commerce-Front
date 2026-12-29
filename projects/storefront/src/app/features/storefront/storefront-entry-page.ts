@@ -12,11 +12,10 @@ import { PublicSite } from '../../../../../admin/src/app/core/settings/site-sett
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StoreCategory, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
-import { MediaCenterComponent } from '../../../../../admin/src/app/shared/media-center/media-center.component';
 
 @Component({
   selector: 'app-storefront-entry',
-  imports: [RouterLink, IconComponent, MediaCenterComponent],
+  imports: [RouterLink, IconComponent],
   template: `
     <section class="home-shell" aria-label="صفحه اصلی فروشگاه">
       @if (isStaticEditMode()) { <div class="sticky top-0 z-50 flex items-center justify-between gap-3 border border-indigo-300 bg-white p-3 text-sm shadow-lg" dir="rtl"><span class="font-semibold text-slate-800">حالت ویرایش درجا · متن‌ها را در محل خود تغییر دهید</span><button type="button" (click)="saveStaticPage()" [disabled]="savingStaticPage()" class="rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white disabled:opacity-50">{{ savingStaticPage() ? 'در حال ذخیره…' : 'ذخیره تغییرات' }}</button></div> }
@@ -46,43 +45,19 @@ import { MediaCenterComponent } from '../../../../../admin/src/app/shared/media-
           </div>
         </div>
 
-        <div class="home-hero__visual">
-          @if (isStaticEditMode()) {
-            <div class="mb-3 w-full space-y-3 rounded-lg border border-indigo-200 bg-white p-3">
-              <app-media-center label="تصویر اصلی صفحه" [selectedIds]="staticSlotMediaId('hero.image') ? [staticSlotMediaId('hero.image')!] : []" (selectedIdsChange)="updateStaticImage('hero.image', $event)" />
-              @if (staticSlotMediaId('hero.image')) {
-                <label class="block text-xs font-semibold text-slate-700">متن جایگزین تصویر (Alt) <span class="text-rose-600">*</span>
-                  <input type="text" [value]="staticSlotAlt('hero.image', '')" (input)="updateStaticAlt('hero.image', $event)" maxlength="200" required placeholder="توضیح کوتاه و دقیق از تصویر" class="mt-2 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900 outline-none focus:border-indigo-400">
-                </label>
-              }
-            </div>
-          }
-          @if (staticSlotImageUrl('hero.image'); as heroImage) {
-            <div class="home-featured-product__image home-hero-static-image"><img [src]="heroImage" [alt]="staticSlotAlt('hero.image', 'تصویر صفحه اصلی')" fetchpriority="high"></div>
-          } @else if (heroProduct(); as product) {
-            <a [routerLink]="['/products', product.slug]" class="home-featured-product">
-              <div class="home-featured-product__image">
-                @if (product.imageMediaId) {
-                  <img [src]="productImageUrl(product.imageMediaId)" [alt]="product.imageAlt || product.name" fetchpriority="high">
-                } @else {
-                  <div class="home-image-placeholder" aria-hidden="true"><app-icon name="image" size="28" /></div>
-                }
-              </div>
-              <div class="home-featured-product__details">
-                <span>نگاهی به محصولات فروشگاه</span>
-                <strong>{{ product.name }}</strong>
-                <span class="home-featured-product__price">{{ priceRange(product) }}</span>
-              </div>
-              <app-icon class="home-featured-product__arrow" name="arrow-up-right" size="18" />
-            </a>
-          } @else {
-            <div class="home-hero__placeholder" aria-hidden="true">
-              <span class="home-placeholder-shape home-placeholder-shape--one"></span>
-              <span class="home-placeholder-shape home-placeholder-shape--two"></span>
-              <span class="home-placeholder-mark"></span>
-            </div>
-          }
-          <span class="home-visual-caption"><span [attr.contenteditable]="isStaticEditMode() ? 'true' : null" [attr.spellcheck]="isStaticEditMode() ? 'true' : null" (click)="$event.preventDefault(); $event.stopPropagation()" (blur)="updateStaticText('hero.visualCaption', $event)" [class.static-inline-editable]="isStaticEditMode()">{{ staticText('hero.visualCaption', 'محصولات متنوع، انتخاب آگاهانه') }}</span></span>
+        <div class="home-hero__visual" aria-hidden="true">
+          <div class="home-hero__orbit">
+            <span class="home-hero__orbit-index">01</span>
+            <span class="home-hero__orbit-word">انتخاب</span>
+            <span class="home-hero__orbit-ring home-hero__orbit-ring--outer"></span>
+            <span class="home-hero__orbit-ring home-hero__orbit-ring--inner"></span>
+            <span class="home-hero__orbit-dot"></span>
+          </div>
+          <div class="home-hero__floating home-hero__floating--top"><span>01</span> کشف کن</div>
+          <div class="home-hero__floating home-hero__floating--bottom"><span>02</span> مقایسه کن</div>
+          <span class="home-hero__visual-caption">از جست‌وجو تا انتخاب</span>
+          <span class="home-hero__visual-cross home-hero__visual-cross--one"></span>
+          <span class="home-hero__visual-cross home-hero__visual-cross--two"></span>
         </div>
       </section>
 
@@ -218,7 +193,6 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   protected readonly blogLoading = signal(true);
   protected readonly skeletons = [1, 2, 3, 4];
   protected readonly blogSkeletons = [1, 2, 3];
-  protected readonly heroProduct = () => this.products()[4] ?? null;
   private faviconLink: HTMLLinkElement | null = null;
 
   ngOnInit(): void {
