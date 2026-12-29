@@ -14,5 +14,8 @@ describe('unified application routes', () => {
 
     expect(storefrontRoute).toBeDefined();
     expect(storefrontRoute?.children?.some((route) => route.path === 'products')).toBe(true);
+    expect(storefrontRoute?.children?.find((route) => route.path === '')?.data?.['systemKey']).toBe('home');
+    expect(storefrontRoute?.children?.find((route) => route.path === 'products')?.data?.['systemKey']).toBe('products');
+    expect(storefrontRoute?.children?.find((route) => route.path === 'blog')?.data?.['systemKey']).toBe('blog');
   });
 });
