@@ -27,12 +27,12 @@ export const storefrontRoutes: Routes = [
     path: '',
     component: StorefrontLayout,
     children: [
-      { path: '', loadComponent: () => import('./features/storefront/public-page.component').then((m) => m.PublicPageComponent) },
-      { path: 'products', pathMatch: 'full', loadComponent: () => import('./features/storefront/public-page.component').then((m) => m.PublicPageComponent) },
+      { path: '', data: { systemKey: 'home' }, loadComponent: () => import('./features/storefront/public-page.component').then((m) => m.PublicPageComponent) },
+      { path: 'products', pathMatch: 'full', data: { systemKey: 'products' }, loadComponent: () => import('./features/storefront/public-page.component').then((m) => m.PublicPageComponent) },
       { path: 'products/:slug', loadComponent: () => import('./features/storefront/store-product-detail-page').then((m) => m.StoreProductDetailPage) },
       { path: 'brands/:slug', data: { collectionType: 'brand' }, loadComponent: () => import('./features/storefront/store-collection-page').then((m) => m.StoreCollectionPage) },
       { path: 'categories/:slug', data: { collectionType: 'category' }, loadComponent: () => import('./features/storefront/store-collection-page').then((m) => m.StoreCollectionPage) },
-      { path: 'blog', pathMatch: 'full', loadComponent: () => import('./features/storefront/public-page.component').then((m) => m.PublicPageComponent) },
+      { path: 'blog', pathMatch: 'full', data: { systemKey: 'blog' }, loadComponent: () => import('./features/storefront/public-page.component').then((m) => m.PublicPageComponent) },
       { path: 'blog/:slug', loadComponent: () => import('./features/storefront/blog-detail-page').then((m) => m.BlogDetailPage) },
       {
         path: 'account',
