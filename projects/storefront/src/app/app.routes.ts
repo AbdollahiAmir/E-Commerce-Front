@@ -27,12 +27,12 @@ export const storefrontRoutes: Routes = [
     path: '',
     component: StorefrontLayout,
     children: [
-      { path: '', loadComponent: () => import('./features/storefront/storefront-entry-page').then((m) => m.StorefrontEntryPage) },
-      { path: 'products', loadComponent: () => import('./features/storefront/store-products-page').then((m) => m.StoreProductsPage) },
+      { path: '', loadComponent: () => import('./features/storefront/public-page.component').then((m) => m.PublicPageComponent) },
+      { path: 'products', pathMatch: 'full', loadComponent: () => import('./features/storefront/public-page.component').then((m) => m.PublicPageComponent) },
       { path: 'products/:slug', loadComponent: () => import('./features/storefront/store-product-detail-page').then((m) => m.StoreProductDetailPage) },
       { path: 'brands/:slug', data: { collectionType: 'brand' }, loadComponent: () => import('./features/storefront/store-collection-page').then((m) => m.StoreCollectionPage) },
       { path: 'categories/:slug', data: { collectionType: 'category' }, loadComponent: () => import('./features/storefront/store-collection-page').then((m) => m.StoreCollectionPage) },
-      { path: 'blog', loadComponent: () => import('./features/storefront/blog-index-page').then((m) => m.BlogIndexPage) },
+      { path: 'blog', pathMatch: 'full', loadComponent: () => import('./features/storefront/public-page.component').then((m) => m.PublicPageComponent) },
       { path: 'blog/:slug', loadComponent: () => import('./features/storefront/blog-detail-page').then((m) => m.BlogDetailPage) },
       {
         path: 'account',
@@ -50,7 +50,7 @@ export const storefrontRoutes: Routes = [
       { path: 'cart', loadComponent: () => import('./features/customer/cart-page').then((m) => m.CartPage) },
       { path: 'checkout', canActivate: [customerGuard], loadComponent: () => import('./features/customer/checkout-page').then((m) => m.CheckoutPage) },
       { path: 'payment/result', loadComponent: () => import('./features/customer/payment-result-page').then((m) => m.PaymentResultPage) },
-      { path: 'home', redirectTo: '', pathMatch: 'full' },
+      
       { path: ':slug', loadComponent: () => import('./features/storefront/public-page.component').then((m) => m.PublicPageComponent) },
     ],
   },
