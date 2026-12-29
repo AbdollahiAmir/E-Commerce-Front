@@ -39,7 +39,8 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
           <header class="flex items-center justify-between"><div><p class="text-xs text-indigo-600">{{ current()?.type === 'SYSTEM' ? 'صفحه سیستمی' : 'صفحه سفارشی' }}</p><h2 class="mt-1 text-lg font-bold">{{ current()?.title || 'صفحه جدید' }}</h2></div><button type="button" (click)="cancel()" class="rounded-lg border px-4 py-2 text-sm">بازگشت</button></header>
           <div class="grid gap-4 sm:grid-cols-2">
             <label class="text-xs font-semibold">عنوان<input [(ngModel)]="form.title" maxlength="150" class="mt-2 h-10 w-full rounded-lg border px-3 text-sm"></label>
-            <label class="text-xs font-semibold">نشانی (Slug)<input [(ngModel)]="form.slug" [disabled]="current()?.type === 'SYSTEM'" dir="ltr" maxlength="100" class="mt-2 h-10 w-full rounded-lg border px-3 text-sm disabled:bg-slate-50"></label>
+            <label class="text-xs font-semibold">نشانی (Slug)<input [(ngModel)]="form.slug" dir="ltr" maxlength="100" class="mt-2 h-10 w-full rounded-lg border px-3 text-sm"></label>
+            @if (current()?.type === 'SYSTEM') { <p class="text-xs font-semibold text-slate-600">کلید سیستمی<input [value]="current()?.systemKey || ''" readonly dir="ltr" class="mt-2 h-10 w-full rounded-lg border bg-slate-50 px-3 text-sm"></p> }
             <label class="text-xs font-semibold">عنوان سئو<input [(ngModel)]="form.metaTitle" maxlength="200" class="mt-2 h-10 w-full rounded-lg border px-3 text-sm"></label>
             <label class="text-xs font-semibold">توضیحات سئو<input [(ngModel)]="form.metaDescription" maxlength="320" class="mt-2 h-10 w-full rounded-lg border px-3 text-sm"></label>
             <label class="text-xs font-semibold sm:col-span-2">کلیدواژه‌های سئو<input [(ngModel)]="form.metaKeywords" maxlength="500" class="mt-2 h-10 w-full rounded-lg border px-3 text-sm"></label>
