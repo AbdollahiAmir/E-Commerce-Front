@@ -37,7 +37,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
         <div class="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p class="text-sm font-semibold text-indigo-600">مدیریت کاتالوگ</p>
-            <h1 class="mt-2 text-2xl font-bold text-slate-900">{{ product()?.type === 'Variable' ? 'تنوع‌های محصول' : 'اطلاعات نسخه اصلی' }}</h1>
+            <h1 class="mt-2 text-2xl font-bold text-slate-900">{{ product()?.type === 'Variable' ? 'تنوع‌های محصول' : 'اطلاعات محصول' }}</h1>
             <p class="mt-2 text-sm text-slate-500">{{ product()?.name ?? 'در حال دریافت محصول...' }}</p>
           </div>
           @if (product()?.type === 'Variable') { <button *appHasPermission="'products.create'" type="button" (click)="startCreate()" class="h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">افزودن نوع محصول</button> }
@@ -53,14 +53,14 @@ import { IconComponent } from '../../shared/ui/icon.component';
       } @else {
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <h2 class="font-bold text-slate-900">{{ product()?.type === 'Variable' ? 'فهرست تنوع‌ها' : 'نسخه اصلی محصول' }}</h2>
-            <span class="text-xs text-slate-500">{{ product()?.type === 'Variable' ? variants().length.toLocaleString('fa-IR') + ' تنوع' : 'یک نسخه' }}</span>
+            <h2 class="font-bold text-slate-900">{{ product()?.type === 'Variable' ? 'فهرست تنوع‌ها' : 'مشخصات محصول' }}</h2>
+            <span class="text-xs text-slate-500">{{ product()?.type === 'Variable' ? variants().length.toLocaleString('fa-IR') + ' تنوع' : 'اطلاعات پایه' }}</span>
           </div>
           @if (variants().length) {
             <div class="hidden overflow-x-auto md:block">
               <table class="w-full min-w-[760px] text-right">
                 <thead class="bg-slate-50 text-xs text-slate-500"><tr>
-                  <th class="px-5 py-4">SKU</th><th class="px-4 py-4">قیمت</th><th class="px-4 py-4">قیمت تمام‌شده</th>@if (product()?.type !== 'Downloadable') { <th class="px-4 py-4">موجودی</th> }<th class="px-4 py-4">وضعیت</th><th class="px-5 py-4">عملیات</th>
+                  <th class="px-5 py-4">کد محصول</th><th class="px-4 py-4">قیمت فروش</th><th class="px-4 py-4">قیمت تمام‌شده</th>@if (product()?.type !== 'Downloadable') { <th class="px-4 py-4">موجودی</th> }@if (product()?.type === 'Variable') { <th class="px-4 py-4">وضعیت</th> }<th class="px-5 py-4">عملیات</th>
                 </tr></thead>
                 <tbody class="divide-y divide-slate-100">
                   @for (variant of variants(); track variant.id) {
@@ -69,9 +69,9 @@ import { IconComponent } from '../../shared/ui/icon.component';
                       <td class="px-4 py-4 text-sm text-[var(--color-price)]">{{ formatMoney(variant.price) }}</td>
                       <td class="px-4 py-4 text-sm text-slate-600">{{ variant.costPrice == null ? '—' : formatMoney(variant.costPrice) }}</td>
                       @if (product()?.type !== 'Downloadable') { <td class="px-4 py-4 text-sm text-slate-600">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</td> }
-                      <td class="px-4 py-4"><button *appHasPermission="'products.activate'" type="button" (click)="toggleVariantActive(variant)" [disabled]="busyVariantId() === variant.id" [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></td>
+                      @if (product()?.type === 'Variable') { <td class="px-4 py-4"><button *appHasPermission="'products.activate'" type="button" (click)="toggleVariantActive(variant)" [disabled]="busyVariantId() === variant.id" [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="rounded-full px-3 py-1 text-xs font-semibold disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></td> }
                       <td class="px-5 py-4"><div class="flex flex-wrap gap-2">
-                        <button *appHasPermission="'products.edit'" type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">ویرایش</button>
+                        <button *appHasPermission="'products.edit'" type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">{{ product()?.type === 'Variable' ? 'ویرایش' : 'ویرایش محصول' }}</button>
                         @if (product()?.type !== 'Downloadable') { <button *appHasPermission="'products.edit'" type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">اصلاح موجودی</button> }
                         @if (product()?.type === 'Variable') { <button *appHasPermission="'products.edit'" type="button" (click)="openImages(variant)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">تصاویر</button> }
                         @if (product()?.type === 'Variable' && deleteId() === variant.id) {
@@ -89,10 +89,10 @@ import { IconComponent } from '../../shared/ui/icon.component';
             <div class="space-y-3 p-4 md:hidden">
               @for (variant of variants(); track variant.id) {
                 <article class="rounded-xl border border-slate-100 p-4">
-                  <div class="flex items-center justify-between gap-3"><strong class="text-sm" dir="ltr">{{ variant.sku }}</strong><button *appHasPermission="'products.activate'" type="button" (click)="toggleVariantActive(variant)" [disabled]="busyVariantId() === variant.id" [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1 text-xs disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button></div>
-                  <div class="mt-3 grid grid-cols-2 gap-3 text-xs"><div><p class="text-slate-400">قیمت</p><p class="mt-1 font-semibold text-[var(--color-price)]">{{ formatMoney(variant.price) }}</p></div>@if (product()?.type !== 'Downloadable') { <div><p class="text-slate-400">موجودی</p><p class="mt-1 font-semibold">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div> }</div>
+                  <div class="flex items-center justify-between gap-3"><strong class="text-sm" dir="ltr">{{ variant.sku }}</strong>@if (product()?.type === 'Variable') { <button *appHasPermission="'products.activate'" type="button" (click)="toggleVariantActive(variant)" [disabled]="busyVariantId() === variant.id" [class]="variant.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'" class="rounded-full px-3 py-1 text-xs disabled:opacity-50">{{ busyVariantId() === variant.id ? '...' : (variant.isActive ? 'فعال' : 'غیرفعال') }}</button> }</div>
+                  <div class="mt-3 grid grid-cols-2 gap-3 text-xs"><div><p class="text-slate-400">قیمت فروش</p><p class="mt-1 font-semibold text-[var(--color-price)]">{{ formatMoney(variant.price) }}</p></div>@if (product()?.type !== 'Downloadable') { <div><p class="text-slate-400">موجودی</p><p class="mt-1 font-semibold">{{ variant.stockQuantity.toLocaleString('fa-IR') }}</p></div> }</div>
                   <div class="mt-4 flex flex-wrap gap-2">
-                    <button *appHasPermission="'products.edit'" type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">ویرایش</button>
+                    <button *appHasPermission="'products.edit'" type="button" (click)="editVariant(variant.id)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">{{ product()?.type === 'Variable' ? 'ویرایش' : 'ویرایش محصول' }}</button>
                     @if (product()?.type !== 'Downloadable') { <button *appHasPermission="'products.edit'" type="button" (click)="beginStock(variant)" class="rounded-lg border border-slate-200 px-3 py-2 text-xs">اصلاح موجودی</button> }
                     @if (product()?.type === 'Variable') { <button *appHasPermission="'products.edit'" type="button" (click)="openImages(variant)" class="rounded-lg border border-indigo-200 px-3 py-2 text-xs text-indigo-700">تصاویر</button> }
                     @if (product()?.type === 'Variable' && deleteId() === variant.id) { <button *appHasPermission="'products.delete'" type="button" (click)="deleteVariant(variant.id)" [disabled]="deletingVariantId() === variant.id" class="rounded-lg bg-rose-600 px-3 py-2 text-xs text-white disabled:opacity-50">{{ deletingVariantId() === variant.id ? 'در حال حذف...' : 'تأیید حذف' }}</button> }
@@ -102,7 +102,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
               }
             </div>
           } @else {
-            <div class="px-5 py-16 text-center"><h3 class="font-bold text-slate-900">هنوز نوعی ثبت نشده است</h3><p class="mt-2 text-sm text-slate-500">برای تعریف قیمت، موجودی و ویژگی‌هایی مثل رنگ یا اندازه، اولین نوع را اضافه کنید.</p>@if (product()?.type === 'Variable') { <button *appHasPermission="'products.create'" type="button" (click)="startCreate()" class="mt-5 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white">افزودن اولین نوع</button> }</div>
+            <div class="px-5 py-16 text-center"><h3 class="font-bold text-slate-900">{{ product()?.type === 'Variable' ? 'هنوز تنوعی ثبت نشده است' : 'اطلاعات محصول در دسترس نیست' }}</h3><p class="mt-2 text-sm text-slate-500">{{ product()?.type === 'Variable' ? 'برای تعریف قیمت، موجودی و ویژگی‌هایی مثل رنگ یا اندازه، اولین تنوع را اضافه کنید.' : 'اطلاعات نسخه اصلی محصول دریافت نشد. صفحه را تازه‌سازی کنید.' }}</p>@if (product()?.type === 'Variable') { <button *appHasPermission="'products.create'" type="button" (click)="startCreate()" class="mt-5 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white">افزودن اولین نوع</button> }</div>
           }
         </section>
       }
@@ -151,19 +151,19 @@ import { IconComponent } from '../../shared/ui/icon.component';
       @if (showEditor()) {
         <div class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/40 p-3 sm:p-6">
           <section class="mx-auto my-4 max-w-3xl rounded-2xl bg-white p-5 shadow-xl sm:p-7">
-            <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-indigo-600">مدیریت محصول</p><h2 class="mt-1 text-xl font-bold text-slate-900">{{ editingVariant() ? 'ویرایش نوع محصول' : 'افزودن نوع محصول' }}</h2></div><button type="button" (click)="closeEditor()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">بستن</button></div>
+            <div class="flex items-start justify-between gap-3"><div><p class="text-sm font-semibold text-indigo-600">مدیریت محصول</p><h2 class="mt-1 text-xl font-bold text-slate-900">{{ product()?.type === 'Variable' ? (editingVariant() ? 'ویرایش تنوع' : 'افزودن تنوع') : 'ویرایش محصول' }}</h2></div><button type="button" (click)="closeEditor()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">بستن</button></div>
             @if (editorError()) { <p role="alert" class="mt-4 rounded-xl bg-rose-50 p-3 text-sm leading-6 text-rose-700">{{ editorError() }}</p> }
             <form [formGroup]="form" (ngSubmit)="saveVariant()" class="mt-5 space-y-5">
               <div class="grid gap-4 sm:grid-cols-2">
-                <label class="block text-sm font-semibold text-slate-700">SKU <span class="text-rose-500">*</span><input formControlName="sku"  dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left font-normal" placeholder="PHONE-BLK-256"></label>
-                <label class="block text-sm font-semibold text-slate-700">قیمت <span class="text-rose-500">*</span><input formControlName="price" type="number" step="any"   class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label><label class="block text-sm font-semibold text-slate-700">قیمت تمام‌شده<input formControlName="costPrice" type="number" step="any"   class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr" placeholder="اختیاری"></label>
+                <label class="block text-sm font-semibold text-slate-700">{{ product()?.type === 'Variable' ? 'SKU' : 'کد محصول' }} <span class="text-rose-500">*</span><input formControlName="sku"  dir="ltr" class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-left font-normal" placeholder="PHONE-BLK-256"></label>
+                <label class="block text-sm font-semibold text-slate-700">قیمت فروش <span class="text-rose-500">*</span><input formControlName="price" type="number" step="any"   class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label><label class="block text-sm font-semibold text-slate-700">قیمت تمام‌شده<input formControlName="costPrice" type="number" step="any"   class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr" placeholder="اختیاری"></label>
                 @if (!editingVariant()) { @if (product()?.type !== 'Downloadable') { <label class="block text-sm font-semibold text-slate-700">موجودی اولیه<input formControlName="stockQuantity" type="number" step="any"  class="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 font-normal" dir="ltr"></label> } }
-                <label class="flex items-center gap-3 rounded-xl border border-slate-100 p-3 text-sm"><input type="checkbox" formControlName="isActive" class="size-4 accent-indigo-600"> فعال‌سازی این نوع</label>
+                @if (product()?.type === 'Variable') { <label class="flex items-center gap-3 rounded-xl border border-slate-100 p-3 text-sm"><input type="checkbox" formControlName="isActive" class="size-4 accent-indigo-600"> فعال‌سازی این تنوع</label> }
               </div>
-              <div class="grid gap-3 sm:grid-cols-2">
+              @if (product()?.type === 'Variable') { <div class="grid gap-3 sm:grid-cols-2">
                 <label class="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm"><input type="checkbox" formControlName="useProductDescription" class="size-4 accent-indigo-600"> استفاده از توضیحات محصول اصلی</label>
                 <label class="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm"><input type="checkbox" formControlName="useProductImages" class="size-4 accent-indigo-600"> استفاده از تصاویر محصول اصلی</label>
-              </div>
+              </div> }
               @if (!form.controls.useProductDescription.value) {
                 <label class="block text-sm font-semibold text-slate-700">توضیحات اختصاصی<textarea formControlName="description" rows="3"  class="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal"></textarea></label>
               }
@@ -189,7 +189,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
                 </div>
                 @if (!attributes().length) { <p class="mt-3 text-xs leading-6 text-amber-700">فهرست ویژگی‌ها خالی است. ابتدا از بخش ویژگی‌های محصولات، ویژگی‌هایی مثل رنگ یا اندازه تعریف کنید.</p> }
               </section> }
-              <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row"><button type="button" (click)="closeEditor()" class="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold">انصراف</button><button *appHasPermission="['products.create', 'products.edit']" type="submit" [disabled]="saving()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : 'ذخیره نوع محصول' }}</button></div>
+              <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row"><button type="button" (click)="closeEditor()" class="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold">انصراف</button><button *appHasPermission="['products.create', 'products.edit']" type="submit" [disabled]="saving()" class="h-11 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white disabled:opacity-50">{{ saving() ? 'در حال ذخیره...' : (product()?.type === 'Variable' ? 'ذخیره تنوع' : 'ذخیره محصول') }}</button></div>
             </form>
           </section>
         </div>
