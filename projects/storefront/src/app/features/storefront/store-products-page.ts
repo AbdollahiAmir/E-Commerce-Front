@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
-import { StaticPageContent } from '../../../../../admin/src/app/core/pages/pages.models';
+import { StorefrontCopyState } from './storefront-copy-state';
 import { StoreBrand, StoreCategory, StoreFilters, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
 import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.component';
 
@@ -305,7 +305,7 @@ export class StoreProductsPage {
   private readonly editMode = signal(false);
   protected readonly savingStaticPage = signal(false);
   private readonly api = inject(StoreApiService);
-  protected readonly staticPage = signal<StaticPageContent | null>(null);
+  protected readonly staticPage = signal<StorefrontCopyState | null>(null);
   protected readonly filters = new FormGroup({
     search: new FormControl('', { nonNullable: true }),
     category: new FormControl('', { nonNullable: true }),
