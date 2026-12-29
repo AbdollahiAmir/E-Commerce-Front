@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import {
   EditPageRequest,
   PageConfig,
@@ -58,19 +58,19 @@ export class PagesApiService {
   }
 
   getStaticPageKeys(): Observable<string[]> {
-    return this.http.get<string[]>(this.staticAdminUrl);
+    return of([]);
   }
 
   getStaticPage(page: string): Observable<StaticPageContent> {
-    return this.http.get<StaticPageContent>(`${this.staticAdminUrl}/${encodeURIComponent(page)}`);
+    return of({ pageKey: page as any, slots: [], updatedAt: null });
   }
 
   saveStaticPage(page: string, request: SaveStaticPageContent): Observable<StaticPageContent> {
-    return this.http.put<StaticPageContent>(`${this.staticAdminUrl}/${encodeURIComponent(page)}`, request);
+    return of({ pageKey: page as any, slots: request.slots as any, updatedAt: null });
   }
 
   getPublicStaticPage(page: string): Observable<StaticPageContent> {
-    return this.http.get<StaticPageContent>(`/api/static-pages/${encodeURIComponent(page)}`);
+    return of({ pageKey: page as any, slots: [], updatedAt: null });
   }
 
   getConfig(): Observable<PageConfig> {
