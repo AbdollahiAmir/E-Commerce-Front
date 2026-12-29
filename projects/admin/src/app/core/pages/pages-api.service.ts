@@ -45,6 +45,10 @@ export class PagesApiService {
     return this.http.delete<void>(`${this.adminUrl}/${id}`);
   }
 
+  getSystemPage(systemKey: string): Observable<UnifiedPublicPage> {
+    return this.http.get<UnifiedPublicPage>(`/api/pages/system/${encodeURIComponent(systemKey)}`);
+  }
+
   getPublic(slug: string): Observable<UnifiedPublicPage> {
     return this.http.get<UnifiedPublicPage>(`/api/pages/${encodeURIComponent(slug)}`);
   }
