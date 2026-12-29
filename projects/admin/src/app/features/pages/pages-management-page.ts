@@ -45,6 +45,9 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
             <label class="text-xs font-semibold sm:col-span-2">کلیدواژه‌های سئو<input [(ngModel)]="form.metaKeywords" maxlength="500" class="mt-2 h-10 w-full rounded-lg border px-3 text-sm"></label>
             <div class="sm:col-span-2"><p class="mb-2 text-xs font-semibold">تصویر شبکه‌های اجتماعی (OG Image)</p><app-media-center label="انتخاب تصویر سئو" [selectedIds]="form.ogImageMediaId ? [form.ogImageMediaId] : []" (selectedIdsChange)="form.ogImageMediaId = $event[0] || null" /></div>
             <label class="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" [(ngModel)]="form.isActive" class="size-4"> صفحه فعال باشد</label>
+            <label class="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" [(ngModel)]="form.showInHeader" class="size-4"> نمایش در سربرگ</label>
+            <label class="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" [(ngModel)]="form.showInFooter" class="size-4"> نمایش در پابرگ</label>
+            <label class="text-xs font-semibold">ترتیب منو<input type="number" [(ngModel)]="form.menuOrder" min="0" max="1000" class="mt-2 h-10 w-full rounded-lg border px-3 text-sm"></label>
           </div>
           @if (current()?.type !== 'SYSTEM') {
             <div><h3 class="mb-2 text-sm font-bold">محتوای صفحه</h3><app-blog-rich-text-editor [value]="form.content || ''" (valueChange)="form.content = $event" /></div>
@@ -69,10 +72,10 @@ export class PagesManagementPage implements OnInit {
   form: UnifiedPageRequest = this.emptyForm();
   ngOnInit(): void { this.load(); }
   protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium', timeStyle: 'short' }).format(date); }
-  private emptyForm(): UnifiedPageRequest { return { title: '', slug: '', content: '', isActive: true, metaTitle: null, metaDescription: null, metaKeywords: null, ogImageMediaId: null }; }
+  private emptyForm(): UnifiedPageRequest { return { title: '', slug: '', content: '', isActive: true, metaTitle: null, metaDescription: null, metaKeywords: null, ogImageMediaId: null, showInHeader: false, showInFooter: false, menuOrder: 0 }; }
   load(): void { this.api.getUnifiedPages(1, 100, this.search(), this.typeFilter()).subscribe({ next: result => this.pages.set(result.items), error: e => this.fail(e) }); }
   startCreate(): void { this.current.set(null); this.form = this.emptyForm(); this.editing.set(true); this.error.set(''); }
-  edit(item: UnifiedPageListItem): void { this.api.getUnifiedById(item.id).subscribe({ next: page => { this.current.set(page); this.form = { title: page.title, slug: page.slug, content: page.content, isActive: page.isActive, metaTitle: page.metaTitle, metaDescription: page.metaDescription, metaKeywords: page.metaKeywords, ogImageMediaId: page.ogImageMediaId }; this.editing.set(true); this.error.set(''); }, error: e => this.fail(e) }); }
+  edit(item: UnifiedPageListItem): void { this.api.getUnifiedById(item.id).subscribe({ next: page => { this.current.set(page); this.form = { title: page.title, slug: page.slug, content: page.content, isActive: page.isActive, metaTitle: page.metaTitle, metaDescription: page.metaDescription, metaKeywords: page.metaKeywords, ogImageMediaId: page.ogImageMediaId, showInHeader: page.showInHeader, showInFooter: page.showInFooter, menuOrder: page.menuOrder }; this.editing.set(true); this.error.set(''); }, error: e => this.fail(e) }); }
   save(): void {
     if (!this.form.title.trim() || !this.form.slug.trim()) { this.error.set('عنوان و نشانی صفحه الزامی است.'); return; }
     this.saving.set(true);
