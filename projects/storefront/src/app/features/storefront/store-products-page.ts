@@ -54,7 +54,9 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         } @else { <p class="products-category-empty">{{ categoryPath().length ? 'برای این دسته زیر‌دسته‌ای ثبت نشده است.' : 'در حال حاضر دسته‌بندی فعالی برای نمایش وجود ندارد.' }}</p> }
       </section>
 
-      <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="products-filter">
+      <section class="products-catalog-layout">
+        <aside class="products-sidebar">
+          <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="products-filter">
         <div class="products-filter__heading"><div><span class="products-eyebrow">جست‌وجوی دقیق‌تر</span><h2>فیلتر محصولات</h2></div><button type="button" class="products-filter__reset" (click)="clearFilters()" [disabled]="loading()"><app-icon name="rotate-ccw" size="15" /> پاک‌کردن فیلترها</button></div>
         <div class="products-filter__fields">
           <label class="products-field products-field--search"><span>جست‌وجو در محصولات</span><span class="products-field__search"><app-icon name="search" size="17" /><input formControlName="search" placeholder="نام محصول، برند یا SKU..." autocomplete="off"></span></label>
@@ -72,9 +74,9 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         </div>
         @if (filterError()) { <p class="products-filter__error" role="alert">{{ filterError() }}</p> }
         <div class="products-filter__footer"><span>پس از انتخاب فیلترها، نتایج را به‌روزرسانی کنید.</span><button type="submit" [disabled]="loading()"><app-icon name="sliders-horizontal" size="16" /> اعمال فیلترها</button></div>
-      </form>
+          </form>
 
-      @if (filterOptions()?.attributes?.length) {
+          @if (filterOptions()?.attributes?.length) {
         <details class="attribute-filter" open>
           <summary class="attribute-filter__summary"><span class="attribute-filter__summary-icon"><app-icon name="sliders-horizontal" size="18" /></span><span class="attribute-filter__summary-copy"><strong>فیلتر بر اساس ویژگی‌ها</strong><small>رنگ، اندازه و سایر مشخصات دلخواه را انتخاب کنید.</small></span>@if (selectedAttributeFilters().length) { <span class="attribute-filter__selected-count">{{ selectedAttributeFilters().length.toLocaleString('fa-IR') }} انتخاب</span> }<span class="attribute-filter__chevron"><app-icon name="chevron-down" size="18" /></span></summary>
           <div class="attribute-filter__body"><div class="attribute-filter__toolbar"><span>{{ filterOptions()!.attributes.length.toLocaleString('fa-IR') }} گروه ویژگی</span>@if (selectedAttributeFilters().length) { <button type="button" (click)="clearAttributeFilters()" class="attribute-filter__clear">حذف همه انتخاب‌ها</button> }</div>
@@ -91,7 +93,9 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         </details>
       }
 
-      @if (error()) { <div class="products-error" role="alert"><app-icon name="alert-circle" size="18" /> {{ error() }}</div> }
+        </aside>
+        <div class="products-main">
+          @if (error()) { <div class="products-error" role="alert"><app-icon name="alert-circle" size="18" /> {{ error() }}</div> }
       <section class="products-results" aria-label="نتایج محصولات">
         <div class="products-results__heading"><div><span class="products-eyebrow">نتایج جست‌وجو</span><h2>محصولات <span>{{ totalCount().toLocaleString('fa-IR') }}</span></h2></div><span class="products-results__count">نمایش {{ products().length.toLocaleString('fa-IR') }} از {{ totalCount().toLocaleString('fa-IR') }} محصول</span></div>
         @if (loading()) {
@@ -112,6 +116,8 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         } @else {
           <div class="products-empty-state"><span class="products-empty-state__icon"><app-icon name="search-x" size="30" /></span><h3>محصولی با این مشخصات پیدا نشد</h3><p>فیلترها را کمی تغییر دهید یا دوباره همه محصولات را ببینید.</p><button type="button" (click)="clearFilters()">نمایش همه محصولات</button></div>
         }
+          </section>
+        </div>
       </section>
     </section>
 `,
@@ -252,6 +258,77 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     @media(max-width:520px) { .products-hero { flex-direction:column; margin-bottom:1.2rem; padding:1.1rem 0 1.25rem; } .products-hero__count { flex-direction:row; align-items:baseline; gap:.45rem; border-right:0; border-top:2px solid var(--color-primary); padding:.4rem 0 0; } .products-categories,.products-filter { padding:.85rem; } .products-filter__fields { grid-template-columns:minmax(0,1fr); gap:.8rem; } .products-filter__footer { align-items:stretch; flex-direction:column; } .products-filter__footer button { width:100%; } .products-section-title { align-items:flex-start; } .products-category-list { grid-auto-columns:minmax(13rem,78%); } .products-results__heading { align-items:flex-start; flex-direction:column; gap:.35rem; } .products-card__content h3 { font-size:.72rem; } .products-card__price { font-size:.67rem; } .products-card__detail { display:none; } .attribute-filter__summary { gap:.55rem; padding:.8rem; } .attribute-filter__summary-icon { width:2.15rem; height:2.15rem; } .attribute-filter__summary-copy small { max-width:14rem; line-height:1.6; } .attribute-filter__body { padding:.8rem; } .attribute-filter__grid { grid-template-columns:minmax(0,1fr); } .attribute-filter__group { padding:.75rem; } }
     @media(max-width:360px) { .products-results-grid { gap:.45rem; } .products-card__media { margin:.35rem .35rem 0; } .products-card__content { padding:.6rem; } .products-card__availability { top:.4rem; right:.4rem; font-size:.54rem; } }
     @media(prefers-reduced-motion:reduce) { .products-category-tile,.products-card,.products-card__media img,.products-card__quick-view,.products-pagination button { transition:none!important; } .products-category-tile:hover,.products-card:hover { transform:none; } .products-card-skeleton { animation:none; } }
+    .products-catalog-layout { display:grid; grid-template-columns:minmax(16rem,19rem) minmax(0,1fr); align-items:start; gap:1.15rem; }
+    .products-sidebar { display:flex; min-width:0; flex-direction:column; gap:.9rem; }
+    .products-filter { margin:0; padding:1rem; }
+    .products-filter__heading { align-items:flex-start; margin-bottom:1rem; }
+    .products-filter__heading h2 { font-size:.95rem; }
+    .products-filter__fields { grid-template-columns:minmax(0,1fr); gap:.85rem; }
+    .products-field input,.products-field select { height:2.65rem; }
+    .products-price-filter { padding:.85rem; border:1px solid var(--color-border); background:var(--color-surface); }
+    .products-price-filter__heading { align-items:flex-start; flex-direction:column; gap:.35rem; }
+    .products-price-filter__heading strong { font-size:.76rem; }
+    .products-filter__footer { align-items:stretch; flex-direction:column; gap:.65rem; }
+    .products-filter__footer button { width:100%; min-height:2.7rem; }
+    .attribute-filter { margin:0; }
+    .attribute-filter__summary { padding:.9rem; }
+    .attribute-filter__summary-icon { width:2.2rem; height:2.2rem; }
+    .attribute-filter__body { padding:.9rem; }
+    .attribute-filter__grid { grid-template-columns:minmax(0,1fr); }
+    .attribute-filter__group { padding:.7rem; }
+    .attribute-filter__option { min-height:2rem; }
+    .products-main { min-width:0; }
+    .products-results__heading { align-items:center; margin-bottom:1rem; padding:.15rem 0 .9rem; }
+    .products-results__heading h2 { font-size:1.08rem; }
+    .products-results-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+    .products-card { border-color:var(--color-card-border); }
+    .products-card__media { aspect-ratio:1/1; margin:.45rem .45rem 0; background:var(--color-surface); }
+    .products-card__content { min-height:9.5rem; padding:.9rem; }
+    .products-card__content h3 { font-size:.8rem; line-height:1.85; }
+    .products-card__price { font-size:.78rem; }
+    .products-card__availability { top:.55rem; right:.55rem; }
+    .products-card__quick-view { font-size:.7rem; }
+    .products-card-skeleton { min-height:21rem; }
+    .products-pagination { margin-top:1.2rem; }
+    .products-category-tile { min-height:5rem; }
+    .products-category-tile__image { width:3.6rem; height:3.6rem; }
+    .products-category-list { grid-auto-columns:minmax(11rem,1fr); }
+    .products-filter__reset,.attribute-filter__clear,.products-breadcrumb button,.products-category-back { transition:color .18s,border-color .18s,background-color .18s; }
+    .products-filter__reset:focus-visible,.attribute-filter__clear:focus-visible,.products-breadcrumb button:focus-visible,.products-category-back:focus-visible,.products-category-controls button:focus-visible,.products-pagination button:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
+    @media(max-width:1100px) {
+      .products-catalog-layout { grid-template-columns:minmax(14rem,17rem) minmax(0,1fr); gap:.85rem; }
+      .products-results-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+    }
+    @media(max-width:820px) {
+      .products-catalog-layout { grid-template-columns:minmax(0,1fr); }
+      .products-sidebar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+      .products-filter { grid-column:1/-1; }
+      .products-filter__fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .products-price-filter { grid-column:1/-1; }
+      .attribute-filter { grid-column:1/-1; }
+      .attribute-filter__grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .products-results-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    }
+    @media(max-width:600px) {
+      .products-sidebar { grid-template-columns:minmax(0,1fr); }
+      .products-filter { grid-column:auto; padding:.9rem; }
+      .products-filter__fields { grid-template-columns:minmax(0,1fr); }
+      .products-price-filter { grid-column:auto; }
+      .attribute-filter { grid-column:auto; }
+      .attribute-filter__grid { grid-template-columns:minmax(0,1fr); }
+      .products-results-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
+      .products-results__heading { align-items:flex-start; flex-direction:column; gap:.35rem; }
+      .products-card__media { margin:.35rem .35rem 0; }
+      .products-card__content { min-height:8.6rem; padding:.65rem; }
+      .products-card__content h3 { font-size:.73rem; }
+      .products-card__price { font-size:.69rem; }
+      .products-card__bottom { align-items:flex-start; flex-direction:column; gap:.2rem; }
+      .products-card__quick-view { display:none; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .products-category-tile,.products-card,.products-card__media img,.products-card__quick-view,.products-pagination button { transition:none!important; }
+      .products-category-tile:hover,.products-card:hover { transform:none; }
+    }
 `],
 })
 
