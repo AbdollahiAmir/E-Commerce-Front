@@ -53,7 +53,12 @@ export class PublicPageComponent implements OnInit {
           if (result.metaDescription) this.meta.updateTag({ name: 'description', content: result.metaDescription });
           else this.meta.removeTag("name='description'");
           if (result.metaKeywords) this.meta.updateTag({ name: 'keywords', content: result.metaKeywords });
+          else this.meta.removeTag("name='keywords'");
+          this.meta.updateTag({ property: 'og:title', content: result.metaTitle || result.title });
+          if (result.metaDescription) this.meta.updateTag({ property: 'og:description', content: result.metaDescription });
+          else this.meta.removeTag("property='og:description'");
           if (result.ogImageUrl) this.meta.updateTag({ property: 'og:image', content: result.ogImageUrl });
+          else this.meta.removeTag("property='og:image'");
           let canonical = this.document.head.querySelector<HTMLLinkElement>('link[rel=canonical]');
           if (!canonical) { canonical = this.document.createElement('link'); canonical.rel = 'canonical'; this.document.head.appendChild(canonical); }
           canonical.href = new URL('/' + encodeURIComponent(result.slug), this.document.location?.origin ?? 'http://localhost').toString();
