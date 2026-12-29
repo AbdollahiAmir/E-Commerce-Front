@@ -44,7 +44,7 @@ type Collection = StoreBrand | StoreCategory;
 
         <section class="collection-catalog-layout"><aside class="collection-sidebar"><div class="collection-filter-panel"><input id="collection-filter-toggle" class="collection-filter-panel__toggle" type="checkbox" aria-label="باز و بسته کردن فیلترها"><label for="collection-filter-toggle" class="collection-filter-panel__backdrop" aria-label="بستن فیلترها"></label><label for="collection-filter-toggle" class="collection-filter-panel__summary"><app-icon name="sliders-horizontal" size="17" /> فیلترها <app-icon name="chevron-down" size="15" class="collection-filter-panel__chevron" /></label><div class="collection-filter-panel__content"><div class="collection-filter-panel__drawer-heading"><strong>فیلتر محصولات</strong><label for="collection-filter-toggle" class="collection-filter-panel__close"><app-icon name="x" size="19" /> بستن</label></div>
         <form [formGroup]="priceFilters" (ngSubmit)="applyPriceFilter()" class="collection-filter mt-0 grid gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card-background)] p-4">
-          <div class="text-xs font-semibold text-[var(--color-text-muted)] sm:col-span-2">
+          <div class="text-xs font-semibold text-[var(--color-text-muted)]">
             <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-[var(--color-heading)]">{{ (priceFilters.controls.minPrice.value ?? 0).toLocaleString('fa-IR') }} تا {{ (priceFilters.controls.maxPrice.value ?? priceLimit()).toLocaleString('fa-IR') }} تومان</span></div>
             <div class="price-range mt-3">
               <div class="price-range__track" [style.--range-start]="(100 - maxPricePercent()) + '%'" [style.--range-end]="(100 - minPricePercent()) + '%'"></div>
@@ -58,7 +58,7 @@ type Collection = StoreBrand | StoreCategory;
             <button type="submit" [disabled]="loadingProducts()" class="h-10 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white disabled:opacity-50">اعمال فیلتر قیمت</button>
             <button type="button" (click)="clearPriceFilter()" [disabled]="loadingProducts()" class="h-10 rounded-xl border border-slate-200 px-4 text-xs font-semibold disabled:opacity-50">پاک‌کردن</button>
           </div>
-          @if (priceFilterError()) { <p role="alert" class="text-xs text-rose-600 sm:col-span-3">{{ priceFilterError() }}</p> }
+          @if (priceFilterError()) { <p role="alert" class="text-xs text-rose-600">{{ priceFilterError() }}</p> }
         </form>
 
         @if (filterOptions()?.attributes?.length) {
@@ -123,6 +123,16 @@ type Collection = StoreBrand | StoreCategory;
     .collection-filter-panel__content { display:grid; gap:1rem; }
     .collection-filter { grid-template-columns:minmax(0,1fr); }
     .collection-filter input[type="checkbox"] { accent-color:var(--color-primary); }
+    .collection-filter .price-range { position:relative; height:2rem; margin-top:.75rem; direction:ltr; }
+    .collection-filter .price-range__track { position:absolute; top:50%; right:0; left:0; height:4px; background:var(--color-surface-alt); transform:translateY(-50%); }
+    .collection-filter .price-range__track::after { position:absolute; top:0; right:var(--range-start); left:var(--range-end); height:100%; background:var(--color-primary); content:""; }
+    .collection-filter .price-range__input { position:absolute; top:50%; width:100%; height:2rem; margin:0; appearance:none; background:transparent; pointer-events:none; transform:translateY(-50%); }
+    .collection-filter .price-range__input::-webkit-slider-runnable-track { height:4px; background:transparent; }
+    .collection-filter .price-range__input::-moz-range-track { height:4px; background:transparent; }
+    .collection-filter .price-range__input::-webkit-slider-thumb { width:15px; height:15px; appearance:none; border:2px solid var(--color-card-background); border-radius:50%; background:var(--color-primary); box-shadow:0 0 0 1px var(--color-primary); pointer-events:auto; cursor:grab; }
+    .collection-filter .price-range__input::-moz-range-thumb { width:11px; height:11px; border:2px solid var(--color-card-background); border-radius:50%; background:var(--color-primary); box-shadow:0 0 0 1px var(--color-primary); pointer-events:auto; cursor:grab; }
+    .collection-filter .price-range__input--min { z-index:2; }
+    .collection-filter .price-range__input--max { z-index:1; }
     .collection-filter button[type="submit"] { background:var(--color-primary); color:var(--color-on-primary); }
     .collection-results-heading { color:var(--color-heading); }
     @media(max-width:900px) {
