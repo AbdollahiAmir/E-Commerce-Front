@@ -47,13 +47,14 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
 
       <section class="products-catalog-layout">
         <aside class="products-sidebar">
-          <details class="products-filter-panel">
-            <summary class="products-filter-panel__summary">
+          <div class="products-filter-panel">
+            <input id="products-filter-toggle" class="products-filter-panel__toggle" type="checkbox" aria-label="باز و بسته کردن فیلترها">
+            <label for="products-filter-toggle" class="products-filter-panel__summary">
               <span class="products-filter-panel__summary-icon"><app-icon name="sliders-horizontal" size="19" /></span>
               <span class="products-filter-panel__summary-copy"><strong>فیلتر و مرتب‌سازی محصولات</strong><small>جست‌وجو، برند، محدوده قیمت و ویژگی‌ها</small></span>
               <span class="products-filter-panel__summary-action">نمایش فیلترها</span>
               <span class="products-filter-panel__chevron"><app-icon name="chevron-down" size="19" /></span>
-            </summary>
+            </label>
             <div class="products-filter-panel__content">
           <form [formGroup]="filters" (ngSubmit)="applyFilters()" class="products-filter">
         <div class="products-filter__heading"><div><span class="products-eyebrow">جست‌وجوی دقیق‌تر</span><h2>فیلتر محصولات</h2></div><button type="button" class="products-filter__reset" (click)="clearFilters()" [disabled]="loading()"><app-icon name="rotate-ccw" size="15" /> پاک‌کردن فیلترها</button></div>
@@ -92,7 +93,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         </details>
       }
             </div>
-          </details>
+          </div>
         </aside>
         <div class="products-main">
           @if (error()) { <div class="products-error" role="alert"><app-icon name="alert-circle" size="18" /> {{ error() }}</div> }
@@ -451,20 +452,20 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
       to { opacity:1; filter:blur(0); }
     }
 
-    .products-filter-panel { display:contents; }
+    .products-filter-panel { display:block; min-width:0; }
+    .products-filter-panel__toggle { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
     .products-filter-panel__summary { display:none; }
-    .products-filter-panel__content { display:contents; }
+    .products-filter-panel__content { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
 
     @media(min-width:901px) {
-      .products-filter-panel { display:block; overflow:visible; border:0; background:transparent; box-shadow:none; }
+      .products-filter-panel { overflow:visible; border:0; background:transparent; box-shadow:none; }
       .products-filter-panel__summary { display:none; }
-      .products-filter-panel__content { display:grid!important; grid-template-columns:minmax(0,1fr); gap:1rem; padding:0; }
+      .products-filter-panel__content { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; padding:0; }
     }
 
     @media(max-width:900px) {
       .products-sidebar { display:block; }
       .products-filter-panel {
-        display:block;
         overflow:hidden;
         border:1px solid var(--color-border);
         background:var(--color-card-background);
@@ -479,7 +480,6 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         cursor:pointer;
         list-style:none;
       }
-      .products-filter-panel__summary::-webkit-details-marker { display:none; }
       .products-filter-panel__summary-icon {
         display:grid;
         width:2.6rem;
@@ -507,10 +507,10 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         font-weight:800;
       }
       .products-filter-panel__chevron { display:grid; flex:0 0 auto; color:var(--color-text-muted); transition:transform .2s ease; }
-      .products-filter-panel[open] .products-filter-panel__chevron { transform:rotate(180deg); }
-      .products-filter-panel[open] .products-filter-panel__summary { border-bottom:1px solid var(--color-border); }
       .products-filter-panel__content { display:none; padding:.75rem; }
-      .products-filter-panel[open] .products-filter-panel__content { display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; }
+      .products-filter-panel__toggle:checked ~ .products-filter-panel__content { display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; }
+      .products-filter-panel__toggle:checked + .products-filter-panel__summary { border-bottom:1px solid var(--color-border); }
+      .products-filter-panel__toggle:checked + .products-filter-panel__summary .products-filter-panel__chevron { transform:rotate(180deg); }
       .products-filter { min-width:0; padding:.9rem; }
       .attribute-filter { min-width:0; margin:0; }
       .products-filter__fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
