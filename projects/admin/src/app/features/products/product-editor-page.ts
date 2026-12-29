@@ -438,6 +438,7 @@ export class ProductEditorPage {
 
     request.subscribe({
       next: (saved) => {
+        if (this.productId) this.product = saved;
         const imageIds = this.productId ? [] : this.selectedImageIds();
         const variantRequests = !this.productId && value.type === 'Variable' ? this.buildVariantRequests(saved.id) : [];
         const finish = () => {
