@@ -86,5 +86,5 @@ export class PagesManagementPage implements OnInit {
   toggle(page: UnifiedPageListItem): void { this.api.setUnifiedActive(page.id, !page.isActive).subscribe({ next: () => this.load(), error: e => this.fail(e) }); }
   remove(page: UnifiedPageListItem): void { if (!confirm('این صفحه حذف شود؟')) return; this.api.delete(page.id).subscribe({ next: () => this.load(), error: e => this.fail(e) }); }
   cancel(): void { this.editing.set(false); this.current.set(null); this.error.set(''); }
-  private fail(error: unknown): void { this.error.set(error instanceof HttpErrorResponse ? error.error?.message || 'عملیات با خطا روبه‌رو شد.' : 'عملیات با خطا روبه‌رو شد.'); }
+  private fail(error: unknown): void { this.error.set(error instanceof HttpErrorResponse ? error.error?.detail || error.error?.message || 'عملیات با خطا روبه‌رو شد.' : 'عملیات با خطا روبه‌رو شد.'); }
 }
