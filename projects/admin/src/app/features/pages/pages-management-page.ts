@@ -1,5 +1,4 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth/auth.service';
@@ -10,7 +9,7 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
 
 @Component({
   selector: 'app-pages-management-page',
-  imports: [FormsModule, BlogRichTextEditorComponent, MediaCenterComponent, DatePipe],
+  imports: [FormsModule, BlogRichTextEditorComponent, MediaCenterComponent],
   template: `
     <section class="space-y-6" dir="rtl">
       <header class="flex flex-wrap items-end justify-between gap-4">
@@ -28,7 +27,7 @@ import { MediaCenterComponent } from '../../shared/media-center/media-center.com
             <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-4 py-3">عنوان</th><th class="px-4 py-3">نشانی</th><th class="px-4 py-3">نوع</th><th class="px-4 py-3">وضعیت</th><th class="px-4 py-3">آخرین تغییر</th><th class="px-4 py-3">عملیات</th></tr></thead>
             <tbody class="divide-y divide-slate-100">
               @for (page of pages(); track page.id) {
-                <tr><td class="px-4 py-4 text-sm font-semibold">{{ page.title }}</td><td class="px-4 py-4 text-xs" dir="ltr">/{{ page.slug }}</td><td class="px-4 py-4 text-xs">{{ page.type === 'SYSTEM' ? 'سیستمی' : 'سفارشی' }}</td><td class="px-4 py-4 text-xs">{{ page.isActive ? 'فعال' : 'غیرفعال' }}</td><td class="px-4 py-4 text-xs">{{ page.updatedAt ? (page.updatedAt | date:'short') : '—' }}</td><td class="px-4 py-4"><div class="flex gap-2"><button type="button" (click)="edit(page)" class="rounded-md border px-3 py-2 text-xs">ویرایش</button><button type="button" (click)="toggle(page)" class="rounded-md border px-3 py-2 text-xs">{{ page.isActive ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button>@if (page.type === 'CUSTOM') { <button type="button" (click)="remove(page)" class="rounded-md border border-rose-200 px-3 py-2 text-xs text-rose-700">حذف</button> }</div></td></tr>
+                <tr><td class="px-4 py-4 text-sm font-semibold">{{ page.title }}</td><td class="px-4 py-4 text-xs" dir="ltr">/{{ page.slug }}</td><td class="px-4 py-4 text-xs">{{ page.type === 'SYSTEM' ? 'سیستمی' : 'سفارشی' }}</td><td class="px-4 py-4 text-xs">{{ page.isActive ? 'فعال' : 'غیرفعال' }}</td><td class="px-4 py-4 text-xs">{{ page.updatedAt ? formatDate(page.updatedAt) : '—' }}</td><td class="px-4 py-4"><div class="flex gap-2"><button type="button" (click)="edit(page)" class="rounded-md border px-3 py-2 text-xs">ویرایش</button><button type="button" (click)="toggle(page)" class="rounded-md border px-3 py-2 text-xs">{{ page.isActive ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button>@if (page.type === 'CUSTOM') { <button type="button" (click)="remove(page)" class="rounded-md border border-rose-200 px-3 py-2 text-xs text-rose-700">حذف</button> }</div></td></tr>
               }
             </tbody>
           </table></div>
@@ -69,6 +68,7 @@ export class PagesManagementPage implements OnInit {
   readonly typeFilter = signal('');
   form: UnifiedPageRequest = this.emptyForm();
   ngOnInit(): void { this.load(); }
+  protected formatDate(value: string): string { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium', timeStyle: 'short' }).format(date); }
   private emptyForm(): UnifiedPageRequest { return { title: '', slug: '', content: '', isActive: true, metaTitle: null, metaDescription: null, metaKeywords: null, ogImageMediaId: null }; }
   load(): void { this.api.getUnifiedPages(1, 100, this.search(), this.typeFilter()).subscribe({ next: result => this.pages.set(result.items), error: e => this.fail(e) }); }
   startCreate(): void { this.current.set(null); this.form = this.emptyForm(); this.editing.set(true); this.error.set(''); }
