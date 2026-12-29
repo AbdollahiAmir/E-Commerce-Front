@@ -45,10 +45,9 @@ import { IconComponent } from '../shared/ui/icon.component';
               </div>
             </details>
           }
-          @if (hasPermission(['pages.view', 'pages.manage']) || hasPermission(['contact.view', 'contact.manage'])) {
+          @if (hasPermission(['pages.view', 'pages.manage'])) {
             <p class="mb-3 mt-8 px-3 text-xs font-semibold text-slate-400">محتوا</p>
-            @if (hasPermission(['pages.view', 'pages.manage'])) { <a routerLink="/admin/pages" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="file" size="19" /><span>مدیریت صفحات</span></a> }
-            @if (hasPermission(['contact.view', 'contact.manage'])) { <a routerLink="/admin/contact-messages" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="message" size="19" /><span>پیام‌های تماس</span></a> }
+            <a routerLink="/admin/pages" routerLinkActive="bg-indigo-50 text-indigo-700" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50" (click)="closeMobileMenu()"><app-icon name="file" size="19" /><span>مدیریت صفحات</span></a>
           }
 
           @if (hasPermission(['products.view', 'discounts.manage', 'blog.write', 'seo.manage']) || hasPermission('products.view') || hasPermission(['categories.manage', 'products.view', 'seo.manage']) || hasPermission(['brands.manage', 'products.view', 'seo.manage'])) {
