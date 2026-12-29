@@ -2,7 +2,6 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BlogApiService } from '../../../../../admin/src/app/core/blog/blog-api.service';
-import { PagesApiService } from '../../../../../admin/src/app/core/pages/pages-api.service';
 import { StaticPageContent } from '../../../../../admin/src/app/core/pages/pages.models';
 import { PublicBlogCategory, PublicBlogPostList, PublicBlogTag } from '../../../../../admin/src/app/core/blog/blog.models';
 import { MediaApiService } from '../../../../../admin/src/app/core/media/media-api.service';
@@ -96,7 +95,6 @@ export class BlogIndexPage {
   private readonly editMode = signal(false);
   protected readonly savingStaticPage = signal(false);
   private readonly api = inject(BlogApiService);
-  private readonly pagesApi = inject(PagesApiService);
   protected readonly staticPage = signal<StaticPageContent | null>(null);
   private readonly route = inject(ActivatedRoute);
   private readonly mediaApi = inject(MediaApiService);
@@ -140,16 +138,7 @@ export class BlogIndexPage {
     this.staticPage.set({ ...current, slots });
   }
 
-  protected saveStaticPage(): void {
-    if (!this.editMode() || this.savingStaticPage()) return;
-    const current = this.staticPage();
-    if (!current) return;
-    this.savingStaticPage.set(true);
-    this.pagesApi.saveStaticPage('blog', { slots: current.slots.map(slot => ({ key: slot.key, type: slot.type, text: slot.text, url: slot.url, mediaId: slot.mediaId, alt: slot.alt })) }).subscribe({
-      next: saved => { this.staticPage.set(saved); this.savingStaticPage.set(false); },
-      error: () => this.savingStaticPage.set(false),
-    });
-  }
+  protected saveStaticPage(): void {}
 
   protected staticText(key: string, fallback: string): string {
     const value = this.staticPage()?.slots.find(slot => slot.key === key)?.text;
