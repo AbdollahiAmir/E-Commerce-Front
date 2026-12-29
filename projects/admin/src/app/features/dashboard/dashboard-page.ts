@@ -246,8 +246,8 @@ export class DashboardPage {
   private loadShortcuts(): void {
     forkJoin({ catalog: this.shortcutsApi.getCatalog(), selection: this.shortcutsApi.getSelection() }).subscribe({
       next: ({ catalog, selection }) => {
-        this.shortcutCatalog.set(catalog);
-        this.selectedShortcuts.set(selection.items);
+        this.shortcutCatalog.set(catalog.filter((item) => item.key !== 'menu.contact-messages'));
+        this.selectedShortcuts.set(selection.items.filter((item) => item.key !== 'menu.contact-messages'));
         this.maxShortcuts.set(selection.maxShortcuts);
         this.shortcutsLoading.set(false);
         if (this.hasSelectedDashboardReports()) this.load();
@@ -276,7 +276,7 @@ export class DashboardPage {
     this.draggedShortcutKey.set(null);
   }
   protected availableShortcuts(): DashboardShortcut[] {
-    return this.shortcutCatalog();
+    return this.shortcutCatalog().filter((item) => item.key !== 'menu.contact-messages');
   }
   protected shortcutGroups(): { name: string; items: DashboardShortcut[] }[] {
     const groups = new Map<string, DashboardShortcut[]>();
@@ -391,7 +391,7 @@ export class DashboardPage {
   protected saveShortcuts(): void {
     if (this.savingShortcuts()) return;
     this.savingShortcuts.set(true);
-    this.shortcutsApi.save(this.selectedShortcuts().map((item) => item.key)).subscribe({
+    this.shortcutsApi.save(this.selectedShortcuts().filter((item) => item.key !== 'menu.contact-messages').map((item) => item.key)).subscribe({
       next: (selection) => {
         const catalogByKey = new Map(this.shortcutCatalog().map((item) => [item.key, item]));
         this.selectedShortcuts.set(selection.items.map((item) => catalogByKey.get(item.key) ?? item));
@@ -417,7 +417,7 @@ export class DashboardPage {
       'menu.returns': '/admin/returns', 'menu.blog.posts': '/admin/blog',
       'menu.blog.taxonomy': '/admin/blog/categories', 'menu.blog.comments': '/admin/blog/comments',
       'menu.media': '/admin/media', 'menu.files': '/admin/media', 'menu.seo': '/admin/seo',
-      'menu.pages': '/admin/pages', 'menu.contact-messages': '/admin/contact-messages',
+      'menu.pages': '/admin/pages',
       'menu.users': '/admin/users', 'menu.roles': '/admin/roles',
       'menu.security': '/admin/security', 'menu.settings': '/admin/settings',
     };
