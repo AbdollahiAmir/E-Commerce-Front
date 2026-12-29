@@ -253,6 +253,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
     @media(max-width:360px) { .products-results-grid { gap:.45rem; } .products-card__media { margin:.35rem .35rem 0; } .products-card__content { padding:.6rem; } .products-card__availability { top:.4rem; right:.4rem; font-size:.54rem; } }
     @media(prefers-reduced-motion:reduce) { .products-category-tile,.products-card,.products-card__media img,.products-card__quick-view,.products-pagination button { transition:none!important; } .products-category-tile:hover,.products-card:hover { transform:none; } .products-card-skeleton { animation:none; } }
 `],
+})
 
 export class StoreProductsPage {
   private readonly route = inject(ActivatedRoute);
