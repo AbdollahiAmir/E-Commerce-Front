@@ -41,11 +41,13 @@ export class PublicPageComponent implements OnInit {
   systemComponent(key: string | null): Type<unknown> | null { return key ? this.systemRegistry[key] ?? null : null; }
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
-      const slug = params.get('slug') ?? 'home';
+      const slug = params.get('slug');
+      const systemKey = this.route.snapshot.data['systemKey'] as string | undefined;
       if (!slug) return;
       this.loading.set(true);
       this.error.set('');
-      this.api.getPublic(slug).subscribe({
+      const request = slug ? this.api.getPublic(slug) : this.api.getSystemPage(systemKey || 'home');
+      request.subscribe({
         next: result => {
           this.page.set(result);
           this.loading.set(false);
