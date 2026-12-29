@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
 import { BlogApiService } from '../../../../../admin/src/app/core/blog/blog-api.service';
 import { PublicBlogPostList } from '../../../../../admin/src/app/core/blog/blog.models';
 import { MediaApiService } from '../../../../../admin/src/app/core/media/media-api.service';
-import { StaticPageContent } from '../../../../../admin/src/app/core/pages/pages.models';
+import { StorefrontCopyState } from './storefront-copy-state';
 import { SiteSettingsApiService } from '../../../../../admin/src/app/core/settings/site-settings-api.service';
 import { PublicSite } from '../../../../../admin/src/app/core/settings/site-settings.models';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
@@ -207,7 +207,7 @@ export class StorefrontEntryPage implements OnInit, OnDestroy {
   private readonly renderer = inject(Renderer2);
   private readonly document = inject(DOCUMENT);
 
-  protected readonly homePage = signal<StaticPageContent | null>(null);
+  protected readonly homePage = signal<StorefrontCopyState | null>(null);
   protected readonly homePageLoading = signal(true);
   protected readonly site = signal<PublicSite | null>(null);
   protected readonly latestPosts = signal<PublicBlogPostList[]>([]);
