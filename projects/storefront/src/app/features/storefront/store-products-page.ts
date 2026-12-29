@@ -148,23 +148,52 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
 
       @if (error()) { <div role="alert" class="mb-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{{ error() }}</div> }
       @if (loading()) {
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">@for (item of skeletons; track item) { <div class="h-72 animate-pulse border border-[var(--color-border)] bg-[var(--color-surface)]"></div> }</div>
+        <div class="products-results-grid" aria-label="در حال بارگذاری محصولات">@for (item of skeletons; track item) { <div class="products-card-skeleton"></div> }</div>
       } @else if (products().length) {
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div class="products-results-toolbar">
+          <p><strong>{{ totalCount().toLocaleString('fa-IR') }}</strong> محصول پیدا شد</p>
+          <span>نمایش {{ products().length.toLocaleString('fa-IR') }} محصول در این صفحه</span>
+        </div>
+        <div class="products-results-grid">
           @for (product of products(); track product.id) {
-            <a [routerLink]="['/products', product.slug]" class="group overflow-hidden border border-[var(--color-card-border)] bg-[var(--color-card-background)] transition-colors hover:border-[var(--color-primary)]">
-              @if (product.imageMediaId) { <img [src]="imageUrl(product.imageMediaId)" [alt]="product.imageAlt || product.name" loading="lazy" decoding="async" class="aspect-square w-full bg-[var(--color-surface)] object-cover"> }
-              @else { <div class="flex aspect-square items-center justify-center bg-[var(--color-surface)] text-4xl text-[var(--color-text-muted)]">▧</div> }
-              <div class="p-4">
-                @if (product.brandName) { <p class="text-[11px] font-semibold text-[var(--color-primary)]">{{ product.brandName }}</p> }
-                <h2 class="mt-1 line-clamp-2 min-h-12 font-bold leading-6 text-[var(--color-heading)] group-hover:text-[var(--color-primary)]">{{ product.name }}</h2>
-                <div class="mt-4 flex items-center justify-between gap-2"><p class="text-sm font-bold text-[var(--color-price)]">{{ priceRange(product) }}</p><span [class]="product.inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'" class="rounded-[3px] px-2.5 py-1 text-[10px] font-semibold">{{ product.inStock ? 'موجود' : 'ناموجود' }}</span></div>
+            <a [routerLink]="['/products', product.slug]" class="products-card group">
+              <div class="products-card__media">
+                @if (product.imageMediaId) {
+                  <img [src]="imageUrl(product.imageMediaId)" [alt]="product.imageAlt || product.name" loading="lazy" decoding="async">
+                } @else {
+                  <div class="products-card__placeholder" aria-hidden="true"><app-icon name="image" size="34" /></div>
+                }
+                <span class="products-card__availability" [class.products-card__availability--unavailable]="!product.inStock">
+                  <span></span>{{ product.inStock ? 'موجود' : 'ناموجود' }}
+                </span>
+                <span class="products-card__view" aria-hidden="true">مشاهده محصول <app-icon name="arrow-left" size="15" /></span>
+              </div>
+              <div class="products-card__content">
+                @if (product.brandName) { <p class="products-card__brand">{{ product.brandName }}</p> }
+                <h2>{{ product.name }}</h2>
+                <div class="products-card__bottom">
+                  <span class="products-card__price">{{ priceRange(product) }}</span>
+                  <span class="products-card__detail">جزئیات و مشخصات <app-icon name="chevron-left" size="14" /></span>
+                </div>
               </div>
             </a>
           }
         </div>
-        <div class="mt-7 flex items-center justify-between border border-[var(--color-border)] bg-[var(--color-card-background)] px-4 py-3"><span class="text-xs text-[var(--color-text-muted)]">{{ totalCount().toLocaleString('fa-IR') }} محصول · صفحه {{ page() }} از {{ totalPages() }}</span><div class="flex gap-2"><button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-text)] disabled:opacity-40" aria-label="صفحه قبل">→</button><button type="button" (click)="changePage(page()+1)" [disabled]="page() >= totalPages() || loading()" class="rounded-[4px] border border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-text)] disabled:opacity-40" aria-label="صفحه بعد">←</button></div></div>
-      } @else { <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center"><h2 class="font-bold text-[var(--color-heading)]">محصولی پیدا نشد</h2><p class="mt-2 text-sm text-slate-500">فیلترها را تغییر دهید یا بعداً دوباره سر بزنید.</p></div> }
+        <nav class="products-pagination" aria-label="صفحه‌بندی محصولات">
+          <span>{{ totalCount().toLocaleString('fa-IR') }} محصول · صفحه {{ page().toLocaleString('fa-IR') }} از {{ totalPages().toLocaleString('fa-IR') }}</span>
+          <div>
+            <button type="button" (click)="changePage(page()-1)" [disabled]="page() <= 1 || loading()" aria-label="صفحه قبل"><app-icon name="chevron-right" size="18" /></button>
+            <button type="button" (click)="changePage(page()+1)" [disabled]="page() >= totalPages() || loading()" aria-label="صفحه بعد"><app-icon name="chevron-left" size="18" /></button>
+          </div>
+        </nav>
+      } @else {
+        <div class="products-empty-state">
+          <span><app-icon name="search-x" size="30" /></span>
+          <h2>محصولی با این مشخصات پیدا نشد</h2>
+          <p>می‌توانید فیلترها را تغییر دهید یا همه محصولات را دوباره ببینید.</p>
+          <button type="button" (click)="clearFilters()">نمایش همه محصولات</button>
+        </div>
+      }
     </section>
   `,
   styles: [`
@@ -298,6 +327,258 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
         max-width: none;
       }
     }
+
+    .products-results-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 0 0 .9rem;
+      color: var(--color-text-muted);
+      font-size: .72rem;
+    }
+    .products-results-toolbar strong { color: var(--color-heading); font-weight: 850; }
+    .products-results-toolbar > span { font-size: .66rem; }
+    .products-results-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: .9rem;
+    }
+    .products-card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--color-card-border);
+      background: var(--color-card-background);
+      color: var(--color-text);
+      transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+    }
+    .products-card:hover {
+      border-color: var(--color-primary);
+      box-shadow: 0 13px 30px color-mix(in srgb, var(--color-shadow) 55%, transparent);
+      transform: translateY(-3px);
+    }
+    .products-card:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 3px;
+    }
+    .products-card__media {
+      position: relative;
+      display: grid;
+      aspect-ratio: 1 / .92;
+      place-items: center;
+      overflow: hidden;
+      margin: .55rem .55rem 0;
+      background: var(--color-surface-alt);
+    }
+    .products-card__media > img {
+      width: 100%;
+      height: 100%;
+      padding: .8rem;
+      object-fit: contain;
+      transition: transform .32s cubic-bezier(.2,.7,.2,1);
+    }
+    .products-card:hover .products-card__media > img { transform: scale(1.045); }
+    .products-card__placeholder {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      color: var(--color-text-muted);
+    }
+    .products-card__availability {
+      position: absolute;
+      inset-block-start: .65rem;
+      inset-inline-start: .65rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      border: 1px solid color-mix(in srgb, var(--color-success) 25%, transparent);
+      background: var(--color-card-background);
+      padding: .3rem .5rem;
+      color: var(--color-success);
+      font-size: .62rem;
+      font-weight: 750;
+    }
+    .products-card__availability > span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .products-card__availability--unavailable {
+      border-color: var(--color-border);
+      color: var(--color-text-muted);
+    }
+    .products-card__view {
+      position: absolute;
+      inset-inline: .65rem;
+      inset-block-end: .65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+      min-height: 2.2rem;
+      background: color-mix(in srgb, var(--color-card-background) 94%, transparent);
+      color: var(--color-primary);
+      font-size: .68rem;
+      font-weight: 800;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .products-card:hover .products-card__view,
+    .products-card:focus-visible .products-card__view { opacity: 1; transform: translateY(0); }
+    .products-card__content {
+      display: flex;
+      min-height: 9.2rem;
+      flex: 1;
+      flex-direction: column;
+      padding: .9rem .9rem .8rem;
+    }
+    .products-card__brand {
+      overflow: hidden;
+      margin: 0 0 .3rem;
+      color: var(--color-primary);
+      font-size: .66rem;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .products-card__content h2 {
+      display: -webkit-box;
+      min-height: 3.2rem;
+      overflow: hidden;
+      margin: 0;
+      color: var(--color-heading);
+      font-size: .82rem;
+      font-weight: 800;
+      line-height: 1.95;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    .products-card__bottom {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: .5rem;
+      margin-top: auto;
+      padding-top: .75rem;
+      border-top: 1px solid var(--color-border);
+    }
+    .products-card__price {
+      color: var(--color-price);
+      font-size: .76rem;
+      font-weight: 850;
+      line-height: 1.8;
+      font-variant-numeric: tabular-nums;
+    }
+    .products-card__detail {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: .15rem;
+      color: var(--color-text-muted);
+      font-size: .6rem;
+      white-space: nowrap;
+      transition: color .2s ease;
+    }
+    .products-card:hover .products-card__detail { color: var(--color-primary); }
+    .products-card-skeleton {
+      min-height: 19rem;
+      border: 1px solid var(--color-card-border);
+      background: linear-gradient(110deg, var(--color-surface) 8%, var(--color-surface-alt) 18%, var(--color-surface) 33%);
+      background-size: 220% 100%;
+      animation: products-card-shimmer 1.35s linear infinite;
+    }
+    @keyframes products-card-shimmer { to { background-position-x: -220%; } }
+    .products-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      border: 1px solid var(--color-border);
+      background: var(--color-card-background);
+      padding: .7rem .85rem;
+      color: var(--color-text-muted);
+      font-size: .7rem;
+    }
+    .products-pagination > div { display: flex; gap: .45rem; }
+    .products-pagination button {
+      display: grid;
+      width: 2.35rem;
+      height: 2.35rem;
+      place-items: center;
+      border: 1px solid var(--color-border);
+      color: var(--color-text);
+      transition: border-color .2s ease, background-color .2s ease, color .2s ease;
+    }
+    .products-pagination button:hover:not(:disabled) {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+    .products-pagination button:disabled { cursor: not-allowed; opacity: .35; }
+    .products-empty-state {
+      display: flex;
+      min-height: 16rem;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed var(--color-border);
+      background: var(--color-surface-alt);
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+    .products-empty-state > span {
+      display: grid;
+      width: 3.5rem;
+      height: 3.5rem;
+      place-items: center;
+      border: 1px solid var(--color-border);
+      background: var(--color-card-background);
+      color: var(--color-primary);
+    }
+    .products-empty-state h2 { margin-top: 1rem; color: var(--color-heading); font-size: .95rem; font-weight: 850; }
+    .products-empty-state p { margin-top: .35rem; color: var(--color-text-muted); font-size: .75rem; }
+    .products-empty-state button {
+      min-height: 2.5rem;
+      margin-top: 1.1rem;
+      border: 1px solid var(--color-primary);
+      background: var(--color-primary);
+      padding: 0 1rem;
+      color: var(--color-on-primary);
+      font-size: .72rem;
+      font-weight: 800;
+      transition: opacity .2s ease;
+    }
+    .products-empty-state button:hover { opacity: .88; }
+    @media (max-width: 1000px) {
+      .products-results-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .products-results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+      .products-card__content { min-height: 8.8rem; padding: .75rem; }
+      .products-card__bottom { align-items: flex-start; flex-direction: column; gap: .3rem; }
+      .products-card__price { font-size: .7rem; }
+      .products-card__view { display: none; }
+    }
+    @media (max-width: 380px) {
+      .products-results-grid { gap: .5rem; }
+      .products-card__media { margin: .4rem .4rem 0; }
+      .products-card__content { padding: .65rem; }
+      .products-card__content h2 { font-size: .75rem; }
+      .products-card__availability { inset-block-start: .45rem; inset-inline-start: .45rem; font-size: .56rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .products-card, .products-card__media > img, .products-card__view,
+      .products-pagination button, .products-empty-state button { transition: none !important; }
+      .products-card:hover { transform: none; }
+      .products-card-skeleton { animation: none; }
+    }
+
 `],
 })
 export class StoreProductsPage {
