@@ -261,6 +261,40 @@ import { IconComponent } from '../../../../admin/src/app/shared/ui/icon.componen
     :host ::ng-deep .storefront-main app-store-collection-page nav a { border-color:var(--color-border); border-radius:2px; background:var(--color-card-background); color:var(--color-text); transition:border-color .18s ease,color .18s ease,background-color .18s ease; }
     :host ::ng-deep .storefront-main app-store-collection-page nav a:hover { border-color:var(--color-primary); color:var(--color-primary); background:var(--color-surface); }
     @keyframes storefront-page-enter { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+
+    :host ::ng-deep .storefront-main > app-store-collection-page header { padding:clamp(1.25rem,3vw,2rem); }
+    :host ::ng-deep .storefront-main > app-store-collection-page form,
+    :host ::ng-deep .storefront-main > app-store-collection-page details,
+    :host ::ng-deep .storefront-main > app-store-collection-page > section > div.mt-6 { border-radius:2px; }
+    :host ::ng-deep .storefront-main > app-store-collection-page details { border-color:var(--color-border); background:var(--color-card-background); }
+    :host ::ng-deep .storefront-main > app-store-collection-page details summary { color:var(--color-heading); }
+    :host ::ng-deep .storefront-main > app-store-collection-page a.overflow-hidden { border-radius:2px; border-color:var(--color-border); background:var(--color-card-background); transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+    :host ::ng-deep .storefront-main > app-store-collection-page a.overflow-hidden:hover { transform:translateY(-3px); border-color:var(--color-primary); box-shadow:0 10px 24px color-mix(in srgb,var(--color-shadow) 12%,transparent); }
+    :host ::ng-deep .storefront-main > app-store-collection-page a.overflow-hidden img { transition:transform .28s ease; }
+    :host ::ng-deep .storefront-main > app-store-collection-page a.overflow-hidden:hover img { transform:scale(1.035); }
+    :host ::ng-deep .storefront-main > app-blog-detail-page > article > img { border-radius:2px; background:var(--color-surface); }
+    :host ::ng-deep .storefront-main > app-blog-detail-page > article > header h1 { font-size:clamp(1.7rem,3.8vw,2.7rem); line-height:1.55; }
+    :host ::ng-deep .storefront-main > app-blog-detail-page .blog-content { color:var(--color-text); line-height:2.15; }
+    :host ::ng-deep .storefront-main > app-blog-detail-page .blog-content h2,
+    :host ::ng-deep .storefront-main > app-blog-detail-page .blog-content h3 { margin:2rem 0 .8rem; font-weight:800; }
+    :host ::ng-deep .storefront-main > app-blog-detail-page .blog-content img { max-width:100%; height:auto; }
+    :host ::ng-deep .storefront-main > app-blog-detail-page .rounded-xl,
+    :host ::ng-deep .storefront-main > app-blog-detail-page .rounded-2xl { border-radius:2px!important; }
+    :host ::ng-deep .storefront-main > app-customer-checkout-page > section > div:first-child { margin-bottom:1.5rem; padding:.5rem .25rem 1.2rem; border-bottom:1px solid var(--color-border); }
+    :host ::ng-deep .storefront-main > app-customer-checkout-page > section > div:first-child > p:first-child { color:var(--color-primary); font-size:.7rem; font-weight:750; }
+    :host ::ng-deep .storefront-main > app-customer-checkout-page > section > div:first-child h1 { margin-top:.25rem; font-size:clamp(1.4rem,2.5vw,1.8rem); font-weight:800; }
+    :host ::ng-deep .storefront-main > app-customer-checkout-page section.rounded-2xl,
+    :host ::ng-deep .storefront-main > app-customer-checkout-page aside { border-radius:2px; border-color:var(--color-border); box-shadow:none; }
+    :host ::ng-deep .storefront-main > app-customer-checkout-page label.rounded-xl { border-radius:2px; transition:border-color .18s ease,background-color .18s ease; }
+    :host ::ng-deep .storefront-main > app-customer-checkout-page label.rounded-xl:hover { border-color:var(--color-primary); }
+    :host ::ng-deep .storefront-main > app-customer-checkout-page aside { position:sticky; top:6rem; }
+    :host ::ng-deep .storefront-main > app-payment-result-page article { border-radius:2px; border-color:var(--color-border); background:var(--color-card-background); box-shadow:none; }
+    :host ::ng-deep .storefront-main > app-payment-result-page article a { border-radius:2px; transition:transform .18s ease,border-color .18s ease,background-color .18s ease; }
+    :host ::ng-deep .storefront-main > app-public-page .public-page-content { max-width:72rem; margin-inline:auto; color:var(--color-text); }
+    :host ::ng-deep .storefront-main > app-public-page .public-page-content h1 { margin:0 0 2rem; padding-bottom:1rem; border-bottom:1px solid var(--color-border); font-size:clamp(1.5rem,3vw,2.1rem); font-weight:850; line-height:1.6; }
+    :host ::ng-deep .storefront-main > app-public-page .public-page-content article { color:var(--color-text); line-height:2.1; }
+    :host ::ng-deep .storefront-main > app-public-page .public-page-content article h2,
+    :host ::ng-deep .storefront-main > app-public-page .public-page-content article h3 { margin:1.8rem 0 .7rem; font-weight:800; }
     @media(max-width:640px) {
       .storefront-main { padding-top:1.15rem; padding-bottom:1.5rem; }
       :host ::ng-deep .storefront-main article:has(a):hover { transform:none; box-shadow:none; }
