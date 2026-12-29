@@ -44,6 +44,11 @@ import { Component, input, numberAttribute } from '@angular/core';
         @case ('check') { <path d="m5 12 4 4L19 6"/> }
         @case ('package') { <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9M8 5.2l8 4.6"/> }
         @case ('calendar') { <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/> }
+        @case ('chevron-down') { <path d="m6 9 6 6 6-6"/> }
+        @case ('chevron-left') { <path d="m15 18-6-6 6-6"/> }
+        @case ('chevron-right') { <path d="m9 18 6-6-6-6"/> }
+        @case ('sliders-horizontal') { <path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--color-card-background)"/><circle cx="15" cy="12" r="2" fill="var(--color-card-background)"/><circle cx="8" cy="18" r="2" fill="var(--color-card-background)"/> }
+        @case ('search-x') { <circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5M8.5 8.5l4.6 4.6m0-4.6-4.6 4.6"/> }
         @default { <circle cx="12" cy="12" r="8"/> }
       }
     </svg>
