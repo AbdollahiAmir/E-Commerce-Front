@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { StoreApiService } from '../../../../../admin/src/app/core/store/store-api.service';
 import { StorefrontCopyState } from './storefront-copy-state';
 import { StoreBrand, StoreCategory, StoreFilters, StoreProductListItem } from '../../../../../admin/src/app/core/store/store.models';
@@ -59,8 +59,8 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
           </div>
           @if (visibleCategories().length > 1) {
             <div class="mt-2 flex justify-end gap-2">
-              <button type="button" (click)="scrollCategories(categoryCarousel, -1)" class="flex size-9 items-center justify-center border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface)]" aria-label="دسته‌های قبلی">‹</button>
-              <button type="button" (click)="scrollCategories(categoryCarousel, 1)" class="flex size-9 items-center justify-center border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface)]" aria-label="دسته‌های بعدی">›</button>
+              <button type="button" (click)="scrollCategories(categoryCarousel, -1)" class="flex size-9 items-center justify-center border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface)]" aria-label="دسته‌های قبلی"><app-icon name="chevron-right" size="18" /></button>
+              <button type="button" (click)="scrollCategories(categoryCarousel, 1)" class="flex size-9 items-center justify-center border border-[var(--color-border)] text-[var(--color-text)] hover:bg-[var(--color-surface)]" aria-label="دسته‌های بعدی"><app-icon name="chevron-left" size="18" /></button>
             </div>
           }
         } @else {
@@ -655,6 +655,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
 })
 export class StoreProductsPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly editMode = signal(false);
   protected readonly savingStaticPage = signal(false);
   private readonly api = inject(StoreApiService);
@@ -683,10 +684,34 @@ export class StoreProductsPage {
 
   constructor() {
     this.editMode.set(false);
-    this.api.getCategories().subscribe({ next: (items) => this.categories.set(items), error: () => undefined });
-    this.api.getBrands().subscribe({ next: (items) => this.brands.set(items), error: () => undefined });
-    this.loadFilters();
-    this.load();
+    this.api.getCategories().subscribe({
+      next: items => {
+        this.categories.set(items);
+        this.categoryPath.set(this.findCategoryPath(items, this.filters.controls.category.value));
+      },
+      error: () => undefined,
+    });
+    this.api.getBrands().subscribe({ next: items => this.brands.set(items), error: () => undefined });
+    this.route.queryParamMap.subscribe(params => {
+      const minPrice = params.get('minPrice');
+      const maxPrice = params.get('maxPrice');
+      const page = Number(params.get('page') ?? 1);
+      this.filters.patchValue({
+        search: params.get('search') ?? '',
+        category: params.get('category') ?? '',
+        brand: params.get('brand') ?? '',
+        sort: params.get('sort') ?? 'newest',
+        minPrice: minPrice === null ? this.priceFloor() : Math.max(0, Number(minPrice) || 0),
+        maxPrice: maxPrice === null ? this.priceLimit() : Math.max(0, Number(maxPrice) || 0),
+      }, { emitEvent: false });
+      if (minPrice !== null || maxPrice !== null) this.filters.markAsDirty();
+      this.selectedAttributeFilters.set(params.getAll('attr'));
+      this.page.set(Number.isInteger(page) && page > 0 ? page : 1);
+      this.categoryPath.set(this.findCategoryPath(this.categories(), this.filters.controls.category.value));
+      this.filterError.set('');
+      this.loadFilters();
+      this.load();
+    });
   }
 
   protected isStaticEditMode(): boolean { return this.editMode(); }
@@ -722,35 +747,30 @@ export class StoreProductsPage {
     return path.length ? (path[path.length - 1].children ?? []) : this.categories();
   }
   protected selectCategory(category: StoreCategory): void {
-    this.categoryPath.update(path => [...path, category]);
     this.filters.controls.category.setValue(category.slug);
     this.selectedAttributeFilters.set([]);
-    this.loadFilters();
     this.page.set(1);
-    this.load();
+    this.updateUrl();
   }
   protected goToRoot(): void {
     this.categoryPath.set([]);
     this.filters.controls.category.setValue('');
-    this.loadFilters();
     this.selectedAttributeFilters.set([]);
     this.page.set(1);
-    this.load();
+    this.updateUrl();
   }
   protected goToParentCategory(): void {
     this.categoryPath.update(path => path.slice(0, -1));
     this.filters.controls.category.setValue(this.categoryPath().at(-1)?.slug ?? '');
     this.selectedAttributeFilters.set([]);
-    this.loadFilters();
     this.page.set(1);
-    this.load();
+    this.updateUrl();
   }
   protected goToPath(index: number): void {
     this.categoryPath.update(path => path.slice(0, index + 1));
     this.filters.controls.category.setValue(this.categoryPath().at(-1)?.slug ?? '');
-    this.loadFilters();
     this.page.set(1);
-    this.load();
+    this.updateUrl();
   }
   private loadFilters(): void {
     this.api.getFilters(this.filters.controls.category.value || undefined).subscribe({
@@ -787,12 +807,12 @@ export class StoreProductsPage {
   protected priceFloor(): number { return Math.max(0, this.filterOptions()?.minPrice ?? 0); }
   protected priceLimit(): number { return Math.max(this.priceFloor(), this.filterOptions()?.maxPrice ?? 100000000); }
   protected isAttributeSelected(code: string, value: string): boolean { return this.selectedAttributeFilters().includes(`${code}:${value}`); }
-  protected clearAttributeFilters(): void { this.selectedAttributeFilters.set([]); this.page.set(1); this.load(); }
+  protected clearAttributeFilters(): void { this.selectedAttributeFilters.set([]); this.page.set(1); this.updateUrl(); }
   protected toggleAttributeFilter(code: string, value: string, checked: boolean): void {
     const key = `${code}:${value}`;
     this.selectedAttributeFilters.update(items => checked ? [...new Set([...items, key])] : items.filter(item => item !== key));
     this.page.set(1);
-    this.load();
+    this.updateUrl();
   }
   protected minPricePercent(): number { const range = this.priceLimit() - this.priceFloor(); return range > 0 ? (this.filters.controls.minPrice.value - this.priceFloor()) / range * 100 : 0; }
   protected maxPricePercent(): number { const range = this.priceLimit() - this.priceFloor(); return range > 0 ? (this.filters.controls.maxPrice.value - this.priceFloor()) / range * 100 : 100; }
@@ -809,18 +829,44 @@ export class StoreProductsPage {
     }
     this.filterError.set('');
     this.page.set(1);
-    this.load();
+    this.updateUrl();
   }
   protected clearFilters(): void {
     this.filters.reset({ search: '', category: '', brand: '', sort: 'newest', minPrice: this.priceFloor(), maxPrice: this.priceLimit() });
     this.filterError.set('');
     this.categoryPath.set([]);
     this.selectedAttributeFilters.set([]);
-    this.loadFilters();
     this.page.set(1);
-    this.load();
+    this.updateUrl();
   }
-  protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.loading()) return; this.page.set(page); this.load(); }
+  protected changePage(page: number): void { if (page < 1 || page > this.totalPages() || this.loading()) return; this.page.set(page); this.updateUrl(); }
+
+  private findCategoryPath(categories: StoreCategory[], slug: string, parents: StoreCategory[] = []): StoreCategory[] {
+    for (const category of categories) {
+      const path = [...parents, category];
+      if (category.slug === slug) return path;
+      const nested = this.findCategoryPath(category.children ?? [], slug, path);
+      if (nested.length) return nested;
+    }
+    return [];
+  }
+
+  private updateUrl(): void {
+    const values = this.filters.getRawValue();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        search: values.search.trim() || null,
+        category: values.category || null,
+        brand: values.brand || null,
+        sort: values.sort === 'newest' ? null : values.sort,
+        minPrice: values.minPrice === this.priceFloor() ? null : values.minPrice,
+        maxPrice: values.maxPrice === this.priceLimit() ? null : values.maxPrice,
+        attr: this.selectedAttributeFilters().length ? this.selectedAttributeFilters() : null,
+        page: this.page() > 1 ? this.page() : null,
+      },
+    });
+  }
 
   private load(): void {
     this.loading.set(true);
