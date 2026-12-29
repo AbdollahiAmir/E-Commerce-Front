@@ -332,9 +332,7 @@ export class StoreProductsPage {
   protected readonly categoryPath = signal<StoreCategory[]>([]);
 
   constructor() {
-    this.editMode.set(this.route.snapshot.data['staticPageEditor'] === true);
-    const staticPageRequest = this.editMode() ? this.pagesApi.getStaticPage('products') : this.pagesApi.getPublicStaticPage('products');
-    staticPageRequest.subscribe({ next: page => this.staticPage.set(page), error: () => undefined });
+    this.editMode.set(false);
     this.api.getCategories().subscribe({ next: (items) => this.categories.set(items), error: () => undefined });
     this.api.getBrands().subscribe({ next: (items) => this.brands.set(items), error: () => undefined });
     this.loadFilters();
