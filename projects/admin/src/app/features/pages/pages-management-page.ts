@@ -6,10 +6,11 @@ import { AuthService } from '../../core/auth/auth.service';
 import { PagesApiService } from '../../core/pages/pages-api.service';
 import { UnifiedPage, UnifiedPageListItem, UnifiedPageRequest, UnifiedPageType } from '../../core/pages/pages.models';
 import { BlogRichTextEditorComponent } from '../blog/blog-rich-text-editor.component';
+import { MediaCenterComponent } from '../../shared/media-center/media-center.component';
 
 @Component({
   selector: 'app-pages-management-page',
-  imports: [FormsModule, BlogRichTextEditorComponent, DatePipe],
+  imports: [FormsModule, BlogRichTextEditorComponent, MediaCenterComponent, DatePipe],
   template: `
     <section class="space-y-6" dir="rtl">
       <header class="flex flex-wrap items-end justify-between gap-4">
@@ -42,6 +43,7 @@ import { BlogRichTextEditorComponent } from '../blog/blog-rich-text-editor.compo
             <label class="text-xs font-semibold">عنوان سئو<input [(ngModel)]="form.metaTitle" maxlength="200" class="mt-2 h-10 w-full rounded-lg border px-3 text-sm"></label>
             <label class="text-xs font-semibold">توضیحات سئو<input [(ngModel)]="form.metaDescription" maxlength="320" class="mt-2 h-10 w-full rounded-lg border px-3 text-sm"></label>
             <label class="text-xs font-semibold sm:col-span-2">کلیدواژه‌های سئو<input [(ngModel)]="form.metaKeywords" maxlength="500" class="mt-2 h-10 w-full rounded-lg border px-3 text-sm"></label>
+            <div class="sm:col-span-2"><p class="mb-2 text-xs font-semibold">تصویر شبکه‌های اجتماعی (OG Image)</p><app-media-center label="انتخاب تصویر سئو" [selectedIds]="form.ogImageMediaId ? [form.ogImageMediaId] : []" (selectedIdsChange)="form.ogImageMediaId = $event[0] || null" /></div>
             <label class="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" [(ngModel)]="form.isActive" class="size-4"> صفحه فعال باشد</label>
           </div>
           @if (current()?.type !== 'SYSTEM') {
