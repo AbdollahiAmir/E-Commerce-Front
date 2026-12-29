@@ -42,7 +42,8 @@ type Collection = StoreBrand | StoreCategory;
           </nav>
         }
 
-        <form [formGroup]="priceFilters" (ngSubmit)="applyPriceFilter()" class="mt-6 grid gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card-background)] p-4 sm:grid-cols-3">
+        <section class="collection-catalog-layout"><aside class="collection-sidebar"><div class="collection-filter-panel"><input id="collection-filter-toggle" class="collection-filter-panel__toggle" type="checkbox" aria-label="باز و بسته کردن فیلترها"><label for="collection-filter-toggle" class="collection-filter-panel__backdrop" aria-label="بستن فیلترها"></label><label for="collection-filter-toggle" class="collection-filter-panel__summary"><app-icon name="sliders-horizontal" size="17" /> فیلترها <app-icon name="chevron-down" size="15" class="collection-filter-panel__chevron" /></label><div class="collection-filter-panel__content"><div class="collection-filter-panel__drawer-heading"><strong>فیلتر محصولات</strong><label for="collection-filter-toggle" class="collection-filter-panel__close"><app-icon name="x" size="19" /> بستن</label></div>
+        <form [formGroup]="priceFilters" (ngSubmit)="applyPriceFilter()" class="collection-filter mt-0 grid gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-card-background)] p-4">
           <div class="text-xs font-semibold text-[var(--color-text-muted)] sm:col-span-2">
             <div class="flex items-center justify-between gap-2"><span>محدوده قیمت</span><span class="font-bold text-[var(--color-heading)]">{{ (priceFilters.controls.minPrice.value ?? 0).toLocaleString('fa-IR') }} تا {{ (priceFilters.controls.maxPrice.value ?? priceLimit()).toLocaleString('fa-IR') }} تومان</span></div>
             <div class="price-range mt-3">
@@ -79,7 +80,8 @@ type Collection = StoreBrand | StoreCategory;
           </details>
         }
 
-        <div class="mt-8 flex items-center justify-between gap-3">
+        </div></div></aside><div class="collection-main">
+        <div class="collection-results-heading mt-0 flex items-center justify-between gap-3 border-b border-[var(--color-border)] pb-3">
           <h2 class="text-lg font-bold text-slate-900">محصولات {{ isBrand ? 'این برند' : 'این دسته‌بندی' }}</h2>
           <span class="text-xs text-slate-500">{{ totalCount().toLocaleString('fa-IR') }} محصول</span>
         </div>
@@ -108,9 +110,37 @@ type Collection = StoreBrand | StoreCategory;
         } @else {
           <div class="mt-4 rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">در حال حاضر محصولی در این بخش وجود ندارد.</div>
         }
+        </div></section>
       }
     </section>
   `,
+  styles: [`
+    :host { display:block; min-width:0; }
+    .collection-catalog-layout { display:grid; grid-template-columns:minmax(15rem,18rem) minmax(0,1fr); align-items:start; gap:1.25rem; margin-top:1.5rem; }
+    .collection-sidebar,.collection-main { min-width:0; }
+    .collection-filter-panel__toggle { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+    .collection-filter-panel__backdrop,.collection-filter-panel__drawer-heading,.collection-filter-panel__summary { display:none; }
+    .collection-filter-panel__content { display:grid; gap:1rem; }
+    .collection-filter { grid-template-columns:minmax(0,1fr); }
+    .collection-filter input[type="checkbox"] { accent-color:var(--color-primary); }
+    .collection-filter button[type="submit"] { background:var(--color-primary); color:var(--color-on-primary); }
+    .collection-results-heading { color:var(--color-heading); }
+    @media(max-width:900px) {
+      .collection-catalog-layout { grid-template-columns:minmax(0,1fr); gap:1rem; }
+      .collection-filter-panel { overflow:visible; border:0; background:transparent; box-shadow:none; }
+      .collection-filter-panel__summary { display:inline-flex; min-height:2.75rem; align-items:center; gap:.55rem; padding:.55rem .85rem; border:1px solid var(--color-border); background:var(--color-card-background); color:var(--color-text); cursor:pointer; font-size:.78rem; font-weight:750; }
+      .collection-filter-panel__chevron { transition:transform .2s; }
+      .collection-filter-panel__content { display:none; padding:.75rem; }
+      .collection-filter-panel__toggle:checked~.collection-filter-panel__backdrop { position:fixed; inset:0; z-index:1000; display:block; background:color-mix(in srgb,var(--color-shadow) 58%,transparent); }
+      .collection-filter-panel__toggle:checked~.collection-filter-panel__content { position:fixed; top:0; right:0; bottom:0; z-index:1001; display:flex; width:50vw; max-width:26rem; flex-direction:column; gap:.75rem; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; padding:.8rem; border-left:1px solid var(--color-border); background:var(--color-card-background); box-shadow:-12px 0 36px color-mix(in srgb,var(--color-shadow) 28%,transparent); }
+      .collection-filter-panel__drawer-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding-bottom:.7rem; border-bottom:1px solid var(--color-border); color:var(--color-heading); font-size:.8rem; }
+      .collection-filter-panel__close { display:inline-flex; align-items:center; gap:.25rem; border:1px solid var(--color-border); padding:.35rem .45rem; color:var(--color-text-muted); cursor:pointer; font-size:.65rem; }
+      .collection-filter-panel__toggle:checked~.collection-filter-panel__summary .collection-filter-panel__chevron { transform:rotate(180deg); }
+      .collection-filter { min-width:0; padding:.8rem; }
+      .collection-filter__footer button { width:100%; }
+    }
+    @media(prefers-reduced-motion:reduce) { .collection-filter-panel__chevron { transition:none!important; } }
+  `],
 })
 export class StoreCollectionPage implements OnDestroy {
   protected readonly api = inject(StoreApiService);
