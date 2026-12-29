@@ -47,7 +47,7 @@ import { IconComponent } from '../../../../../admin/src/app/shared/ui/icon.compo
 
       <section class="products-catalog-layout">
         <aside class="products-sidebar">
-          <details class="products-filter-panel">
+          <details class="products-filter-panel" open>
             <summary class="products-filter-panel__summary">
               <span class="products-filter-panel__summary-icon"><app-icon name="sliders-horizontal" size="19" /></span>
               <span class="products-filter-panel__summary-copy"><strong>فیلتر و مرتب‌سازی محصولات</strong><small>جست‌وجو، برند، محدوده قیمت و ویژگی‌ها</small></span>
